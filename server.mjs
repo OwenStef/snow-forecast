@@ -20,6 +20,7 @@ createServer(async (q, s) => {
     if (path === '/data/regions.json') s.writeHead(200, json).end(list());
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
+    else if (path === '/icon.png') s.writeHead(200, { 'Content-Type': 'image/png' }).end(await readFile(new URL('./public/icon.png', import.meta.url)));
     else s.writeHead(404).end('Not found');
   } catch (e) { console.error(e); s.writeHead(502).end('Forecasts could not be loaded'); }
 }).listen(PORT, () => {

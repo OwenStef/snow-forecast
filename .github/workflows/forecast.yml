@@ -34,7 +34,16 @@ jobs:
           done
       - name: Fetch new forecasts
         # A region that fails keeps its last forecast. Tahoe must exist for the page to open.
-        run: node fetch.mjs || test -s public/data/tahoe.json
+        # A code change reuses the forecasts already online and fetches only regions that have none.
+        run: |
+          want=""
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            want=none
+            for id in $(node -e "import('./places.mjs').then(m => console.log(m.REGIONS.map(g => g.id).join(' ')))"); do
+              [ -s "public/data/$id.json" ] || want="$want $id"
+            done
+          fi
+          node fetch.mjs $want || test -s public/data/tahoe.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
