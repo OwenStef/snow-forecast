@@ -8,3 +8,7 @@ Compares 11 free weather models, the US National Weather Service, SNOTEL snow st
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
+
+## iPhone widget for friends
+
+`public/widget/` holds a setup page and a script for the free [Scriptable](https://scriptable.app) app. The page is served at `/widget/`. The script reads the published `data/` files, so changes to their fields need a matching change in `public/widget/snow-forecast.js`.

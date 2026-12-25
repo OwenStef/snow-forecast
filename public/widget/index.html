@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow forecast widget for iPhone</title>
+<meta name="description" content="Put the 5-day snow forecast for your ski area on your iPhone's Home Screen.">
+<link rel="icon" href="../icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1524);--ink:light-dark(#0c2036,#eef5fc);--soft:light-dark(#50657d,#a4b9ce);--line:light-dark(#e3eaf1,#1c3047);--blue:light-dark(#1a66c2,#7cbcf7);--on:light-dark(#fff,#0a1524)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:28px 20px 60px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 8px}.s{color:var(--soft)}
+a{color:var(--blue)}
+.demo{display:block;width:100%;height:auto;border-radius:24px;margin:22px 0}
+ol{list-style:none;padding:0;margin:0;counter-reset:n}
+li{counter-increment:n;padding:18px 0 18px 44px;border-top:1px solid var(--line);position:relative}
+li::before{content:counter(n);position:absolute;left:0;top:18px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:15px}
+h2{font-size:18px;line-height:28px;margin:0 0 4px}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
+select,button{font:inherit;width:100%;min-height:48px;border-radius:12px;padding:0 14px}
+select{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{border:0;background:var(--blue);color:var(--on);font-weight:600;margin-top:10px}
+textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospace}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Snow forecast on your iPhone</h1>
+<p>A free widget with the snow expected at your ski area over the next 5 days. It takes about 3 minutes to set up and needs iOS 17 or newer.</p>
+<svg class="demo" viewBox="0 0 342 162" role="img" aria-label="Example of the medium widget: a 5-day snow total, a snow stake and the snow for each day">
+<rect width="342" height="162" fill="#8cc4f5"/><rect x="141" y="48" width="12" height="70" rx="3" fill="#c92a1e"/><path d="M141 57h12M141 66h12M141 75h12" stroke="#fff" stroke-width="2"/>
+<path d="M0 118H103C127 118 123 81 140 81H154C164 81 162 118 175 118H181V110q0-6 6-6h9q6 0 6 6V118H210V77q0-6 6-6h9q6 0 6 6V118H268V106q0-6 6-6h9q6 0 6 6V118H297V89q0-6 6-6h9q6 0 6 6V118H342V162H0Z" fill="#e4f1fd"/>
+<g fill="#0c2036" font-family="system-ui,sans-serif" font-size="13"><text x="20" y="34" font-size="15" font-weight="600">Your ski area</text><text x="20" y="69" font-size="34" font-weight="700">38″</text><text x="20" y="92" font-size="15" opacity=".8">Next 5 days</text><text x="20" y="138" opacity=".8">Example</text>
+<g text-anchor="middle" font-weight="600"><text x="191" y="99">5</text><text x="220" y="66">16</text><text x="249" y="113">0</text><text x="278" y="95">6</text><text x="307" y="78">11</text></g>
+<g text-anchor="middle" opacity=".8"><text x="191" y="138">Fri</text><text x="220" y="138">Sat</text><text x="249" y="138">Sun</text><text x="278" y="138">Mon</text><text x="307" y="138">Tue</text></g></g></svg>
+<ol>
+<li><h2>Get Scriptable</h2><p>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a> from the App Store and open it once. Then come back to this page.</p></li>
+<li><h2>Pick your ski area and copy</h2>
+<label for="area">Ski area</label><select id="area"><option value="Tahoe">Snowiest in Tahoe</option></select>
+<button id="copy" disabled>Loading the widget…</button><p id="said" class="s" role="status"></p></li>
+<li><h2>Paste it into Scriptable</h2><p>In Scriptable, tap + to make a new script. Touch and hold the empty page, then tap Paste. Tap the title to rename it to Snow Forecast, then tap Done.</p></li>
+<li><h2>Add the widget</h2><p>Touch and hold your Home Screen, tap Edit, then Add Widget. Find Scriptable and add the small, medium or large size.</p></li>
+<li><h2>Choose the script</h2><p>Touch and hold the new widget, tap Edit Widget, and set Script to Snow Forecast.</p></li>
+</ol>
+<h2 style="margin-top:20px">Good to know</h2>
+<p>For a second ski area, add another widget and type the area's name under Parameter in Edit Widget. A region, such as Colorado, shows its snowiest ski area.</p>
+<p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Scriptable there.</p>
+<p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">snow forecast page</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),area=$('area'),copy=$('copy'),said=$('said');
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r});
+let script='';
+get('snow-forecast.js').then(r=>r.text()).then(t=>{script=t;copy.disabled=false;copy.textContent='Copy the widget'}).catch(()=>{copy.textContent='Could not load. Reload the page.'});
+get('../data/regions.json').then(r=>r.json()).then(regions=>{
+ area.replaceChildren(...regions.map(g=>{const o=document.createElement('optgroup');o.label=g.name;
+  o.append(new Option('Snowiest in '+g.name.replace(/^Rest/,'rest'),g.name),...g.resorts.map(r=>new Option(r.name,r.name)));return o}));
+}).catch(()=>{});
+const chosen=()=>script.replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(area.value)};`);
+area.addEventListener('change',()=>{said.textContent='';document.querySelector('textarea')?.remove()});
+copy.addEventListener('click',async()=>{
+ document.querySelector('textarea')?.remove();
+ try{await navigator.clipboard.writeText(chosen());said.textContent=`Copied for ${area.selectedOptions[0].text}. Now open Scriptable.`}
+ catch{const t=document.createElement('textarea');t.readOnly=true;t.value=chosen();t.setAttribute('aria-label','Widget script');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
+});
+}
+</script>
+</body>
+</html>
