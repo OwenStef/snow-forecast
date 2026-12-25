@@ -6,7 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write # saves each day's forecasts and scores to the history branch
   pages: write
   id-token: write
 concurrency:
@@ -32,7 +32,14 @@ jobs:
           for id in $(node -e "import('./places.mjs').then(m => console.log(m.REGIONS.map(g => g.id).join(' ')))"); do
             curl -fsS --max-time 30 -o "public/data/$id.json" "$SITE/data/$id.json" || rm -f "public/data/$id.json"
           done
+          curl -fsS --max-time 30 -o public/data/scores.json "$SITE/data/scores.json" || rm -f public/data/scores.json
+      - name: Open the saved forecasts
+        continue-on-error: true
+        run: |
+          git fetch -q --depth 1 origin history && git worktree add -q -B history history FETCH_HEAD
       - name: Fetch new forecasts
+        env:
+          HISTORY: history
         # A region that fails keeps its last forecast. Tahoe must exist for the page to open.
         # A code change reuses the forecasts already online and fetches only regions that have none.
         run: |
@@ -44,6 +51,16 @@ jobs:
             done
           fi
           node fetch.mjs $want || test -s public/data/tahoe.json
+      - name: Grade past forecasts against SNOTEL
+        # Never blocks a refresh. The history branch holds only data, so it stays out of the code's history.
+        continue-on-error: true
+        run: |
+          node grade.mjs history public/data/scores.json
+          cd history
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Forecasts and measurements, $(date -u +%F)"
+          git push -q origin HEAD:history
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public

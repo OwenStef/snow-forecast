@@ -1,0 +1,19 @@
+name: Try saving and grading
+on: { push: { branches: [better-average] } }
+permissions: { contents: write }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node --test
+      - run: |
+          git fetch -q --depth 1 origin history && git worktree add -q -B history history FETCH_HEAD
+          HISTORY=history node fetch.mjs tahoe
+          node grade.mjs history public/data/scores.json
+          cd history && git add -A && git -c user.name=test -c user.email=test@users.noreply.github.com commit -qm test && git push -q origin HEAD:history-try
+          node -e "const f=require('fs'),d=f.readdirSync('forecasts').pop(),j=JSON.parse(f.readFileSync('forecasts/'+d));console.log(d,JSON.stringify(j.stations['784:CA:SNTL']))"
+          node -e "const r=JSON.parse(require('fs').readFileSync('../public/data/tahoe.json')).resorts[0];const M=Object.entries(r.models);for(let b=0;b<12;b++){const v=M.map(m=>m[1].mid[b]).filter(x=>x!=null);console.log(b,v.length,'app',r.average.mid[b],'equal',(v.reduce((a,c)=>a+c,0)/v.length).toFixed(2))}"

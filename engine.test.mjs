@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { BLOCKS, REGIONS, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
+import { BLOCKS, REGIONS, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
+import { MODELS, WEIGHTS } from './places.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
 const hours = (n, p, c) => ({ time: Array.from({ length: n }, (_, i) => new Date(start + i * H).toISOString().slice(0, 16)), precipitation: Array(n).fill(p), temperature_2m: Array(n).fill(c) });
@@ -21,3 +22,19 @@ test('average skips models with no value', () => { const a = Array(BLOCKS).fill(
 test('resort ids are unique', () => { const ids = REGIONS.flatMap(g => [g.id, ...g.resorts.map(r => r.id)]); assert.equal(new Set(ids).size, ids.length); });
 test('point in polygon', () => { const g = { type: 'Polygon', coordinates: [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]] }; assert.ok(inside({ lat: 1, lon: 1 }, g)); assert.ok(!inside({ lat: 3, lon: 1 }, g)); });
 test('combined responses split by model', () => { const h = pick({ time: ['t'], precipitation_a: [1], precipitation_a_b: [2] }, 'a'); assert.deepEqual([h.time, h.precipitation], [['t'], [1]]); });
+test('western average leans on the better models through day 4 only', () => {
+  const a = Array(BLOCKS).fill(4), b = Array(BLOCKS).fill(0), w = blend({ ncep_nbm_conus: a, jma_gsm: b }, true);
+  assert.ok(w[0] > 3 && w[7] > 3); assert.equal(w[8], 2); assert.equal(blend({ ncep_nbm_conus: a, jma_gsm: b }, false)[0], 2);
+  assert.equal(blend({ ncep_nbm_conus: Array(BLOCKS).fill(null), jma_gsm: a }, true)[0], 4); // a missing model does not drag it down
+  assert.equal(blend({ jma_gsm: Array(BLOCKS).fill(null) }, true)[0], null);
+});
+test('every model has a weight', () => { for (const m of MODELS) for (const d of [1, 2]) assert.ok(WEIGHTS[m.id] && weight(m.id, d, true) > 0, m.id); });
+test('station days run midnight to midnight standard time', () => {
+  const first = nextStationDay(Date.parse('2026-12-25T23:00:00Z')); // 3pm Pacific
+  assert.equal(new Date(first).toISOString(), '2026-12-26T08:00:00.000Z');
+  assert.equal(new Date(nextStationDay(Date.parse('2026-12-26T07:59:00Z'))).toISOString(), '2026-12-26T08:00:00.000Z');
+  // Mountain time (UTC-7): hours are stamped at their end, so the first hour of the day ends at 2am local
+  const h = { time: Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 26) + i * H).toISOString().slice(0, 16)), precipitation: Array.from({ length: 60 }, (_, i) => i === 2 ? 25.4 : i === 1 ? 99 : 0), temperature_2m: Array(60).fill(-5) };
+  const d = stationDays(h, -7 * 3600, 7000, 7000, first);
+  assert.deepEqual(d[0], [1, 1]); assert.deepEqual(d[1], [0, 0]); assert.equal(d[2], null);
+});

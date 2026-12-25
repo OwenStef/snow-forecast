@@ -235,6 +235,15 @@ export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   }) };
 });
 
+// How much each model counts toward the average in the western US, on day 1 and on days 2 to 4.
+// Fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. In weeks left out of the fit, this missed
+// by 1% to 4% less than an equal average. From day 5, and in other regions, every model counts the same.
+export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
+export const WEIGHTS = {
+  ecmwf_ifs025: [0.7, 0.5], ecmwf_aifs025_single: [1, 1.8], gfs_global: [0.8, 0.7], ncep_nbm_conus: [2.5, 2],
+  gfs_hrrr: [1.7, 1], icon_global: [1, 1.1], gem_global: [0.7, 0.8], ukmo_global_deterministic_10km: [1.7, 1.8],
+  meteofrance_arpege_world: [0.6, 0.5], jma_gsm: [0.4, 0.2], cma_grapes_global: [0.1, 0.4],
+};
 export const MODELS = [
   ['ecmwf_ifs025', 'ECMWF', 'European Centre'],
   ['ecmwf_aifs025_single', 'ECMWF AI', 'European Centre, AI model'],

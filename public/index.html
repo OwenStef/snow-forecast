@@ -61,7 +61,8 @@ const inch=v=>v==null?'–':(v<.05?'0':v<1?v.toFixed(1):Math.round(v))+'″';
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const blend=r=>r.blend[S.elev];
 const total=(r,a,b)=>sum(blend(r).slice(a*2,b*2).map(v=>v||0));
-const prep=()=>D.resorts.forEach(r=>{r.blend={};for(const e in ELEV)r.blend[e]=Array.from({length:30},(_,b)=>{const v=Object.values(r.models).map(m=>m[e][b]).filter(x=>x!=null);return v.length?sum(v)/v.length:null})});
+const prep=()=>D.resorts.forEach(r=>{r.blend={};for(const e in ELEV)r.blend[e]=r.average?.[e]??Array.from({length:30},(_,b)=>{const v=Object.values(r.models).map(m=>m[e][b]).filter(x=>x!=null);return v.length?sum(v)/v.length:null})});
+const WEST=()=>!!D.weighted;
 const mtot=(a,x,y)=>{const s=a.slice(x*2,y*2);return s.some(v=>v==null)?null:sum(s)};
 const range=(r,a,b)=>{const v=Object.values(r.models).map(m=>mtot(m[S.elev],a,b)).filter(x=>x!=null);return v.length>1?`${inch(Math.min(...v)).replace('″','')} to ${inch(Math.max(...v))}`:''};
 const date=i=>new Date(Date.parse(D.start+'T12:00Z')+i*864e5),dn=(i,o)=>date(i).toLocaleDateString('en-US',{timeZone:'UTC',...o});
@@ -108,7 +109,7 @@ function home(){
  `<div class="w"><div class="ctl">${seg('win',[[1,'Today'],[3,'3 days'],[5,'5 days'],[10,'10 days'],[15,'15 days']])}${elevs()}</div>
  <div class="bar"><h2>Ski areas</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">Most snow</option><option value="name"${S.sort==='name'?' selected':''}>Name</option></select></div>
  <div class="list">${R.map(r=>`<div class="row"><button class="go" data-go="${E(r.id)}"><span><h3>${E(r.name)}</h3><span class="s">${r[S.elev].toLocaleString()} ft</span></span><span class="r"><span class="n">${inch(total(r,0,S.win))}</span><br><span class="s">${range(r,0,S.win)}</span></span>${strip(r,S.win)}</button><button class="star" data-fav="${E(r.id)}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favorite ${E(r.name)}">${S.fav.includes(r.id)?'★':'☆'}</button></div>`).join('')}</div>
- <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models, in inches. The small range runs from the lowest model to the highest.</p>
+ <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models, in inches.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.</p>
  ${D.region==='tahoe'?`<h2>Around the lake, ${span()}</h2><div id="map"></div>`:''}</div>`}
 
 function depthOf(r){const s=D.stations[r.station];if(!s?.depth?.length)return null;const d=s.depth,l=d.at(-1),ch=n=>{const t=new Date(Date.parse(l[0])-n*864e5).toISOString().slice(0,10),p=d.find(x=>x[0].slice(0,10)===t);return p?l[1]-p[1]:null};return{s,now:l[1],d1:ch(1),d7:ch(7)}}
@@ -148,8 +149,11 @@ function outlook(){return hero(D.alerts?.length?14:2,`<h1>${E(D.name)} outlook</
  <h2>Alerts</h2>${D.alerts==null?'<p>Alerts are not available here on this refresh.</p>':D.alerts.length?D.alerts.map(a=>`<details class="item"><summary style="color:var(--hot)">${E(a.event)}, until ${when(a.ends)}</summary><p class="s">${E(a.area)}</p><pre>${E(a.text)}${a.action?'\n\n'+E(a.action):''}</pre></details>`).join(''):'<p>No active weather alerts.</p>'}
  <h2>Avalanche danger</h2>${D.avalanche?.length?D.avalanche.map(a=>`<div class="item"><h3>${E(a.zone)}: ${E(a.danger)}</h3><p>${E(a.advice)}</p><a href="${link(a.link)}">Read the full avalanche forecast</a></div>`).join(''):'<p>Not available on this refresh. <a href="https://avalanche.org/">Check avalanche.org</a>.</p>'}
  <h2>Forecast discussion</h2>${D.discussions?.length?D.discussions.map(d=>`<details class="item"><summary>${E(d.office)} office, ${when(d.issued)}</summary><pre>${E(d.text)}</pre></details>`).join(''):'<p>Not available on this refresh.</p>'}</div>`}
+let SCORE=null;
+function report(){const a=SCORE?.recent?.app?.[0],e=SCORE?.recent?.equal?.[0];if(!a||SCORE.recent.days<5||a.obs<5)return'';const p=x=>Math.round(x*100),d=p(a.fc/a.obs-1);
+ return`<h2>How it has been doing</h2><p>Every day the app checks its own forecasts against ${SCORE.recent.stations} SNOTEL stations in the West. Over the last ${SCORE.recent.days} days checked, the next-day forecast of rain and snow water missed by ${p(a.miss/a.obs)}% of what fell, and the total ran ${Math.abs(d)<3?'about right':`${Math.abs(d)}% too ${d>0?'high':'low'}`}. Counting every model the same would have missed by ${p(e.miss/e.obs)}%.</p>`}
 function sources(){const ok=D.sources.filter(s=>s.ok).length;return hero(0,`<h1>${ok} of ${D.sources.length} sources answered</h1><p class="s" style="margin:6px 0 0">Checked ${when(D.made)}</p>`,1)+`<div class="w"><div class="two">${D.sources.map(s=>`<div class="item"><h3>${E(s.name)}</h3><div class="s">${E(s.by)}</div><a href="${link(s.url)}">${s.ok?'Working':E(s.error)}</a></div>`).join('')}</div>
- <h2>How the snow numbers are made</h2><p>Each model gives hourly precipitation and temperature. Temperature is adjusted to the base, middle and summit of each ski area, then used to decide how much falls as snow and how fluffy it is, from about 8 to 18 inches per inch of water. The same rule is used for every model, so they can be compared fairly.</p><p>Paid forecasts such as OpenSnow, and the resorts' own snow reports, are not included. Weather model data is from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). This is not an official forecast, so check conditions before you travel or go into the backcountry.</p></div>`}
+ <h2>How the snow numbers are made</h2><p>Each model gives hourly precipitation and temperature. Temperature is adjusted to the base, middle and summit of each ski area, then used to decide how much falls as snow and how fluffy it is, from about 8 to 18 inches per inch of water. The same rule is used for every model, so they can be compared fairly.</p><p>In the western US, the average counts some models more through day 4, because they came closest to SNOTEL stations in fall 2026. NBM counts the most, then UK Met, ECMWF AI and HRRR. After day 4, and in other regions, every model counts the same.</p>${report()}<p>Paid forecasts such as OpenSnow, and the resorts' own snow reports, are not included. Weather model data is from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). This is not an official forecast, so check conditions before you travel or go into the backcountry.</p></div>`}
 
 function render(){ro.disconnect();const h=location.hash.slice(1),r=D.resorts.find(x=>x.id===h),tab=r?'forecast':['regions','snowpack','outlook','sources'].includes(h)?h:'forecast';
  app.innerHTML=r?resort(r):{forecast:home,regions,snowpack,outlook,sources}[tab]();
@@ -168,6 +172,7 @@ async function go(){const h=location.hash.slice(1),g=REG.find(g=>g.id===h||g.res
  const id=REG.some(g=>g.id===S.region)?S.region:'tahoe';
  try{const d=await(cache[id]??=J(`data/${id}.json`));if(id!==S.region&&S.region in cache)return;D=d;prep();render()}
  catch{delete cache[id];app.innerHTML='<div class="hero snowy"><div class="w"><h1>The forecasts could not be loaded</h1><p>Reload the page to try again.</p></div></div>'}}
+J('data/scores.json').then(s=>{SCORE=s;if(D&&location.hash==='#sources')render()}).catch(()=>{});
 J('data/regions.json').then(r=>{REG=r;return go()}).catch(()=>{app.querySelector('.s').textContent='The forecasts could not be loaded. Reload the page to try again.'});
 }
 </script></body></html>
