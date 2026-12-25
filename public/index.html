@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Snow forecast</title>
+<meta name="claude:search" content="A snow forecast app for ski areas around Lake Tahoe and across the US and Canada. It compares free public weather models and the National Weather Service, and shows snow totals on a lake map, day and night bars, a model comparison, snowpack stations, avalanche danger and the forecast discussion. Lake blue and white, sized for a phone. Similar to a ski forecast or powder app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a30);--ink:light-dark(#0b2340,#eaf3fc);--soft:light-dark(#4a6079,#a5bdd6);--line:light-dark(#d6e2ee,#1d3a5a);--fill:light-dark(#edf4fb,#0e2743);--band:light-dark(#0a4c9a,#0a3568);--lake:light-dark(#4fa9e6,#2b7fc0);--snow:light-dark(#1769c4,#6cbcf5);--night:light-dark(#0b2f63,#2f74b5);--hot:light-dark(#cf2a1f,#ff7466)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.n{font-family:'Barlow Semi Condensed',Barlow,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:26px;margin:36px 0 12px}h3{font-size:19px}p{margin:0 0 12px;max-width:68ch}
+.n{font-weight:700;font-variant-numeric:tabular-nums}
+.w{max-width:1080px;margin:auto;padding-inline:16px}.s{color:var(--soft);font-size:14px}
+button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer}button{background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}a{color:var(--snow)}
+.band{background:var(--band);color:#fff;padding:18px 0 20px}.band .s{color:#cfe4f8}.band :focus-visible{outline-color:#fff}
+.seg{display:flex;gap:4px;background:rgb(255 255 255/.14);border-radius:10px;padding:3px}.seg button{flex:1;border-radius:8px;padding:0 10px;font-weight:600;white-space:nowrap}.seg [aria-pressed=true]{background:#fff;color:#0a3f82}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ctl .seg{flex:1 1 300px}
+#map{position:relative;height:432px;margin-top:14px}#map svg{position:absolute;inset:0;width:100%;height:100%}
+#map button{position:absolute;width:112px;height:44px;line-height:1.1;font-size:14px;font-weight:500;color:#fff}#map b{display:block;font-size:20px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 4px}.bar h2{margin:0}
+.band select{background:#fff;color:#0a3f82;font-weight:600;border:0;width:100%;max-width:360px;margin-bottom:14px}select{background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 84px;align-items:center;border-bottom:1px solid var(--line)}
+.row>.go{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;text-align:start;padding:12px 0;align-items:center;width:100%}
+.row .n{font-size:28px;text-align:end}.row .tot{text-align:end}.star{font-size:22px;color:var(--soft);text-align:start}.star[aria-pressed=true]{color:var(--hot)}
+.mini{display:flex;align-items:flex-end;gap:2px;height:38px}.mini i{flex:1;background:var(--snow);min-height:2px;border-radius:2px 2px 0 0}
+.tot3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.tot3 .n{font-size:38px}
+.scroll{overflow-x:auto}.days{display:flex;gap:4px;min-width:760px}.day{flex:1;text-align:center;font-size:14px}
+.cols{display:flex;gap:2px;height:150px;align-items:flex-end;border-bottom:1px solid var(--line);margin-bottom:6px}.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:13px}.cols i{display:block;background:var(--snow);min-height:2px;border-radius:3px 3px 0 0}.cols div+div i{background:var(--night)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;text-align:end;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600;font-size:14px}.name{text-align:start;position:sticky;left:0;background:var(--bg)}
+.key{font-weight:700}.key td,.key th{border-top:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 36px}.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.warn{background:var(--hot);color:light-dark(#fff,#2a0502);display:block;width:100%;text-align:start;padding:10px 0;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.55 Barlow,system-ui,sans-serif;max-width:72ch}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}nav a{flex:0 1 180px;text-align:center;padding:15px 4px;color:var(--soft);text-decoration:none;font-weight:600}nav a[aria-current]{color:var(--snow);box-shadow:inset 0 3px var(--snow)}
+@media(max-width:600px){.row>.go{grid-template-columns:minmax(0,1fr) 84px}h1{font-size:30px}}
+</style></head><body>
+<main id="app"><div class="band"><div class="w"><h1>Snow forecast</h1><p class="s">Loading the latest forecasts</p></div></div></main>
+<nav aria-label="Sections"><a href="#forecast">Forecast</a><a href="#snowpack">Snowpack</a><a href="#outlook">Outlook</a><a href="#sources">Sources</a></nav>
+<script>
+{
+const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=u=>/^https:\/\//.test(u)?E(u):'#sources';
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('snow-'+k));localStorage.setItem('snow-'+k,JSON.stringify(v))}catch{return null}};
+const S=Object.assign({win:5,elev:'mid',sort:'snow',fav:[],region:'tahoe'},LS('prefs'));
+const ELEV={base:'Base',mid:'Mid',summit:'Summit'};let D,REG=[];
+const inch=v=>v==null?'–':(v<.05?'0':v<1?v.toFixed(1):Math.round(v))+'″';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const blend=r=>r.blend[S.elev];
+const total=(r,a,b)=>sum(blend(r).slice(a*2,b*2).map(v=>v||0));
+const prep=()=>D.resorts.forEach(r=>{r.blend={};for(const e in ELEV)r.blend[e]=Array.from({length:30},(_,b)=>{const v=Object.values(r.models).map(m=>m[e][b]).filter(x=>x!=null);return v.length?sum(v)/v.length:null})});
+const mtot=(a,x,y)=>{const s=a.slice(x*2,y*2);return s.some(v=>v==null)?null:sum(s)};
+const range=(r,a,b)=>{const v=Object.values(r.models).map(m=>mtot(m[S.elev],a,b)).filter(x=>x!=null);return v.length>1?`${inch(Math.min(...v)).replace('″','')} to ${inch(Math.max(...v))}`:''};
+const date=i=>new Date(Date.parse(D.start+'T12:00Z')+i*864e5),dn=(i,o)=>date(i).toLocaleDateString('en-US',{timeZone:'UTC',...o});
+const when=t=>new Date(t).toLocaleString('en-US',{timeZone:D.tz,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const md=s=>new Date(s.slice(0,10)+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${l}</button>`).join('')}</div>`;
+const elevs=()=>seg('elev',Object.entries(ELEV));
+
+const LAKE=[[-120.14,39.17],[-120.11,39.2],[-120.08,39.225],[-120.03,39.238],[-119.995,39.225],[-119.975,39.245],[-119.945,39.248],[-119.93,39.198],[-119.93,39.15],[-119.945,39.09],[-119.955,39.045],[-119.95,38.99],[-119.945,38.965],[-119.97,38.945],[-120,38.937],[-120.03,38.942],[-120.06,38.96],[-120.1,38.955],[-120.095,38.975],[-120.115,39.01],[-120.115,39.05],[-120.14,39.07],[-120.155,39.1],[-120.16,39.13]];
+const LEFT=['soda-springs','boreal','sugar-bowl','donner-ski-ranch','palisades-tahoe','alpine-meadows','homewood','sierra-at-tahoe'],RIGHT=['tahoe-donner','mt-rose','northstar','diamond-peak','heavenly','kirkwood'];
+function drawMap(){const m=document.getElementById('map');if(!m)return;
+ const W=m.clientWidth,H=432,k=H*.92/.76,cx=W/2,px=(lo,la)=>[cx+(lo+120.09)*k*.776*(W<420?.62:1),(39.39-la)*k+8];
+ let s=`<polygon points="${LAKE.map(p=>px(...p).map(v=>v.toFixed(1)).join()).join(' ')}" fill="var(--lake)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`,b='';
+ const inset=Math.max(0,W/2-330);
+ [[LEFT,0],[RIGHT,1]].forEach(([ids,right])=>ids.forEach((id,i)=>{const r=D.resorts.find(x=>x.id===id);if(!r)return;
+  const [x,y]=px(r.lon,r.lat),step=H/ids.length,ly=step*i+step/2,lx=right?W-inset-108:inset+106;
+  s+=`<path d="M${lx} ${ly}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#fff" stroke-opacity=".55" fill="none"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="var(--band)" stroke-width="2"/>`;
+  b+=`<button data-go="${E(id)}" style="top:${ly-22}px;${right?`right:${inset}px;text-align:start;width:104px`:`left:${inset}px;text-align:end;width:102px`}">${E(r.name)}<b class="n">${inch(total(r,0,S.win))}</b></button>`}));
+ m.innerHTML=`<svg aria-hidden="true">${s}</svg>${b}`}
+const ro=new ResizeObserver(drawMap);
+
+const old=()=>{const h=Math.floor((Date.now()-Date.parse(D.made))/36e5);return h<12?'':`<div class="w" style="padding-block:10px;font-weight:600">These forecasts are ${h<48?h+' hours':Math.floor(h/24)+' days'} old. "Today" means ${dn(0,{weekday:'long',month:'short',day:'numeric'})}.</div>`};
+const alertBar=()=>old()+(D.alerts?.length?`<a href="#outlook" class="warn" style="text-decoration:none"><div class="w">${E([...new Set(D.alerts.map(a=>a.event))].join(', '))}</div></a>`:'');
+function home(){
+ const R=[...D.resorts].sort((a,b)=>(S.fav.includes(b.id)-S.fav.includes(a.id))||(S.sort==='name'?a.name.localeCompare(b.name):total(b,0,S.win)-total(a,0,S.win)));
+ const top=[...D.resorts].sort((a,b)=>total(b,0,S.win)-total(a,0,S.win))[0],mx=Math.max(3,...R.flatMap(r=>Array.from({length:S.win},(_,i)=>total(r,i,i+1))));
+ return alertBar()+`<div class="band"><div class="w"><select id="region" aria-label="Region">${REG.map(g=>`<option value="${E(g.id)}"${g.id===D.region?' selected':''}>${E(g.name)}</option>`).join('')}</select><h1>${total(top,0,S.win)<.5?`Little or no snow ${S.win===1?'today':`in the next ${S.win} days`}`:`${E(top.name)} leads with ${inch(total(top,0,S.win))} ${S.win===1?'today':`in ${S.win} days`}`}</h1>
+ <div class="s" style="margin-top:6px">${E(D.name)}, average of ${D.models.length} weather models. Updated ${when(D.made)}</div>
+ <div class="ctl">${seg('win',[[1,'Today'],[3,'3 days'],[5,'5 days'],[10,'10 days'],[15,'15 days']])}${elevs()}</div>${D.region==='tahoe'?'<div id="map"></div>':''}</div></div>
+ <div class="w"><div class="bar"><h2>Ski areas</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">Most snow</option><option value="name"${S.sort==='name'?' selected':''}>Name</option></select></div>
+ ${R.map(r=>`<div class="row"><button class="star" data-fav="${E(r.id)}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favorite ${E(r.name)}">${S.fav.includes(r.id)?'★':'☆'}</button><button class="go" data-go="${E(r.id)}"><span><h3>${E(r.name)}</h3><span class="s">${r[S.elev].toLocaleString()} ft</span></span><span class="mini" aria-hidden="true">${Array.from({length:S.win},(_,i)=>`<i style="height:${total(r,i,i+1)/mx*100}%"></i>`).join('')}</span></button><div class="tot"><div class="n">${inch(total(r,0,S.win))}</div><div class="s">${range(r,0,S.win)}</div></div></div>`).join('')}
+ <p class="s" style="margin-top:12px">The large number is the average. The small range runs from the lowest model to the highest.</p></div>`}
+
+function depthOf(r){const s=D.stations[r.station];if(!s?.depth?.length)return null;const d=s.depth,l=d.at(-1),ch=n=>{const t=new Date(Date.parse(l[0])-n*864e5).toISOString().slice(0,10),p=d.find(x=>x[0].slice(0,10)===t);return p?l[1]-p[1]:null};return{s,now:l[1],d1:ch(1),d7:ch(7)}}
+const sign=v=>v==null?'–':(v>0?'+':'')+v+'″';
+function resort(r){
+ const b=blend(r),mx=Math.max(3,...b.map(v=>v||0)),f=(r.mid-r[S.elev])*.3048*.0065*1.8,x=r.wx,T=v=>v==null?'–':Math.round(v+f)+'°',N=10,snow=depthOf(r);
+ const rows=D.models.map(m=>[m,r.models[m.id]?.[S.elev]]).filter(z=>z[1]);
+ const cells=a=>[0,1,2,3,4].map(i=>`<td>${inch(mtot(a,i,i+1))}</td>`).join('')+[[0,5],[5,10],[10,15]].map(w=>`<td>${inch(mtot(a,...w))}</td>`).join('');
+ return alertBar()+`<div class="band"><div class="w"><button data-go="forecast" style="font-weight:600">‹ All ski areas</button><h1>${E(r.name)}</h1><div class="s" style="margin-top:4px">${ELEV[S.elev]} elevation, ${r[S.elev].toLocaleString()} ft. Updated ${when(D.made)}</div>
+ <div class="tot3">${[[0,5,'Days 1 to 5'],[5,10,'Days 6 to 10'],[10,15,'Days 11 to 15']].map(([p,q,l])=>`<div><div class="s">${l}</div><div class="n">${inch(total(r,p,q))}</div><div class="s">${range(r,p,q)}</div></div>`).join('')}</div><div class="ctl">${elevs()}</div></div></div>
+ <div class="w"><h2>Next 10 days</h2><div class="scroll" tabindex="0"><div class="days">${Array.from({length:N},(_,i)=>`<div class="day"><div class="cols">${[0,1].map(h=>{const v=b[i*2+h];return`<div>${v==null||v<.05?'':inch(v)}<i style="height:${(v||0)/mx*82}%"></i></div>`}).join('')}</div><b>${i?dn(i,{weekday:'short'}):'Today'}</b><div class="s">${dn(i,{month:'short',day:'numeric'})}</div></div>`).join('')}</div></div>
+ <p class="s" style="margin-top:8px">Light bars are day (6am to 6pm), dark bars are night. Days 6 and later are much less certain.</p>
+ <h2>Weather</h2><div class="scroll" tabindex="0"><table><tr><th class="name">Period</th><th>Snow</th><th>Water</th><th>Low</th><th>High</th><th>Wind</th><th>Gust</th><th>Snow level</th></tr>${Array.from({length:N},(_,k)=>x.lo[k]==null?'':`<tr><td class="name">${dn(k>>1,{weekday:'short'})} ${k%2?'night':'day'}</td><td><b>${inch(b[k])}</b></td><td>${x.liquid[k]==null?'–':x.liquid[k].toFixed(2)+'″'}</td><td>${T(x.lo[k])}</td><td>${T(x.hi[k])}</td><td>${x.wind[k]??'–'} mph</td><td>${x.gust[k]??'–'} mph</td><td>${x.level[k]==null?'–':x.level[k].toLocaleString()+' ft'}</td></tr>`).join('')}</table></div><p class="s" style="margin-top:8px">Snow level is estimated from temperature.</p>
+ <h2>Every forecast compared</h2><div class="scroll" tabindex="0"><table><tr><th class="name">Source</th>${[0,1,2,3,4].map(i=>`<th>${i?dn(i,{weekday:'short'}):'Today'}</th>`).join('')}<th>1–5</th><th>6–10</th><th>11–15</th></tr>${rows.map(([m,a])=>`<tr><td class="name">${E(m.name)}</td>${cells(a)}</tr>`).join('')}<tr class="key"><td class="name">Average</td>${cells(b)}</tr>${r.nws?`<tr><td class="name">Weather Service</td>${cells(r.nws.snow)}</tr>`:''}</table></div>
+ <p class="s" style="margin-top:8px">A dash means that source does not forecast that far.${r.nws?` The Weather Service row is the forecasters' own amount for its grid square at ${r.nws.elevation.toLocaleString()} ft, and is kept out of the average.`:''}</p>
+ <div class="two"><section><h2>Snow on the ground</h2>${snow?`<div class="tot3" style="margin:0"><div><div class="s">Depth</div><div class="n">${snow.now}″</div></div><div><div class="s">1 day</div><div class="n">${sign(snow.d1)}</div></div><div><div class="s">7 days</div><div class="n">${sign(snow.d7)}</div></div></div><p class="s">Change in depth at ${E(snow.s.name)}, ${E(snow.s.elevation)} ft, on ${md(snow.s.depth.at(-1)[0])}. This is a nearby government station, not the resort's own report.</p>`:'<p>No station reading on this refresh.</p>'}</section>
+ <section><h2>Weather Service forecast</h2>${r.nws?r.nws.periods.slice(0,4).map(p=>`<div class="item"><h3>${E(p.name)}, ${E(p.temp)}°</h3><div>${E(p.text||p.short)}</div></div>`).join(''):'<p>Not available on this refresh.</p>'}</section></div></div>`}
+
+function snowpack(){const L=Object.values(D.stations).filter(s=>s.depth.length).sort((a,b)=>b.depth.at(-1)[1]-a.depth.at(-1)[1]),mx=Math.max(1,...L.map(s=>s.depth.at(-1)[1]));
+ return`<div class="band"><div class="w"><h1>${L.length?`${E(L[0].name)} has the deepest snow, ${L[0].depth.at(-1)[1]}″`:'No station readings right now'}</h1><p class="s" style="margin:6px 0 0">Government snow stations near the ski areas, ${E(D.name)}</p></div></div><div class="w">${L.map(s=>{const d=s.depth.at(-1)[1],w=s.depth[0][1];return`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:26px">${d}″</span></div><div style="background:var(--fill);height:10px;border-radius:5px;margin:6px 0"><div style="width:${d/mx*100}%;height:100%;background:var(--snow);border-radius:5px"></div></div><div class="s">${E(s.elevation)} ft. ${sign(d-w)} since ${md(s.depth[0][0])}. ${s.water==null?'':E(s.water)+'″ of water'}${s.normal==null?'':`, ${s.normal}% of the median for the date`}</div></div>`}).join('')}</div>`}
+function outlook(){return`<div class="band"><div class="w"><h1>${E(D.name)} outlook</h1><p class="s" style="margin:6px 0 0">Alerts, avalanche danger and the forecasters' own notes</p></div></div><div class="w">
+ <h2>Alerts</h2>${D.alerts==null?'<p>Alerts are not available here on this refresh.</p>':D.alerts.length?D.alerts.map(a=>`<details class="item"><summary style="color:var(--hot)">${E(a.event)}, until ${when(a.ends)}</summary><p class="s">${E(a.area)}</p><pre>${E(a.text)}${a.action?'\n\n'+E(a.action):''}</pre></details>`).join(''):'<p>No active weather alerts.</p>'}
+ <h2>Avalanche danger</h2>${D.avalanche?.length?D.avalanche.map(a=>`<div class="item"><h3>${E(a.zone)}: ${E(a.danger)}</h3><p>${E(a.advice)}</p><a href="${link(a.link)}">Read the full avalanche forecast</a></div>`).join(''):'<p>Not available on this refresh. <a href="https://avalanche.org/">Check avalanche.org</a>.</p>'}
+ <h2>Forecast discussion</h2>${D.discussions?.length?D.discussions.map(d=>`<details class="item"><summary>${E(d.office)} office, ${when(d.issued)}</summary><pre>${E(d.text)}</pre></details>`).join(''):'<p>Not available on this refresh.</p>'}</div>`}
+function sources(){const ok=D.sources.filter(s=>s.ok).length;return`<div class="band"><div class="w"><h1>${ok} of ${D.sources.length} sources answered</h1><p class="s" style="margin:6px 0 0">Checked ${when(D.made)}</p></div></div><div class="w"><div class="two">${D.sources.map(s=>`<div class="item"><h3>${E(s.name)}</h3><div class="s">${E(s.by)}</div><a href="${link(s.url)}">${s.ok?'Working':E(s.error)}</a></div>`).join('')}</div>
+ <h2>How the snow numbers are made</h2><p>Each model gives hourly precipitation and temperature. Temperature is adjusted to the base, middle and summit of each ski area, then used to decide how much falls as snow and how fluffy it is, from about 8 to 18 inches per inch of water. The same rule is used for every model, so they can be compared fairly.</p><p>Paid forecasts such as OpenSnow, and the resorts' own snow reports, are not included. Weather model data is from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). This is not an official forecast, so check conditions before you travel or go into the backcountry.</p></div>`}
+
+function render(){ro.disconnect();const h=location.hash.slice(1),r=D.resorts.find(x=>x.id===h),tab=r?'forecast':['snowpack','outlook','sources'].includes(h)?h:'forecast';
+ app.innerHTML=r?resort(r):{forecast:home,snowpack,outlook,sources}[tab]();
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}}
+const save=()=>LS('prefs',S);
+addEventListener('hashchange',()=>{if(REG.length)go().then(()=>scrollTo(0,0))});
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;const d=t.dataset;
+ if(d.go){location.hash=d.go;return}
+ let q;if(d.set){S[d.set]=d.set==='win'?+d.v:d.v;q=`[data-set="${d.set}"][data-v="${d.v}"]`}else if(d.fav){S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):[...S.fav,d.fav];q=`[data-fav="${d.fav}"]`}else return;
+ save();render();app.querySelector(q)?.focus({preventScroll:true})});
+app.addEventListener('change',e=>{if(e.target.id==='region'){S.region=e.target.value;save();go().then(()=>document.getElementById('region')?.focus());return}if(e.target.id==='sort'){S.sort=e.target.value;save();render();document.getElementById('sort').focus()}});
+const J=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),cache={};
+async function go(){const h=location.hash.slice(1),g=REG.find(g=>g.resorts.some(r=>r.id===h));if(g)S.region=g.id;
+ const id=REG.some(g=>g.id===S.region)?S.region:'tahoe';
+ try{const d=await(cache[id]??=J(`data/${id}.json`));if(id!==S.region&&S.region in cache)return;D=d;prep();render()}
+ catch{delete cache[id];app.innerHTML='<div class="band"><div class="w"><h1>The forecasts could not be loaded</h1><p>Reload the page to try again.</p></div></div>'}}
+J('data/regions.json').then(r=>{REG=r;return go()}).catch(()=>{app.querySelector('.s').textContent='The forecasts could not be loaded. Reload the page to try again.'});
+}
+</script></body></html>

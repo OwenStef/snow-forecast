@@ -1,1 +1,10 @@
-# snow-forecast
+# Snow forecast
+
+Compares 11 free weather models, the US National Weather Service, SNOTEL snow stations and avalanche.org for 101 ski areas.
+
+- **Run it live:** install Node 20 or newer, then `npm start`. It prints an address for this computer and one for a phone on the same Wi-Fi. Forecasts refresh when they are over 3 hours old.
+- **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`.
+- **Add a ski area:** add one line to `places.mjs`.
+- **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
+
+No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.

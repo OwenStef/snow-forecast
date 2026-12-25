@@ -1,0 +1,28 @@
+// Serves the page and refreshes the forecasts when they are over 3 hours old. Only regions someone opens are fetched.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
+import { build, shared, REGIONS } from './engine.mjs';
+const PORT = +process.env.PORT || 8080, MAX_AGE = 3 * 3600e3, cache = {};
+const list = JSON.stringify(REGIONS.map(g => ({ id: g.id, name: g.name, resorts: g.resorts.map(r => ({ id: r.id, name: r.name })) })));
+const fresh = region => {
+  const c = cache[region.id] ??= { at: 0 };
+  if (Date.now() - c.at < MAX_AGE) return c.data;
+  c.busy ??= build(region, shared(), console.error).then(d => { c.at = Date.now(); return c.data = JSON.stringify(d); }).finally(() => { c.busy = null; });
+  if (!c.data) return c.busy;
+  c.busy.catch(console.error); // show the old one now, the new one next time
+  return c.data;
+};
+createServer(async (q, s) => {
+  const path = q.url.split('?')[0];
+  try {
+    const region = REGIONS.find(g => path === `/data/${g.id}.json`), json = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+    if (path === '/data/regions.json') s.writeHead(200, json).end(list);
+    else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
+    else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
+    else s.writeHead(404).end('Not found');
+  } catch (e) { console.error(e); s.writeHead(502).end('Forecasts could not be loaded'); }
+}).listen(PORT, () => {
+  console.log(`On this computer: http://localhost:${PORT}`);
+  for (const n of Object.values(networkInterfaces()).flat()) if (n.family === 'IPv4' && !n.internal) console.log(`On your phone, same Wi-Fi: http://${n.address}:${PORT}`);
+});

@@ -1,0 +1,214 @@
+// Fetches every source, tolerates any of them failing, and returns one plain object for the page.
+import { REGIONS, MODELS } from './places.mjs';
+
+export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
+const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
+const M = 0.3048, round = (x, d = 1) => x == null || !isFinite(x) ? null : +x.toFixed(d);
+const cToF = c => c * 9 / 5 + 32;
+
+async function get(url, type = 'json') {
+  let err;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'tahoe-snow-app/1.0', Accept: type === 'json' ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(30000) });
+      if (r.ok) return await r[type]();
+      err = new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
+      if (r.status < 500 && r.status !== 429) break;
+    } catch (e) { err = e; }
+    await new Promise(s => setTimeout(s, 3000 * (i + 1) ** 2));
+  }
+  throw err;
+}
+
+// Local wall-clock time, expressed as if it were UTC, so that hour arithmetic is simple.
+const fmts = {};
+export function wall(ms, tz) {
+  const f = fmts[tz] ??= new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const p = Object.fromEntries(f.formatToParts(ms).map(x => [x.type, x.value]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+}
+export const dayZero = (now, tz) => { const w = wall(now, tz) - 6 * HOUR; return w - w % (24 * HOUR) + 6 * HOUR; };
+
+// Share of precipitation falling as snow, and inches of snow per inch of water, from air temperature (C).
+export const snowShare = t => Math.min(1, Math.max(0, (2.5 - t) / 2));
+export const snowRatio = t => Math.min(18, Math.max(8, 10 - 0.55 * t));
+export const snowInches = (mm, t) => mm / 25.4 * snowShare(t) * snowRatio(t);
+
+// One model at one resort: hourly precipitation and mid-mountain temperature into 12-hour blocks.
+export function toBlocks(h, resort, start, nowWall) {
+  const mk = () => Array(BLOCKS).fill(null);
+  const out = { snow: { base: mk(), mid: mk(), summit: mk() }, liquid: mk(), lo: mk(), hi: mk(), wind: mk(), gust: mk(), level: mk() };
+  const acc = Array.from({ length: BLOCKS }, () => ({ n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: [], w: [], g: [], lv: 0, lw: 0 }));
+  h.time.forEach((iso, i) => {
+    // Precipitation at a timestamp is the total for the hour that ends then.
+    const t = Date.parse(iso + 'Z') - HOUR, b = Math.floor((t - start) / (12 * HOUR));
+    if (b < 0 || b >= BLOCKS || t + HOUR <= nowWall) return;
+    const p = h.precipitation?.[i], c = h.temperature_2m?.[i], a = acc[b];
+    if (p == null || c == null) return;
+    a.n++; a.liq += p; a.t.push(c);
+    for (const e of ['base', 'mid', 'summit']) a[e] += snowInches(p, c - (resort[e] - resort.mid) * M * LAPSE);
+    const lv = resort.mid + (c - 1) / LAPSE / M, w = p + 0.01;
+    a.lv += lv * w; a.lw += w;
+    if (h.wind_speed_10m?.[i] != null) a.w.push(h.wind_speed_10m[i]);
+    if (h.wind_gusts_10m?.[i] != null) a.g.push(h.wind_gusts_10m[i]);
+  });
+  acc.forEach((a, b) => {
+    const s = start + b * 12 * HOUR, hours = Math.min(12, (s + 12 * HOUR - nowWall) / HOUR);
+    if (hours <= 0 && acc[b + 1]?.n) { for (const e of ['base', 'mid', 'summit']) out.snow[e][b] = 0; return; } // already over
+    if (!a.n || a.n < hours * 0.8) return;
+    for (const e of ['base', 'mid', 'summit']) out.snow[e][b] = round(a[e], 2);
+    out.liquid[b] = round(a.liq / 25.4, 2);
+    out.lo[b] = Math.round(cToF(Math.min(...a.t))); out.hi[b] = Math.round(cToF(Math.max(...a.t)));
+    out.wind[b] = a.w.length ? Math.round(a.w.reduce((x, y) => x + y) / a.w.length) : null;
+    out.gust[b] = a.g.length ? Math.round(Math.max(...a.g)) : null;
+    out.level[b] = Math.round(Math.max(0, a.lv / a.lw) / 100) * 100;
+  });
+  return out;
+}
+
+export function average(lists) {
+  return Array.from({ length: BLOCKS }, (_, b) => {
+    const v = lists.map(l => l[b]).filter(x => x != null);
+    return v.length ? v.reduce((x, y) => x + y) / v.length : null;
+  });
+}
+
+const seconds = d => { const m = d.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/) || []; return (+(m[1] || 0) * 24 + +(m[2] || 0)) * 3600 + +(m[3] || 0) * 60; };
+// Weather Service grid values cover variable intervals; spread each evenly over its hours.
+export function nwsSnow(layer, start, now, tz) {
+  const sum = Array(BLOCKS).fill(0), n = Array(BLOCKS).fill(0);
+  for (const { validTime, value } of layer?.values || []) {
+    const [a, d] = validTime.split('/'), hrs = Math.max(1, Math.round(seconds(d) / 3600)), t0 = Date.parse(a);
+    for (let i = 0; i < hrs; i++) {
+      const t = t0 + i * HOUR, b = Math.floor((wall(t, tz) - start) / (12 * HOUR));
+      if (t + HOUR <= now || b < 0 || b >= BLOCKS || value == null) continue;
+      sum[b] += value / 25.4 / hrs; n[b]++;
+    }
+  }
+  return sum.map((s, b) => { const need = Math.min(12, (start + (b + 1) * 12 * HOUR - wall(now, tz)) / HOUR); return need <= 0 && n[b + 1] ? 0 : n[b] && n[b] >= need * 0.8 ? round(s, 2) : null; });
+}
+
+async function pool(items, size, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: size }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
+  return out;
+}
+
+const miles = (a, b) => Math.hypot(a.lat - b.latitude, (a.lon - b.longitude) * Math.cos(a.lat * Math.PI / 180)) * 69;
+// Closest snow station within 15 miles, counting 100 ft of height difference as one mile.
+export function nearest(r, list) {
+  const score = s => miles(r, s) + Math.abs(s.elevation - r.mid) / 100;
+  return list.filter(s => miles(r, s) < 15).sort((a, b) => score(a) - score(b))[0];
+}
+export function inside(r, geometry) {
+  const polys = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+  return polys.some(rings => rings.reduce((odd, ring) => {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [x, y] = ring[i], [u, v] = ring[j];
+      if ((y > r.lat) !== (v > r.lat) && r.lon < (u - x) * (r.lat - y) / (v - y) + x) odd = !odd;
+    }
+    return odd;
+  }, false));
+}
+const once = fn => { let p; return () => p ??= fn(); };
+const AWDB = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/';
+
+// Lookups that cover every region are shared, so each is fetched once per refresh.
+export const shared = () => ({
+  stations: once(() => get(`${AWDB}stations?stationTriplets=${encodeURIComponent('*:*:SNTL')}&activeOnly=true`)),
+  avalanche: once(() => get('https://api.avalanche.org/v2/public/products/map-layer')),
+});
+
+export async function build(region, common = shared(), log = () => {}) {
+  const { tz } = region, canada = region.id.startsWith('canada');
+  const now = Date.now(), nowWall = wall(now, tz), start = dayZero(now, tz), sources = [];
+  const attempt = async (id, name, by, url, fn) => {
+    try { const v = await fn(); sources.push({ id, name, by, url, ok: true }); return v; }
+    catch (e) { log(`${region.id}, ${name}: ${e.message}`); sources.push({ id, name, by, url, ok: false, error: 'No data on this refresh' }); return null; }
+  };
+  const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null }));
+  const raw = {};
+
+  const models = pool(MODELS, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
+    const q = new URLSearchParams({
+      latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
+      hourly: 'temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m', models: m.id, timezone: tz, wind_speed_unit: 'mph', forecast_days: '16',
+    });
+    const j = await get('https://api.open-meteo.com/v1/forecast?' + q);
+    const list = Array.isArray(j) ? j : [j];
+    raw[m.id] = list.map((x, i) => toBlocks(x.hourly, resorts[i], start, nowWall));
+    if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
+  }));
+
+  let nws, alerts, discussions;
+  if (!canada) {
+    const zones = new Set(), offices = new Set();
+    nws = attempt('nws', 'National Weather Service', 'US government forecasters', 'https://www.weather.gov/', async () => {
+      let good = 0;
+      await pool(resorts, 4, async r => {
+        try {
+          const p = (await get(`https://api.weather.gov/points/${r.lat},${r.lon}`)).properties;
+          if (p.forecastZone) zones.add(p.forecastZone.split('/').pop());
+          if (p.cwa) offices.add(p.cwa);
+          const [g, f] = await Promise.all([get(p.forecastGridData), get(p.forecast)]);
+          r.nws = {
+            snow: nwsSnow(g.properties.snowfallAmount, start, now, tz), elevation: Math.round(g.properties.elevation.value / M),
+            periods: f.properties.periods.slice(0, 6).map(x => ({ name: x.name, temp: x.temperature, text: x.detailedForecast || x.shortForecast })),
+          };
+          good++;
+        } catch (e) { log(`NWS ${r.name}: ${e.message}`); }
+      });
+      if (!good) throw new Error('no resort returned data');
+    });
+    alerts = nws.then(() => attempt('alerts', 'Weather alerts', 'National Weather Service', 'https://www.weather.gov/', async () => {
+      if (!zones.size) throw new Error('no zones');
+      const j = await get('https://api.weather.gov/alerts/active?zone=' + [...zones].join());
+      return j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires }));
+    }));
+    discussions = nws.then(() => attempt('afd', 'Forecast discussions', 'National Weather Service', 'https://www.weather.gov/', async () => {
+      const out = (await pool([...offices], 3, async o => {
+        try {
+          const l = await get('https://api.weather.gov/products/types/AFD/locations/' + o);
+          const p = await get('https://api.weather.gov/products/' + l['@graph'][0].id);
+          return { office: o, issued: p.issuanceTime, text: p.productText };
+        } catch (e) { log(`Discussion ${o}: ${e.message}`); return null; }
+      })).filter(Boolean);
+      if (!out.length) throw new Error('none returned');
+      return out;
+    }));
+  }
+  const avalanche = attempt('avalanche', 'Avalanche danger', 'Avalanche.org forecast centers', 'https://avalanche.org/', async () => {
+    const j = await common.avalanche();
+    const hits = j.features.filter(f => resorts.some(r => inside(r, f.geometry)));
+    if (!hits.length) throw new Error('no forecast zone here');
+    return hits.map(({ properties: p }) => ({ zone: p.name, center: p.center, danger: p.danger, advice: p.travel_advice, link: p.link }));
+  });
+  const stations = attempt('snotel', 'SNOTEL snow stations', 'US Department of Agriculture', 'https://www.nrcs.usda.gov/', async () => {
+    const all = await common.stations(), used = new Map();
+    for (const r of resorts) { const s = nearest(r, all); if (s) { r.station = s.stationTriplet; used.set(s.stationTriplet, s); } }
+    if (!used.size) throw new Error('no stations here');
+    const day = d => new Date(nowWall - d * 24 * HOUR).toISOString().slice(0, 10), out = {};
+    const data = await get(`${AWDB}data?stationTriplets=${encodeURIComponent([...used.keys()].join())}&elements=SNWD,WTEQ&duration=DAILY&beginDate=${day(8)}&endDate=${day(0)}&centralTendencyType=MEDIAN`);
+    for (const s of data) {
+      const m = used.get(s.stationTriplet);
+      const el = c => s.data.find(d => d.stationElement.elementCode === c)?.values.filter(v => v.value != null) || [];
+      const depth = el('SNWD'), w = el('WTEQ').at(-1);
+      out[s.stationTriplet] = { name: m.name, elevation: m.elevation, depth: depth.map(v => [v.date, v.value]), water: w?.value ?? null, normal: w?.median ? Math.round(w.value / w.median * 100) : null };
+    }
+    return out;
+  });
+
+  const [, , a, d, v, s] = await Promise.all([models, nws, alerts, discussions, avalanche, stations]);
+  if (!Object.keys(raw).length) throw new Error('No forecast model could be reached');
+  resorts.forEach((r, i) => {
+    const all = Object.entries(raw).map(([id, x]) => [id, x[i]]).filter(([, x]) => x);
+    r.models = Object.fromEntries(all.map(([id, x]) => [id, x.snow]));
+    const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
+    r.wx = { liquid: mean(x => x.liquid, 2), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+  });
+  const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
+  sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+  return { region: region.id, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+}
+
+export { REGIONS };
