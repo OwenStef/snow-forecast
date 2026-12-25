@@ -1,7 +1,7 @@
 // Hard-coded ski areas: name, latitude, longitude (near mid-mountain), base and summit in feet.
 // To add one, add a line. Everything else (stations, forecast offices, avalanche zones) is looked up.
 const LIST = {
-  'tahoe|Tahoe|America/Los_Angeles': `
+  'tahoe|Tahoe|America/Los_Angeles|West coast': `
 Palisades Tahoe|39.191|-120.255|6200|9010
 Alpine Meadows|39.170|-120.240|6835|8637
 Northstar|39.256|-120.129|6330|8610
@@ -16,25 +16,17 @@ Tahoe Donner|39.353|-120.265|6750|7350
 Homewood|39.080|-120.175|6230|7880
 Mt. Rose|39.320|-119.890|8260|9700
 Diamond Peak|39.247|-119.910|6700|8540`,
-  'california|Rest of California|America/Los_Angeles': `
+  'california|Rest of California|America/Los_Angeles|West coast': `
 Mammoth Mountain|37.640|-119.030|7953|11053
 June Mountain|37.750|-119.075|7545|10090
 Bear Valley|38.480|-120.045|6600|8500
 Dodge Ridge|38.190|-119.955|6600|8200
 China Peak|37.230|-119.155|7030|8709
 Mt. Shasta Ski Park|41.320|-122.205|5500|7536
-Big Bear Mountain|34.225|-116.862|7140|8805`,
-  'idaho|Idaho|America/Boise': `
-Bogus Basin|43.767|-116.100|5790|7582
-Brundage|45.005|-116.155|5840|7803
-Tamarack|44.670|-116.125|4900|7700
-Sun Valley|43.665|-114.365|5750|9150
-Soldier Mountain|43.485|-114.835|5752|7177
-Pomerelle|42.318|-113.608|7762|8762
-Schweitzer|48.372|-116.625|3960|6400
-Silver Mountain|47.500|-116.120|4100|6300
-Lookout Pass|47.455|-115.705|4500|6150`,
-  'northwest|Oregon and Washington|America/Los_Angeles': `
+Big Bear Mountain|34.225|-116.862|7140|8805
+Snow Valley|34.222|-117.035|6800|7841
+Mountain High|34.372|-117.690|6600|8200`,
+  'northwest|Oregon and Washington|America/Los_Angeles|West coast': `
 Mt. Bachelor|43.990|-121.685|5700|9065
 Mt. Hood Meadows|45.335|-121.672|4523|7300
 Timberline|45.325|-121.710|4540|8540
@@ -45,8 +37,32 @@ Snoqualmie|47.415|-121.420|3000|3865
 Alpental|47.437|-121.440|3140|5420
 Mt. Baker|48.855|-121.675|3500|5089
 White Pass|46.630|-121.395|4500|6500
-Mission Ridge|47.285|-120.405|4570|6820`,
-  'utah|Utah|America/Denver': `
+Mission Ridge|47.285|-120.405|4570|6820
+Hoodoo|44.405|-121.870|4668|5703
+Willamette Pass|43.600|-122.035|5120|6683
+Mt. Ashland|42.080|-122.710|6383|7533
+Mt. Hood Skibowl|45.295|-121.770|3500|5027
+Mt. Spokane|47.920|-117.105|4200|5889
+49 Degrees North|48.305|-117.565|3932|5774
+Bluewood|46.080|-117.845|4545|5670`,
+  'alaska|Alaska|America/Anchorage|West coast': `
+Alyeska|60.965|-149.080|250|2750
+Eaglecrest|58.265|-134.530|1130|2750
+Arctic Valley|61.250|-149.525|2500|4000`,
+  'idaho|Idaho|America/Boise|Rockies and Southwest': `
+Bogus Basin|43.767|-116.100|5790|7582
+Brundage|45.005|-116.155|5840|7803
+Tamarack|44.670|-116.125|4900|7700
+Sun Valley|43.665|-114.365|5750|9150
+Soldier Mountain|43.485|-114.835|5752|7177
+Pomerelle|42.318|-113.608|7762|8762
+Schweitzer|48.372|-116.625|3960|6400
+Silver Mountain|47.500|-116.120|4100|6300
+Lookout Pass|47.455|-115.705|4500|6150
+Pebble Creek|42.775|-112.160|6360|8560
+Kelly Canyon|43.640|-111.625|5600|6600
+Magic Mountain|42.185|-114.285|6500|7240`,
+  'utah|Utah|America/Denver|Rockies and Southwest': `
 Alta|40.580|-111.635|8530|10550
 Snowbird|40.568|-111.655|7760|11000
 Brighton|40.592|-111.580|8755|10500
@@ -55,8 +71,12 @@ Park City|40.645|-111.530|6800|10000
 Deer Valley|40.620|-111.488|6570|9570
 Snowbasin|41.205|-111.870|6450|9350
 Powder Mountain|41.375|-111.770|6900|9422
-Brian Head|37.690|-112.835|9600|10970`,
-  'colorado|Colorado|America/Denver': `
+Brian Head|37.690|-112.835|9600|10970
+Sundance|40.385|-111.585|6100|8250
+Beaver Mountain|41.965|-111.545|7200|8860
+Nordic Valley|41.310|-111.865|5440|6400
+Eagle Point|38.320|-112.385|9100|10600`,
+  'colorado|Colorado|America/Denver|Rockies and Southwest': `
 Vail|39.620|-106.365|8120|11570
 Beaver Creek|39.580|-106.518|8100|11440
 Breckenridge|39.475|-106.085|9600|12998
@@ -72,8 +92,14 @@ Crested Butte|38.890|-106.945|9375|12162
 Monarch|38.512|-106.340|10790|11952
 Telluride|37.920|-107.835|8725|13150
 Purgatory|37.625|-107.835|8793|10822
-Wolf Creek|37.470|-106.795|10300|11904`,
-  'rockies|Wyoming and Montana|America/Denver': `
+Wolf Creek|37.470|-106.795|10300|11904
+Aspen Highlands|39.165|-106.860|8040|11675
+Eldora|39.935|-105.590|9200|10600
+Ski Cooper|39.362|-106.302|10500|11700
+Sunlight|39.390|-107.345|7885|9895
+Powderhorn|39.060|-108.155|8200|9850
+Silverton Mountain|37.890|-107.665|10400|12300`,
+  'rockies|Wyoming and Montana|America/Denver|Rockies and Southwest': `
 Jackson Hole|43.595|-110.860|6311|10450
 Grand Targhee|43.785|-110.935|7400|9920
 Snow King|43.468|-110.760|6237|7808
@@ -81,13 +107,41 @@ Big Sky|45.280|-111.430|6800|11166
 Bridger Bowl|45.815|-110.920|6100|8700
 Whitefish|48.490|-114.355|4464|6817
 Red Lodge|45.185|-109.345|7016|9416
-Montana Snowbowl|47.030|-113.995|5000|7600`,
-  'southwest|New Mexico and Arizona|America/Denver': `
+Montana Snowbowl|47.030|-113.995|5000|7600
+Discovery|46.255|-113.245|6480|8150
+Lost Trail|45.690|-113.950|6400|8200
+Showdown|46.835|-110.705|6800|8200
+Great Divide|46.750|-112.315|5750|7330
+Blacktail Mountain|48.010|-114.365|5236|6780
+Snowy Range|41.345|-106.185|8798|9663`,
+  'southwest|New Mexico and Arizona|America/Denver|Rockies and Southwest': `
 Taos Ski Valley|36.580|-105.450|9207|12481
 Ski Santa Fe|35.790|-105.790|10350|12075
 Angel Fire|36.380|-105.255|8600|10677
-Arizona Snowbowl|35.325|-111.700|9200|11500`,
-  'east|Vermont, New Hampshire, Maine, New York|America/New_York': `
+Arizona Snowbowl|35.325|-111.700|9200|11500
+Red River|36.700|-105.415|8750|10350
+Sipapu|36.150|-105.555|8200|9255
+Ski Apache|33.400|-105.790|9600|11500
+Sunrise Park|33.965|-109.565|9200|11100
+Lee Canyon|36.305|-115.680|8510|9370`,
+  'midwest|Midwest|America/Chicago|Midwest and East': `
+Lutsen|47.665|-90.725|650|1688
+Spirit Mountain|46.720|-92.215|610|1310
+Afton Alps|44.855|-92.785|690|1060
+Welch Village|44.565|-92.735|690|1060
+Granite Peak|44.935|-89.685|1242|1942
+Cascade Mountain|43.500|-89.515|820|1280
+Whitecap Mountains|46.400|-90.395|1295|1750
+Big Powderhorn|46.505|-90.100|1200|1822
+Mount Bohemia|47.390|-88.015|600|1500
+Marquette Mountain|46.510|-87.420|760|1360
+Boyne Mountain|45.165|-84.930|620|1150
+The Highlands|45.468|-84.925|740|1290
+Nub's Nob|45.472|-84.900|900|1338
+Crystal Mountain (MI)|44.520|-85.990|757|1132
+Terry Peak|44.325|-103.835|5900|7100
+Perfect North Slopes|39.150|-84.885|400|800`,
+  'vermont|Vermont|America/New_York|Midwest and East': `
 Stowe|44.535|-72.795|1559|4395
 Jay Peak|44.930|-72.515|1815|3968
 Killington|43.620|-72.805|1165|4241
@@ -95,13 +149,52 @@ Sugarbush|44.140|-72.895|1483|4083
 Mad River Glen|44.190|-72.925|1637|3637
 Stratton|43.108|-72.915|1872|3875
 Okemo|43.405|-72.730|1144|3344
+Smugglers' Notch|44.570|-72.785|1030|3640
+Mount Snow|42.970|-72.905|1900|3600
+Bolton Valley|44.415|-72.850|2100|3150
+Burke Mountain|44.580|-71.905|1210|3267
+Pico|43.660|-72.835|2000|3967
+Bromley|43.220|-72.935|1950|3284
+Magic Mountain (VT)|43.195|-72.775|1350|2850`,
+  'new-england|New Hampshire, Maine, Massachusetts|America/New_York|Midwest and East': `
 Bretton Woods|44.255|-71.450|1500|3100
 Cannon|44.165|-71.705|1900|4080
 Loon|44.045|-71.630|950|3050
 Sunday River|44.465|-70.875|800|3140
 Sugarloaf|45.045|-70.310|1417|4237
-Whiteface|44.375|-73.885|1220|4650`,
-  'canada-west|British Columbia and Alberta|America/Vancouver': `
+Wildcat|44.260|-71.225|1950|4062
+Attitash|44.075|-71.235|600|2350
+Waterville Valley|43.960|-71.540|1984|4004
+Mount Sunapee|43.320|-72.070|1233|2743
+Gunstock|43.535|-71.375|920|2267
+Saddleback|44.945|-70.520|2120|4120
+Wachusett|42.495|-71.888|1006|2006
+Jiminy Peak|42.548|-73.285|1230|2380
+Berkshire East|42.620|-72.880|660|1840`,
+  'new-york|New York|America/New_York|Midwest and East': `
+Whiteface|44.375|-73.885|1220|4650
+Gore Mountain|43.680|-74.020|998|3600
+Hunter Mountain|42.190|-74.225|1600|3200
+Windham|42.290|-74.255|1500|3100
+Belleayre|42.140|-74.510|2025|3429
+Greek Peak|42.505|-76.150|1148|2100
+Holiday Valley|42.262|-78.670|1500|2250
+Bristol Mountain|42.745|-77.405|1000|2200`,
+  'mid-atlantic|Pennsylvania to North Carolina|America/New_York|Midwest and East': `
+Blue Mountain (PA)|40.815|-75.515|460|1600
+Camelback|41.050|-75.355|1250|2100
+Elk Mountain|41.720|-75.560|1693|2693
+Seven Springs|40.020|-79.295|2240|2994
+Mountain Creek|41.185|-74.510|440|1480
+Wisp|39.555|-79.365|2415|3115
+Snowshoe|38.405|-79.995|3348|4848
+Timberline Mountain|39.040|-79.400|3268|4268
+Massanutten|38.410|-78.754|1750|2925
+Wintergreen|37.930|-78.940|2512|3515
+Beech Mountain|36.190|-81.880|4675|5506
+Sugar Mountain|36.125|-81.870|4100|5300
+Cataloochee|35.560|-83.090|4660|5400`,
+  'canada-bc|British Columbia|America/Vancouver|Canada': `
 Whistler Blackcomb|50.085|-122.930|2140|7494
 Revelstoke|50.960|-118.145|1680|7300
 Kicking Horse|51.295|-117.075|3900|8033
@@ -110,13 +203,33 @@ Red Mountain|49.105|-117.845|3887|6807
 Big White|49.725|-118.930|4950|7606
 Sun Peaks|50.900|-119.895|4117|6824
 Whitewater|49.440|-117.150|5400|6700
+SilverStar|50.360|-119.060|3780|6280
+Panorama|50.455|-116.245|3800|7800
+Kimberley|49.685|-116.005|4035|6500
+Cypress Mountain|49.400|-123.210|2700|4720
+Mount Washington|49.745|-125.305|3600|5215
+Apex Mountain|49.385|-119.905|5167|7187`,
+  'canada-alberta|Alberta|America/Edmonton|Canada': `
 Lake Louise|51.455|-116.125|5400|8650
-Banff Sunshine|51.085|-115.775|5440|8954`,
+Banff Sunshine|51.085|-115.775|5440|8954
+Mt. Norquay|51.205|-115.605|5350|7000
+Nakiska|50.940|-115.170|5003|7415
+Marmot Basin|52.800|-118.090|5570|8570
+Castle Mountain|49.320|-114.420|4630|7461`,
+  'canada-east|Quebec and Ontario|America/Toronto|Canada': `
+Mont Tremblant|46.215|-74.575|870|2871
+Mont-Sainte-Anne|47.085|-70.930|575|2625
+Le Massif|47.280|-70.605|118|2645
+Stoneham|47.030|-71.385|695|2075
+Mont Sutton|45.090|-72.560|1300|3150
+Bromont|45.300|-72.650|590|1854
+Owl's Head|45.065|-72.310|700|2480
+Blue Mountain (ON)|44.500|-80.315|750|1483`,
 };
-const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const slug = s => s.toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
-  const [id, name, tz] = key.split('|');
-  return { id, name, tz, resorts: text.trim().split('\n').map(line => {
+  const [id, name, tz, area] = key.split('|');
+  return { id, name, tz, area, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };

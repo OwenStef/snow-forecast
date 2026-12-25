@@ -1,7 +1,7 @@
 name: Refresh forecasts
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '23 */6 * * *' # weather models update every 6 hours
   push:
     branches: [main]
   workflow_dispatch:
@@ -16,9 +16,6 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -41,5 +38,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
+  deploy: # a separate job, because the upload is not always visible to the job that made it
+    needs: refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5

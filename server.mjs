@@ -2,9 +2,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
-import { build, shared, REGIONS } from './engine.mjs';
+import { build, shared, summary, REGIONS } from './engine.mjs';
 const PORT = +process.env.PORT || 8080, MAX_AGE = 3 * 3600e3, cache = {};
-const list = JSON.stringify(REGIONS.map(g => ({ id: g.id, name: g.name, resorts: g.resorts.map(r => ({ id: r.id, name: r.name })) })));
+const list = () => JSON.stringify(REGIONS.map(g => summary(g, cache[g.id]?.data && JSON.parse(cache[g.id].data))));
 const fresh = region => {
   const c = cache[region.id] ??= { at: 0 };
   if (Date.now() - c.at < MAX_AGE) return c.data;
@@ -17,7 +17,7 @@ createServer(async (q, s) => {
   const path = q.url.split('?')[0];
   try {
     const region = REGIONS.find(g => path === `/data/${g.id}.json`), json = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
-    if (path === '/data/regions.json') s.writeHead(200, json).end(list);
+    if (path === '/data/regions.json') s.writeHead(200, json).end(list());
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
     else s.writeHead(404).end('Not found');

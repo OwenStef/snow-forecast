@@ -132,7 +132,7 @@ export async function build(region, common = shared(), log = () => {}) {
   const models = pool(MODELS, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
     const q = new URLSearchParams({
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
-      hourly: 'temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m', models: m.id, timezone: tz, wind_speed_unit: 'mph', forecast_days: '16',
+      hourly: 'temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m', models: m.id, timezone: tz, wind_speed_unit: 'mph', forecast_days: ['ecmwf_ifs025', 'ecmwf_aifs025_single', 'gfs_global'].includes(m.id) ? '16' : '14',
     });
     const j = await get('https://api.open-meteo.com/v1/forecast?' + q);
     const list = Array.isArray(j) ? j : [j];
@@ -210,5 +210,15 @@ export async function build(region, common = shared(), log = () => {}) {
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
   return { region: region.id, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
 }
+
+// Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days.
+export const summary = (region, data) => ({
+  id: region.id, name: region.name, area: region.area,
+  resorts: region.resorts.map(r => {
+    const d = data?.resorts.find(x => x.id === r.id);
+    const snow = d ? average(Object.values(d.models).map(m => m.mid)).slice(0, 10).reduce((a, b) => a + (b || 0), 0) : null;
+    return { id: r.id, name: r.name, snow: round(snow, 1) };
+  }),
+});
 
 export { REGIONS };
