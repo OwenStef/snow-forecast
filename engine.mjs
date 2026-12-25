@@ -119,6 +119,10 @@ export const shared = () => ({
   avalanche: once(() => get('https://api.avalanche.org/v2/public/products/map-layer')),
 });
 
+const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_10m'];
+// A combined response names each series variable_model.
+export const pick = (hourly, id) => Object.fromEntries([['time', hourly.time], ...VARS.map(v => [v, hourly[`${v}_${id}`]])]);
+
 export async function build(region, common = shared(), log = () => {}) {
   const { tz } = region, canada = region.id.startsWith('canada');
   const now = Date.now(), nowWall = wall(now, tz), start = dayZero(now, tz), sources = [];
@@ -129,16 +133,22 @@ export async function build(region, common = shared(), log = () => {}) {
   const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null }));
   const raw = {};
 
-  const models = pool(MODELS, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
+  // One request for every model costs less than half of one request each: Open-Meteo counts
+  // variables x models / 10 x days / 14 for each place, and never less than 1. All 207 places cost about 1,040 of the 10,000 free daily calls. If it fails, ask for each model alone.
+  const ask = async ids => {
     const q = new URLSearchParams({
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
-      hourly: 'temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m', models: m.id, timezone: tz, wind_speed_unit: 'mph', forecast_days: ['ecmwf_ifs025', 'ecmwf_aifs025_single', 'gfs_global'].includes(m.id) ? '16' : '14',
+      hourly: VARS.join(), models: ids.join(), timezone: tz, wind_speed_unit: 'mph', forecast_days: '16',
     });
     const j = await get('https://api.open-meteo.com/v1/forecast?' + q);
-    const list = Array.isArray(j) ? j : [j];
-    raw[m.id] = list.map((x, i) => toBlocks(x.hourly, resorts[i], start, nowWall));
+    return Array.isArray(j) ? j : [j];
+  };
+  const combined = ask(MODELS.map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
+  const models = combined.then(all => pool(MODELS, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
+    const list = all ? all.map(x => pick(x.hourly, m.id)) : (await ask([m.id])).map(x => x.hourly);
+    raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall));
     if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
-  }));
+  })));
 
   let nws, alerts, discussions;
   if (!canada) {

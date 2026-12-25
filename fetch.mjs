@@ -12,7 +12,7 @@ for (const g of REGIONS) {
     await writeFile(new URL(g.id + '.json', dir), JSON.stringify(d));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);
   } catch (e) { failed++; console.error(`${g.name}: ${e.message}`); }
-  await new Promise(r => setTimeout(r, g.resorts.length * 1250)); // Open-Meteo's free limit is 600 forecasts a minute
+  await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
 }
 const index = await Promise.all(REGIONS.map(async g => summary(g, await readFile(new URL(g.id + '.json', dir), 'utf8').then(JSON.parse).catch(() => null))));
 await writeFile(new URL('regions.json', dir), JSON.stringify(index));
