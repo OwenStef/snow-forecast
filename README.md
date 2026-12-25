@@ -7,6 +7,12 @@ Compares 11 free weather models, the US National Weather Service, SNOTEL snow st
 - **Add a ski area:** add one line to `places.mjs`.
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
 
+## The average, and how it is graded
+
+In the western US the snow average counts some models more through day 4. The weights are `WEIGHTS` in `places.mjs`. Each region file carries the result as `resorts[].average`, which the page and widgets use.
+
+Every refresh saves the next 7 days at each western SNOTEL station to the `history` branch, and `grade.mjs` compares past days with what the stations measured. The page shows the result under Sources once 5 days are graded. The `history` branch holds only data: `forecasts/DAY.json` and `observed/DAY.json`.
+
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
 ## iPhone widget for friends

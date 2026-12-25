@@ -42,6 +42,7 @@ async function find(text) {
 function compact(r) {
   const models = Object.values(r.models).map(m => m.mid);
   const half = Array.from({ length: KEEP * 2 }, (_, i) => {
+    if (r.average?.mid) return r.average.mid[i] ?? 0; // the website's own average
     const v = models.map(m => m[i]).filter(x => x != null);
     return v.length ? sum(v) / v.length : 0;
   });

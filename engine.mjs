@@ -1,5 +1,5 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
-import { REGIONS, MODELS } from './places.mjs';
+import { REGIONS, MODELS, WEIGHTS, WEST } from './places.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
@@ -73,6 +73,31 @@ export function average(lists) {
   });
 }
 
+// The snow average. by = { model id: list of 12-hour amounts }. In the West, models that did better there
+// count more through day 4. A model with no value is left out and the others share its weight.
+export const weight = (id, day, west) => west && day <= 4 ? WEIGHTS[id]?.[day === 1 ? 0 : 1] ?? 1 : 1;
+export function blend(by, west) {
+  return Array.from({ length: BLOCKS }, (_, b) => {
+    let v = 0, w = 0;
+    for (const [id, list] of Object.entries(by)) if (list[b] != null) { const k = weight(id, (b >> 1) + 1, west); v += k * list[b]; w += k; }
+    return w ? v / w : null;
+  });
+}
+
+// What the grading needs: one model's water and snow water (inches) at a snow station, for each of the next 7 whole
+// station days. SNOTEL days run midnight to midnight, standard time. first = start of the first one, in ms UTC.
+export const LEADS = 7;
+export function stationDays(h, utcOffset, midFt, stationFt, first) {
+  const sum = Array.from({ length: LEADS }, () => [0, 0, 0]);
+  h.time.forEach((iso, i) => {
+    const d = Math.floor((Date.parse(iso + 'Z') - utcOffset * 1000 - HOUR - first) / (24 * HOUR)), p = h.precipitation?.[i], c = h.temperature_2m?.[i];
+    if (d < 0 || d >= LEADS || p == null || c == null) return;
+    const s = sum[d]; s[0]++; s[1] += p / 25.4; s[2] += p / 25.4 * snowShare(c - (stationFt - midFt) * M * LAPSE);
+  });
+  return sum.map(([n, p, w]) => n === 24 ? [round(p, 2), round(w, 2)] : null);
+}
+export const nextStationDay = (now, zone = -8) => { const t = now + zone * HOUR; return t - t % (24 * HOUR) + 24 * HOUR - zone * HOUR; };
+
 const seconds = d => { const m = d.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/) || []; return (+(m[1] || 0) * 24 + +(m[2] || 0)) * 3600 + +(m[3] || 0) * 60; };
 // Weather Service grid values cover variable intervals; spread each evenly over its hours.
 export function nwsSnow(layer, start, now, tz) {
@@ -123,7 +148,8 @@ const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_1
 // A combined response names each series variable_model.
 export const pick = (hourly, id) => Object.fromEntries([['time', hourly.time], ...VARS.map(v => [v, hourly[`${v}_${id}`]])]);
 
-export async function build(region, common = shared(), log = () => {}) {
+// track, if given, collects each station's forecast for grading.
+export async function build(region, common = shared(), log = () => {}, track = null) {
   const { tz } = region, canada = region.id.startsWith('canada');
   const now = Date.now(), nowWall = wall(now, tz), start = dayZero(now, tz), sources = [];
   const attempt = async (id, name, by, url, fn) => {
@@ -131,7 +157,7 @@ export async function build(region, common = shared(), log = () => {}) {
     catch (e) { log(`${region.id}, ${name}: ${e.message}`); sources.push({ id, name, by, url, ok: false, error: 'No data on this refresh' }); return null; }
   };
   const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null }));
-  const raw = {};
+  const raw = {}, hourly = {}, west = WEST.includes(region.id);
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
   // variables x models / 10 x days / 14 for each place, and never less than 1. All 207 places cost about 1,040 of the 10,000 free daily calls. If it fails, ask for each model alone.
@@ -145,7 +171,8 @@ export async function build(region, common = shared(), log = () => {}) {
   };
   const combined = ask(MODELS.map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
   const models = combined.then(all => pool(MODELS, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
-    const list = all ? all.map(x => pick(x.hourly, m.id)) : (await ask([m.id])).map(x => x.hourly);
+    const got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
+    if (track) hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
     raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall));
     if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
   })));
@@ -213,12 +240,25 @@ export async function build(region, common = shared(), log = () => {}) {
   resorts.forEach((r, i) => {
     const all = Object.entries(raw).map(([id, x]) => [id, x[i]]).filter(([, x]) => x);
     r.models = Object.fromEntries(all.map(([id, x]) => [id, x.snow]));
+    r.average = {};
+    for (const e of ['base', 'mid', 'summit']) r.average[e] = blend(Object.fromEntries(all.map(([id, x]) => [id, x.snow[e]])), west).map(x => round(x, 2));
     const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
-    r.wx = { liquid: mean(x => x.liquid, 2), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), west).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
   });
+  if (track && s) {
+    const known = await common.stations(), seen = new Set(), ids = Object.keys(raw);
+    resorts.forEach((r, i) => {
+      if (!r.station || seen.has(r.station)) return; // areas that share a station: the first one speaks for it
+      seen.add(r.station);
+      const st = known.find(x => x.stationTriplet === r.station), first = nextStationDay(now, st.dataTimeZone);
+      const by = ids.map(id => stationDays(hourly[id][i].h, hourly[id][i].offset, r.mid, st.elevation, first));
+      const mix = (d, k) => { let v = 0, w = 0; ids.forEach((id, n) => { const x = by[n][d]; if (x) { const q = weight(id, d + 1, west); v += q * x[k]; w += q; } }); return w ? round(v / w, 2) : null; };
+      track.push({ station: r.station, area: r.id, region: region.id, day: new Date(first + (st.dataTimeZone ?? -8) * HOUR).toISOString().slice(0, 10), models: Object.fromEntries(ids.map((id, n) => [id, by[n]])), app: Array.from({ length: LEADS }, (_, d) => mix(d, 0) == null ? null : [mix(d, 0), mix(d, 1)]) });
+    });
+  }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+  return { region: region.id, weighted: west, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
 }
 
 // Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days.
@@ -226,7 +266,7 @@ export const summary = (region, data) => ({
   id: region.id, name: region.name, area: region.area,
   resorts: region.resorts.map(r => {
     const d = data?.resorts.find(x => x.id === r.id);
-    const snow = d ? average(Object.values(d.models).map(m => m.mid)).slice(0, 10).reduce((a, b) => a + (b || 0), 0) : null;
+    const snow = d ? (d.average?.mid ?? average(Object.values(d.models).map(m => m.mid))).slice(0, 10).reduce((a, b) => a + (b || 0), 0) : null;
     return { id: r.id, name: r.name, snow: round(snow, 1) };
   }),
 });
