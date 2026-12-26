@@ -48,7 +48,9 @@ async function main() {
         latitude: cells.map(c => c.lat).join(), longitude: cells.map(c => c.lon).join(), elevation: cells.map(c => Math.round(c.feet * M)).join(),
         hourly: 'temperature_2m,precipitation', models: MODELS.join(), timezone: region.tz, forecast_days: String(DAYS + 1),
       });
-      const r = await fetch('https://ensemble-api.open-meteo.com/v1/ensemble?' + q, { signal: AbortSignal.timeout(90000) });
+      const url = 'https://ensemble-api.open-meteo.com/v1/ensemble?' + q, ask = () => fetch(url, { signal: AbortSignal.timeout(90000) });
+      // The connection drops now and then, so a failed one is tried once more.
+      const r = await ask().catch(() => new Promise(s => setTimeout(s, 10000)).then(ask));
       if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
       const j = [await r.json()].flat(), areas = {};
       cells.forEach((c, i) => { for (const a of c.list) areas[a.id] = areaRuns(j[i].hourly, a, c.feet, start, nowWall); });
