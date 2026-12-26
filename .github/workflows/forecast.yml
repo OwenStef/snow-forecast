@@ -33,6 +33,9 @@ jobs:
             curl -fsS --max-time 30 -o "public/data/$id.json" "$SITE/data/$id.json" || rm -f "public/data/$id.json"
           done
           curl -fsS --max-time 30 -o public/data/scores.json "$SITE/data/scores.json" || rm -f public/data/scores.json
+          for id in $(node -e "import('./places.mjs').then(m => console.log(m.WEST.join(' ')))"); do
+            curl -fsS --max-time 30 -o "public/data/odds-$id.json" "$SITE/data/odds-$id.json" || rm -f "public/data/odds-$id.json"
+          done
       - name: Open the saved forecasts
         continue-on-error: true
         run: |
@@ -51,6 +54,9 @@ jobs:
             done
           fi
           node fetch.mjs $want || test -s public/data/tahoe.json
+      - name: Storm odds, once a day
+        continue-on-error: true
+        run: node odds.mjs
       - name: Grade past forecasts against SNOTEL
         # Never blocks a refresh. The history branch holds only data, so it stays out of the code's history.
         continue-on-error: true

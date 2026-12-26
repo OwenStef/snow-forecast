@@ -15,6 +15,10 @@ Every refresh saves the next 7 days at each western SNOTEL station to the `histo
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
+## Best day, changes and odds
+
+`public/extras.js` picks the best ski day, compares this forecast with earlier ones (each region file carries them as `past`) and works out storm odds. `odds.mjs` fetches the ensemble runs for the western regions once a day into `data/odds-REGION.json`.
+
 ## iPhone widget for friends
 
 `public/widget/` holds a setup page and a script for the free [Scriptable](https://scriptable.app) app. The page is served at `/widget/`. The script reads the published `data/` files, so changes to their fields need a matching change in `public/widget/snow-forecast.js`.
