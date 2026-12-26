@@ -160,7 +160,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   const raw = {}, hourly = {}, west = WEST.includes(region.id);
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
-  // variables x models / 10 x days / 14 for each place, and never less than 1. All 207 places cost about 1,040 of the 10,000 free daily calls. If it fails, ask for each model alone.
+  // variables x models / 10 x days / 14 for each place, and never less than 1. All 209 places cost about 1,040 of the 10,000 free daily calls. If it fails, ask for each model alone.
   const ask = async ids => {
     const q = new URLSearchParams({
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
