@@ -544,6 +544,15 @@ run('the snowpack section draws a station from bare ground, splits it at a day, 
   await p.reload(); await p.locator('.est li').first().waitFor(); assert.match(await p.textContent('.est'), /not an observation.*melt-freeze crust.*may have formed.*Do not use this to decide.*trust the center/s); assert.equal(await p.getAttribute('.est a.get', 'href'), 'https://example.com/'); assert.doesNotMatch(await p.textContent('.est'), /undefined|NaN/);
   const none = await open('#donner-pass', { clock }); assert.match(await none.textContent('#pack'), /No station within 20 miles has reported its snow depth/); assert.equal(await none.locator('#pkday').count(), 0);
 });
+run('a ski area links to the people who write its forecast, and has no row where nobody does', async open => {
+  const p = await open('#kirkwood'); await p.locator('[data-row=people]').waitFor();
+  assert.match(await p.textContent('[data-row=people]'), /Local forecasters.*Tahoe Mountain Weather, Weather West/s);
+  await unfold(p, 'people'); assert.equal(await p.getAttribute('#p-people .lk a', 'href'), 'https://www.tahoemountainweather.com/');
+  await p.goto(base + '#aspen-mountain'); await p.h1('Aspen Mountain'); assert.match(await p.textContent('#p-people'), /Needs a paid subscription/);
+  await p.goto(base + '#taos-ski-valley'); await p.h1('Taos Ski Valley'); await p.locator('[data-row=nws]').waitFor(); assert.equal(await p.locator('[data-row=people]').count(), 0);
+  await p.goto(base + '#donner-pass'); await p.h1('Donner Pass'); const more = p.locator('.fold details', { hasText: 'Read more' }); await more.locator('summary').click();
+  assert.equal(await more.locator('a[href="https://www.tahoemountainweather.com/"]').count(), 1); assert.equal(await p.locator('[data-row=people]').count(), 0);
+});
 run('chain controls have a row at California ski areas only, and say so when Caltrans does not answer', async open => {
   const chain = { rows: [['I-80', 180, 'Donner Lake', 'R-0'], ['SR-267', 5, 'Northstar Rd', 'R-2'], ['SR-267', 2, 'Truckee Airport Rd', 'R-0']] }, p = await open('#northstar', { chain }), row = p.locator('[data-row=roads]');
   await row.locator('text=SR-267: chain controls (R-2)').waitFor(); assert.match(await row.textContent(), /Confirm with Caltrans$/);
