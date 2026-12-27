@@ -56,7 +56,7 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);box-shadow:0 -1
 </style></head><body>
 <main id="app"><div class="hero snowy low"><div class="w"><h1>Snow forecast</h1><p class="s">Loading the latest forecasts</p></div></div></main>
 <nav aria-label="Sections"><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a><a href="#sources"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Sources</a></nav>
-<script src="extras.js"></script>
+<script src="extras.js"></script><script src="account.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -144,18 +144,20 @@ const list=(k,rows,label)=>`<ul class="drag" data-list="${k}" aria-label="${labe
 const tool=()=>`<div class="tools"><button class="pill" data-edit="1">Customize</button></div>`;
 // The sections of a page, in your order, without the ones you hid.
 const layout=(page,parts)=>arrange(Object.keys(PARTS[page]),S[page].order).filter(k=>!S[page].off.includes(k)).map(k=>parts[k]||'').join('');
+// Shown once accounts are set up, see account.js.
+const account=()=>{const A=globalThis.SnowAccount;if(!A?.CONFIG.apiKey)return'';const u=A.session();return`<h2>Account</h2><p class="s">${u?`Signed in as ${E(u.email)}. These are saved to your account.`:'Sign in to have these follow you to your other devices.'}</p><button class="pill" data-account>${u?'Manage account':'Sign in or create an account'}</button>`};
 function editor(page,parts,title){const L=S[page],keys=arrange(Object.keys(PARTS[page]),L.order).filter(k=>parts[k]);
  return`<div class="w" style="padding-top:calc(14px + env(safe-area-inset-top))"><div class="bar" style="margin-top:8px"><h1>Customize</h1><button class="pill" data-edit="">Done</button></div><p class="s">Hold ≡ and drag to arrange. ${E(title)}</p>
  <h2>Sections</h2>${list(page,keys.map(k=>item(k,PARTS[page][k],L.off.includes(k),1)).join(''),'Sections')}
  ${page==='home'?`<h2>Ski areas in ${E(D.name)}</h2>${list('areas',ordered().map(r=>item(r.id,r.name)).join(''),'Ski areas')}`:''}
- <button class="pill" data-reset="${page}" style="margin-top:16px">Reset to the original layout</button></div>`}
+ <button class="pill" data-reset="${page}" style="margin-top:16px">Reset to the original layout</button>${account()}</div>`}
 function home(){
  const by=[...D.resorts].sort((a,b)=>total(b,0,S.win)-total(a,0,S.win)),top=by[0],v=total(top,0,S.win),R=ordered();
  const parts={best:best(),areas:`<div class="bar"><h2>Ski areas</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">Most snow</option><option value="name"${S.sort==='name'?' selected':''}>Name</option><option value="mine"${S.sort==='mine'?' selected':''}>My order</option></select></div>
  <div class="list">${R.map(r=>`<div class="row"><button class="go" data-go="${E(r.id)}"><span><h3>${E(r.name)}</h3><span class="s">${r[S.elev].toLocaleString()} ft</span></span><span class="r"><span class="n">${inch(total(r,0,S.win))}</span><br><span class="s">${range(r,0,S.win)}</span></span>${strip(r,S.win)}${extra(r)}</button><button class="star" data-fav="${E(r.id)}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favorite ${E(r.name)}">${S.fav.includes(r.id)?'★':'☆'}</button></div>`).join('')}</div>
  <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models, in inches.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.</p>`,
  map:D.region==='tahoe'?`<h2>Around the lake, ${span()}</h2><div id="map"></div>`:''};
- if(EDIT)return editor('home',parts,'This is saved on this device.');
+ if(EDIT)return editor('home',parts,globalThis.SnowAccount?.session()?'This is saved to your account.':'This is saved on this device.');
  return alertBar()+hero(v,`<button class="pick" data-go="regions">${E(D.name)} <span aria-hidden="true">▾</span></button><h1>${v<.5?'Little or no snow':`Most at ${E(top.name)}`}, ${span()}</h1><div class="n big">${inch(v)}</div><div class="s">${range(top,0,S.win)?`Models say ${range(top,0,S.win)}`:`Average of ${D.models.length} models`}. Updated ${when(D.made)}</div>`)+
  `<div class="w"><div class="ctl">${seg('win',[[1,'Today'],[3,'3 days'],[5,'5 days'],[10,'10 days'],[15,'15 days']])}${elevs()}</div>${tool()}
  ${layout('home',parts)}</div>`}
