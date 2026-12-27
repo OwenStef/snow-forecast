@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
-import { day, hours, index, region } from './samples.mjs';
+import { day, hours, index, measured, region } from './samples.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
 const skip = playwright ? false : 'Playwright is not installed';
@@ -47,7 +47,8 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (wait[id]) await new Promise(r => setTimeout(r, wait[id]));
     if (typeof o === 'number') return route.fulfill({ status: o }).catch(() => {});
     if (id.startsWith('hours-')) return route.fulfill(o === null ? { status: 404 } : { json: hours(id.slice(6), o) }).catch(() => {});
-    if (/^(odds|scores|avalanche|push|alerts)/.test(id)) return route.fulfill({ status: 404 });
+    if (o === 'fell') return route.fulfill({ json: measured('kirkwood') }).catch(() => {});
+    if (/^(odds|scores|avalanche|push|alerts|fell)/.test(id)) return route.fulfill({ status: 404 });
     await route.fulfill({ json: id === 'regions' ? index(data.all) : region(id, o ?? data.all) }).catch(() => {});
   });
   const page = await context.newPage(), errors = [];
@@ -229,4 +230,10 @@ run('the storm section lands after the best day in a layout saved before it exis
 run('day pages fit a small phone', async open => {
   const p = await open(`#kirkwood/${day(1)}`, { width: 320 }); await p.locator('[data-chart]').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
   await p.goto(base + '#kirkwood'); await p.locator('.when').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
+});
+run('what fell shows measured snow beside the forecast, and nothing without a station', async open => {
+  const p = await open('#kirkwood', { data: { 'fell-tahoe': 'fell' } }); await p.h1('Kirkwood');
+  const rows = p.locator('.fell tr'); await rows.nth(2).waitFor();
+  assert.match(await rows.nth(2).textContent(), /1 day12″24″1\.2″2\.4″/); assert.match(await rows.nth(5).textContent(), /7 days84″–/);
+  await p.goto(base + '#homewood'); await p.h1('Homewood'); assert.equal(await p.locator('.fell').count(), 0);
 });

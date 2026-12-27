@@ -16,5 +16,11 @@ export function hours(id, { from = 30, to = 50 } = {}) {
   const g = REGIONS.find(x => x.id === id), by = f => Array.from({ length: HOURS }, (_, i) => f(i)), wet = v => by(i => i >= from && i < to ? v : 0);
   return { made: new Date().toISOString(), start: day(0, g.tz), hours: HOURS, areas: Object.fromEntries(g.resorts.map(r => [r.id, { snow: { base: wet(.3), mid: wet(.5), summit: wet(.7) }, water: wet(.05), temp: by(() => 25), level: by(i => i < 40 ? 7000 : 4000), gust: by(() => 20), agree: wet(100) }])) };
 }
+// One station that gains half an inch of snow an hour for 8 days, and forecasts of an inch an hour saved for the last 3.
+export function measured(id, now = Date.now()) {
+  const from = now - now % 36e5 - 203 * 36e5, by = (n, f) => Array.from({ length: n }, (_, i) => f(i)), late = v => by(234, i => i > 130 ? v : null);
+  return { made: new Date(now).toISOString(), from: new Date(from).toISOString(), hours: 204, places: { [id]: { station: 's', miles: 3, near: [{ id: 's', miles: 3 }], snow: late(1), water: late(.1), gust: late(30) } },
+    stations: { s: { name: 'Test Creek', elevation: 8000, zone: -8, depth: by(204, i => 20 + i / 2), water: by(204, i => i / 20), temp: by(204, i => 20 + i % 5), wind: by(204, () => 12), gust: by(204, i => 20 + i % 7), dir: by(204, () => 225) } } };
+}
 export const index = (options = {}) => REGIONS.map(g => summary(g, region(g.id, options)));
 export const area = (id, name) => REGIONS.find(g => g.id === id).resorts.find(r => r.name === name);

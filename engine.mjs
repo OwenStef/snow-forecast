@@ -128,6 +128,20 @@ export function stationDays(h, utcOffset, midFt, stationFt, first) {
 }
 export const nextStationDay = (now, zone = -8) => { const t = now + zone * HOUR; return t - t % (24 * HOUR) + 24 * HOUR - zone * HOUR; };
 
+// What "what actually fell" is compared with: the average for each hour of the next whole station day, at the station's height.
+// Rain and snow are in inches, gusts in mph. list = [[model id, its hourly response, seconds from UTC]].
+export function nextDay(list, midFt, stationFt, first, west, scale = 1) {
+  const acc = Array.from({ length: 24 }, () => ({ w: 0, snow: 0, water: 0, g: 0, gn: 0 }));
+  for (const [id, h, offset] of list) h.time.forEach((iso, k) => {
+    const a = acc[Math.round((Date.parse(iso + 'Z') - offset * 1000 - HOUR - first) / HOUR)], p = h.precipitation?.[k], c = h.temperature_2m?.[k];
+    if (!a || p == null || c == null) return;
+    const w = weight(id, 1, west);
+    a.w += w; a.water += w * p * scale / 25.4; a.snow += w * snowInches(p * scale, c - (stationFt - midFt) * M * LAPSE);
+    if (h.wind_gusts_10m?.[k] != null) { a.g += h.wind_gusts_10m[k]; a.gn++; }
+  });
+  return { snow: acc.map(a => a.w ? round(a.snow / a.w, 2) : null), water: acc.map(a => a.w ? round(a.water / a.w, 3) : null), gust: acc.map(a => a.gn ? Math.round(a.g / a.gn) : null) };
+}
+
 const seconds = d => { const m = d.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/) || []; return (+(m[1] || 0) * 24 + +(m[2] || 0)) * 3600 + +(m[3] || 0) * 60; };
 // Weather Service grid values cover variable intervals; spread each evenly over its hours.
 export function nwsSnow(layer, start, now, tz) {
@@ -149,7 +163,7 @@ export async function pool(items, size, fn) {
   return out;
 }
 
-const miles = (a, b) => Math.hypot(a.lat - b.latitude, (a.lon - b.longitude) * Math.cos(a.lat * Math.PI / 180)) * 69;
+export const miles = (a, b) => Math.hypot(a.lat - b.latitude, (a.lon - b.longitude) * Math.cos(a.lat * Math.PI / 180)) * 69;
 // Closest snow station within 15 miles, counting 100 ft of height difference as one mile.
 export function nearest(r, list) {
   const score = s => miles(r, s) + Math.abs(s.elevation - r.mid) / 100;
@@ -216,7 +230,7 @@ const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_1
 // A combined response names each series variable_model.
 export const pick = (hourly, id) => Object.fromEntries([['time', hourly.time], ...VARS.map(v => [v, hourly[`${v}_${id}`]])]);
 
-// The result's `hours` go in a file of their own, which only ski area and day pages load.
+// The result's `hours` go in a file of their own, which only ski area and day pages load. `evening` is saved by fell.mjs.
 // track, if given, collects each station's forecast for grading.
 export async function build(region, common = shared(), log = () => {}, track = null) {
   const { tz, abroad } = region, canada = region.id.startsWith('canada'), asked = MODELS.filter(m => !abroad || !NEAR.includes(m.id));
@@ -324,8 +338,16 @@ export async function build(region, common = shared(), log = () => {}, track = n
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
     areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, west, region.scale)])) };
+  // The forecast for tomorrow at each place's station, kept so that it can be set beside what was measured there.
+  const evening = {}, known = s && region.id !== 'bc-new-england' ? await common.stations() : [];
+  resorts.forEach((r, i) => {
+    const st = r.station && known.find(x => x.stationTriplet === r.station);
+    if (!st) return;
+    const first = nextStationDay(now, st.dataTimeZone);
+    evening[r.id] = { station: r.station, from: new Date(first).toISOString(), ...nextDay(Object.keys(raw).map(id => [id, hourly[id][i].h, hourly[id][i].offset]), r.mid, st.elevation, first, west, region.scale) };
+  });
   if (track && s) {
-    const known = await common.stations(), seen = new Set(), ids = Object.keys(raw);
+    const seen = new Set(), ids = Object.keys(raw);
     resorts.forEach((r, i) => {
       if (!r.station || seen.has(r.station)) return; // areas that share a station: the first one speaks for it
       seen.add(r.station);
@@ -339,7 +361,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'coop', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, weighted: west, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {}, hours };
+  return { region: region.id, weighted: west, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {}, hours, evening };
 }
 
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due

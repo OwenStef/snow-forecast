@@ -44,6 +44,7 @@ select{background:var(--fill);border:0;border-radius:12px;padding:0 12px;font-we
 .temp{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:6px;align-items:center}.temp div{position:relative;height:8px;border-radius:4px;background:var(--fill)}.temp i{position:absolute;inset-block:0;border-radius:4px;background:linear-gradient(90deg,var(--h3),light-dark(#f0a23c,#f5b862));background-size:var(--z) 100%;background-position:var(--p) 0}
 .spread{position:relative;height:74px;margin:8px 10px 0}.spread>i{position:absolute;top:32px;height:12px;border-radius:6px;background:var(--h2)}.spread u{position:absolute;top:31px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--h4);border:2px solid var(--bg)}.spread b{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.spread b::after{content:"";position:absolute;left:50%;top:25px;height:27px;border-left:3px solid var(--ink);margin-left:-1.5px}.spread span{position:absolute;top:50px;white-space:nowrap}
 table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 7px;text-align:center;white-space:nowrap;border-radius:8px}th{font-weight:600;font-size:14px}.name{text-align:start;position:sticky;left:0;background:var(--bg);border-radius:0;font-weight:500}.key .name{font-weight:700}
+.fell{table-layout:fixed}.fell th,.fell td{padding:8px 2px;white-space:normal}.fell th{font-size:13px;color:var(--soft)}.fell .name{width:76px;font-size:15px;color:var(--ink)}.fell td{font-size:17px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}.item{padding:14px 0;border-bottom:1px solid var(--line)}
 .find{font:inherit;font-size:17px;width:100%;max-width:520px;min-height:50px;border:0;border-radius:16px;padding:0 18px;margin:16px 0 0;background:#fff;color:#0c2036}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:12px;align-items:center;width:100%;text-align:start;border-bottom:1px solid var(--line);padding:11px 0}.ln .n{font-size:22px;border-radius:11px;text-align:center;padding:8px 0}.ln b{font-weight:600;font-size:17px}.ln .s{display:block}
@@ -59,7 +60,7 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);box-shadow:0 -1
 .drag li>span{flex:1;overflow-wrap:anywhere}.drag .grip{flex:0 0 52px;min-height:52px;display:grid;place-items:center;font-size:24px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .drag li.up1{z-index:2;box-shadow:0 8px 24px rgb(10 40 80/.3);background:var(--h1)}.drag li.off>span{color:var(--soft);font-weight:500}.drag li button{color:var(--blue);font-weight:600;min-width:56px}.drag .mv{display:none;flex:none}.drag .sel .mv{display:flex}.drag .sel>button{display:none}.drag:has(.sel) li:not(.sel)>button{visibility:hidden}.drag .mv button{font-size:22px;min-width:48px}.drag .mv button:disabled{opacity:.3}.drag li.sel{outline:2px solid var(--blue)}
 .toast{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:16px;min-height:48px;width:max-content;max-width:calc(100vw - 32px);padding:0 18px;border-radius:14px;background:light-dark(#0c2036,#eef5fc);color:light-dark(#fff,#0c2036);font-weight:600;box-shadow:0 6px 24px rgb(10 40 80/.35)}.toast:empty{display:none}.toast button{color:light-dark(#7cbcf7,#1a66c2);font-weight:700;padding:0 6px}
-@media(max-width:359px){.brand{font-size:13px;letter-spacing:0}.top .pick{padding:0 12px;font-size:14px}.seg button{font-size:13px}.wx{grid-template-columns:42px 40px minmax(0,1fr) 50px;gap:8px}.temp{grid-template-columns:28px minmax(0,1fr) 28px;gap:4px}nav a{font-size:11px}}
+@media(max-width:359px){.fell th{font-size:11px}.fell .name{width:64px;font-size:14px}.brand{font-size:13px;letter-spacing:0}.top .pick{padding:0 12px;font-size:14px}.seg button{font-size:13px}.wx{grid-template-columns:42px 40px minmax(0,1fr) 50px;gap:8px}.temp{grid-template-columns:28px minmax(0,1fr) 28px;gap:4px}nav a{font-size:11px}}
 @media(max-width:300px){.wx{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}.hero h1{font-size:26px}.tot3 .n{font-size:32px}nav a{font-size:0}nav svg{margin-block:8px}.seg{flex-wrap:wrap}.seg button{flex:1 1 auto;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 footer{padding-block:8px 28px}.links{margin-top:32px;border-top:1px solid var(--line)}.links>*{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none;text-align:start}.links>*::after{content:'›';color:var(--soft);font-size:22px}.item>a{display:inline-block;padding:11px 0}footer ol{margin:0 0 18px;padding-left:22px;max-width:68ch}footer li{padding:4px 0}.get{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;background:var(--blue);color:var(--bg);font-weight:600;text-decoration:none}
@@ -79,7 +80,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <div class="links"><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <nav aria-label="Sections"><a href="#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a></nav>
-<script src="extras.js?v=3"></script><script src="avalanche.js"></script><script src="hours.js"></script><script src="account.js?v=4"></script><script src="alerts.js"></script>
+<script src="extras.js?v=3"></script><script src="avalanche.js"></script><script src="hours.js"></script><script src="fell.js"></script><script src="account.js?v=4"></script><script src="alerts.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -93,7 +94,7 @@ const clean=p=>{p=plain(p);const one=(k,ok)=>ok.includes(p[k])?p[k]:ok[0],part=k
 const FIRST=!LS('prefs'),S=clean(LS('prefs'));
 // Layout: the order and hidden sections of the two main pages, and your own order of ski areas in each region.
 const PARTS={home:{best:'Best day to ski',areas:'Ski areas',map:'Map of the lake'},
- page:{best:'Best day to ski here',storm:'Next storm',weather:'Weather',daynight:'Snow, day and night',ground:'Snow on the ground',nws:'Weather Service forecast',changes:'What changed',chances:'Chances of snow',agree:'How much the models agree',compare:'Every forecast compared'}};
+ page:{best:'Best day to ski here',storm:'Next storm',weather:'Weather',daynight:'Snow, day and night',ground:'Snow on the ground',fell:'What actually fell',nws:'Weather Service forecast',changes:'What changed',chances:'Chances of snow',agree:'How much the models agree',compare:'Every forecast compared'}};
 const DETAIL=['changes','chances','agree','compare'];
 let MORE=false;
 const arrange=(ids,order=[])=>[...order.filter(i=>ids.includes(i)),...ids.filter(i=>!order.includes(i))];
@@ -278,6 +279,22 @@ function nearStations(r){const L=(r.stations||[]).filter(x=>D.stations[x.id]?.de
 // Asked for once, and again only when refresh() fetches newer forecasts: every answer draws the page, which would ask again.
 const H={},HASKED={},T=Hours;
 function loadHours(id){if(HASKED[id])return;HASKED[id]=1;J(`data/hours-${id}.json`).then(h=>{H[id]=h},()=>{H[id]??=null}).then(()=>{if(D.region===id&&H[id]!==undefined&&onArea())redraw()})}
+// Hourly station readings, with the forecasts made the evening before: a file per region, and then the stations themselves,
+// which allow it, so that the newest hour shows even when the last refresh was a while ago.
+const FELL={},FASKED={},W=Fell;
+function loadFell(id,place){const again=()=>{if(D.region===id&&onArea())redraw()};
+ if(FASKED[id])return askStations(id,place).then(ok=>ok&&again());FASKED[id]=1;
+ J(`data/fell-${id}.json`).then(f=>{FELL[id]=f},()=>{FELL[id]??=null}).then(()=>{if(FELL[id]!==undefined)again();return FELL[id]&&askStations(id,place)}).then(ok=>ok&&again())}
+const SASKED={};
+async function askStations(id,place){const f=FELL[id],p=f?.places[place];if(!p||Date.now()-(SASKED[place]||0)<9e5)return false;SASKED[place]=Date.now();
+ try{const from=Date.parse(f.from),now=Date.now(),ids=p.near.map(x=>x.id).filter(x=>f.stations[x]),hours=Math.max(f.hours,Math.ceil((now-from)/36e5)+1);
+  if(!ids.length||ids.every(x=>now-from-W.last(f.stations[x].temp)*36e5<54e5))return false; // already the newest hour
+  for(const x of await J(W.address(ids,from,now))){const s=f.stations[x.stationTriplet];Object.assign(s,W.series(x.data,s.zone,from,hours))}return true}catch{return false}}
+const amount=v=>v==null?'–':v<.05?'0″':Math.round(v)+'″',wet=v=>v==null?'–':v.toFixed(1)+'″';
+function fellPart(r){const f=FELL[D.region];if(!f)return'';const c=W.compare(f,r.id);if(!c)return'';
+ const deep=c.rows.some(x=>x.snow!=null),planned=c.rows.some(x=>x.waterPlan!=null),short=c.rows.some(x=>x.waterPlan==null);
+ return`<section><h2>What actually fell</h2><table class="fell"><tr><th class="name" rowspan="2">Last</th>${deep?'<th colspan="2">Snow</th>':''}<th colspan="2">Water in it</th></tr><tr>${deep?'<th>Measured</th><th>Forecast</th>':''}<th>Measured</th><th>Forecast</th></tr>${c.rows.map(x=>`<tr><td class="name">${x.days===1?'1 day':`${x.days} days`}</td>${deep?`<td class="${x.snow==null?'':heat(x.snow,x.days>1?2:1)}"><b>${amount(x.snow)}</b></td><td>${x.snowPlan==null?'–':inch(x.snowPlan)}</td>`:''}<td><b>${wet(x.water)}</b></td><td>${wet(x.waterPlan)}</td></tr>`).join('')}</table>
+ <p class="s" style="margin-top:10px">Measured at ${E(c.station.name)}, ${(+c.station.elevation).toLocaleString()} ft, ${c.miles<1?'at this spot':`${c.miles} mile${c.miles>1?'s':''} away`}, up to ${when(c.at)}. ${deep?'Measured snow is the rise in snow depth, day by day. New snow settles, so it can read less than what fell. Water counts rain too. ':'This station does not measure depth. '}The forecast is the one made the evening before each day, for the station’s height.${short?planned?' A dash means we had not started saving forecasts yet.':' We started saving forecasts to compare on December 27, 2026, so those columns fill in over the first week.':''}</p></section>`}
 const onArea=()=>D.resorts.some(r=>r.id===here());
 const dayLink=(r,d,i)=>`${E(r.id)}/${X.plus(d.start,i)}`;
 const fast=p=>`up to about ${rate(p.inches)}″ ${p.hours>1?`in ${p.hours} hours`:'an hour'}`,at=(f,i)=>`${T.weekday(f,i,'short')} ${T.clock(f,i)}`,ft=v=>v.toLocaleString()+' ft',rate=v=>v<.95?v.toFixed(1):v.toFixed(1).replace('.0','');
@@ -350,6 +367,7 @@ function resort(r){
  compare:`<h2>Every forecast compared</h2><div class="scroll" tabindex="0"><table><tr><th class="name">Source</th>${[0,1,2,3,4].map(i=>`<th>${dow(i)}</th>`).join('')}<th>${part(0,5)}</th><th>${part(5,10)}</th><th>${part(10,15)}</th></tr><tr class="key"><td class="name">Average</td>${cells(b)}</tr>${r.nws?`<tr class="key"><td class="name">Weather Service</td>${cells(r.nws.snow)}</tr>`:''}${rows.map(([m,a])=>`<tr><td class="name">${E(m.name)}</td>${cells(a)}</tr>`).join('')}</table></div>
  <p class="s" style="margin-top:10px">A dash means that source does not forecast that far.${r.nws?` The Weather Service row is the forecasters' own amount for its grid square at ${r.nws.elevation.toLocaleString()} ft, and is kept out of the average.`:''}</p>`,
  ground:D.abroad?'':D.touring?nearStations(r):`<section><h2>Snow on the ground</h2>${snow?`<div class="tot3" style="margin:0 0 10px"><div><div class="s">Depth</div><div class="n">${snow.now}″</div></div><div><div class="s">1 day</div><div class="n">${sign(snow.d1)}</div></div><div><div class="s">7 days</div><div class="n">${sign(snow.d7)}</div></div></div><p class="s">Change in depth at ${E(snow.s.name)}, ${(+snow.s.elevation).toLocaleString()} ft, on ${md(snow.s.depth.at(-1)[0])}. This is a nearby government station, not the resort's own report.</p>`:'<p>No station reading here.</p>'}</section>`,
+ fell:fellPart(r),
  nws:D.abroad?'':`<section><h2>Weather Service forecast</h2>${r.nws?r.nws.periods.slice(0,4).map(p=>`<div class="item"><h3>${E(p.name)}, ${E(p.temp)}°</h3><div>${E(p.text||p.short)}</div></div>`).join(''):'<p>Not available here.</p>'}</section>`};
  if(EDIT)return editor('page',parts,'This layout applies to every ski area page. '+saved());
  return alertBar()+hero(five,`<div class="top"><button class="pick" ${back?'data-back':`data-go="${E(D.region)}"`}><span>‹ ${E(to)}</span></button>${tool}</div><div class="name1"><h1>${E(r.name)}</h1>${star(r.id,r.name)}</div><div class="s">Snow expected at ${r[S.elev].toLocaleString()} ft. Updated ${ago(D.made)}</div>
@@ -428,7 +446,7 @@ function render(){if(drag){drag.redraw=true;return}if(!D||WANT!=null&&WANT!==D.r
  document.title=`${r?r.name+(i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',regions:'Regions',sources:'How this forecast is made'}[tab]||D.name} · Storm Sense`;
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
  mark(tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r?'?area='+r.id:'');settle(q);
- const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);}if(D.touring||tab==='outlook')fresh()
+ const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id)}if(D.touring||tab==='outlook')fresh()
  if(i!==null){const s=app.querySelector('.dts'),b=s?.querySelector('[aria-pressed=true]');if(s){s.scrollLeft=strip||0;if(b.offsetLeft<s.scrollLeft||b.offsetLeft+b.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=b.offsetLeft-s.clientWidth/2+30}}}
 const mark=tab=>document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 const redraw=()=>{const y=scrollY;render();scrollTo(0,y)};
@@ -553,7 +571,7 @@ async function refresh(){
  try{const r=await J('data/regions.json'),need=[...new Set([id,...r.filter(g=>g.resorts.some(x=>S.fav.includes(x.id))).map(g=>g.id)])],got=await Promise.allSettled(need.map(g=>J(`data/${g}.json`)));
   if(got[0].status==='rejected')throw got[0].reason;
   if(id!==D.region||EDIT||drag||document.activeElement?.id==='find'){loaded=at;return}
-  loadAV();REG=r;PARTIAL=false;for(const k in cache)delete cache[k];for(const k in ODDS)delete ODDS[k];for(const k in HASKED)delete HASKED[k];BAD.clear();
+  loadAV();REG=r;PARTIAL=false;for(const k in cache)delete cache[k];for(const k in ODDS)delete ODDS[k];for(const k in HASKED)delete HASKED[k];for(const k in FASKED)delete FASKED[k];BAD.clear();
   need.forEach((g,i)=>{const d=got[i].value;if(!d)return;prep(d);X.advance(d);cache[g]=Promise.resolve(d);for(const x of d.resorts)if(S.fav.includes(x.id))FAV[x.id]={r:x,d}});
   D=got[0].value;if(WANT===id)redraw();else go();more(id,D)
  }catch{loaded=at;redraw()}}
