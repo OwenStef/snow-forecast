@@ -59,6 +59,7 @@ table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeri
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.55 Barlow,system-ui,sans-serif;max-width:72ch}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);box-shadow:0 -1px 0 var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}nav a{flex:0 1 130px;text-align:center;padding:9px 2px 8px;font-size:13px;color:var(--soft);text-decoration:none;font-weight:600}nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav a[aria-current]{color:var(--blue)}
 .who{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;background:var(--fill);border-radius:16px;padding:12px 16px}.who b,.who .s{display:block}
+.ctl.pass{margin-top:18px}@media(max-width:359px){.ctl.pass{margin-top:6px}.pass~h2{font-size:24px}}.ctl .pill{min-height:44px}.ctl .pill[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0a1a2e)}
 .pill{background:var(--fill);border-radius:12px;padding:0 16px;font-weight:600;font-size:15px}
 .drag{list-style:none;margin:0;padding:0;position:relative}.drag li{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:14px;margin-bottom:8px;padding:4px 12px 4px 0;font-weight:600;position:relative}
 .drag li>span{flex:1;overflow-wrap:anywhere}.drag .grip{flex:0 0 52px;min-height:52px;display:grid;place-items:center;font-size:24px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -97,7 +98,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <div class="links"><a href="widget/" id="wlink">Put it on your iPhone</a><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><button data-units>Units</button><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div><div class="vh" id="count" role="status"></div>
 <nav aria-label="Sections"><a href="#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#backcountry"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Backcountry</a><a href="#map"><svg viewBox="0 0 24 24"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>Map</a></nav>
-<script src="extras.js?v=6"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="morning.js?v=2"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
+<script src="extras.js?v=6"></script><script src="passes.js"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="morning.js?v=2"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -619,16 +620,30 @@ let Q='';// The list's own totals start on the day it was made, so they move on 
 const soon=(g,r)=>{if(!r.days||!g.start||!g.tz)return r.snow;const off=Math.max(0,X.gap(g.start,new Date().toLocaleDateString('en-CA',{timeZone:g.tz}))),s=r.days.slice(off,off+5).filter(v=>v!=null);return off<4&&s.length?sum(s):null};
 const every=()=>REG.flatMap(g=>g.resorts.map(r=>({...r,g,snow:soon(g,r)})));
 const NOTE='<p class="s" style="margin:16px 0 -24px">Snow for the next 5 days at mid-mountain.</p>';
+// The pass picked on this device, see passes.js. It is saved outside the `snow-` options that accounts carry.
+const PASSES=globalThis.Passes?.list??{};let PASS=Object.keys(PASSES).find(k=>k===OWNKEY('pass'))??'';
+const passes=near=>`<div class="ctl pass"><div class="seg" role="group" aria-label="Season pass">${[['','All areas'],...Object.entries(PASSES).map(([k,p])=>[k,p.name])].map(([k,name])=>`<button data-pass="${k}" aria-pressed="${k===PASS}">${name}</button>`).join('')}</div>${near?`<button class="pill" data-near aria-pressed="${!!NEAR}">Near me</button>`:''}</div>`;
+const MISSING='<p style="margin-top:28px">The other regions could not be loaded.</p><button class="pill" data-again>Try again</button>';
+// Ski areas by distance. Truckee is a town, so it is not one of them.
+const nearest=L=>L.filter(r=>r.lat!=null&&!r.g.touring&&r.id!=='truckee').map(r=>({...r,far:apart(NEAR,r)})).sort((a,b)=>a.far-b.far);
+const nearLine=r=>`<div class="lnw">${line(r.id,r.name,`${milesAway(r.far)}, ${r.g.name}`,r.snow)}${star(r.id,r.name)}</div>`,STRAIGHT='<p class="s" style="margin-top:10px">Straight-line distance. Your location stays on this phone.</p>';
 function found(q){
- if(X.norm(q)){const m=X.search(REG,q).map(r=>({...r,snow:soon(r.g,r)}));return m.length?`${NOTE}<h2>${m.length} ski area${m.length>1?'s':''}</h2>`+m.map(areaLine).join(''):`<p style="margin-top:28px">${/^(i|us|sr|hwy|highway|interstate|route)[ -]?\d+$/i.test(q.trim())?'This site does not cover roads. Search for a ski area, town or pass.':'No ski area matches. Try part of the name, a nearby town, or a state, province or country.'}</p>`}
- const t=every().filter(r=>r.snow>=1&&!r.g.touring&&!S.regions.off.includes(r.g.id)).sort((a,b)=>b.snow-a.snow).slice(0,5);
- return`${PARTIAL?'<p style="margin-top:28px">The other regions could not be loaded.</p><button class="pill" data-again>Try again</button>':''}${NOTE}${regionList()}${PARTIAL?'':'<button class="pill" data-go="backcountry" style="margin-top:28px">Backcountry touring spots ›</button>'}${t.length?`<h2>Most snow anywhere</h2>${t.map(areaLine).join('')}`:''}`}
+ const pass=PASSES[PASS],mine=L=>pass?L.filter(r=>pass.ids.includes(r.id)):L,areas=n=>`${n} ${pass?pass.name+' ':''}ski area${n===1?'':'s'}`;
+ if(X.norm(q)){const all=X.search(REG,q).map(r=>({...r,snow:soon(r.g,r)})),m=mine(all),rest=pass&&all.length>m.length?`<button class="pill" data-pass="" style="margin-top:20px">Search all areas (${all.length} found)</button>`:'';
+  return(pass?passes():'')+(m.length?`${NOTE}<h2>${areas(m.length)}</h2>`+m.map(areaLine).join('')+rest:all.length?`<p style="margin-top:28px">No ${pass.name} ski area matches.</p>${rest}`:`<p style="margin-top:28px">${/^(i|us|sr|hwy|highway|interstate|route)[ -]?\d+$/i.test(q.trim())?'This site does not cover roads. Search for a ski area, town or pass.':'No ski area matches. Try part of the name, a nearby town, or a state, province or country.'}</p>`)}
+ const all=every(),at=NEAR?.lat!=null,wait=NEAR&&!at?`<h2>Near you</h2><p>${NEAR==='ask'?'Finding where you are.':E(NEAR.fail)}</p>`:'',top=passes(1)+(PARTIAL?MISSING:'')+wait;
+ if(pass){const on=mine(all),L=at?nearest(on):on.filter(r=>!S.regions.off.includes(r.g.id)).sort((a,b)=>(b.snow??-1)-(a.snow??-1)),hid=at?0:on.length-L.length;
+  return`${top}${NOTE}<h2>${L.length} ${pass.name} areas, ${at?'nearest first':'most snow first'}</h2>${L.map(at?nearLine:areaLine).join('')}${at?STRAIGHT:''}${hid?`<p class="s" style="margin-top:14px">${hid} more ${hid>1?'are':'is'} in regions you hid. Tap Customize to show them again.</p>`:''}
+  <p class="s" style="margin-top:14px">From ${pass.name}’s own list for winter ${Passes.season}, only the ski areas this site covers. Days can be limited or blocked, and cheaper versions of a pass cover fewer areas, so check yours before you go. <a href="${pass.url}">${pass.name}’s list</a></p>`}
+ const t=all.filter(r=>r.snow>=1&&!r.g.touring&&!S.regions.off.includes(r.g.id)).sort((a,b)=>b.snow-a.snow).slice(0,5);
+ return`${top}${NOTE}${at?`<h2>Ski areas near you</h2>${nearest(all).slice(0,8).map(nearLine).join('')}${STRAIGHT}`:''}${regionList()}${PARTIAL?'':'<button class="pill" data-go="backcountry" style="margin-top:28px">Backcountry touring spots ›</button>'}${t.length?`<h2>Most snow anywhere</h2>${t.map(areaLine).join('')}`:''}`}
 function regions(){if(EDIT)return sheet(saved(),`<h2>Regions</h2>${how}${list('regions',byOrder().map(g=>item(g.id,g.name,S.regions.off.includes(g.id),1)).join(''),'Regions')}${reset('regions')}`);
  return hero(5,`<h1>Find a ski area or touring spot</h1><input class="find" id="find" type="search" placeholder="Search ${every().length} places" aria-label="Search ski areas" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${E(Q)}">`,1,tool)+`<div class="w" id="found">${found(Q)}</div>`}
-// The Backcountry tab: search, spots near you, your starred ones, then every state. NEAR is where you are, kept on this page only.
+// The Backcountry tab: search, spots near you, your starred ones, then every state. NEAR is where you are, kept on this page only and shared with Regions.
 let NEAR=null;const OPEN=new Set(['West coast','Rockies and Southwest']);
 const spotsAll=()=>every().filter(r=>r.g.touring).map(r=>({...r,...SP&&SP.spots[r.id]}));
 const apart=(a,b)=>{const q=Math.PI/180,h=Math.sin((b.lat-a.lat)*q/2)**2+Math.cos(a.lat*q)*Math.cos(b.lat*q)*Math.sin((b.lon-a.lon)*q/2)**2;return 7918*Math.asin(Math.sqrt(h))};
+const milesAway=m=>{const n=CM?m*1.609344:m,v=n<10?Math.round(n):Math.round(n/5)*5;return`${v} ${CM?'km':`mile${v===1?'':'s'}`} away`};
 const spotLine=(r,sub='')=>`<div class="lnw"><button class="ln" data-go="${E(r.id)}"><span><b>${E(r.name)}</b>${sub?`<span class="s">${E(sub)}</span>`:''}${AV===null?'':AV===false?'':danger(zoneOf(r))||'<span class="s">No avalanche center here</span>'}</span><span class="n ${r.snow==null?'':heat(r.snow,2)}">${r.snow==null?'›':inch(r.snow)}</span></button>${star(r.id,r.name)}</div>`;
 const inState=r=>SP&&SP.states[r.state]||r.g.name;
 function stateList(all){const L=shown(true),off=byOrder(true).length-L.length;
@@ -642,7 +657,7 @@ function foundSpots(q){
  if(n){const code=SP&&Object.entries(SP.states).find(([k,v])=>[k,v].some(x=>X.norm(x)===n))?.[0],ids=code?null:X.search(REG.filter(g=>g.touring),q).map(r=>r.id),m=code?all.filter(r=>r.state===code).sort((a,b)=>(b.snow||0)-(a.snow||0)):ids.map(id=>all.find(r=>r.id===id));
   return m.length?`${note}<h2>${m.length} spot${m.length>1?'s':''}</h2>${m.map(r=>spotLine(r,inState(r))).join('')}`:'<p style="margin-top:28px">No touring spot matches. Try part of the name, or a state.</p>'}
  let near='';if(NEAR==='ask')near='<h2>Near you</h2><p>Finding where you are.</p>';else if(NEAR?.fail)near=`<h2>Near you</h2><p>${E(NEAR.fail)}</p>`;
- else if(NEAR)near=SP?`<h2>Near you</h2>${all.filter(r=>r.lat!=null).map(r=>({r,m:apart(NEAR,r)})).sort((a,b)=>a.m-b.m).slice(0,8).map(({r,m})=>spotLine(r,`${m<10?m.toFixed(0):Math.round(m/5)*5} mile${Math.round(m)===1?'':'s'} away, ${inState(r)}`)).join('')}<p class="s" style="margin-top:10px">Straight-line distance. Your location stays on this phone.</p>`:`<h2>Near you</h2><p>${SP===false?'The spots’ locations could not be loaded.':'Loading the spots.'}</p>`;
+ else if(NEAR)near=SP?`<h2>Near you</h2>${all.filter(r=>r.lat!=null).map(r=>({r,m:apart(NEAR,r)})).sort((a,b)=>a.m-b.m).slice(0,8).map(({r,m})=>spotLine(r,`${milesAway(m)}, ${inState(r)}`)).join('')}<p class="s" style="margin-top:10px">Straight-line distance. Your location stays on this phone.</p>`:`<h2>Near you</h2><p>${SP===false?'The spots’ locations could not be loaded.':'Loading the spots.'}</p>`;
  const favs=S.fav.map(id=>FAV[id]).filter(f=>f?.d.touring);
  return`${note}${near}<h2>Your starred spots</h2>${favs.length?`<div class="list">${favs.map(({r,d})=>within(d,()=>row(r,d.name))).join('')}</div>`:`<p>${S.fav.some(id=>all.some(r=>r.id===id))?'Loading your starred spots.':'Tap the ☆ beside a spot to keep it here.'}</p>`}<h2>All spots by state</h2>${SP===null?'<p>Loading the spots.</p>':stateList(all)}`}
 function backcountry(){loadSpots();
@@ -650,7 +665,7 @@ function backcountry(){loadSpots();
  if(EDIT)return sheet(saved(),`<h2>Regions</h2>${how}${list('regions',byOrder(true).map(g=>item(g.id,g.name,S.regions.off.includes(g.id),1)).join(''),'Backcountry regions')}${reset('regions')}`);
  return old()+hero(5,`<h1>Find a touring spot</h1><input class="find" id="find" type="search" placeholder="Search ${spotsAll().length} spots" aria-label="Search touring spots" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${E(Q)}"><div class="ask"><button class="pick" data-near aria-pressed="${!!NEAR}">Near me</button><button class="pick" data-go="backcountry/map">Map</button></div>`,1,tool)+`<div class="w" id="found">${foundSpots(Q)}</div>`}
 function locate(){Q='';if(NEAR){NEAR=null;redraw();return}
- const say=x=>{NEAR=x;if(here()==='backcountry'&&!onMap()&&!EDIT)redraw()};
+ const say=x=>{NEAR=x;if(['regions','backcountry'].includes(here())&&!onMap()&&!EDIT)redraw()};
  if(!navigator.geolocation)return say({fail:'This browser cannot share where you are.'});
  say('ask');navigator.geolocation.getCurrentPosition(p=>say({lat:p.coords.latitude,lon:p.coords.longitude}),e=>say({fail:e.code===1?'Storm Sense is not allowed to see your location. You can change that in your phone’s settings for this browser.':'Your location could not be found. Try again outside or with a better signal.'}),{maximumAge:6e5,timeout:15e3})}
 // The map is loaded only when someone opens it. Pins never show danger: a color on a map reads as a go or a no-go.
@@ -785,7 +800,8 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D&&!
  if('back' in d){history.back();return}
  if('retry' in d){if(REG.length&&!PARTIAL)go();else start();return}
  if('again' in d){if(PARTIAL){start();return}BAD.clear();redraw();more(D.region,D);return}
- if('near' in d){locate();return}
+ if('near' in d){locate();app.querySelector('[data-near]')?.focus({preventScroll:true});return}
+ if('pass' in d){OWNKEY('pass',PASS=d.pass);redraw();app.querySelector(`[data-pass="${d.pass}"]`)?.focus({preventScroll:true});document.getElementById('count').textContent=app.querySelector('#found h2')?.textContent??'';return}
  if(d.row){openRow(d.row);return}
  if('all' in d){const n=app.querySelectorAll('.list .row').length;WHOLE.add(D.region);redraw();app.querySelectorAll('.list .go')[n]?.focus({preventScroll:true});return}
  if('wknd' in d){WKND=!WKND;PIN=[...S.fav];render();app.querySelector('[data-wknd]')?.focus({preventScroll:true});return}

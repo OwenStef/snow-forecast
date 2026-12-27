@@ -46,6 +46,10 @@ A total can count models that stop before its period ends. The table marks those
 
 A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. The four sections on the models (`DETAIL`) share one row, "How sure is this forecast?", unless someone moved them up. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
 
+## Season passes and Near me on Regions
+
+`public/passes.js` lists the ski areas on the Epic, Ikon and Indy passes by id, with the season they were checked for and where. **Check them every fall**, change `season`, and raise the file's `?v=`. The pass someone picks is saved as `storm-pass`, on that device only. It filters the list and the search on Regions and nothing else. Near me sorts by straight-line distance with the `lat` and `lon` in `data/regions.json`. It asks for a location only after a tap and never saves it.
+
 ## Backcountry tab and spot pages
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
