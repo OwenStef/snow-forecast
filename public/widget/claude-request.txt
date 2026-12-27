@@ -1,0 +1,204 @@
+Please make me an iPhone Home Screen widget called Storm Sense. It shows the snow expected at my ski area over the next 5 days.
+
+I already have finished, tested code for it from https://owenstef.github.io/snow-forecast/widget/. Follow your usual steps for making a new iPhone widget, but use the two files below as they are, instead of choosing a new look or writing new code. Change them only if your own check reports a fault.
+
+The widget reads public forecast files from owenstef.github.io, with no key or account. For testing, these are the two kinds of address. If you can't reach them, write sample replies in the same shape:
+
+- https://owenstef.github.io/snow-forecast/data/regions.json
+[{"id": "tahoe", "name": "Tahoe", "resorts": [{"id": "palisades-tahoe", "name": "Palisades Tahoe"}]}]
+- https://owenstef.github.io/snow-forecast/data/tahoe.json (one file for each region id)
+{"region": "tahoe", "name": "Tahoe", "tz": "America/Los_Angeles", "made": "2026-12-27T03:00:00Z", "start": "2026-12-26", "resorts": [{"id": "palisades-tahoe", "name": "Palisades Tahoe", "average": {"mid": "30 numbers: inches of snow, day then night, from `start`"}, "models": {"gfs_global": {"mid": "30 numbers or null"}}, "wx": {"hi": "30 numbers, °F", "lo": "30 numbers, °F", "gust": "30 numbers, mph"}}]}
+
+When it's ready, tell me in a few short steps how to add it to my Home Screen.
+
+widget.json:
+```json
+{
+ "name": "Storm Sense",
+ "prompt": "Make the Storm Sense widget: 5-day snow totals for my ski area, from the Storm Sense site",
+ "look": {
+  "level": 3,
+  "style": "Snow stake",
+  "idea": "How much snow is coming, and when",
+  "hero": "5-day snow total beside a snow stake",
+  "archetype": "number",
+  "palette": "sky blue ground, white snow, navy ink, one red stake",
+  "type": "default",
+  "verdict": "Most in Tahoe"
+ },
+ "hosts": [
+  "owenstef.github.io"
+ ],
+ "location": false,
+ "input": true,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  },
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 60
+  }
+ ]
+}
+```
+
+widget.js:
+```js
+// Snow totals from the Storm Sense page. Amounts are kept in inches, at mid-mountain, as on the page.
+const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
+const draw = (d, w, h, paint) => Path({ d, width: w, height: h, ...paint });
+const DAY = 86400000;
+const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;                                           // month: 1 to 12. dayAt(2026, 11, 31) is Dec 1
+const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };   // each format is made 1 time: to make one is slow
+const dayOf = (when, zone) => {   // NaN when there is no date: null, "", a text that is no date. Guard it, and show a dash
+  if (typeof when === "string" && /^\d{4}-\d{2}-\d{2}([T ][\d:.]+)?$/.test(when)) return dayAt(+when.slice(0, 4), +when.slice(5, 7), +when.slice(8, 10));
+  if (typeof when === "number" && Math.abs(when) < 1e7) return when;   // a day already
+  const date = new Date(typeof when === "number" && when >= 1e9 && when < 4e9 ? when * 1000 : when ?? NaN), p = {};   // 1e9 to 4e9 are the seconds of 2001 to 2096. As ms they would be 5 weeks of 1970
+  if (isNaN(date)) return NaN;
+  for (const { type, value } of formatOf("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date)) p[type] = +value;
+  return dayAt(p.year, p.month, p.day);
+};
+const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));   // the weekday and the date from 1 number: "Sat, Nov 14"
+
+const SITE = "https://owenstef.github.io/snow-forecast/";
+const C = (light, dark) => ({ light, dark });
+const SKY = C("#8CC4F5", "#0B2140"), SNOW = C("#FFFFFFC4", "#FFFFFF2B"), INK = C("#0C2036", "#EEF5FC"), GRAY = C("#0C2036CC", "#EEF5FCC0"), STAKE = C("#C92A1E", "#FF7A6E"), TICK = C("#FFFFFF", "#0B2140");
+// Edit Widget's names of the regions: [the page's id, a short name for the small size]
+const REGIONS = {
+  "Tahoe": ["tahoe"], "Rest of California": ["california", "rest of CA"], "Oregon & Washington": ["northwest", "OR & WA"], "Alaska": ["alaska"], "Idaho": ["idaho"], "Utah": ["utah"], "Colorado": ["colorado"],
+  "Wyoming & Montana": ["rockies", "WY & MT"], "New Mexico & Arizona": ["southwest", "NM & AZ"], "Midwest": ["midwest"], "Vermont": ["vermont"], "New England": ["new-england"], "New York": ["new-york"],
+  "Mid-Atlantic": ["mid-atlantic"], "British Columbia": ["canada-bc", "BC"], "Alberta": ["canada-alberta"], "Quebec & Ontario": ["canada-east", "QC & ON"],
+};
+const nameOf = id => Object.keys(REGIONS).find(k => REGIONS[k][0] === id) ?? "Region";
+const shortOf = region => REGIONS[region]?.[1] ?? region;
+const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
+const plain = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+const sum = a => a.reduce((x, y) => x + (y ?? 0), 0), r1 = v => Math.round(v * 10) / 10;
+const get = async (path, what) => {
+  const r = await fetch(SITE + "data/" + path + ".json");
+  if (!r.ok) throw new Error("HTTP " + r.status + " for " + what + ": " + (await r.text()).slice(0, 200));
+  return r.json();
+};
+const KEEP = 8, SPAN = 5;   // days kept, and days in a total. A forecast up to KEEP - SPAN days old still fills the total
+
+// One ski area as [id, name, snow by day, [lowest, highest] model by first day, highs, lows, gusts]
+const compact = r => {
+  const models = Object.values(r.models).map(m => m.mid), wx = r.wx ?? {}, days = Array.from({ length: KEEP }, (_, i) => i);
+  const half = Array.from({ length: KEEP * 2 }, (_, b) => { if (r.average?.mid) return r.average.mid[b] ?? 0; const v = models.map(m => m?.[b]).filter(x => x != null); return v.length ? sum(v) / v.length : 0; });
+  const pair = (a, f) => days.map(i => { const v = [a?.[i * 2], a?.[i * 2 + 1]].filter(x => x != null); return v.length ? f(...v) : null; });
+  const range = d => { const v = models.map(m => (m ?? []).slice(d * 2, (d + SPAN) * 2)).filter(a => a.length === SPAN * 2 && a.every(x => x != null)).map(sum); return v.length > 1 ? [r1(Math.min(...v)), r1(Math.max(...v))] : null; };
+  return [r.id, r.name, days.map(i => r1(half[i * 2] + half[i * 2 + 1])), days.slice(0, KEEP - SPAN + 1).map(range), pair(wx.hi, Math.max), pair(wx.lo, Math.min), pair(wx.gust, Math.max)];
+};
+
+// What each size draws, worked out for the day in the ski area's own time zone
+const view = ctx => {
+  const f = ctx.state.f, cm = ctx.units.system !== "us", s = settingsOf(ctx);
+  const amount = v => { const x = cm ? v * 2.54 : v; return x < 0.05 ? "0" : x < 1 ? x.toFixed(1) : String(Math.round(x)); }, unit = cm ? " cm" : "″";
+  const off = f ? Math.max(0, dayOf(ctx.now, f.tz) - f.day) : 0;
+  if (!f || off > KEEP - SPAN) return { cm, amount, unit, areas: [], region: f ? nameOf(f.region) : s.option, name: !f ? "Storm Sense" : "Forecast too old", days: [], total: null };
+  const areas = f.areas.map(([id, name, snow, range, hi, lo, gust]) => {
+    const days = Array.from({ length: SPAN }, (_, i) => ({ day: f.day + off + i, snow: snow[off + i], hi: hi[off + i], lo: lo[off + i], gust: gust[off + i] }));
+    return { id, name, days, total: sum(days.map(d => d.snow)), range: range[off] ? amount(range[off][0]) + " to " + amount(range[off][1]) + unit : "" };
+  }).sort((a, b) => b.total - a.total);
+  const hero = f.miss ? null : areas.find(a => a.id === f.pick) ?? areas[0];
+  return { cm, amount, unit, areas, region: nameOf(f.region), top: !f.pick, old: ctx.now - f.at > 12 * 3600000 ? f.at : null, ...(hero ?? { name: "Area not found", days: [], total: null }) };
+};
+const say = (v, x) => (x == null ? "–" : v.amount(x) + v.unit);
+const peakOf = v => v.days.reduce((a, d) => (d.snow > a.snow ? d : a), v.days[0]);
+const weekday = (d, ctx) => sayDay(d.day, ctx.locale, { weekday: "short" });
+
+const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
+const soft = (s, font = 13, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
+const at = (x, y, w, h, align, node) => ZStack({ align, frameAlign: align, width: w, height: h, offset: { x, y } }, node);
+
+// The snow is 1 silhouette: a floor at y, a drift round the stake at sx up to the total, and a pile for each day from bx on.
+// `end` is where the floor stops on the right. The stake has a mark at each foot (or half metre), and grows with the total.
+const scene = (ctx, v, { y, top, sx, bx, bw, end, slope = 44 }) => {
+  const W = ctx.width, H = ctx.height, total = (v.total ?? 0) * (v.cm ? 2.54 : 1), steps = v.cm ? [100, 200, 300, 400, 600, 1000] : [24, 48, 72, 96, 144, 288], step = v.cm ? 50 : 12;
+  const full = steps.find(s => s >= total * 1.3) ?? steps[5], room = y - top - 6, ly = y - Math.min(1, total / full) * room, n = full / step;
+  const p = (c, ...q) => [c, ...q.map((k, i) => k / (i % 2 ? H : W))], most = Math.max(v.cm ? 5 : 3, ...v.days.map(d => d.snow)), r = 6;
+  const piles = bx == null ? [] : v.days.flatMap((d, i) => {
+    const x = bx + i * bw + 4, w = bw - 8, h = d.snow < 0.05 ? 0 : Math.max(3, d.snow / most * (y - top - 21)), k = Math.min(r, h);
+    return h ? [p("L", x, y), p("L", x, y - h + k), p("Q", x, y - h, x + k, y - h), p("L", x + w - k, y - h), p("Q", x + w, y - h, x + w, y - h + k), p("L", x + w, y)] : [];
+  });
+  const d = [p("M", 0, y), p("L", sx - slope, y), p("C", sx - slope * 0.45, y, sx - slope * 0.55, ly, sx - 7, ly), p("L", sx + 7, ly), p("C", sx + 17, ly, sx + 15, y, sx + 28, y), ...piles,
+    ...(end ? [p("L", end - 24, y), p("C", end - 8, y, end, y + 16, end, H)] : [p("L", W, y), p("L", W, H)]), p("L", 0, H), ["Z"]];
+  return ZStack({ align: "topLeading", ...FULL, frameAlign: "topLeading", label: "Snow stake" },
+    RoundedRectangle({ radius: 3, fill: STAKE, width: 12, height: Math.max(6, ly - top), offset: { x: sx - 6, y: top } }),
+    Array.from({ length: n }, (_, i) => y - (i + 1) * step / full * room).filter(q => q > top + 4 && q < ly - 5).map(q => Rectangle({ fill: TICK, width: 12, height: 2, offset: { x: sx - 6, y: q - 1 } })),
+    draw(d, W, H, { fill: SNOW }),
+    bx == null ? null : v.days.map((day, i) => [
+      at(bx + i * bw, y - (day.snow < 0.05 ? 0 : Math.max(3, day.snow / most * (y - top - 21))) - 19, bw, 17, "center", day.snow >= 0.05 && v.amount(day.snow) === v.amount(v.total) ? null : t(v.amount(day.snow), 13, "semibold", { fixedSize: true })),   // a day that is the whole total needs no second number
+      at(bx + i * bw, y + 6, bw, 17, "center", soft(weekday(day, ctx), 13, { fixedSize: true }))]));
+};
+const heroOf = (v, nameWidth, link = true) => {
+  const words = VStack({ align: "leading", spacing: 2 }, t(say(v, v.total), 34, "bold", { contentTransition: "numericText", accentable: true }), Text("Next 5 days", { font: 15, color: GRAY, lineLimit: 1 }));
+  return VStack({ align: "leading", spacing: 2 }, t(v.name, 15, "semibold", { width: nameWidth, frameAlign: "leading", minScale: 0.7 }), v.id && link ? Link(SITE + "#" + v.id, words) : words);
+};
+const spreadOf = v => (v.old ? HStack({ spacing: 4 }, Text("Made", { font: 13, color: GRAY }), Text({ date: v.old, style: "relative", font: 13, color: GRAY, lineLimit: 1 })) : soft(v.range ? "Models say " + v.range : v.name === "Area not found" ? "Try another name" : v.total == null && v.name === "Forecast too old" ? "No new one yet" : v.region));
+const refresh = (x, y) => ZStack({ align: "topLeading", offset: { x, y }, width: 32, height: 32 }, Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32 })));
+// The weather of the 5 days, in the columns of the piles
+const weather = (ctx, v, x, y, bx, bw) => {
+  const F = ctx.units.temperature === "fahrenheit", km = ctx.units.system === "metric", deg = q => (q == null ? "–" : Math.round(F ? q : (q - 32) / 1.8) + "°"), wind = q => (q == null ? "–" : String(Math.round(km ? q * 1.609 : q)));
+  return [[F ? "High °F" : "High °C", "hi", deg], [F ? "Low °F" : "Low °C", "lo", deg], [km ? "Gusts, km/h" : "Gusts, mph", "gust", wind]].map(([label, key, show], i) => [
+    at(x, y + i * 21, bx - x - 4, 17, "leading", soft(label)), v.days.map((d, k) => at(bx + k * bw, y + i * 21, bw, 17, "center", t(show(d[key]), 13, i ? "regular" : "semibold", { fixedSize: true })))]);
+};
+const list = (v, rowH, corner) => (v.areas.length ? List({ id: "areas", spacing: 0 },
+  Header({ height: 32, padding: { trailing: corner ? 32 : 0 } }, t(shortOf(v.region) + ", next 5 days", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.87 })),
+  v.areas.map(a => Link(SITE + "#" + a.id, HStack({ spacing: 8, height: rowH, maxWidth: "infinity" }, t(a.name, 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }),
+    soft(a.range, 15, { fixedSize: true }), t(say(v, a.total), 15, "bold", { width: v.cm ? 62 : 46, minScale: 0.8, frameAlign: "trailing", monospacedDigit: true }))))) : ZStack({ ...FULL }, soft("Snow totals come next", 15)));
+
+widget = {
+  layout: 2,
+  settings: {
+    location: { title: "Location", type: "text", default: "", reload: true },   // a ski area. Empty: the snowiest one of the region
+    option: { title: "Region", type: "list", choices: Object.keys(REGIONS), default: "Tahoe", reload: true },
+  },
+  perSettings: ["f"],
+  initialState: { f: null },
+  refreshMinutes: 60,
+  async load(ctx) {
+    const s = settingsOf(ctx), q = plain(s.location ?? "");
+    let region = REGIONS[s.option]?.[0] ?? "tahoe", pick = null, miss = false;
+    if (q) {
+      const all = (await get("regions", "the list of areas")).flatMap(g => g.resorts.map(r => ({ id: r.id, region: g.id, name: plain(r.name) }))).sort((a, b) => (b.region === region) - (a.region === region));
+      const hit = all.find(r => r.name === q) ?? all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q)) ?? all.find(r => q.includes(r.name));
+      if (hit) { region = hit.region; pick = hit.id; } else miss = true;
+    }
+    const d = await get(region, "the forecast");
+    if (!d.resorts?.length || !d.start) throw new Error("No ski areas in the forecast");
+    ctx.state.f = { region, pick, miss, tz: d.tz, day: dayOf(d.start, d.tz), at: Date.parse(d.made), areas: d.resorts.map(compact).sort((a, b) => (b[0] === pick) - (a[0] === pick) || sum(b[2]) - sum(a[2])).slice(0, 40) };
+  },
+  actions: { async refresh(ctx) { await widget.load(ctx); } },
+  leftOut: { small: ["refresh"] },
+  // The 5 days move on at midnight in the ski area's time zone
+  timeline(ctx) {
+    const f = ctx.state.f, hour = 3600000, first = Math.ceil((ctx.now + 1) / hour) * hour;
+    return f ? Array.from({ length: 72 }, (_, i) => first + i * hour).filter(h => dayOf(h, f.tz) !== dayOf(h - 1000, f.tz)).map(h => ({ at: h + 1000, state: {} })) : [];
+  },
+  render(ctx) {
+    const v = view(ctx), W = ctx.width, H = ctx.height, f = ctx.family;
+    const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [SKY, SKY] }, tint: INK, color: INK, fullBleed: true, padding: 0, ...FULL, frameAlign: "topLeading" }, kids);
+    if (f === "small") return root(scene(ctx, v, { y: 118, top: 46, sx: W - 34, slope: 26 }), at(20, 20, W - 40, 90, "topLeading", heroOf(v, W - 40, false)),
+      at(20, 126, W - 40, 17, "leading", soft(v.total == null ? shortOf(v.region) : (v.top ? "Most in " : "In ") + shortOf(v.region), 13, { minScale: 0.9 })));
+    const wide = f === "extraWide", cw = wide ? (W - 72) / 2 : W - 40, bw = wide ? 34 : 29, bx = 20 + cw - 5 * bw, y = f === "medium" ? 118 : wide ? 216 : 126, sx = bx - 30;
+    const head = [scene(ctx, v, { y, top: f === "medium" ? 48 : wide ? 54 : 50, sx, bx, bw, end: wide ? cw + 44 : null }), at(20, 20, cw - 40, 90, "topLeading", heroOf(v, cw - 40)), refresh(W - 48, wide ? 20 : 16), at(20, y + 6, bx - 24, 17, "leading", spreadOf(v))];
+    if (f === "medium") return root(head);
+    const xl = f === "extraLarge", more = f === "large" ? null : weather(ctx, v, 20, y + (wide ? 44 : 34), bx, bw), ly = wide ? 20 : xl ? 236 : 160, room = H - 20 - ly, n = wide ? 7 : xl ? 7 : 4;
+    return root(head, more, ZStack({ align: "topLeading", width: cw, height: room, offset: { x: wide ? cw + 52 : 20, y: ly } }, list(v, (room - 32) / n, wide)));
+  },
+  extraWide: ctx => widget.render(ctx),
+  lockScreen: {
+    circular: ctx => { const v = view(ctx); return VStack({ spacing: 0 }, Icon("snowflake", { font: 15, weight: "bold", label: "Snow, next 5 days" }), Text(say(v, v.total), { font: 17, weight: "bold", lineLimit: 1, minScale: 0.6 })); },
+    rectangular: ctx => { const v = view(ctx), p = v.days.length && peakOf(v); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(v.name, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.7 }),
+      Text(v.total == null ? "No snow total yet" : say(v, v.total) + " in 5 days", { font: 15, lineLimit: 1 }), p && p.snow >= 0.05 ? Text("Most " + weekday(p, ctx) + ", " + say(v, p.snow), { font: 15, color: "secondary", lineLimit: 1 }) : null); },
+    inline: ctx => { const v = view(ctx); return Text(v.total == null ? "Storm Sense" : "Snow " + say(v, v.total) + " in 5 days"); },
+  },
+};
+```

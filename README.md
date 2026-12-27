@@ -22,3 +22,5 @@ No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to a
 ## iPhone widget for friends
 
 `public/widget/` holds a setup page and a script for the free [Scriptable](https://scriptable.app) app. The page is served at `/widget/`. The script reads the published `data/` files, so changes to their fields need a matching change in `public/widget/snow-forecast.js`.
+
+The setup page also has a route for people with a paid Claude plan. They copy `claude-request.txt`, which holds a request to Claude and the whole code of the Claude widget. When that widget's code changes, replace the code in this file too.
