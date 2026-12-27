@@ -46,6 +46,15 @@ A total can count models that stop before its period ends. The table marks those
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
 
+`#map` is a map with four layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls:
+
+- **Radar:** Environment Canada's North American radar for the last 3 hours, then NOAA's HRRR model from Iowa State for the next 18 (US only). Both are redrawn in the same colors. Environment Canada asks heavy users, over 86,400 requests a day, to get in touch. Playing the whole loop once makes about 16.
+- **Forecast:** the totals in `data/regions.json`, which also holds each ski area's `lat` and `lon`.
+- **On the ground:** NOAA's daily snow depth (NOHRSC). In December 2026 it was within 10 inches at 73 of 88 western SNOTEL stations.
+- **Warnings:** the Weather Service's winter warnings, watches and advisories.
+
+Slope steepness was tried and left out: worked out from the free elevation tiles, it showed 39% of ground of 30° or more as less than 30°.
+
 A spot's page starts with the avalanche center's rating, then last night's snow and wind at the nearest stations (`public/morning.js`), the road, and the forecast. It states facts only and never says whether to go. The old `#SPOT/morning` links open the same page. Parking, rules and links are in `spots.mjs`, which every fetch writes to `data/spots.json`. Directions show only for spots with a checked parking point (`start`) or a street address (`address`). The lot can be miles from the spot's own point in `places.mjs`, which the forecast uses, and the page says how far. It says "not stated" when no source says whether a lot is plowed. Many of the points come from OpenStreetMap and Overture map data, so keep the credit at the bottom of the page. Check the links and rules each October.
 
 ## Without signal

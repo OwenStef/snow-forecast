@@ -116,9 +116,9 @@ let EDIT=false,drag=null;
 const parts=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch{}return h.toLowerCase().trim().split('/')},here=()=>parts()[0];
 // A warning on a far-off ski area links to the outlook there: #outlook/tahoe
 const sub=()=>parts()[1]||'';
-// One day of a ski area has an address of its own: #kirkwood/2026-12-29. So does the map of touring spots: #backcountry/map. path() is the page with its day.
+// One day of a ski area has an address of its own: #kirkwood/2026-12-29. So does the map of touring spots: #backcountry/map. #map is the map of layers, and #map/kirkwood opens it there. path() is the page with its day.
 // #SPOT/morning was a page of its own until December 2026. It opens the spot, whose page starts with the same facts.
-const DATE=/^\d{4}-\d\d-\d\d$/,onMap=()=>here()==='backcountry'&&sub()==='map',path=()=>here()+(DATE.test(sub())||onMap()||here()==='compare'&&sub()?'/'+sub():'');
+const DATE=/^\d{4}-\d\d-\d\d$/,onMap=()=>here()==='backcountry'&&sub()==='map',path=()=>here()+(DATE.test(sub())||onMap()||['compare','map'].includes(here())&&sub()?'/'+sub():'');
 // The page a ski area was opened from, past any of its own days.
 const origin=id=>TRAIL.slice(0,N).reverse().find(h=>h.split('/')[0]!==id);
 // The pages opened in this tab, one for each step of the browser's own history: TRAIL holds their names, AT how far
@@ -501,7 +501,7 @@ function day(r,i){
  return alertBar(r,d)+hero(v*2,`<div class="top"><button class="pick" ${own?'data-back':`data-go="${E(r.id)}"`}><span>‹ ${E(r.name)}</span></button></div><div class="name1"><h1>${E(r.name)}, ${full}</h1>${share(`${r.id}/${d}`,'this day')}</div><div class="n big">${big(inch(v))}</div><div class="s">${ft(r[S.elev])}${m?`. Models say ${m}`:''}. ${dow(i)==='Today'?`From now until 6 AM ${dn(i+1,{weekday:'long'})}`:`6 AM to 6 AM ${dn(i+1,{weekday:'long'})}`}. Updated ${ago(D.made)}</div>`)+
  `<div class="w">${D.touring?avySection(r,d):''}<div class="dts">${Array.from({length:SHOW},(_,k)=>dateChip(r,X.plus(D.start,k),'data-day',k===i)).join('')}</div><div class="ctl" style="margin-top:12px">${elevs()}</div>${hourly}<h2>Day and night</h2><div class="two">${half(0)}${half(1)}</div></div>`}
 // The button back to where you came from, for ski areas and touring spots.
-function way(r){const from=prev(),back=['','forecast','favorites','regions','backcountry','backcountry/map'].includes(from)||from?.startsWith('compare/')||REG.some(g=>g.id===from),bc=D.touring,to={favorites:'Favorites',regions:'Regions',backcountry:'Backcountry','backcountry/map':'Map'}[from]||(from?.startsWith('compare/')?'Comparison':'')||(back&&!from?.startsWith('compare/')&&REG.find(g=>g.id===from)||!bc&&REG.find(g=>g.id===WAS[N-1])||(bc&&!back?{name:'Backcountry'}:D)).name;
+function way(r){const from=prev(),back=['','forecast','favorites','regions','backcountry','backcountry/map','map'].includes(from)||/^(compare|map)\//.test(from)||REG.some(g=>g.id===from),bc=D.touring,to={favorites:'Favorites',regions:'Regions',backcountry:'Backcountry','backcountry/map':'Map'}[from]||(from?.startsWith('compare/')?'Comparison':/^map(\/|$)/.test(from)?'Map':'')||(back&&!/^(compare|map)(\/|$)/.test(from)&&REG.find(g=>g.id===from)||!bc&&REG.find(g=>g.id===WAS[N-1])||(bc&&!back?{name:'Backcountry'}:D)).name;
  return`<button class="pick" ${back?'data-back':`data-go="${bc?'backcountry':E(D.region)}"`}><span>‹ ${E(to)}</span></button>`}
 function resort(r){
  const b=blend(r),mx=Math.max(3,...b.slice(0,20).map(v=>v||0)),f=(r.mid-r[S.elev])*.3048*.0065*1.8,x=r.wx,N=10,snow=depthOf(r),five=total(r,0,5);
@@ -611,6 +611,16 @@ async function topo(){const el=document.getElementById('topo');let L;
  m.on('zoomend',draw).on('moveend',()=>{VIEW=[m.getCenter(),m.getZoom()]});
  if(VIEW)m.setView(...VIEW);else if(NEAR?.lat!=null)m.setView([NEAR.lat,NEAR.lon],8);else m.fitBounds([[32,-124.5],[49,-104]]);draw()}
 // Snow on the ground, a section of the outlook. It was a tab of its own, and #snowpack still leads to it.
+// The map of layers: radar, forecast, snow on the ground and warnings. maps.js, its styles and Leaflet load only when it is opened.
+let MAPS=null,LAYER,WHERE={},MAPJS;
+const shutMap=()=>{if(!MAPS)return;WHERE={at:MAPS.at,view:MAPS.view()};MAPS.close();MAPS=null};
+const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='maps.css?v=1';j.src='maps.js?v=1';let n=0;c.onload=j.onload=()=>++n===2&&ok(StormMaps);c.onerror=j.onerror=()=>{MAPJS=null;c.remove();j.remove();no()};document.head.append(c,j)});
+const mapPage=()=>`<div class="w" style="max-width:none;padding-top:env(safe-area-inset-top)"><div class="bar" style="margin:8px 0 4px"><h1>Map</h1><button class="pill" ${prev()!=null?'data-back':'data-go="regions"'}>‹ ${prev()!=null?'Back':'Regions'}</button></div></div><div id="maps"><p class="w">Loading the map.</p></div>`;
+async function layers(){const el=document.getElementById('maps'),id=sub();let M;
+ try{const at=every().find(r=>r.id===id);[M]=await Promise.all([mapsJs(),leaf(),at?.g.touring&&loadSpots()])}catch{}
+ if(!el?.isConnected||MAPS)return;if(!M){el.innerHTML='<p class="w">The map could not be loaded. Check your connection. The forecasts work without it.</p>';return}
+ const r=every().find(r=>r.id===id),at=r&&{...r,...r.g.touring&&SP?SP.spots[id]:{}},ok=at?.lat!=null,far=['Japan','Europe'].includes(r?.g.area),again=WHERE.view&&(WHERE.at||'')===id;
+ const x=M.open(el,{regions:REG,starred:S.fav,metric:CM,at:ok?at:null,view:again?WHERE.view:null,layer:far&&!again?'snow':LAYER,changed:l=>{LAYER=l}});MAPS={...x,at:id,metric:CM}}
 function ground(){const L=Object.values(D.stations).filter(s=>s.depth.length).sort((a,b)=>b.depth.at(-1)[1]-a.depth.at(-1)[1]),mx=Math.max(1,...L.map(s=>s.depth.at(-1)[1])),TOP=5;
  const one=s=>{const d=s.depth.at(-1)[1],w=s.depth[0][1];return`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:34px">${big(deep(d))}</span></div><div class="meter"><div style="width:${d/mx*100}%"></div></div><div class="s">${ft(+s.elevation)}. ${sign(d-w)} since ${md(s.depth[0][0])}.${soaked(s)?` ${water(+s.water)} of water${s.normal==null?'':`, ${s.normal}% of the median for the date`}`:''}</div></div>`};
  return`<h2 id="ground">Snow on the ground</h2>${L.length?`<p>Deepest at ${E(L[0].name)}, measured at ${D.region==='bc-new-england'?'volunteer and government observer':'government'} stations.</p><div class="list">${L.slice(0,TOP).map(one).join('')}</div>${L.length>TOP?`<details><summary>All ${L.length} stations</summary><div class="list">${L.slice(TOP).map(one).join('')}</div></details>`:''}`:`<p>No snow stations here. SNOTEL stations cover the western US.</p>`}`}
@@ -653,17 +663,18 @@ function render(){if(drag){drag.redraw=true;return}if(!D||WANT!=null&&WANT!==D.r
  // What you had unfolded stays that way when the same page is drawn again.
  const page=path()+EDIT,open=page===LAST?[...app.querySelectorAll('details[open]>summary')].map(x=>x.textContent):[];
  X.advance(D);for(const k in FAV)X.advance(FAV[k].d);
- const q=spot();ro.disconnect();const h=here(),r=D.resorts.find(x=>x.id===h),from=r&&origin(r.id),tab=r?(from==='favorites'?from:D.touring?'backcountry':from==='regions'?from:'forecast'):h==='snowpack'?'outlook':['favorites','regions','backcountry','outlook','sources','compare'].includes(h)?h:'forecast';
+ const q=spot();ro.disconnect();const h=here(),r=D.resorts.find(x=>x.id===h),from=r&&origin(r.id),tab=r?(from==='favorites'?from:D.touring?'backcountry':from==='regions'?from:'forecast'):h==='snowpack'?'outlook':['favorites','regions','backcountry','outlook','sources','compare','map'].includes(h)?h:'forecast';
  // The map stays as it is while forecasts arrive.
  if(onMap()&&LAST===page&&document.getElementById('topo')){LAST=page;return}
+ if(h==='map'&&LAST===page&&MAPS?.metric===CM)return;
  // A day that is over, or too far off, shows the ski area instead.
  let i=r&&sub()?X.gap(D.start,sub()):null;if(i!==null&&!(DATE.test(sub())&&i>=0&&i<SHOW)){i=null;history.replaceState({n:N},'','#'+r.id);TRAIL[N]=r.id}
  const strip=app.querySelector('.dts')?.scrollLeft;
- LAST=page;app.innerHTML=r?i===null?resort(r):day(r,i):{forecast:home,favorites,regions,backcountry,outlook,sources,compare}[tab]();
- document.title=`${r?r.name+(i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',compare:'Ski areas compared',regions:'Regions',backcountry:'Backcountry',sources:'How this forecast is made'}[tab]||D.name} · Storm Sense`;
+ LAST=page;shutMap();app.innerHTML=r?i===null?resort(r):day(r,i):{forecast:home,favorites,regions,backcountry,outlook,sources,compare,map:mapPage}[tab]();
+ document.title=`${r?r.name+(i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',compare:'Ski areas compared',regions:'Regions',backcountry:'Backcountry',sources:'How this forecast is made',map:'Map'}[tab]||D.name} · Storm Sense`;
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
- mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=!!r&&!!D.touring;settle(q);
- const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id)}if(D.touring||tab==='outlook')fresh();if(D.touring)loadSpots();if(onMap())topo()
+ mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab==='map'?'regions':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=!!r&&!!D.touring;settle(q);
+ const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id)}if(D.touring||tab==='outlook')fresh();if(D.touring)loadSpots();if(onMap())topo();if(tab==='map')layers()
  if(i!==null){const s=app.querySelector('.dts'),b=s?.querySelector('[aria-pressed=true]');if(s){s.scrollLeft=strip||0;if(b.offsetLeft<s.scrollLeft||b.offsetLeft+b.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=b.offsetLeft-s.clientWidth/2+30}}}
 const mark=tab=>document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 const redraw=()=>{const y=scrollY;render();scrollTo(0,y);toGround()};
@@ -766,7 +777,7 @@ addEventListener('popstate',()=>{if(EDIT&&!history.state?.edit&&path()===TRAIL[N
 app.addEventListener('keydown',e=>{const g=e.target.closest('.grip'),up=e.key==='ArrowUp';if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickRow(g.parentElement);return}if(!g||!up&&e.key!=='ArrowDown')return;e.preventDefault();
  const li=g.parentElement,x=up?li.previousElementSibling:li.nextElementSibling;if(!x)return;li.parentElement.insertBefore(x,up?li.nextSibling:li);dropped(li.parentElement)});
 const J=u=>fetch(u,u.startsWith('data/')?{cache:'no-cache'}:undefined).then(r=>{if(!r.ok)throw Error(r.status);SAVED[u]=!!r.headers.get('X-Storm-Saved');return r.json()}),cache={};
-const notice=(title,rest)=>{ro.disconnect();app.innerHTML=`<div class="hero snowy"><div class="w" style="padding-bottom:32px"><h1>${E(title)}</h1>${rest}</div></div>`;scrollTo(0,0)};
+const notice=(title,rest)=>{ro.disconnect();shutMap();LAST=null;app.innerHTML=`<div class="hero snowy"><div class="w" style="padding-bottom:32px"><h1>${E(title)}</h1>${rest}</div></div>`;scrollTo(0,0)};
 const failed=name=>notice(name?`The ${name} forecast could not be loaded`:'The forecasts could not be loaded','<p>Check your connection.</p><button class="pick" data-retry>Try again</button>');
 const again=(u,ms=700)=>J(u).catch(()=>new Promise(ok=>setTimeout(ok,ms)).then(()=>J(u))); // one quiet retry before saying that it failed
 const load=id=>cache[id]??=again(`data/${id}.json`).then(d=>{prep(d);X.advance(d);same(d);return d});
