@@ -441,6 +441,20 @@ export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   }) };
 });
 
+// Other words people type for a region: its states, its best-known towns, and its postal codes. The search and
+// both widgets read them from data/regions.json.
+export const ALSO = {
+  tahoe: ['Lake Tahoe', 'Nevada', 'Reno', 'South Lake Tahoe'], california: ['California', 'CA', 'Southern California', 'Los Angeles'],
+  northwest: ['Oregon', 'Washington', 'OR', 'WA', 'Pacific Northwest', 'PNW', 'Seattle', 'Portland', 'Bend'], alaska: ['AK', 'Anchorage'], idaho: ['ID', 'Boise'],
+  utah: ['UT', 'Salt Lake City', 'Salt Lake'], colorado: ['CO', 'Denver'], rockies: ['Wyoming', 'Montana', 'WY', 'MT', 'Bozeman'],
+  southwest: ['New Mexico', 'Arizona', 'NM', 'AZ', 'Nevada', 'Las Vegas', 'Flagstaff'], midwest: ['Minnesota', 'Wisconsin', 'Michigan', 'MN', 'WI', 'MI', 'South Dakota', 'Indiana'], vermont: ['VT'],
+  'new-england': ['New England', 'New Hampshire', 'Maine', 'Massachusetts', 'NH', 'ME', 'MA', 'Boston'], 'new-york': ['NY', 'Lake Placid'],
+  'mid-atlantic': ['Mid-Atlantic', 'Pennsylvania', 'North Carolina', 'West Virginia', 'Maryland', 'New Jersey', 'Virginia', 'PA', 'NC', 'WV', 'MD', 'NJ', 'VA', 'Poconos'],
+  'canada-bc': ['BC', 'Vancouver'], 'canada-alberta': ['AB', 'Calgary'], 'canada-east': ['Quebec', 'Ontario', 'QC', 'ON', 'Montreal', 'Toronto'],
+  hokkaido: ['Japan', 'Sapporo'], honshu: ['Japan', 'Nagano', 'Niigata', 'Tokyo'], france: ['French Alps', 'Alps'], switzerland: ['Swiss Alps', 'Alps'],
+  austria: ['Germany', 'Tyrol', 'Innsbruck', 'Alps'], italy: ['Dolomites', 'Alps'], spain: ['Pyrenees', 'Barcelona'], scandinavia: ['Scandinavia'],
+};
+
 // How much each model counts toward the average in the western US, on day 1 and on days 2 to 4.
 // Fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. In weeks left out of the fit, this missed
 // by 1% to 4% less than an equal average. From day 5, and in other regions, every model counts the same.

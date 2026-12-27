@@ -5,10 +5,9 @@
 // Storm Sense: a Home Screen and Lock Screen widget for the free Scriptable app.
 // It shows the snow expected over the next 5 days, from https://owenstef.github.io/snow-forecast/
 
-// Your ski area, such as "Palisades Tahoe", or a region, such as "Colorado" for its snowiest ski area.
-// For favorites, put commas between them, the main one first: "Palisades Tahoe, Kirkwood, Alta".
-// To show something else in a second widget, type it as that widget's Parameter.
-const AREA = "Tahoe";
+// Your favorite ski areas, the main one first, with commas between them: "Palisades Tahoe, Kirkwood, Alta".
+// The widget shows these and nothing else. To show others in a second widget, type them as its Parameter.
+const AREA = "";
 
 const SITE = "https://owenstef.github.io/snow-forecast/";
 const DAYS = 5, KEEP = 8; // days in a total, and days saved, so that a saved forecast still works for 3 more days
@@ -21,33 +20,52 @@ const inches = /[_-]US\b/.test(Device.locale());
 // Forecast
 
 const sum = a => a.reduce((x, y) => x + (y ?? 0), 0);
-const plain = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+// Names as people type them: no accents, capitals or periods, a hyphen is a space, and Mount is Mt.
+const plain = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ø/g, "o").replace(/&/g, " and ").replace(/[-‐–]/g, " ")
+  .replace(/[^a-z0-9 ]/g, "").replace(/\bmount\b/g, "mt").replace(/\bsaint\b/g, "st").replace(/\bsainte\b/g, "ste").replace(/ +/g, " ").trim();
 const load = async name => {
   const request = new Request(`${SITE}data/${name}.json`);
   request.timeoutInterval = 15;
   return request.loadJSON();
 };
 
-// Which region file to read, and which ski area in it, for each name typed. No id means the snowiest one.
-async function find(text) {
-  const names = text.split(",").map(plain).filter(Boolean).slice(0, 12);
-  if (!names.length || (names.length === 1 && names[0] === "tahoe")) return [{ region: "tahoe" }];
-  const regions = await load("regions");
-  const hits = names.map(q => match(regions, q)).filter(Boolean);
-  const areas = hits.filter((h, i) => h.id && hits.findIndex(x => x.id === h.id) === i);
-  return areas.length ? areas : hits.slice(0, 1);
-}
-
+// Finds the ski area for a name, or says that it is only a place ("Utah"), which is no ski area and shows nothing.
+const NOISE = ["ski", "resort", "area", "mountain", "mtn", "usa", "us", "the"];
 function match(regions, q) {
-  const all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id, name: plain(r.name) })));
-  const region = regions.find(g => plain(g.name) === q || g.id === q);
-  return all.find(r => r.name === q) ?? (region && { region: region.id }) ??
-    all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q));
+  const all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id, name: plain(r.name), places: [g.name, g.area, ...g.also ?? []].map(plain) })));
+  const place = test => all.some(r => r.places.some(test)), exact = all.find(r => r.name === q);
+  if (exact) return exact;
+  if (NOISE.includes(q) || place(p => p === q)) return "place";
+  const start = q.length > 2 && all.find(r => r.name.startsWith(q));
+  if (start) return start;
+  if (place(p => ` ${p} `.includes(` ${q} `))) return "place";
+  // Every word has to start a word of the ski area's name, or be part of where it is: "Vail CO", "Heavenly Ski Resort"
+  const words = q.split(" ").filter(w => !NOISE.includes(w)), starts = (text, w) => ` ${text}`.includes(` ${w}`);
+  if (!words.some(w => w.length > 2)) return null;
+  return all.find(r => words.some(w => w.length > 2 && starts(r.name, w)) && words.every(w => starts(r.name, w) || r.places.some(p => ` ${p} `.includes(` ${w} `)))) ?? null;
+}
+// The ski areas typed, in order, and the names that match none
+function pick(regions, text) {
+  const hits = [], lost = [], whole = match(regions, plain(text));
+  const add = name => {
+    const hit = match(regions, plain(name));
+    if (hit?.id && !hits.some(h => h.id === hit.id)) hits.push(hit);
+    return hit;
+  };
+  if (whole?.id) return { hits: [whole], lost };
+  for (const name of text.split(/[,;\/\n]/).map(s => s.replace(/^\s*(and\b|&)/i, "").trim()).filter(plain)) {
+    if (add(name)) continue;
+    const parts = name.split(/ and | ?& ?/i).filter(plain);
+    if (parts.length < 2) lost.push(name);
+    else for (const part of parts) if (!add(part)) lost.push(part);
+  }
+  if (!hits.length && !lost.length) lost.push(text.trim());
+  return { hits: hits.slice(0, 12), lost };
 }
 
 // One ski area at mid-mountain, averaged over the models as on the website. Each day is 2 halves.
 function compact(r) {
-  const models = Object.values(r.models).map(m => m.mid);
+  const models = Object.values(r.models ?? {}).map(m => m.mid ?? []);
   const half = Array.from({ length: KEEP * 2 }, (_, i) => {
     if (r.average?.mid) return r.average.mid[i] ?? 0; // the website's own average
     const v = models.map(m => m[i]).filter(x => x != null);
@@ -65,16 +83,19 @@ function compact(r) {
 }
 
 async function forecast() {
+  if (!plain(area)) return { missing: true };
   const files = FileManager.local();
-  const saved = files.joinPath(files.cacheDirectory(), `snow-${plain(area).replace(/ /g, "-") || "tahoe"}.json`);
+  const saved = files.joinPath(files.cacheDirectory(), `storm-${plain(area).replace(/ /g, "-").slice(0, 80)}.json`);
   try {
-    const hits = await find(area);
-    if (!hits.length) return { missing: true };
-    const ids = [...new Set(hits.map(h => h.region))], loaded = await Promise.all(ids.map(load));
-    const all = loaded.map(d => d.resorts.map(r => ({ ...compact(r), region: d.name, tz: d.tz, start: d.start })));
-    const favorites = hits.length > 1;
-    const areas = favorites ? hits.map(h => all[ids.indexOf(h.region)].find(a => a.id === h.id)).filter(Boolean) : all[0];
-    const f = { id: hits[0].id, favorites, made: loaded.map(d => d.made).sort()[0], areas };
+    // Backcountry spots stay out: the widget has no room for the avalanche danger that belongs beside them
+    const { hits, lost } = pick((await load("regions")).filter(g => !g.touring), area);
+    if (!hits.length) return { missing: true, lost };
+    const loaded = Object.fromEntries(await Promise.all([...new Set(hits.map(h => h.region))].map(async id => [id, await load(id)])));
+    const areas = hits.flatMap(h => {
+      const d = loaded[h.region], r = d.resorts.find(x => x.id === h.id);
+      return r ? [{ ...compact(r), tz: d.tz, start: d.start, made: d.made }] : [];
+    });
+    const f = { lost, areas };
     files.writeString(saved, JSON.stringify(f));
     return f;
   } catch (e) {
@@ -86,31 +107,36 @@ async function forecast() {
 // The 5 days from today, by the ski area's own calendar
 function view(f) {
   if (!f) return { name: "No forecast yet", note: "Check your connection" };
-  if (f.missing) return { name: "Area not found", note: "Check the spelling" };
+  const lost = f.lost?.length ? `Not found: ${f.lost[0]}` : null;
+  if (f.missing) return { name: "Pick your favorites", ask: true, note: lost ?? "Storm Sense" };
+  const gone = [];
   const areas = f.areas.map(a => {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const first = Date.parse(a.start + "T12:00Z");
     const off = Math.max(0, Math.round((Date.parse(today + "T12:00Z") - first) / 864e5));
-    if (off > KEEP - DAYS) return null;
+    if (off > KEEP - DAYS) {
+      gone.push(a.name);
+      return null;
+    }
     const days = a.snow.slice(off, off + DAYS).map((snow, i) => ({
       snow, name: new Date(first + (off + i) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" }),
     }));
     const r = a.ranges[off];
-    return { id: a.id, name: a.name, region: a.region, days, total: sum(days.map(d => d.snow)), range: r && `${amount(r[0])} to ${say(r[1])}` };
+    return { id: a.id, name: a.name, made: a.made, days, total: sum(days.map(d => d.snow)), range: r && `${amount(r[0])} to ${say(r[1])}` };
   }).filter(Boolean);
   if (!areas.length) return { name: "Forecast too old", note: "No new one yet" };
-  if (!f.favorites) areas.sort((a, b) => b.total - a.total); // favorites keep the order they were typed in
-  const hours = Math.floor((Date.now() - Date.parse(f.made)) / 36e5);
-  const hero = areas.find(a => a.id === f.id) ?? areas[0];
+  const hero = areas[0], hours = Math.floor((Date.now() - Date.parse(hero.made)) / 36e5);
+  const most = hero.days.reduce((a, d) => d.snow > a.snow ? d : a);
   return {
-    ...hero, areas, title: f.favorites ? "Favorites" : hero.region, place: (f.id ? "In " : "Most in ") + hero.region.replace(/^Rest/, "rest"),
-    note: hours > 12 ? `Forecast is ${hours < 48 ? hours + " hours" : Math.floor(hours / 24) + " days"} old` : hero.range ? `Models say ${hero.range}` : "Average of the models",
+    ...hero, areas, most: most.snow >= 0.05 ? `Most ${most.name}, ${say(most.snow)}` : "No snow expected",
+    alert: hours > 20 ? `${hours < 48 ? hours + " hours" : Math.floor(hours / 24) + " days"} old` : lost ?? (gone.length ? `Too old: ${gone[0]}` : null),
+    note: hero.total < 0.05 && !(parseFloat(hero.range?.split(" to ")[1]) > 0) ? "No snow expected" : hero.range ? `Models say ${hero.range}` : "Average of the models",
   };
 }
 
 function amount(v) {
   const x = inches ? v : v * 2.54;
-  return x < 0.05 ? "0" : x < 1 ? x.toFixed(1) : String(Math.round(x));
+  return x < 0.05 ? "0" : x < 0.95 ? x.toFixed(1) : String(Math.round(x));
 }
 function say(v) {
   return v == null ? "–" : amount(v) + (inches ? "″" : " cm");
@@ -214,21 +240,30 @@ function homeScreen(v) {
   head.layoutVertically();
   head.size = new Size(size.width - 40, floor - 18);
   text(head, v.name, Font.semiboldSystemFont(15));
-  text(head, say(v.total), Font.boldSystemFont(small && !inches ? 28 : 34));
-  text(head, "Next 5 days", Font.systemFont(15), SOFT);
+  if (v.ask) {
+    const t = text(head, "Edit Widget, then type your ski areas", Font.systemFont(15), SOFT);
+    t.lineLimit = 3;
+  } else if (inches || v.total == null) text(head, say(v.total), Font.boldSystemFont(34));
+  else { // a small unit keeps the total clear of the stake
+    const row = head.addStack();
+    row.bottomAlignContent();
+    text(row, amount(v.total), Font.boldSystemFont(small ? 28 : 34));
+    text(row, " cm", Font.semiboldSystemFont(15));
+  }
+  if (!v.ask) text(head, "Next 5 days", Font.systemFont(15), SOFT);
   head.addSpacer();
 
   const line = all.addStack();
   line.size = new Size(small ? size.width - 40 : size.width - 40 - DAYS * 29 - 6, 28);
   line.centerAlignContent();
-  text(line, small && v.place ? v.place : v.note, Font.systemFont(13), SOFT);
+  text(line, v.alert ?? (small && v.most ? v.most : v.note), Font.systemFont(13), SOFT);
   line.addSpacer();
 
-  if (large && v.areas) {
+  if (large && v.areas?.length > 1) {
     all.addSpacer(10);
-    text(all, `${v.title}, next 5 days`, Font.semiboldSystemFont(15));
-    all.addSpacer(4);
     const room = size.height - floor - 28 - 18 - 14 - 18, n = Math.min(v.areas.length, Math.floor(room / 32));
+    text(all, n < v.areas.length ? `Your first ${n} of ${v.areas.length} favorites` : "Favorites, next 5 days", Font.semiboldSystemFont(15));
+    all.addSpacer(4);
     for (const a of v.areas.slice(0, n)) {
       const row = all.addStack();
       row.size = new Size(size.width - 40, room / n);
@@ -250,7 +285,7 @@ function homeScreen(v) {
 function lockScreen(v) {
   const w = new ListWidget();
   if (family === "accessoryInline") {
-    w.addText(v.total == null ? "Storm Sense" : `Snow ${say(v.total)} in 5 days`);
+    w.addText(v.total == null ? v.ask ? "Pick your favorites" : "Storm Sense" : `Snow ${say(v.total)} in 5 days`);
   } else if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     for (const [string, font] of [["Snow", Font.systemFont(12)], [say(v.total), Font.boldSystemFont(17)]]) {
@@ -261,8 +296,7 @@ function lockScreen(v) {
       t.centerAlignText();
     }
   } else {
-    const most = v.days?.reduce((a, d) => d.snow > a.snow ? d : a);
-    const lines = [v.name, v.total == null ? v.note : `${say(v.total)} in 5 days`, most?.snow >= 0.05 ? `Most ${most.name}, ${say(most.snow)}` : null];
+    const lines = [v.name, v.total == null ? v.note : `${say(v.total)} in 5 days`, v.alert ?? v.most];
     lines.filter(Boolean).forEach((string, i) => {
       const t = w.addText(string);
       t.font = i ? Font.systemFont(15) : Font.semiboldSystemFont(15);
@@ -275,7 +309,7 @@ function lockScreen(v) {
 
 const v = view(await forecast());
 const widget = family.startsWith("accessory") ? lockScreen(v) : homeScreen(v);
-widget.url = v.id ? `${SITE}#${v.id}` : SITE;
+widget.url = v.id ? `${SITE}#${v.id}` : v.ask ? `${SITE}widget/` : SITE;
 widget.refreshAfterDate = new Date(Date.now() + 36e5);
 if (config.runsInWidget || config.runsInAccessoryWidget) Script.setWidget(widget);
 else await widget.presentMedium();

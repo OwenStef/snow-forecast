@@ -1,5 +1,5 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
-import { REGIONS, MODELS, NEAR, WEIGHTS } from './places.mjs';
+import { ALSO, REGIONS, MODELS, NEAR, WEIGHTS } from './places.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
@@ -298,13 +298,15 @@ export function due(region, old, now = Date.now()) {
   return region.every <= 3 || lacks(region, old) || slot(now) > slot(Date.parse(old.made));
 }
 
-// Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days.
+// Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days, days = the first 8
+// days one by one from start, so the page can move on at midnight. also = other words for the region.
 export const summary = (region, data) => ({
-  id: region.id, name: region.name, area: region.area, touring: region.touring || undefined,
+  id: region.id, name: region.name, area: region.area, touring: region.touring || undefined, also: ALSO[region.id] ?? [], start: data?.start, tz: region.tz,
   resorts: region.resorts.map(r => {
     const d = data?.resorts.find(x => x.id === r.id);
-    const snow = d ? (d.average?.mid ?? average(Object.values(d.models).map(m => m.mid))).slice(0, 10).reduce((a, b) => a + (b || 0), 0) : null;
-    return { id: r.id, name: r.name, snow: round(snow, 1) };
+    const half = d && (d.average?.mid ?? average(Object.values(d.models).map(m => m.mid)));
+    const days = half && Array.from({ length: 8 }, (_, i) => half[i * 2] == null && half[i * 2 + 1] == null ? null : round((half[i * 2] || 0) + (half[i * 2 + 1] || 0), 2));
+    return { id: r.id, name: r.name, snow: days && round(days.slice(0, 5).reduce((a, b) => a + (b || 0), 0), 1), days };
   }),
 });
 

@@ -1,4 +1,4 @@
-Please make me an iPhone Home Screen widget called Storm Sense. It shows the snow expected at my ski area over the next 5 days.
+Please make me an iPhone Home Screen widget called Storm Sense. It shows the snow expected at my favorite ski areas over the next 5 days.
 
 I already have finished, tested code for it from https://owenstef.github.io/snow-forecast/widget/. Follow your usual steps for making a new iPhone widget, but use the two files below as they are, instead of choosing a new look or writing new code. Change them only if your own check reports a fault.
 
@@ -69,17 +69,10 @@ const sayDay = (day, locale, options = { weekday: "short", month: "short", day: 
 const SITE = "https://owenstef.github.io/snow-forecast/";
 const C = (light, dark) => ({ light, dark });
 const SKY = C("#8CC4F5", "#0B2140"), SNOW = C("#FFFFFFC4", "#FFFFFF2B"), INK = C("#0C2036", "#EEF5FC"), GRAY = C("#0C2036CC", "#EEF5FCC0"), STAKE = C("#C92A1E", "#FF7A6E"), TICK = C("#FFFFFF", "#0B2140");
-// Edit Widget's names of the regions: [the page's id, a short name for the small size]
-const REGIONS = {
-  "Tahoe": ["tahoe"], "Rest of California": ["california", "rest of CA"], "Oregon & Washington": ["northwest", "OR & WA"], "Alaska": ["alaska"], "Idaho": ["idaho"], "Utah": ["utah"], "Colorado": ["colorado"],
-  "Wyoming & Montana": ["rockies", "WY & MT"], "New Mexico & Arizona": ["southwest", "NM & AZ"], "Midwest": ["midwest"], "Vermont": ["vermont"], "New England": ["new-england"], "New York": ["new-york"],
-  "Mid-Atlantic": ["mid-atlantic"], "British Columbia": ["canada-bc", "BC"], "Alberta": ["canada-alberta"], "Quebec & Ontario": ["canada-east", "QC & ON"],
-};
-const nameOf = id => Object.keys(REGIONS).find(k => REGIONS[k][0] === id) ?? "Region";
-const shortOf = region => REGIONS[region]?.[1] ?? region;
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
-const plain = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
-const sum = a => a.reduce((x, y) => x + (y ?? 0), 0), r1 = v => Math.round(v * 10) / 10;
+// Names as people type them: no accents, capitals or periods, a hyphen is a space, and Mount is Mt
+const plain = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ø/g, "o").replace(/&/g, " and ").replace(/[-‐–]/g, " ").replace(/[^a-z0-9 ]/g, "").replace(/\bmount\b/g, "mt").replace(/\bsaint\b/g, "st").replace(/\bsainte\b/g, "ste").replace(/ +/g, " ").trim();
+const sum = a => a.reduce((x, y) => x + (y ?? 0), 0), r1 = v => Math.round(v * 100) / 100;
 const get = async (path, what) => {
   const r = await fetch(SITE + "data/" + path + ".json");
   if (!r.ok) throw new Error("HTTP " + r.status + " for " + what + ": " + (await r.text()).slice(0, 200));
@@ -89,26 +82,29 @@ const KEEP = 8, SPAN = 5;   // days kept, and days in a total. A forecast up to 
 
 // One ski area as [id, name, snow by day, [lowest, highest] model by first day, highs, lows, gusts]
 const compact = r => {
-  const models = Object.values(r.models).map(m => m.mid), wx = r.wx ?? {}, days = Array.from({ length: KEEP }, (_, i) => i);
+  const models = Object.values(r.models ?? {}).map(m => m?.mid), wx = r.wx ?? {}, days = Array.from({ length: KEEP }, (_, i) => i);
   const half = Array.from({ length: KEEP * 2 }, (_, b) => { if (r.average?.mid) return r.average.mid[b] ?? 0; const v = models.map(m => m?.[b]).filter(x => x != null); return v.length ? sum(v) / v.length : 0; });
   const pair = (a, f) => days.map(i => { const v = [a?.[i * 2], a?.[i * 2 + 1]].filter(x => x != null); return v.length ? f(...v) : null; });
   const range = d => { const v = models.map(m => (m ?? []).slice(d * 2, (d + SPAN) * 2)).filter(a => a.length === SPAN * 2 && a.every(x => x != null)).map(sum); return v.length > 1 ? [r1(Math.min(...v)), r1(Math.max(...v))] : null; };
   return [r.id, r.name, days.map(i => r1(half[i * 2] + half[i * 2 + 1])), days.slice(0, KEEP - SPAN + 1).map(range), pair(wx.hi, Math.max), pair(wx.lo, Math.min), pair(wx.gust, Math.max)];
 };
 
-// What each size draws, worked out for the day in the ski area's own time zone
+// What each size draws: the favorites and nothing else, worked out for the day in each ski area's own time zone
 const view = ctx => {
-  const f = ctx.state.f, cm = ctx.units.system !== "us", s = settingsOf(ctx);
-  const amount = v => { const x = cm ? v * 2.54 : v; return x < 0.05 ? "0" : x < 1 ? x.toFixed(1) : String(Math.round(x)); }, unit = cm ? " cm" : "″";
-  const past = (tz, day) => Math.max(0, dayOf(ctx.now, tz) - day), off = f ? past(f.tz, f.day) : 0;
-  if (!f || off > KEEP - SPAN) return { cm, amount, unit, areas: [], region: f ? nameOf(f.region) : s.option, name: !f ? "Storm Sense" : "Forecast too old", days: [], total: null };
-  const areas = f.areas.map(([id, name, snow, range, hi, lo, gust, region = f.region, tz = f.tz, first = f.day]) => {
-    const off = Math.min(past(tz, first), KEEP - SPAN), days = Array.from({ length: SPAN }, (_, i) => ({ day: first + off + i, snow: snow[off + i], hi: hi[off + i], lo: lo[off + i], gust: gust[off + i] }));
-    return { id, name, home: nameOf(region), days, total: sum(days.map(d => d.snow)), range: range[off] ? amount(range[off][0]) + " to " + amount(range[off][1]) + unit : "" };
+  const f = ctx.state.f, cm = ctx.units.system !== "us", typed = plain(settingsOf(ctx).location) !== "";
+  const amount = v => { const x = cm ? v * 2.54 : v; return x < 0.05 ? "0" : x < 0.95 ? x.toFixed(1) : String(Math.round(x)); }, unit = cm ? " cm" : "″";
+  const base = { cm, amount, unit, areas: [], days: [], total: null }, lost = f?.lost?.[0] ? "Not found: " + f.lost[0] : null;
+  if (!typed || f?.ask) return { ...base, ask: true, name: "Pick your favorites", note: (typed && lost) || (f?.count ? f.count + " ski areas to choose from" : "Storm Sense"), brief: typed && lost ? "Name not found" : f?.count ? f.count + " to choose from" : "Storm Sense" };
+  if (!f?.v) return { ...base, name: "Storm Sense", note: "Snow totals come next" };
+  const gone = [], areas = f.areas.flatMap(([id, name, snow, range, hi, lo, gust, tz, first, made]) => {
+    const off = Math.max(0, dayOf(ctx.now, tz) - first), days = Array.from({ length: SPAN }, (_, i) => ({ day: first + off + i, snow: snow[off + i], hi: hi[off + i], lo: lo[off + i], gust: gust[off + i] }));
+    if (off > KEEP - SPAN) { gone.push(name); return []; }
+    return [{ id, name, made, days, total: sum(days.map(d => d.snow)), low: range[off]?.[1], range: range[off] ? amount(range[off][0]) + " to " + amount(range[off][1]) + unit : "" }];
   });
-  if (!f.favorites) areas.sort((a, b) => b.total - a.total);   // favorites keep the order in which they were typed
-  const hero = f.miss ? null : areas.find(a => a.id === f.pick) ?? areas[0];
-  return { cm, amount, unit, areas, region: f.favorites ? "Favorites" : nameOf(f.region), top: !f.pick, old: ctx.now - f.at > 12 * 3600000 ? f.at : null, ...(hero ?? { name: "Area not found", days: [], total: null }) };
+  if (!areas.length) return { ...base, name: "Forecast too old", note: "No new one yet" };
+  const hero = areas[0];
+  return { ...base, ...hero, areas, old: ctx.now - hero.made > 20 * 3600000 ? hero.made : null, alert: lost ?? (gone.length ? "Too old: " + gone[0] : null), brief: f.lost?.length ? (f.lost.length > 1 ? f.lost.length + " names" : "1 name") + " not found" : gone.length ? gone.length + " too old" : null,
+    note: hero.total < 0.05 && !(hero.low >= 0.05) ? "No snow expected" : hero.range ? "Models say " + hero.range : "Average of the models" };
 };
 const say = (v, x) => (x == null ? "–" : v.amount(x) + v.unit);
 const peakOf = v => v.days.reduce((a, d) => (d.snow > a.snow ? d : a), v.days[0]);
@@ -138,11 +134,23 @@ const scene = (ctx, v, { y, top, sx, bx, bw, end, slope = 44 }) => {
       at(bx + i * bw, y - (day.snow < 0.05 ? 0 : Math.max(3, day.snow / most * (y - top - 21))) - 19, bw, 17, "center", day.snow >= 0.05 && v.amount(day.snow) === v.amount(v.total) ? null : t(v.amount(day.snow), 13, "semibold", { fixedSize: true })),   // a day that is the whole total needs no second number
       at(bx + i * bw, y + 6, bw, 17, "center", soft(weekday(day, ctx), 13, { fixedSize: true }))]));
 };
-const heroOf = (v, nameWidth) => VStack({ align: "leading", spacing: 2 }, t(v.name, 15, "semibold", { width: nameWidth, frameAlign: "leading", minScale: 0.7 }),
+const mostOf = (v, ctx) => { const p = v.days.length ? peakOf(v) : null; return !p ? v.note : p.snow >= 0.05 ? "Most " + weekday(p, ctx) + ", " + say(v, p.snow) : "No snow expected"; };
+const heroOf = (v, nameWidth) => VStack({ align: "leading", spacing: 2 }, t(v.name, 15, "semibold", { width: nameWidth, frameAlign: "leading", lineLimit: 2, minScale: 0.87 }),
   t(say(v, v.total), 34, "bold", { contentTransition: "numericText", accentable: true }), Text("Next 5 days", { font: 15, color: GRAY, lineLimit: 1 }));
+// With no favorites there is nothing to show yet, so the widget says how to add them. It never shows another ski area in their place.
+const STEPS = ["Touch and hold this widget", "Tap Edit Widget", "Under Location, type ski areas", "Main one first, commas between"];
+const prompt = (ctx, v, small, wide) => {
+  const W = ctx.width, H = ctx.height, tall = H > 200, y = tall ? 126 : 118, top = tall ? 150 : 0, n = H > 500 ? 4 : 3, step = Math.floor((H - 20 - top) / n);
+  return [scene(ctx, v, { y, top: small ? 72 : 56, sx: W - 34, slope: 26 }),
+    at(20, 20, W - (small ? 40 : 80), small ? 48 : 34, "topLeading", Text("Pick your favorites", { font: small ? 20 : 28, weight: "bold", color: INK, lineLimit: small ? 2 : 1, minScale: 0.8, accentable: true })),
+    at(20, small ? 74 : 60, W - (small ? 70 : 90), 40, "topLeading", Text(small ? "In Edit Widget" : tall ? "Then this shows the snow for each one" : "Touch and hold, tap Edit Widget, and type them under Location", { font: 15, color: GRAY, lineLimit: 2, minScale: 0.8 })),
+    at(20, y + 6, W - 40, 17, "leading", soft(small ? v.brief : v.note, 13, { minScale: 0.8 })),
+    tall ? STEPS.slice(0, n).map((s, i) => at(20, top + i * step, W - 40, step, "leading", HStack({ spacing: 14 }, t(i + 1, 28, "bold", { width: 24 }), t(s, wide ? 20 : 17, "regular")))) : null];
+};
 // A place that opens the ski area on the Storm Sense site. It lies over the picture, and a tap outside such a place opens Claude.
-const opens = (v, x, y, w, h) => at(x, y, w, h, "topLeading", Link(SITE + (v.id ? "#" + v.id : ""), Rectangle({ fill: "clear", width: w, height: h, label: "Open Storm Sense" })));
-const spreadOf = v => (v.old ? HStack({ spacing: 4 }, Text("Made", { font: 13, color: GRAY }), Text({ date: v.old, style: "relative", font: 13, color: GRAY, lineLimit: 1 })) : soft(v.range ? "Models say " + v.range : v.name === "Area not found" ? "Try another name" : v.total == null && v.name === "Forecast too old" ? "No new one yet" : v.home ?? v.region));
+const opens = (v, x, y, w, h) => at(x, y, w, h, "topLeading", Link(SITE + (v.id ? "#" + v.id : v.ask ? "widget/" : ""), Rectangle({ fill: "clear", width: w, height: h, label: "Open Storm Sense" })));
+const made = v => HStack({ spacing: 4 }, Text("Made", { font: 13, color: GRAY }), Text({ date: v.old, style: "relative", font: 13, color: GRAY, lineLimit: 1 }));
+const spreadOf = (v, line, brief) => (v.old ? made(v) : soft((brief ? v.brief : v.alert) ?? line, 13, { minScale: 0.8 }));
 const refresh = (x, y) => ZStack({ align: "topLeading", offset: { x, y }, width: 32, height: 32 }, Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32 })));
 // The weather of the 5 days, in the columns of the piles
 const weather = (ctx, v, x, y, bx, bw) => {
@@ -150,62 +158,98 @@ const weather = (ctx, v, x, y, bx, bw) => {
   return [[F ? "High °F" : "High °C", "hi", deg], [F ? "Low °F" : "Low °C", "lo", deg], [km ? "Gusts, km/h" : "Gusts, mph", "gust", wind]].map(([label, key, show], i) => [
     at(x, y + i * 21, bx - x - 4, 17, "leading", soft(label)), v.days.map((d, k) => at(bx + k * bw, y + i * 21, bw, 17, "center", t(show(d[key]), 13, i ? "regular" : "semibold", { fixedSize: true })))]);
 };
-const list = (v, rowH, corner) => (v.areas.length ? List({ id: "areas", spacing: 0 },
-  Header({ height: 32, padding: { trailing: corner ? 32 : 0 } }, t(shortOf(v.region) + ", next 5 days", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.87 })),
-  v.areas.map(a => Link(SITE + "#" + a.id, HStack({ spacing: 8, height: rowH, maxWidth: "infinity" }, t(a.name, 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }),
-    soft(a.range, 15, { fixedSize: true }), t(say(v, a.total), 15, "bold", { width: v.cm ? 62 : 46, minScale: 0.8, frameAlign: "trailing", monospacedDigit: true }))))) : ZStack({ ...FULL }, soft("Snow totals come next", 15)));
+// With 1 favorite the room for the list goes to its days, 1 row for each
+const dayRows = (ctx, v, x, y, w, h) => {
+  const F = ctx.units.temperature === "fahrenheit", km = ctx.units.system === "metric", deg = q => (q == null ? "–" : Math.round(F ? q : (q - 32) / 1.8) + "°"), cell = (s, w, weight = "regular") => t(s, 15, weight, { width: w, frameAlign: "trailing", minScale: 0.8 });
+  const row = (a, b, c, d, i, bold) => at(x, y + i * h, w, h, "leading", HStack({ spacing: 0, width: w }, t(a, 15, bold ? "semibold" : "regular", { maxWidth: "infinity", frameAlign: "leading" }), cell(b, 62, bold ? "bold" : "regular"), cell(c, 88), cell(d, 78)));
+  return [row("Day", "Snow", F ? "Temp, °F" : "Temp, °C", km ? "Gust, km/h" : "Gust, mph", 0), v.days.map((d, i) => row(sayDay(d.day, ctx.locale, { weekday: "short" }), v.amount(d.snow) + v.unit, deg(d.lo) + " to " + deg(d.hi), d.gust == null ? "–" : String(Math.round(km ? d.gust * 1.609 : d.gust)), i + 1, true))];
+};
+const list = (v, rowH, corner) => List({ id: "areas", spacing: 0 },
+  Header({ height: 32, padding: { trailing: corner ? 32 : 0 } }, t("Favorites, next 5 days", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.87 })),
+  v.areas.map(a => Link(SITE + "#" + a.id, HStack({ spacing: 8, height: rowH, maxWidth: "infinity" }, t(a.name, 15, "semibold", { maxWidth: "infinity", frameAlign: "leading", lineLimit: 2, minScale: 0.87 }),
+    soft(a.range, 15, { fixedSize: true }), t(say(v, a.total), 15, "bold", { width: v.cm ? 62 : 46, minScale: 0.8, frameAlign: "trailing", monospacedDigit: true })))));
+
+// Finds the ski area for a name, or says that it is only a place ("Utah"), which is no ski area and shows nothing.
+const NOISE = ["ski", "resort", "area", "mountain", "mtn", "usa", "us", "the"];
+function match(regions, q) {
+  const all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id, name: plain(r.name), places: [g.name, g.area, ...g.also ?? []].map(plain) })));
+  const place = test => all.some(r => r.places.some(test)), exact = all.find(r => r.name === q);
+  if (exact) return exact;
+  if (NOISE.includes(q) || place(p => p === q)) return "place";
+  const start = q.length > 2 && all.find(r => r.name.startsWith(q));
+  if (start) return start;
+  if (place(p => ` ${p} `.includes(` ${q} `))) return "place";
+  // Every word has to start a word of the ski area's name, or be part of where it is: "Vail CO", "Heavenly Ski Resort"
+  const words = q.split(" ").filter(w => !NOISE.includes(w)), starts = (text, w) => ` ${text}`.includes(` ${w}`);
+  if (!words.some(w => w.length > 2)) return null;
+  return all.find(r => words.some(w => w.length > 2 && starts(r.name, w)) && words.every(w => starts(r.name, w) || r.places.some(p => ` ${p} `.includes(` ${w} `)))) ?? null;
+}
+// The ski areas typed, in order, and the names that match none
+function pick(regions, text) {
+  const hits = [], lost = [], whole = match(regions, plain(text));
+  const add = name => {
+    const hit = match(regions, plain(name));
+    if (hit?.id && !hits.some(h => h.id === hit.id)) hits.push(hit);
+    return hit;
+  };
+  if (whole?.id) return { hits: [whole], lost };
+  for (const name of text.split(/[,;\/\n]/).map(s => s.replace(/^\s*(and\b|&)/i, "").trim()).filter(plain)) {
+    if (add(name)) continue;
+    const parts = name.split(/ and | ?& ?/i).filter(plain);
+    if (parts.length < 2) lost.push(name);
+    else for (const part of parts) if (!add(part)) lost.push(part);
+  }
+  if (!hits.length && !lost.length) lost.push(text.trim());
+  return { hits: hits.slice(0, 12), lost };
+}
 
 widget = {
   layout: 2,
   settings: {
-    location: { title: "Location", type: "text", default: "", reload: true },   // a ski area, or favorites with commas between them, the main one first. Empty: the snowiest one of the region
-    option: { title: "Region", type: "list", choices: Object.keys(REGIONS), default: "Tahoe", reload: true },
+    location: { title: "Location", type: "text", default: "", reload: true },   // favorite ski areas with commas between them, the main one first
+    option: { title: "Region", type: "list", choices: ["Tahoe", "None"], default: "Tahoe", hidden: true, reload: true },   // from an older version, not used
   },
   perSettings: ["f"],
   initialState: { f: null },
   refreshMinutes: 60,
   async load(ctx) {
-    const s = settingsOf(ctx), typed = (s.location ?? "").split(",").map(plain).filter(Boolean).slice(0, 12);
-    const region = REGIONS[s.option]?.[0] ?? "tahoe";
-    let hits = [];
-    if (typed.length) {
-      const all = (await get("regions", "the list of areas")).flatMap(g => g.resorts.map(r => ({ id: r.id, region: g.id, name: plain(r.name) }))).sort((a, b) => (b.region === region) - (a.region === region));
-      const find = q => all.find(r => r.name === q) ?? all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q)) ?? all.find(r => q.includes(r.name));
-      hits = typed.map(find).filter((r, i, a) => r && a.indexOf(r) === i);
-    }
-    const files = await Promise.all([...new Set(hits.length ? hits.map(r => r.region) : [region])].map(async id => ({ id, d: await get(id, "the forecast") })));
-    if (files.some(({ d }) => !d.resorts?.length || !d.start)) throw new Error("No ski areas in the forecast");
-    const favorites = hits.length > 1, { id, d } = files[0], pick = hits[0]?.id ?? null, miss = typed.length > 0 && !hits.length;
-    const areas = favorites ? hits.flatMap(h => { const { d } = files.find(x => x.id === h.region), r = d.resorts.find(r => r.id === h.id); return r ? [[...compact(r), h.region, d.tz, dayOf(d.start, d.tz)]] : []; })
-      : d.resorts.map(compact).sort((a, b) => (b[0] === pick) - (a[0] === pick) || sum(b[2]) - sum(a[2])).slice(0, 40);
-    ctx.state.f = { region: id, pick, miss, favorites, tz: d.tz, day: dayOf(d.start, d.tz), at: Math.min(...files.map(x => Date.parse(x.d.made))), areas };
+    const text = settingsOf(ctx).location ?? "";
+    // Backcountry spots stay out: the widget has no room for the avalanche danger that belongs beside them
+    const regions = (await get("regions", "the list of areas")).filter(g => !g.touring), { hits, lost } = plain(text) ? pick(regions, text) : { hits: [], lost: [] };
+    if (!hits.length) { ctx.state.f = { ask: true, lost, count: regions.flatMap(g => g.resorts).length }; return; }
+    const files = Object.fromEntries(await Promise.all([...new Set(hits.map(h => h.region))].map(async id => [id, await get(id, "the forecast")])));
+    const areas = hits.flatMap(h => { const d = files[h.region], r = d.resorts?.find(r => r.id === h.id); return r && d.start ? [[...compact(r), d.tz, dayOf(d.start, d.tz), Date.parse(d.made)]] : []; });
+    if (!areas.length) throw new Error("No ski areas in the forecast");
+    ctx.state.f = { v: 2, lost, areas };
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   leftOut: { small: ["refresh"] },
   // The 5 days move on at midnight in the ski area's time zone
   timeline(ctx) {
     const f = ctx.state.f, hour = 3600000, first = Math.ceil((ctx.now + 1) / hour) * hour;
-    return f ? Array.from({ length: 72 }, (_, i) => first + i * hour).filter(h => dayOf(h, f.tz) !== dayOf(h - 1000, f.tz)).map(h => ({ at: h + 1000, state: {} })) : [];
+    return f?.areas ? Array.from({ length: 72 }, (_, i) => first + i * hour).filter(h => f.areas.some(a => dayOf(h, a[7]) !== dayOf(h - 1000, a[7]))).map(h => ({ at: h + 1000, state: {} })) : [];
   },
   render(ctx) {
     const v = view(ctx), W = ctx.width, H = ctx.height, f = ctx.family;
     const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [SKY, SKY] }, tint: INK, color: INK, fullBleed: true, padding: 0, ...FULL, frameAlign: "topLeading" }, kids);
-    if (f === "small") return root(scene(ctx, v, { y: 118, top: 46, sx: W - 34, slope: 26 }), at(20, 20, W - 40, 90, "topLeading", heroOf(v, W - 40)),
-      at(20, 126, W - 40, 17, "leading", soft(v.total == null ? shortOf(v.region) : (v.top ? "Most in " : "In ") + shortOf(v.home), 13, { minScale: 0.9 })), opens(v, 39, 39, 84, 84));
+    if (v.ask) return root(prompt(ctx, v, f === "small", f === "extraWide"), opens(v, f === "small" ? 39 : 8, f === "small" ? 39 : 56, f === "small" ? 84 : W - 16, f === "small" ? 84 : H - 64), f === "small" ? null : refresh(W - 48, f === "extraWide" ? 20 : 16));
+    if (f === "small") return root(scene(ctx, v, { y: 118, top: 46, sx: W - 34, slope: 26 }), at(20, 18, W - 40, 100, "topLeading", heroOf(v, W - 40)),
+      at(20, 126, W - 40, 17, "leading", spreadOf(v, mostOf(v, ctx), true)), opens(v, 39, 39, 84, 84));
     const wide = f === "extraWide", cw = wide ? (W - 72) / 2 : W - 40, bw = wide ? 34 : 29, bx = 20 + cw - 5 * bw, y = f === "medium" ? 118 : wide ? 216 : 126, sx = bx - 30;
-    const head = [scene(ctx, v, { y, top: f === "medium" ? 48 : wide ? 54 : 50, sx, bx, bw, end: wide ? cw + 44 : null }), at(20, 20, cw - 40, 90, "topLeading", heroOf(v, cw - 40)), at(20, y + 6, bx - 24, 17, "leading", spreadOf(v))], again = refresh(W - 48, wide ? 20 : 16);
+    const head = [scene(ctx, v, { y, top: f === "medium" ? 48 : wide ? 54 : 50, sx, bx, bw, end: wide ? cw + 44 : null }), at(20, 20, cw - 40, 90, "topLeading", heroOf(v, cw - 40)), at(20, y + 6, bx - 24, 17, "leading", spreadOf(v, v.note))], again = refresh(W - 48, wide ? 20 : 16);
     // Two places round Refresh, down to `end`
     const tap = end => wide ? opens(v, 8, 8, cw + 24, end - 8) : [opens(v, 8, 8, W - 64, end - 8), opens(v, W - 48, 56, 40, end - 56)];
     if (f === "medium") return root(head, tap(H - 8), again);
-    const xl = f === "extraLarge", more = f === "large" ? null : weather(ctx, v, 20, y + (wide ? 44 : 34), bx, bw), ly = wide ? 20 : xl ? 236 : 160, room = H - 20 - ly, n = wide ? 7 : xl ? 7 : 4;
+    const xl = f === "extraLarge", few = f === "large" && v.areas.length < 3, one = v.areas.length === 1, more = !v.days.length || one || (f === "large" && !few) ? null : weather(ctx, v, 20, y + (wide ? 44 : 34), bx, bw), ly = wide ? 20 : xl || few ? 236 : 160, room = H - 20 - ly, n = wide ? 7 : xl ? Math.min(7, Math.max(4, v.areas.length)) : few ? 2 : 4;
+    if (v.areas.length < 2) return root(head, one ? dayRows(ctx, v, wide ? cw + 52 : 20, wide ? 48 : 156, cw, (H - 20 - (wide ? 48 : 156)) / 6) : null, tap(H - 8), wide ? refresh(W - 48, 14) : again);
     return root(head, more, tap(wide ? H - 8 : ly - 8), again, ZStack({ align: "topLeading", width: cw, height: room, offset: { x: wide ? cw + 52 : 20, y: ly } }, list(v, (room - 32) / n, wide)));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const v = view(ctx); return VStack({ spacing: 0 }, Icon("snowflake", { font: 15, weight: "bold", label: "Snow, next 5 days" }), Text(say(v, v.total), { font: 17, weight: "bold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const v = view(ctx), p = v.days.length && peakOf(v); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text(v.name, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.7 }),
-      Text(v.total == null ? "No snow total yet" : say(v, v.total) + " in 5 days", { font: 15, lineLimit: 1 }), p && p.snow >= 0.05 ? Text("Most " + weekday(p, ctx) + ", " + say(v, p.snow), { font: 15, color: "secondary", lineLimit: 1 }) : null); },
-    inline: ctx => { const v = view(ctx); return Text(v.total == null ? "Storm Sense" : "Snow " + say(v, v.total) + " in 5 days"); },
+      Text(v.ask ? "In Edit Widget" : v.total == null ? "No snow total yet" : say(v, v.total) + " in 5 days", { font: 15, lineLimit: 1 }), p && p.snow >= 0.05 ? Text("Most " + weekday(p, ctx) + ", " + say(v, p.snow), { font: 15, color: "secondary", lineLimit: 1 }) : null); },
+    inline: ctx => { const v = view(ctx); return Text(v.ask ? "Pick your favorites" : v.total == null ? "Storm Sense" : "Snow " + say(v, v.total) + " in 5 days"); },
   },
 };
 ```

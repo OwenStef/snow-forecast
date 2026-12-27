@@ -8,10 +8,12 @@ const store=()=>{const m=new Map();return{get length(){return m.size},key:i=>[..
 const server={users:{},docs:{}};
 async function fetch(url,init={}){
  const ok=j=>({ok:true,status:200,json:async()=>j}),no=(status,message)=>({ok:false,status,json:async()=>({error:{message}})});
+if(server.offline)throw TypeError('Failed to fetch');
  const body=init.body&&JSON.parse(init.body);
  if(url.includes('accounts:signUp')){if(server.users[body.email])return no(400,'EMAIL_EXISTS');server.users[body.email]=body.password}
  if(url.includes('accounts:signInWithPassword')&&server.users[body.email]!==body.password)return no(400,'INVALID_LOGIN_CREDENTIALS');
  if(url.includes('accounts:sign'))return ok({localId:body.email,email:body.email,idToken:'t',refreshToken:'r',expiresIn:'3600'});
+ if(server.down)return no(503,'UNAVAILABLE');
  const uid=url.split('/users/')[1];
  if(init.method==='PATCH'){server.docs[uid]=body;return ok(body)}
  return server.docs[uid]?ok(server.docs[uid]):no(404,'NOT_FOUND')}
@@ -59,4 +61,36 @@ test('two saved settings in a different order are not a change',async()=>{
  d.ls.setItem('snow-alerts','{"limit":12}');await d.a.sync();
  d.ls.removeItem('snow-prefs');d.ls.setItem('snow-prefs','{"fav":["alta"]}');
  assert.equal(await d.a.sync(),false);
+});
+
+test('favorites added on two devices are both kept',async()=>{
+ const one=device({fav:['kirkwood']}),two=device();
+ await one.a.enter('signUp','f@example.com','secret1');await two.a.enter('signInWithPassword','f@example.com','secret1');
+ one.set({fav:['kirkwood','alta']});two.set({fav:['kirkwood','snowbird']});
+ await one.a.sync();await two.a.sync();await one.a.sync();
+ assert.deepEqual([...two.get().fav].sort(),['alta','kirkwood','snowbird']);
+ assert.deepEqual([...one.get().fav],[...two.get().fav]);
+ one.set({fav:['snowbird','kirkwood']});two.set({fav:[...two.get().fav,'vail']});
+ await one.a.sync();await two.a.sync();
+ assert.deepEqual([...two.get().fav].sort(),['kirkwood','snowbird','vail'],'removed on one, added on the other');
+});
+
+test('the next person on a device does not get the last one\'s favorites',async()=>{
+ const d=device({fav:['snowbird']});
+ await d.a.enter('signUp','g@example.com','secret1');d.a.leave();
+ assert.deepEqual([...d.get().fav],['snowbird'],'they stay on the device');
+ d.set({fav:['snowbird','vail']});
+ await d.a.enter('signUp','h@example.com','secret1');
+ assert.deepEqual([...d.get().fav],['vail']);
+ d.a.leave();await d.a.enter('signInWithPassword','g@example.com','secret1');
+ assert.deepEqual([...d.get().fav],['snowbird']);
+});
+
+test('a failed save does not undo a sign-in, and errors are in plain words',async()=>{
+ const d=device({fav:['alta']});server.down=true;
+ await d.a.enter('signUp','e@example.com','secret1');server.down=false;
+ assert.equal(d.a.session().email,'e@example.com');
+ await d.a.sync();assert.ok(server.docs['e@example.com']);
+ server.offline=true;await assert.rejects(d.a.enter('signInWithPassword','e@example.com','secret1'),/No connection/);server.offline=false;
+ d.a.leave();await assert.rejects(d.a.remove(),/signed out/);
 });

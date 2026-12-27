@@ -28,40 +28,39 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
 .way{display:grid;grid-template-columns:22px 1fr;gap:0 12px;align-items:start;margin:0 0 8px;padding:14px;border:1px solid var(--line);border-radius:14px;font-size:17px;cursor:pointer}
 .way input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--blue)}.way .s{display:block;font-weight:400;font-size:15px}.way:has(:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
-#starred{margin-top:10px}#names{display:inline;width:auto;min-height:32px;margin:0;padding:0;background:none;color:var(--blue);text-decoration:underline}#starred span{display:block}
-[hidden]{display:none!important}
+#starred{margin-top:10px}#names{display:inline;width:auto;min-height:44px;margin:0;padding:0;background:none;color:var(--blue);text-decoration:underline}#starred span{display:block}
+button:disabled{opacity:.6}[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Storm Sense on your iPhone</h1>
-<p>A widget with the snow expected at your ski area over the next 5 days. Pick your ski area, then one of two ways to set it up.</p>
+<p>A widget with the snow expected at your favorite ski areas over the next 5 days. It shows your favorites and nothing else.</p>
 <svg class="demo" viewBox="0 0 342 162" role="img" aria-label="Example of the medium widget: a 5-day snow total, a snow stake and the snow for each day">
 <rect width="342" height="162" fill="#8cc4f5"/><rect x="141" y="48" width="12" height="70" rx="3" fill="#c92a1e"/><path d="M141 57h12M141 66h12M141 75h12" stroke="#fff" stroke-width="2"/>
 <path d="M0 118H103C127 118 123 81 140 81H154C164 81 162 118 175 118H181V110q0-6 6-6h9q6 0 6 6V118H210V77q0-6 6-6h9q6 0 6 6V118H268V106q0-6 6-6h9q6 0 6 6V118H297V89q0-6 6-6h9q6 0 6 6V118H342V162H0Z" fill="#e4f1fd"/>
-<g fill="#0c2036" font-family="system-ui,sans-serif" font-size="13"><text x="20" y="34" font-size="15" font-weight="600">Your ski area</text><text x="20" y="69" font-size="34" font-weight="700">38″</text><text x="20" y="92" font-size="15" opacity=".8">Next 5 days</text><text x="20" y="138" opacity=".8">Example</text>
+<g fill="#0c2036" font-family="system-ui,sans-serif" font-size="13"><text x="20" y="34" font-size="15" font-weight="600">Your favorite</text><text x="20" y="69" font-size="34" font-weight="700">38″</text><text x="20" y="92" font-size="15" opacity=".8">Next 5 days</text><text x="20" y="138" opacity=".8">Example</text>
 <g text-anchor="middle" font-weight="600"><text x="191" y="99">5</text><text x="220" y="66">16</text><text x="249" y="113">0</text><text x="278" y="95">6</text><text x="307" y="78">11</text></g>
 <g text-anchor="middle" opacity=".8"><text x="191" y="138">Fri</text><text x="220" y="138">Sat</text><text x="249" y="138">Sun</text><text x="278" y="138">Mon</text><text x="307" y="138">Tue</text></g></g></svg>
-<label for="area">Ski area</label><select id="area"><option value="Tahoe" data-region="tahoe">Snowiest in Tahoe</option></select>
+<label for="area">What it shows</label><select id="area"><option value="">Loading…</option></select><p class="s" id="trouble" role="status"></p>
 <p class="s" id="starred" hidden>Already have the widget? <button type="button" id="names">Copy my favorites</button><span role="status"></span></p>
 <fieldset><legend>Set it up with</legend>
 <label class="way"><input type="radio" name="way" value="scriptable" checked><span>Scriptable<span class="s">Free, with no account. Needs iOS 17 or newer.</span></span></label>
 <label class="way"><input type="radio" name="way" value="claude"><span>Claude<span class="s">For Claude Pro, Max or Ultra. No extra app, and more to see in the large size. Needs iOS 26.4 or newer.</span></span></label></fieldset>
-<section id="scriptable">
+<section id="way-scriptable">
 <ol>
 <li><h2>Get Scriptable</h2><p>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a> from the App Store and open it once. Then come back to this page.</p></li>
 <li><h2>Copy the widget</h2><button data-copy="snow-forecast.js" data-label="Copy the widget" disabled>Loading…</button><p class="s" role="status"></p></li>
 <li><h2>Paste it into Scriptable</h2><p>In Scriptable, tap + to make a new script. Touch and hold the empty page, then tap Paste. Tap the title to rename it to Storm Sense, then tap Done.</p></li>
-<li><h2>Add the widget</h2><p>Touch and hold your Home Screen, tap Edit, then Add Widget. Find Scriptable and add the small, medium or large size.</p></li>
+<li><h2>Add the widget</h2><p>Touch and hold your Home Screen, tap Edit, then Add Widget (or + on older iPhones). Find Scriptable and add the small, medium or large size.</p></li>
 <li><h2>Choose the script</h2><p>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</p></li>
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>Tap the widget to open your ski area on Storm Sense.</p>
-<p>For favorites, type their names under Parameter in Edit Widget with commas between them, the main one first.</p>
-<p>For a second widget with another ski area, type that area's name under its Parameter. A region, such as Colorado, shows its snowiest ski area.</p>
+<p>To change your favorites, touch and hold the widget, tap Edit Widget, and type their names under Parameter with commas between them, the main one first. The small and medium sizes show the first one, and the large size lists them.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Scriptable there.</p>
 </section>
-<section id="claude" hidden>
+<section id="way-claude" hidden>
 <ol>
 <li><h2>Copy the request</h2><p>It holds the finished widget, so Claude doesn't have to design one.</p><button data-copy="claude-request.txt" data-label="Copy the request" disabled>Loading…</button><p class="s" role="status"></p></li>
 <li><h2>Send it to Claude</h2><p>Update the Claude app, start a new chat with the newest Opus or Sonnet model, then paste and send. Claude takes a few minutes to check and make the widget. This counts toward your plan's usage.</p></li>
@@ -71,7 +70,7 @@ fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>Tap the middle of the widget to open your ski area on Storm Sense. A tap at the edge, or on the Lock Screen, opens Claude instead.</p>
-<p>To change the ski area, touch and hold the widget, tap Edit Widget, and type its name under Location. For favorites, put commas between the names, the main one first. Leave it empty for the snowiest ski area in the Region you pick.</p>
+<p>To change your favorites, touch and hold the widget, tap Edit Widget, and type their names under Location with commas between them, the main one first. The small and medium sizes show the first one, and the large size lists them.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Claude's Widgets there.</p>
 </section>
 <p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">Storm Sense app</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
@@ -80,44 +79,51 @@ fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:
 {
 const area=document.getElementById('area'),ways=[...document.querySelectorAll('[name=way]')],buttons=[...document.querySelectorAll('[data-copy]')];
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r});
-const show=way=>ways.forEach(w=>{w.checked=w.value===way;document.getElementById(w.value).hidden=!w.checked});
-const clear=()=>{document.querySelector('textarea')?.remove();buttons.forEach(b=>b.nextElementSibling.textContent='')};
+const show=way=>ways.forEach(w=>{w.checked=w.value===way;document.getElementById('way-'+w.value).hidden=!w.checked});
+const clear=()=>{document.querySelectorAll('textarea').forEach(t=>t.remove());buttons.forEach(b=>b.nextElementSibling.textContent='')};
 if(location.hash==='#claude')show('claude');
 ways.forEach(w=>w.addEventListener('change',()=>{clear();show(w.value);history.replaceState(null,'','#'+w.value)}));
 area.addEventListener('change',clear);
-get('../data/regions.json').then(r=>r.json()).then(regions=>{
+get('../data/regions.json').then(r=>r.json()).then(all=>{
+ const regions=all.filter(g=>!g.touring);
  const option=(text,value,region)=>{const o=new Option(text,value);o.dataset.region=region;return o};
  area.replaceChildren(...regions.map(g=>{const o=document.createElement('optgroup');o.label=g.name;
-  o.append(option('Snowiest in '+g.name.replace(/^Rest/,'rest'),g.name,g.id),...g.resorts.map(r=>option(r.name,r.name,g.id)));return o}));
+  o.append(...g.resorts.map(r=>option(r.name,r.name,g.id)));return o}));
 
  // The ski areas starred on the site in this browser, in the visitor's own order
  let fav=[];try{fav=JSON.parse(localStorage.getItem('snow-prefs')).fav||[]}catch{}
- const all=regions.flatMap(g=>g.resorts.map(r=>({...r,region:g.id}))),mine=fav.map(id=>all.find(r=>r.id===id)).filter(Boolean).slice(0,12);
- if(!mine.length)return;
- const o=option(mine.length>1?`My favorites (${mine.length})`:mine[0].name,mine.map(r=>r.name).join(', '),mine[0].region);
- if(mine.length>1){area.prepend(o);area.selectedIndex=0}else area.value=mine[0].name;
+ const areas=regions.flatMap(g=>g.resorts.map(r=>({...r,region:g.id}))),mine=fav.map(id=>areas.find(r=>r.id===id)).filter(Boolean),some=mine.slice(0,12);
+ // The ski area you came from on the site, then your favorites
+ const asked=new URLSearchParams(location.search).get('area'),from=areas.find(r=>r.id===asked);
+ const none=new Option('Choose a ski area','');area.prepend(none);area.selectedIndex=0;
+ if(from)area.value=from.name;
+ area.addEventListener('change',()=>{const r=areas.find(r=>r.name===area.value);history.replaceState(null,'',(r?'?area='+r.id:location.pathname)+location.hash)});
+ if(!mine.length)return;none.remove();
+ const o=option(mine.length>1?`My favorites (${mine.length>12?`first 12 of ${mine.length}`:mine.length})`:mine[0].name,some.map(r=>r.name).join(', '),mine[0].region);
+ if(mine.length>1)area.prepend(o);if(!from)area.selectedIndex=mine.length>1?0:[...area.options].findIndex(x=>x.value===mine[0].name);
  const box=document.getElementById('starred'),said=box.querySelector('span');box.hidden=false;
  document.getElementById('names').addEventListener('click',async()=>{const text=fit(o.value);
   try{await navigator.clipboard.writeText(text);said.textContent='Copied. Touch and hold your widget, tap Edit Widget, and paste under Location (Claude) or Parameter (Scriptable).'}
   catch{said.textContent='Copy this text: '+text}
   if(text!==o.value)said.textContent+=' Only the first '+text.split(', ').length+' fit.'});
-}).catch(()=>{});
+}).catch(()=>{document.getElementById('trouble').textContent='The list of ski areas could not be loaded. Reload this page to pick yours.';area.options[0].text='Not loaded'});
 // Edit Widget takes 100 characters, so later favorites are left out
 const fit=list=>{const names=list.split(', ');while(names.join(', ').length>100)names.pop();return names.join(', ')};
 // Puts the chosen ski area into the copied text
 const fill={
  'snow-forecast.js':(text,o)=>text.replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(o.value)};`),
  'claude-request.txt':(text,o)=>{
-  const region=[...text.matchAll(/"([^"]+)": \["([a-z-]+)"/g)].find(m=>m[2]===o.dataset.region)?.[1]??'Tahoe',place=o.text.startsWith('Snowiest in ')?'':fit(o.value);
-  return text.replace(/(location: \{ title: "Location", type: "text", default: )""/,(_,a)=>a+JSON.stringify(place)).replace(/(choices: Object\.keys\(REGIONS\), default: )"Tahoe"/,(_,a)=>a+JSON.stringify(region))},
+  return text.replace(/(location: \{ title: "Location", type: "text", default: )""/,(_,a)=>a+JSON.stringify(fit(o.value)))},
 };
 buttons.forEach(b=>{
  const name=b.dataset.copy,said=b.nextElementSibling;let text='';
  get(name).then(r=>r.text()).then(t=>{text=t;b.disabled=false;b.textContent=b.dataset.label}).catch(()=>{b.textContent='Could not load. Reload the page.'});
  b.addEventListener('click',async()=>{
-  clear();const o=area.selectedOptions[0],full=fill[name](text,o);
-  try{await navigator.clipboard.writeText(full);said.textContent=`Copied for ${o.text}. Now open ${name==='claude-request.txt'?'Claude':'Scriptable'}.`}
-  catch{const t=document.createElement('textarea');t.readOnly=true;t.value=full;t.setAttribute('aria-label','Text to copy');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
+  clear();const o=area.selectedOptions[0];if(!o.value){said.textContent='Choose a ski area at the top first, or star your favorites on Storm Sense.';area.focus();return}
+  const full=fill[name](text,o);
+  try{await navigator.clipboard.writeText(full);const claude=name==='claude-request.txt',n=o.value.split(', ').length,k=fit(o.value).split(', ').length,cut=claude&&o.text.startsWith('My favorites')&&k<n;
+   said.textContent=`Copied for ${cut?`your first ${k} favorites, which is as many as fit`:o.text}. Now open ${claude?'Claude':'Scriptable'}.`}
+  catch{clear();const t=document.createElement('textarea');t.readOnly=true;t.value=full;t.setAttribute('aria-label','Text to copy');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
  });
 });
 }

@@ -4,15 +4,22 @@
 // While they are empty, the app shows no account button at all. See ACCOUNTS.md.
 {
 const CONFIG={apiKey:'AIzaSyCDkW9ubHvG-hUB42cFXCFUSN1vfQpXnE4',projectId:'storm-sense'};
-const PREFIX='snow-',OWN=PREFIX+'account';
+const PREFIX='snow-',OWN=PREFIX+'account',LEFT=OWN+'-left';
 const AUTH='https://identitytoolkit.googleapis.com/v1/accounts:',TOKEN='https://securetoken.googleapis.com/v1/token';
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 // Key order must not count: browsers list localStorage in any order, and a false difference would reload the page forever.
 const sorted=(k,v)=>plain(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v;
 const same=(a,b)=>JSON.stringify(a,sorted)===JSON.stringify(b,sorted);
+const names=v=>Array.isArray(v)&&v.every(x=>typeof x==='string');
+// Lists of names, such as favorites, keep what either device added and drop what either one removed.
+function lists(base,mine,theirs){
+ const has=(l,x)=>l.includes(x),kept=x=>has(base,x)?has(mine,x)&&has(theirs,x):true;
+ const moved=!same(mine.filter(x=>has(base,x)),base.filter(x=>has(mine,x)));
+ return[...new Set(moved?[...mine,...theirs]:[...theirs,...mine])].filter(kept)}
 // Three-way merge: what this device changed since the last sync wins, everything else follows the account.
 function merge(base,mine,theirs){
  if(same(mine,base))return theirs===undefined?mine:theirs;
+ if(names(mine)&&names(theirs))return lists(names(base)?base:[],mine,theirs);
  if(plain(mine)&&plain(theirs))return Object.fromEntries([...new Set([...Object.keys(theirs),...Object.keys(mine)])].map(k=>[k,merge(base?.[k],mine[k],theirs[k])]).filter(x=>x[1]!==undefined));
  return mine}
 // The first time a device signs in to an account, the account wins and the two lists of favorites are combined.
@@ -20,14 +27,16 @@ function first(mine,theirs){
  const out={...mine,...theirs};
  if(plain(mine.prefs)&&plain(theirs.prefs))out.prefs={...mine.prefs,...theirs.prefs,fav:[...new Set([...(theirs.prefs.fav||[]),...(mine.prefs.fav||[])])]};
  return out}
-const read=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PREFIX)&&k!==OWN)try{o[k.slice(PREFIX.length)]=JSON.parse(localStorage.getItem(k))}catch{}}return o};
+const mineKeys=()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k.startsWith(PREFIX)&&!k.startsWith(OWN));
+const read=()=>{const o={};for(const k of mineKeys())try{o[k.slice(PREFIX.length)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
 const write=o=>{for(const k in o)localStorage.setItem(PREFIX+k,JSON.stringify(o[k]))};
 const session=()=>{try{return JSON.parse(localStorage.getItem(OWN))}catch{return null}};
-const keep=s=>s?localStorage.setItem(OWN,JSON.stringify(s)):localStorage.removeItem(OWN);
+const keep=s=>{const was=session();if(s)localStorage.setItem(OWN,JSON.stringify(s));else localStorage.removeItem(OWN);if(!was!==!s)globalThis.dispatchEvent?.(new Event('snow-session'))};
+const out=()=>Object.assign(Error('You have been signed out. Sign in again.'),{code:'SIGNED_OUT'});
 
 const WORDS={EMAIL_EXISTS:'That email already has an account. Sign in instead.',INVALID_LOGIN_CREDENTIALS:'The email or password is wrong.',INVALID_EMAIL:'That email address is not valid.',WEAK_PASSWORD:'Use a password of at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Sign out, sign in again, then delete the account.'};
 async function call(url,init){
- const r=await fetch(url,init),j=await r.json().catch(()=>({}));
+ const r=await fetch(url,{signal:globalThis.AbortSignal?.timeout?.(15000),...init}).catch(()=>{throw Object.assign(Error('No connection. Check it and try again.'),{code:'OFFLINE'})}),j=await r.json().catch(()=>({}));
  if(!r.ok){const code=String(j.error?.message||r.status).split(' ')[0],e=Error(WORDS[code]||'That did not work. Try again later.');e.code=code;e.status=r.status;throw e}
  return j}
 const post=(url,body)=>call(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -35,10 +44,10 @@ const auth=(what,body)=>post(`${AUTH}${what}?key=${CONFIG.apiKey}`,body);
 let id=null;
 async function token(){
  if(id&&id.until>Date.now())return id.token;
- const s=session();
+ const s=session();if(!s)throw out();
  try{const j=await post(`${TOKEN}?key=${CONFIG.apiKey}`,{grant_type:'refresh_token',refresh_token:s.refresh});keep({...session(),refresh:j.refresh_token});id={token:j.id_token,until:Date.now()+(j.expires_in-60)*1000};return id.token}
- catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code))keep(null);throw e}}
-const doc=async(method,body)=>call(`https://firestore.googleapis.com/v1/projects/${CONFIG.projectId}/databases/(default)/documents/users/${session().uid}`,{method,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code)){leave();throw out()}throw e}}
+const doc=async(method,body)=>{const uid=session()?.uid;if(!uid)throw out();const pass=await token();return call(`https://firestore.googleapis.com/v1/projects/${CONFIG.projectId}/databases/(default)/documents/users/${uid}`,{method,headers:{Authorization:'Bearer '+pass,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})};
 const pull=()=>doc('GET').then(d=>JSON.parse(d.fields.options.stringValue),e=>{if(e.status===404)return null;throw e});
 const push=o=>doc('PATCH',{fields:{options:{stringValue:JSON.stringify(o)}}});
 
@@ -56,13 +65,25 @@ function sync(){
   write(latest);keep({...now,synced:next});return changed
  })().finally(()=>busy=null)}
 
+// What the last person left on this device when they signed out, so that it does not end up in someone else's account.
+function forget(uid){
+ let left=null;try{left=JSON.parse(localStorage.getItem(LEFT))}catch{}
+ localStorage.removeItem(LEFT);
+ if(!left||left.uid===uid)return;
+ const had=left.options?.prefs?.fav??[],now=read(),fav=now.prefs?.fav;
+ if(same(now,left.options))for(const k of mineKeys())localStorage.removeItem(k);
+ else if(now.prefs){const before=left.options?.prefs??{};write({prefs:{...Object.fromEntries(Object.entries(now.prefs).filter(([k,v])=>!same(v,before[k]))),fav:names(fav)?fav.filter(x=>!had.includes(x)):[]}})}}
 async function enter(what,email,password){
+ // Checked before an account is made, because a browser that saves nothing cannot stay signed in.
+ try{localStorage.setItem(OWN+'-test','1');localStorage.removeItem(OWN+'-test')}catch{throw Error('This browser is not saving anything for websites, so you cannot stay signed in. Turn off private browsing or free up space.')}
  const j=await auth(what,{email,password,returnSecureToken:true});
  id={token:j.idToken,until:Date.now()+(j.expiresIn-60)*1000};
+ forget(j.localId);
  keep({uid:j.localId,email:j.email,refresh:j.refreshToken});
- return sync()}
+ // Signed in already, so a failure here only delays saving: the next visit tries again.
+ return sync().catch(()=>false)}
 // Signing out also stops storm alerts here and forgets the account's other phones, so they never reach the next person to sign in.
-const leave=()=>{id=null;keep(null);localStorage.removeItem(PREFIX+'alerts');
+const leave=()=>{const s=session(),{alerts,...options}=read();id=null;try{if(s)localStorage.setItem(LEFT,JSON.stringify({uid:s.uid,options}))}catch{}keep(null);localStorage.removeItem(PREFIX+'alerts');
  globalThis.navigator?.serviceWorker?.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{})};
 async function remove(){
  await doc('DELETE');await auth('delete',{idToken:await token()});leave()}
@@ -75,7 +96,7 @@ if(globalThis.document&&CONFIG.apiKey&&CONFIG.projectId){
  // Signing in happens on its own pages, account.html and signup.html: phones fill passwords most
  // reliably into a form that is part of the page, not one a script adds in a pop-up.
  addEventListener('click',e=>{if(e.target.closest?.('[data-account]'))location.assign('account.html')});
- const redraw=changed=>{if(changed)location.reload()};
+ const redraw=changed=>{if(changed)dispatchEvent(new Event('snow-options'))};
  const auto=()=>sync().then(redraw,()=>{});
  // Save shortly after anything is tapped or changed, and fetch when the app comes back into view.
  let timer;const soon=()=>{clearTimeout(timer);timer=setTimeout(()=>{const s=session();if(s&&!same(read(),s.synced))auto()},1500)};

@@ -1,0 +1,201 @@
+// Opens the page in a real browser and tries the things that once broke it. Everything is served from here: made-up
+// forecasts and a stand-in for the account service. Needs Playwright, and is skipped where that is not installed.
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { index, region } from './samples.mjs';
+let playwright;
+try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
+const skip = playwright ? false : 'Playwright is not installed';
+const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', txt: 'text/plain' };
+let server, browser, base;
+before(async () => {
+  if (skip) return;
+  server = createServer(async (q, s) => {
+    const path = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html');
+    try { s.writeHead(200, { 'Content-Type': (TYPE[path.split('.').pop()] ?? 'text/plain') + '; charset=utf-8' }).end(await readFile(new URL('public' + path, import.meta.url))); }
+    catch { if (!s.headersSent) s.writeHead(404); s.end(); }
+  }).listen(0, '127.0.0.1');
+  await new Promise(r => server.once('listening', r));
+  base = `http://127.0.0.1:${server.address().port}/`;
+  browser = await playwright.chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+// data[id] = options for samples.mjs, or a status to fail with; wait[id] = delay in ms. Both can change while a test runs.
+async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'], timezoneId: 'America/Los_Angeles' });
+  if (prefs !== undefined) await context.addInitScript(p => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('snow-prefs', p); } }, typeof prefs === 'string' ? prefs : JSON.stringify(prefs));
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+  await context.route(u => u.hostname !== '127.0.0.1', route => {
+    const q = route.request(), url = q.url(), say = (status, body) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(body) });
+    if (!/identitytoolkit|securetoken|firestore/.test(url)) return route.abort();
+    if (q.method() === 'OPTIONS') return say(200, {});
+    const d = JSON.parse(q.postData() || '{}'), uid = url.split('/users/')[1];
+    if (url.includes('accounts:signUp')) accounts.users[d.email] = d.password;
+    if (url.includes('accounts:sign')) return say(200, { localId: d.email, email: d.email, idToken: 't', refreshToken: 'r', expiresIn: '3600' });
+    if (url.includes('accounts:delete')) { accounts.deleted = true; return say(200, {}); }
+    if (url.includes('securetoken')) return say(200, { id_token: 't', refresh_token: 'r', expires_in: '3600' });
+    if (q.method() === 'PATCH') accounts.docs[uid] = d;
+    if (q.method() === 'DELETE') { delete accounts.docs[uid]; return say(200, {}); }
+    return accounts.docs[uid] ? say(200, accounts.docs[uid]) : say(404, {});
+  });
+  await context.route('**/data/*.json', async route => {
+    const id = route.request().url().split('/').pop().replace('.json', ''), o = data[id];
+    if (wait[id]) await new Promise(r => setTimeout(r, wait[id]));
+    if (typeof o === 'number') return route.fulfill({ status: o }).catch(() => {});
+    if (/^(odds|scores|avalanche|push|alerts)/.test(id)) return route.fulfill({ status: 404 });
+    await route.fulfill({ json: id === 'regions' ? index(data.all) : region(id, o ?? data.all) }).catch(() => {});
+  });
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message)); page.setDefaultTimeout(4000);
+  if (clock) await page.clock.setFixedTime(clock);
+  await page.goto(base + path);
+  return Object.assign(page, { errors, h1: text => page.locator('h1', { hasText: text }).waitFor(), prefs: () => page.evaluate(() => JSON.parse(localStorage.getItem('snow-prefs'))) });
+}
+const names = page => page.$$eval('.row h3', a => a.map(x => x.textContent));
+const run = (name, f) => test(name, { skip }, async () => { const pages = []; try { await f(async (...a) => { const p = await open(...a); pages.push(p); return p; }); for (const p of pages) assert.deepEqual(p.errors, []); } finally { for (const p of pages) await p.context().close(); } });
+
+run('a region that cannot be loaded does not lock the app', async open => {
+  const data = { utah: 500 }, p = await open('', { data });
+  await p.h1('Most at'); await p.goto(base + '#utah');
+  await p.h1('Utah forecast could not be loaded');
+  await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
+  assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
+  await p.goBack(); await p.h1('could not be loaded'); delete data.utah;
+  await p.click('[data-retry]'); await p.locator('.pick', { hasText: 'Utah' }).waitFor();
+});
+run('a slow region says so, and never replaces the page opened after it', async open => {
+  const wait = { utah: 900 }, data = { utah: 500 }, p = await open('#regions', { wait, data });
+  await p.click('[data-go=utah]'); await p.h1('Loading Utah');
+  await p.goBack(); await p.click('[data-go=colorado]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor();
+  await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(1000);
+  assert.ok(await p.locator('.pick', { hasText: 'Colorado' }).count()); assert.equal(await p.evaluate(() => scrollY), 500);
+});
+run('without the list of regions, your own region still opens', async open => {
+  const p = await open('', { data: { regions: 500 }, prefs: { region: 'utah' } });
+  await p.locator('.pick', { hasText: 'Utah' }).waitFor(); assert.ok((await names(p)).includes('Alta'));
+});
+run('back goes where its label says, also after a reload', async open => {
+  const p = await open('', { prefs: { fav: ['kirkwood'] } });
+  await p.click('.row [data-go=kirkwood]'); await p.h1('Kirkwood'); await p.click('nav a[href="#favorites"]');
+  await p.click('.row [data-go=kirkwood]'); await p.h1('Kirkwood');
+  assert.match(await p.textContent('[data-back]'), /Favorites/); await p.reload(); await p.h1('Kirkwood');
+  assert.match(await p.textContent('[data-back]'), /Favorites/); await p.click('[data-back]');
+  await p.locator('h2', { hasText: /^Your favorites$/ }).waitFor(); assert.equal(new URL(p.url()).hash, '#favorites');
+});
+run('looking at a ski area elsewhere leaves your own region alone', async open => {
+  const p = await open('#regions', { prefs: { region: 'tahoe' } });
+  await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');
+  await p.click('nav a[href="#snowpack"]'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
+});
+run('links with capitals or a slash still work', async open => { const p = await open('#Kirkwood/'); await p.h1('Kirkwood'); });
+run('a forecast from days ago starts today and says that it is old', async open => {
+  const p = await open('', { prefs: { fav: ['alta'] }, data: { all: { first: -2 } } });
+  assert.match(await p.locator('.strip').first().textContent(), /Today/); await p.locator('text=2 days old').waitFor();
+  await p.click('nav a[href="#favorites"]'); await p.locator('text=2 days old').waitFor();
+});
+run('no numbers is not the same as no snow', async open => {
+  const p = await open('', { data: { tahoe: { snow: () => NaN } } });
+  await p.h1('No forecast'); assert.equal(await p.textContent('.big'), '–');
+});
+run('damaged saved options never stop the app', async open => {
+  for (const prefs of ['{', 'null', '7', '[]', { fav: null, elev: 3, win: null, home: null, page: 'x', mine: [], regions: { order: 5 }, region: 'regions' }, { sort: 'mine', mine: { tahoe: 'x' }, home: { order: [] }, fav: [1, null, 'alta'] }]) {
+    const p = await open('#kirkwood', { prefs }); await p.h1('Kirkwood');
+    for (const h of ['regions', 'favorites', 'forecast']) { await p.click(`nav a[href="#${h}"]`); await p.locator(`nav a[href="#${h}"][aria-current]`).waitFor(); }
+  }
+});
+run('starring keeps the row in place, and undo puts one favorite back', async open => {
+  const p = await open('', { prefs: { fav: ['alta', 'kirkwood', 'vail'] } });
+  await p.locator('.row').first().waitFor(); const was = await names(p);
+  await p.click('.row [data-fav=homewood]'); assert.deepEqual(await names(p), was);
+  await p.click('nav a[href="#favorites"]'); await p.locator('.row [data-go=alta]').waitFor(); await p.click('[data-edit="1"]');
+  await p.dblclick('[data-fav=kirkwood]', { delay: 20 }); assert.deepEqual((await p.prefs()).fav, ['alta', 'vail', 'homewood']);
+  await p.click('li[data-id=homewood] .grip'); await p.click('li[data-id=homewood] [data-move="-1"]');
+  assert.equal(await p.locator('li[data-id=alta] > button').isVisible(), false, 'Remove is out of reach while a row is moved');
+  await p.click('.toast button'); assert.deepEqual((await p.prefs()).fav, ['alta', 'kirkwood', 'homewood', 'vail']);
+});
+run('favorites that cannot be loaded say so and keep their places', async open => {
+  const data = { utah: 500 }, p = await open('#favorites', { prefs: { fav: ['kirkwood', 'alta', 'heavenly'] }, data });
+  await p.locator('text=Alta could not be loaded').waitFor(); await p.click('[data-edit="1"]');
+  await p.click('li[data-id=heavenly] .grip'); await p.click('li[data-id=heavenly] [data-move="-1"]');
+  assert.deepEqual((await p.prefs()).fav, ['heavenly', 'alta', 'kirkwood']);
+  await p.click('[data-edit=""]'); delete data.utah; await p.click('[data-again]'); await p.locator('.row [data-go=alta]').waitFor();
+});
+run('two open tabs keep each other\'s favorites', async open => {
+  const a = await open('#kirkwood'); await a.h1('Kirkwood'); const b = await a.context().newPage(); await b.goto(base + '#heavenly');
+  await b.click('[data-fav=heavenly]'); await a.waitForTimeout(200); await a.click('[data-fav=kirkwood]');
+  assert.deepEqual((await a.prefs()).fav, ['heavenly', 'kirkwood']);
+});
+run('resetting one region leaves the others arranged', async open => {
+  const p = await open('#utah', { prefs: { sort: 'mine', mine: { tahoe: ['homewood', 'boreal'], utah: ['brighton'] } } });
+  await p.click('[data-edit="1"]'); await p.click('[data-reset=home]'); const s = await p.prefs();
+  assert.equal(s.sort, 'mine'); assert.deepEqual(s.mine, { tahoe: ['homewood', 'boreal'] });
+});
+run('the keyboard keeps its place', async open => {
+  const p = await open(), on = () => p.evaluate(() => document.activeElement.tagName + (document.activeElement.dataset.go ?? ''));
+  await p.focus('.row [data-go=kirkwood]'); await p.keyboard.press('Enter'); await p.h1('Kirkwood'); await p.waitForTimeout(50); assert.equal(await on(), 'H1');
+  await p.focus('[data-edit="1"]'); await p.keyboard.press('Enter'); await p.h1('Customize'); await p.keyboard.press('Escape'); await p.h1('Kirkwood');
+});
+run('no page scrolls sideways on a small phone', async open => {
+  const p = await open('', { width: 320, prefs: { win: 15, fav: ['alta', 'crystal-mountain-mi'] } });
+  for (const h of ['tahoe', 'kirkwood', 'favorites', 'regions', 'new-england', 'snowpack', 'outlook', 'sources']) {
+    await p.goto(base + '#' + h); await p.waitForTimeout(150);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320, h);
+    const clash = await p.$$eval('.row', rows => rows.filter(r => { const s = r.querySelector('.star').getBoundingClientRect(), x = document.createRange(); x.selectNodeContents(r.querySelector('.n')); return x.getBoundingClientRect().left < s.right - 1; }).length);
+    assert.equal(clash, 0, `star over a total on ${h}`);
+  }
+});
+run('an account takes two slow taps to delete, and signing out says what stays', async open => {
+  const accounts = { users: {}, docs: {} }, p = await open('signup.html', { accounts, prefs: { fav: ['alta'] } });
+  await p.fill('#username', 'a@example.com'); await p.fill('#password', 'secret12'); await p.click('button.main'); await p.locator('text=Signed in as').waitFor();
+  await p.dblclick('#delete'); await p.waitForTimeout(100); assert.ok(!accounts.deleted);
+  await p.click('#leave'); await p.locator('text=Your favorites stay on this device').waitFor(); assert.deepEqual((await p.prefs()).fav, ['alta']);
+});
+run('the setup page copies what was picked and says what did not fit', async open => {
+  const p = await open('widget/', { prefs: { fav: ['whistler-blackcomb', 'palisades-tahoe', 'mammoth-mountain', 'mt-shasta-ski-park', 'crystal-mountain-mi', 'big-bear-mountain', 'taos-ski-valley'] } }), clip = () => p.evaluate(() => navigator.clipboard.readText());
+  await p.locator('option', { hasText: 'My favorites (7)' }).waitFor({ state: 'attached' }); await p.click('[data-copy="snow-forecast.js"]');
+  await p.locator('text=Copied for My favorites (7)').waitFor(); assert.match(await clip(), /const AREA = "Whistler Blackcomb, .*Taos Ski Valley";/);
+  await p.click('input[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=/your first \\d favorites/').waitFor();
+  await p.goto(base + 'widget/?area=alta#claude'); await p.waitForTimeout(300); assert.equal(await p.inputValue('#area'), 'Alta'); assert.equal(await p.evaluate(() => scrollY), 0);
+  await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=Copied for Alta').waitFor(); assert.match(await clip(), /title: "Location", type: "text", default: "Alta"/);
+});
+run('the setup page says when the list of ski areas is missing', async open => { const p = await open('widget/', { data: { regions: 500 } }); await p.locator('text=could not be loaded').waitFor(); });
+run('one favorite region that fails does not hold back the others', async open => {
+  const data = { utah: 500 }, p = await open('', { data, prefs: { fav: ['alta'] }, clock: new Date() }); await p.h1('Most at');
+  data.tahoe = { made: new Date(Date.now() + 36e5).toISOString(), snow: () => 0 }; await p.clock.setFixedTime(Date.now() + 36e5);
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.h1('Little or no snow');
+});
+run('favorites elsewhere show when your own region or the list of regions is missing', async open => {
+  const p = await open('#favorites', { data: { tahoe: 500 }, prefs: { fav: ['alta'] } }); await p.locator('.row [data-go=alta]').waitFor();
+  const q = await open('#favorites', { data: { regions: 500 }, prefs: { fav: ['alta', 'kirkwood'] } }); await q.h1('could not all be loaded'); await q.locator('[data-again]').waitFor();
+});
+run('a warning on a far-off ski area opens the outlook there', async open => {
+  const p = await open('#alta', { prefs: { region: 'tahoe' } }); await p.h1('Alta');
+  await p.goto(base + '#outlook/utah'); await p.h1('Utah outlook'); await p.click('nav a[href="#outlook"]'); await p.h1('Tahoe outlook');
+});
+run('favorites removed elsewhere during a drag stay removed, and none is lost', async open => {
+  const p = await open('#favorites', { prefs: { fav: ['alta', 'kirkwood', 'heavenly'] } }); await p.locator('.row [data-go=alta]').waitFor(); await p.click('[data-edit="1"]'); await p.evaluate(() => scrollTo(0, 300));
+  const from = await p.locator('li[data-id=heavenly] .grip').boundingBox(), to = await p.locator('li[data-id=alta] .grip').boundingBox();
+  await p.mouse.move(from.x + 20, from.y + 20); await p.mouse.down(); await p.mouse.move(to.x + 20, to.y, { steps: 5 });
+  await p.evaluate(() => { localStorage.setItem('snow-prefs', JSON.stringify({ fav: ['kirkwood', 'heavenly'] })); dispatchEvent(new Event('snow-options')); });
+  await p.mouse.up(); assert.deepEqual((await p.prefs()).fav, ['heavenly', 'kirkwood']); assert.equal(await p.locator('li[data-id=alta]').count(), 0);
+});
+run('customizing keeps an order you made, and a reset can be undone', async open => {
+  const p = await open('', { prefs: { sort: 'name', mine: { tahoe: ['homewood', 'boreal'] } } }); await p.click('[data-edit="1"]');
+  assert.equal(await p.locator('[data-list=areas] li').first().getAttribute('data-id'), 'homewood');
+  await p.click('[data-reset=home]'); await p.click('.toast button'); assert.deepEqual((await p.prefs()).mine.tahoe, ['homewood', 'boreal']);
+});
+run('unfolded details stay open when the page is drawn again', async open => {
+  const p = await open('#kirkwood'); await p.click('summary:has-text("Day and night detail")'); await p.click('[data-v=base]');
+  assert.ok(await p.locator('details[open]', { hasText: 'Day and night detail' }).count());
+});
+run('periods are named after the days they really cover', async open => {
+  const p = await open('#kirkwood', { data: { all: { first: -1 } } }); await p.h1('Kirkwood'); assert.match(await p.textContent('.tot3'), /Days 11–14/);
+});
+run('search takes places, countries and slips', async open => {
+  const p = await open('#regions'), first = () => p.locator('#found .ln b').first().textContent();
+  for (const [q, name] of [['Vail, CO', 'Vail'], ['brekenridge', 'Breckenridge'], ['kirkwod', 'Kirkwood'], ['Heavenly ski resort', 'Heavenly'], ['usa', 'Palisades Tahoe']]) { await p.fill('#find', q); assert.equal(await first(), name, q); }
+});

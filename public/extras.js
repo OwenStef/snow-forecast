@@ -4,6 +4,51 @@ const ELEVS = ['base', 'mid', 'summit'], DAY = 864e5, HOUR = 36e5;
 const plus = (date, n) => new Date(Date.parse(date + 'T12:00Z') + n * DAY).toISOString().slice(0, 10);
 const gap = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 
+// Drops the days that are over, by the region's own calendar, so that day 0 is always today: for a forecast that is
+// days old, and for the hours between midnight and the next refresh. Every resort needs its blend first.
+function advance(d, now = Date.now()) {
+  const today = new Date(now).toLocaleDateString('en-CA', { timeZone: d.tz }), off = gap(d.start, today);
+  if (!(off > 0)) return false;
+  const cut = o => { for (const k in o) if (Array.isArray(o[k])) o[k] = o[k].slice(off * 2); };
+  for (const r of d.resorts) { cut(r.blend); cut(r.wx); Object.values(r.models).forEach(cut); if (r.nws) r.nws.snow = r.nws.snow.slice(off * 2); }
+  d.start = today;
+  return true;
+}
+
+// Names as people type them: no accents, capitals or periods, a hyphen is a space, and Mount is Mt.
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/&/g, ' and ').replace(/[-‐–]/g, ' ')
+  .replace(/[^\p{L}\p{N} ]/gu, '').replace(/\bmount\b/g, 'mt').replace(/\bsaint\b/g, 'st').replace(/\bsainte\b/g, 'ste').replace(/ +/g, ' ').trim();
+// How many letters differ between two words
+function slips(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) row = row.reduce((out, up, j) => [...out, j ? Math.min(up + 1, out[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i], []);
+  return row[b.length];
+}
+// The ski areas a search finds. Another name of a region finds the region, and words count from their start first.
+const NICK = { squaw: 'palisades', 'squaw valley': 'palisades', whistler: 'whistler blackcomb', abasin: 'arapahoe basin', 'a basin': 'arapahoe basin' };
+function search(regions, text) {
+  const q = NICK[norm(text)] ?? norm(text);
+  if (!q) return [];
+  if (/^(us|usa|united states|america)$/.test(q)) return regions.filter(g => !['Canada', 'Japan', 'Europe'].includes(g.area)).flatMap(g => g.resorts.map(r => ({ ...r, g })));
+  const known = g => [g.name, g.area, ...g.also ?? []].map(norm), all = regions.flatMap(g => g.resorts.map(r => ({ ...r, g })));
+  const exact = regions.filter(g => known(g).includes(q)), starts = r => norm(r.name).startsWith(q);
+  const named = all.filter(r => (' ' + norm(r.name)).includes(' ' + q)).sort((a, b) => starts(b) - starts(a));
+  const place = all.filter(r => exact.includes(r.g) || known(r.g).some(n => n.length > 2 && q.length > 2 && (' ' + n).includes(' ' + q)));
+  const hits = [...new Set([...named, ...place])];
+  if (hits.length) return hits;
+  // Every word on its own, in the name or the place: "Vail CO", "Heavenly ski resort"
+  const words = q.split(' ').filter(w => !['ski', 'resort', 'area', 'mountain', 'mtn', 'usa', 'us', 'the'].includes(w));
+  const at = (text, w) => (' ' + text).includes(' ' + w), wordy = words.length ? all.filter(r => words.some(w => at(norm(r.name), w)) && words.every(w => at(norm(r.name), w) || known(r.g).some(n => (' ' + n + ' ').includes(' ' + w + ' ')))) : [];
+  if (wordy.length) return wordy;
+  const inside = q.length > 3 ? all.filter(r => norm(r.name).includes(q)) : [];
+  if (inside.length || q.length < 4) return inside;
+  // A slip of the finger or two: the closest word of a name
+  const limit = q.length < 7 ? 1 : 2, close = all.map(r => ({ r, d: Math.min(...[norm(r.name), ...norm(r.name).split(' ')].map(n => slips(q, n))) })).filter(x => x.d <= limit);
+  const best = Math.min(...close.map(x => x.d));
+  return close.filter(x => x.d === best).map(x => x.r);
+}
+
 // Ranks the next 6 days (not today: last night is already over). Fresh snow counts most: the night before in
 // full, the day itself half, the previous day a quarter. Wind, rain and warmth count against a day.
 // blend = 12-hour snow at the chosen height, wx = the area's weather, feet = that height, mid = mid-mountain.
@@ -69,7 +114,7 @@ function change(data, id, elev, blend, from, to) {
 // odds.areas[id][elev] = one list per run of daily snow in tenths of an inch, from odds.start.
 function chances(odds, start, id, elev, from, to, total, limits = [1, 6, 12]) {
   const runs = odds?.areas?.[id]?.[elev];
-  if (!runs) return null;
+  if (!runs || total == null) return null;
   const off = gap(odds.start, start);
   if (off < 0 || off > 2) return null;
   const sums = runs.map(m => m.slice(from + off, to + off)).filter(m => m.length === to - from && m.every(v => v != null)).map(m => m.reduce((a, v) => a + v, 0) / 10);
@@ -79,5 +124,5 @@ function chances(odds, start, id, elev, from, to, total, limits = [1, 6, 12]) {
 }
 const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : Math.round(p / 5) * 5 + '%';
 
-globalThis.Extras = { ELEVS, plus, gap, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent };
+globalThis.Extras = { ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent };
 })();

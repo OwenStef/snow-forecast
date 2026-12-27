@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import './public/extras.js';
+import { ALSO, REGIONS } from './places.mjs';
 import { areaRuns, squares } from './odds.mjs';
 const X = globalThis.Extras, list = v => Array(30).fill(v);
 const wx = () => ({ gust: list(10), hi: list(25), level: list(3000), liquid: list(0) });
@@ -32,4 +33,25 @@ test('every run becomes daily snow at each height', () => {
   const o = areaRuns(h, { base: 7000, mid: 8000, summit: 9000 }, 8000, start, start);
   assert.equal(o.mid.length, 2); assert.ok(o.mid[0][0] > 90); assert.equal(o.mid[1][0], 0); assert.ok(o.base[0][0] < o.mid[0][0]);
   assert.equal(squares([{ lat: 39.19, lon: -120.25, mid: 8000 }, { lat: 39.17, lon: -120.24, mid: 7000 }])[0].list.length, 2);
+});
+test('days that are over are dropped', () => {
+  const area = () => ({ id: 'a', blend: { mid: Array.from({ length: 30 }, (_, i) => i) }, wx: wx(), models: { m: { mid: list(1) } }, nws: { snow: list(2) } });
+  const d = { tz: 'America/Los_Angeles', start: '2026-12-26', resorts: [area()] };
+  assert.equal(X.advance(d, Date.parse('2026-12-27T07:30:00Z')), false); // 11:30pm on the 26th in Tahoe
+  assert.equal(X.advance(d, Date.parse('2026-12-27T08:30:00Z')), true); // half past midnight
+  assert.deepEqual([d.start, d.resorts[0].blend.mid[0], d.resorts[0].blend.mid.length, d.resorts[0].nws.snow.length], ['2026-12-27', 2, 28, 28]);
+  assert.equal(X.advance(d, Date.parse('2026-12-27T08:30:00Z')), false);
+});
+test('search understands places, short names and accents', () => {
+  const names = q => X.search(REGIONS.map(g => ({ ...g, also: ALSO[g.id] })), q).map(r => r.name), all = id => REGIONS.find(g => g.id === id).resorts.map(r => r.name);
+  assert.deepEqual(names('Lake Tahoe'), all('tahoe'));
+  assert.deepEqual(names('NY'), all('new-york'));
+  assert.deepEqual(names('denver'), all('colorado'));
+  assert.deepEqual(names('mount rose'), ['Mt. Rose']);
+  assert.ok(names('Val d’Isere').length && names('québec').length);
+  assert.ok(names('bird').includes('Snowbird'));
+  assert.deepEqual(names('  '), []); assert.deepEqual(names('zzzz'), []);
+});
+test('other names belong to regions that exist', () => {
+  for (const id in ALSO) assert.ok(REGIONS.some(g => g.id === id), id);
 });
