@@ -329,7 +329,7 @@ run('a hidden region stays hidden with a pass, and an unknown saved pass shows e
   await p.evaluate(() => localStorage.setItem('storm-pass', 'constructor')); await p.reload(); await p.locator('[data-pass=""][aria-pressed=true]').waitFor(); await p.locator('details.st').first().waitFor();
 });
 run('the pass buttons fit one line on a small phone', async open => {
-  const p = await open('#regions', { width: 320 }), top = await p.locator('[data-pass]').evaluateAll(b => b.map(x => [x.offsetTop, x.scrollWidth <= x.clientWidth])); assert.equal(new Set(top.map(x => x[0])).size, 1); assert.ok(top.every(x => x[1]));
+  const p = await open('#regions', { width: 320 }); await p.locator('[data-pass]').first().waitFor(); const top = await p.locator('[data-pass]').evaluateAll(b => b.map(x => [x.offsetTop, x.scrollWidth <= x.clientWidth])); assert.equal(new Set(top.map(x => x[0])).size, 1); assert.ok(top.every(x => x[1]));
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
 });
 run('Near me on Regions lists the closest ski areas, and only those on the pass that is picked', async open => {
