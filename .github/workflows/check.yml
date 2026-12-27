@@ -1,0 +1,28 @@
+name: Check forecast age
+# GitHub skips some scheduled runs, so this looks every hour and starts a refresh only when the last one began
+# 3 or more hours ago. That keeps it to 8 refreshes a day, the most Open-Meteo's free limit allows.
+# Failed refreshes count too, so an outage cannot use up the limit.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+concurrency:
+  group: check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: repos/${{ github.repository }}/actions/workflows/forecast.yml
+    steps:
+      - run: |
+          since=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(gh api "$RUNS/runs?created=%3E$since&per_page=100" --jq '[.workflow_runs[] | select(.event != "push")] | length')
+          echo "Refreshes started since $since: $recent"
+          if [ "$recent" -eq 0 ]; then
+            gh api -X POST "$RUNS/dispatches" -f ref=main
+            echo "Started a refresh"
+          fi
