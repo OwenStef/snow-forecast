@@ -8,7 +8,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { europe } from './europe.mjs';
 import { REGIONS } from './engine.mjs';
-import { day, hours, index, measured, region } from './samples.mjs';
+import { chains, day, hours, index, measured, region } from './samples.mjs';
 import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
@@ -29,12 +29,13 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // data[id] = options for samples.mjs, or a status to fail with; wait[id] = delay in ms. Both can change while a test runs.
-async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock, at } = {}) {
+async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock, at, chain } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write', ...at ? ['geolocation'] : []], geolocation: at, timezoneId: 'America/Los_Angeles', serviceWorkers: 'block' }); // the made-up answers below do not reach a service worker
   if (prefs !== undefined) await context.addInitScript(p => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('snow-prefs', p); } }, typeof prefs === 'string' ? prefs : JSON.stringify(prefs));
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   await context.route(u => u.hostname !== '127.0.0.1', route => {
     const q = route.request(), url = q.url(), say = (status, body) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(body) });
+    if (q.url().startsWith('https://cwwp2.dot.ca.gov/') && chain?.rows) { chain.asked = (chain.asked ?? 0) + 1; return say(200, chains(chain.rows)); }
     if (!/identitytoolkit|securetoken|firestore/.test(url)) return route.abort();
     if (url.includes('/widgets/')) {
       if (q.method() === 'OPTIONS') return say(200, {});
@@ -532,4 +533,22 @@ run('the snowpack section draws a station from bare ground, splits it at a day, 
   await p.unroute(/awdbRestApi/); await p.route(/awdbRestApi/, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.request().url().includes('DAILY') ? [{ stationTriplet: '1:CA:SNTL', data: [code('SNWD', i => i <= 5 ? i * 6 : i < 36 ? 26 : 26 + (i - 35) * 5), code('WTEQ', wet), code('PREC', wet), code('TMAX', i => i > 5 && i < 36 ? 50 : 28), code('TMIN', () => 20), code('TAVG', () => 28)] }] : [] }));
   await p.reload(); await p.locator('.est li').first().waitFor(); assert.match(await p.textContent('.est'), /not an observation.*melt-freeze crust.*may have formed.*Do not use this to decide.*trust the center/s); assert.equal(await p.getAttribute('.est a.get', 'href'), 'https://example.com/'); assert.doesNotMatch(await p.textContent('.est'), /undefined|NaN/);
   const none = await open('#donner-pass', { clock }); assert.match(await none.textContent('#pack'), /No station within 20 miles has reported its snow depth/); assert.equal(await none.locator('#pkday').count(), 0);
+});
+run('chain controls have a row at California ski areas only, and say so when Caltrans does not answer', async open => {
+  const chain = { rows: [['I-80', 180, 'Donner Lake', 'R-0'], ['SR-267', 5, 'Northstar Rd', 'R-2'], ['SR-267', 2, 'Truckee Airport Rd', 'R-0']] }, p = await open('#northstar', { chain }), row = p.locator('[data-row=roads]');
+  await row.locator('text=SR-267: chain controls (R-2)').waitFor(); assert.match(await row.textContent(), /Confirm with Caltrans$/);
+  await unfold(p, 'storm'); await p.locator('.when').waitFor(); assert.doesNotMatch(await p.textContent('#p-storm'), /does not cover roads/);
+  await unfold(p, 'roads'); await p.click('#p-roads summary >> text=SR-267 checkpoint at R-0'); assert.ok(await p.locator('#p-roads >> text=Truckee Airport Rd').isVisible());
+  // A newer answer is drawn in place, and what was open stays open.
+  chain.rows[1][3] = 'RC'; await p.evaluate(() => { Roads.GOT[3].tried = 0; document.dispatchEvent(new Event('visibilitychange')); }); await row.locator('text=closed at Northstar Rd').waitFor();
+  assert.ok(await p.locator('#p-roads >> text=Truckee Airport Rd').isVisible()); assert.equal(chain.asked, 2);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.goto(base + '#alta'); await p.h1('Alta'); assert.equal(await p.locator('[data-row=roads]').count(), 0); assert.equal(chain.asked, 2);
+  await p.goto(base + '#donner-pass'); await p.h1('Donner Pass'); assert.equal(await p.locator('[data-row=roads]').count(), 0);
+  const q = await open('#northstar'); await q.locator('[data-row=roads] >> text=Could not be loaded. Check Caltrans').waitFor(); await unfold(q, 'roads');
+  assert.ok(await q.locator('#p-roads a[href="https://quickmap.dot.ca.gov/"]').first().isVisible()); assert.doesNotMatch(await q.textContent('#p-roads'), /\bR-[123]\b|“/);
+});
+run('with the chain control row hidden, the storm section still says who knows the roads', async open => {
+  const p = await open('#northstar', { prefs: { page: { order: [], off: ['roads'] } } }); await p.locator('[data-row=storm]').waitFor(); assert.equal(await p.locator('[data-row=roads]').count(), 0);
+  await unfold(p, 'storm'); await p.locator('#p-storm >> text=This site does not cover roads').waitFor();
 });

@@ -24,3 +24,13 @@ export function measured(id, now = Date.now()) {
 }
 export const index = (options = {}) => REGIONS.map(g => summary(g, region(g.id, options)));
 export const area = (id, name) => REGIONS.find(g => g.id === id).resorts.find(r => r.name === name);
+// Caltrans' chain control file. rows = [road, mile, name, code, { date, time, words, on }], and made = when the state wrote it, or null.
+export function chains(rows, { now = Date.now(), made = now - 2 * 6e4 } = {}) {
+  const wall = t => new Date(t).toLocaleString('sv-SE', { timeZone: 'America/Los_Angeles' }).split(' '), none = ['Not Reported', 'Not Reported'];
+  const WORDS = { 'R-0': 'No chain controls are in effect at this time.', 'R-2': 'Chains or traction devices are required on all vehicles except four wheel / all wheel drive vehicles with snow-tread tires on all four wheels.', 'R-3': 'Chains or traction devices are required on all vehicles, no exceptions.', RC: 'Closed to traffic.' };
+  return { data: rows.map(([route, milepost, locationName, status, o = {}], i) => {
+    const [recordDate, recordTime] = made == null ? none : wall(made), [day, hour] = wall(now - 36e5);
+    return { cc: { index: String(i), recordTimestamp: { recordDate, recordTime }, location: { district: '3', locationName, nearbyPlace: 'Truckee', longitude: '-120.18', latitude: '39.32', elevation: '6000', direction: 'East', route, milepost: String(milepost) }, inService: o.on ?? 'true',
+      statusData: { statusTimestamp: { statusDate: o.date ?? day, statusTime: o.time ?? hour }, status, statusDescription: o.words ?? WORDS[status] ?? 'Something else.' } } };
+  }) };
+}
