@@ -14,6 +14,8 @@ In the western US the snow average counts some models more through day 4. The we
 
 Every refresh saves the next 7 days at each western SNOTEL station to the `history` branch, and `grade.mjs` compares past days with what the stations measured. The page shows the result under Sources once 5 days are graded. The `history` branch holds only data: `forecasts/DAY.json` and `observed/DAY.json`.
 
+The East, Midwest and British Columbia are graded too, once a day, against the stations in `gauges.mjs`. It changes no forecast and adds no Open-Meteo calls. US reports come from NOAA's GHCN-Daily archive (CoCoRaHS volunteers, CC BY 4.0, and Weather Service observers), which runs about 6 days behind. British Columbia's come from the province's hourly snow water sensors (Open Government Licence - British Columbia). A day runs from one reading to the next, usually 7am to 7am. Their files are in `gauges/` on the `history` branch, and their scores are under `gauges` in `scores.json`. Alberta, eastern Canada, Alaska, Japan and Europe are not graded.
+
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
 ## Avalanche forecasts

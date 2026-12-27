@@ -1,4 +1,5 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
+import { GAUGES } from './gauges.mjs';
 import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS } from './places.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
@@ -115,16 +116,16 @@ export function blend(by, west) {
 }
 
 // What the grading needs: one model's water and snow water (inches) at a snow station, for each of the next 7 whole
-// station days. SNOTEL days run midnight to midnight, standard time. first = start of the first one, in ms UTC.
+// station days. SNOTEL days run midnight to midnight, standard time. first = start of the first one, in ms UTC. fresh adds inches of new snow.
 export const LEADS = 7;
-export function stationDays(h, utcOffset, midFt, stationFt, first) {
-  const sum = Array.from({ length: LEADS }, () => [0, 0, 0]);
+export function stationDays(h, utcOffset, midFt, stationFt, first, fresh = false) {
+  const sum = Array.from({ length: LEADS }, () => [0, 0, 0, 0]);
   h.time.forEach((iso, i) => {
     const d = Math.floor((Date.parse(iso + 'Z') - utcOffset * 1000 - HOUR - first) / (24 * HOUR)), p = h.precipitation?.[i], c = h.temperature_2m?.[i];
     if (d < 0 || d >= LEADS || p == null || c == null) return;
-    const s = sum[d]; s[0]++; s[1] += p / 25.4; s[2] += p / 25.4 * snowShare(c - (stationFt - midFt) * M * LAPSE);
+    const s = sum[d]; s[0]++; s[1] += p / 25.4; s[2] += p / 25.4 * snowShare(c - (stationFt - midFt) * M * LAPSE); s[3] += snowInches(p, c - (stationFt - midFt) * M * LAPSE);
   });
-  return sum.map(([n, p, w]) => n === 24 ? [round(p, 2), round(w, 2)] : null);
+  return sum.map(([n, p, w, s]) => n === 24 ? [round(p, 2), round(w, 2), ...fresh ? [round(s, 1)] : []] : null);
 }
 export const nextStationDay = (now, zone = -8) => { const t = now + zone * HOUR; return t - t % (24 * HOUR) + 24 * HOUR - zone * HOUR; };
 
@@ -365,18 +366,21 @@ export async function build(region, common = shared(), log = () => {}, track = n
     const first = nextStationDay(now, st.dataTimeZone);
     evening[r.id] = { station: r.station, from: new Date(first).toISOString(), ...nextDay(Object.keys(raw).map(id => [id, hourly[id][i].h, hourly[id][i].offset]), r.mid, st.elevation, first, west, region.scale) };
   });
-  if (track && s) {
+  if (track) {
     const seen = new Set(), ids = Object.keys(raw);
-    resorts.forEach((r, i) => {
+    // hour = when the station is read, if not at midnight. A day is named after the date it begins on.
+    const follow = (i, station, elevation, zone, hour, fresh) => {
+      const first = nextStationDay(now, zone - hour % 24), by = ids.map(id => stationDays(hourly[id][i].h, hourly[id][i].offset, resorts[i].mid, elevation, first, fresh));
+      const mix = (d, k) => { let v = 0, w = 0; ids.forEach((id, n) => { const x = by[n][d]; if (x) { const q = weight(id, d + 1, west); v += q * x[k]; w += q; } }); return w ? round(v / w, 2) : null; };
+      track.push({ station, area: resorts[i].id, region: region.id, day: new Date(first + zone * HOUR).toISOString().slice(0, 10), models: Object.fromEntries(ids.map((id, n) => [id, by[n]])), app: Array.from({ length: LEADS }, (_, d) => mix(d, 0) == null ? null : [0, 1, ...fresh ? [2] : []].map(k => mix(d, k))) });
+    };
+    if (west) resorts.forEach((r, i) => {
       if (!r.station || seen.has(r.station)) return; // areas that share a station: the first one speaks for it
       seen.add(r.station);
       const st = known.find(x => x.stationTriplet === r.station);
-      if (!st) return; // only SNOTEL measures the water that forecasts are graded on
-      const first = nextStationDay(now, st.dataTimeZone);
-      const by = ids.map(id => stationDays(hourly[id][i].h, hourly[id][i].offset, r.mid, st.elevation, first));
-      const mix = (d, k) => { let v = 0, w = 0; ids.forEach((id, n) => { const x = by[n][d]; if (x) { const q = weight(id, d + 1, west); v += q * x[k]; w += q; } }); return w ? round(v / w, 2) : null; };
-      track.push({ station: r.station, area: r.id, region: region.id, day: new Date(first + (st.dataTimeZone ?? -8) * HOUR).toISOString().slice(0, 10), models: Object.fromEntries(ids.map((id, n) => [id, by[n]])), app: Array.from({ length: LEADS }, (_, d) => mix(d, 0) == null ? null : [mix(d, 0), mix(d, 1)]) });
+      if (st) follow(i, r.station, st.elevation, st.dataTimeZone ?? -8, 0, false);
     });
+    for (const g of GAUGES) if (g.region === region.id) { const i = resorts.findIndex(r => r.id === g.area); if (i >= 0) follow(i, g.id, g.elevation, g.zone, g.hour, true); }
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'coop', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));

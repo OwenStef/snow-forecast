@@ -55,6 +55,8 @@ test('station days run midnight to midnight standard time', () => {
   const h = { time: Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 26) + i * H).toISOString().slice(0, 16)), precipitation: Array.from({ length: 60 }, (_, i) => i === 2 ? 25.4 : i === 1 ? 99 : 0), temperature_2m: Array(60).fill(-5) };
   const d = stationDays(h, -7 * 3600, 7000, 7000, first);
   assert.deepEqual(d[0], [1, 1]); assert.deepEqual(d[1], [0, 0]); assert.equal(d[2], null);
+  const f = stationDays(h, -7 * 3600, 7000, 7000, first, true); assert.ok(f[0][2] >= 10 && f[1][2] === 0); // with new snow
+  assert.equal(new Date(nextStationDay(Date.parse('2026-12-26T13:00:00Z'), -5 - 7)).toISOString(), '2026-12-27T12:00:00.000Z'); // read at 7am Eastern
 });
 test('station readings are recent, in real time, with the change over 24 hours', () => {
   const el = (c, v) => ({ stationElement: { elementCode: c }, values: v }), at = Date.parse('2026-12-27T05:30:00Z'); // 9:30pm in station time, UTC-8
