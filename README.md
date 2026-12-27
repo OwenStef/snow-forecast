@@ -18,6 +18,8 @@ The East, Midwest and British Columbia are graded too, once a day, against the s
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
+The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails or the files are old, the refresh asks the normal address instead. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name.
+
 ## Avalanche forecasts
 
 `avalanche.mjs` writes `data/avalanche.json` on every refresh. In the US it comes from avalanche.org: each zone's rating, dates, advice and link, unchanged, and which zone each US place is in. Ratings by elevation, avalanche problems and the next day come from an avalanche.org address its documentation does not mention; `DETAIL` in `public/avalanche.js` turns them off. `GUIDES` in `places.mjs` links a spot to the group that looks after it. `public/avalanche.js` reads the format, on the server and in the page. Backcountry pages also ask avalanche.org directly. The site never works out a danger level, never shows an expired one as current, and keeps backcountry spots out of the best day and "most snow" picks.

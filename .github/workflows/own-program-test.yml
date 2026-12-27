@@ -1,0 +1,49 @@
+name: Test Open-Meteo's own program
+# Compares the forecasts from Open-Meteo's own program with the ones the site uses now. It changes nothing on the site.
+# Start it by hand. Every place it compares costs about 4.6 of Open-Meteo's daily calls, and it stops at 200.
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: Region ids to compare, such as tahoe. Add "all" to also time every region, which costs no calls.
+        default: tahoe
+permissions:
+  contents: read
+concurrency:
+  group: own-program-test
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Start the program
+        run: |
+          time docker pull -q "$IMAGE"
+          docker run -d --name open-meteo -p 127.0.0.1:8080:8080 \
+            -e REMOTE_DATA_DIRECTORY=https://openmeteo.s3.amazonaws.com/data/ \
+            -e CACHE_SIZE=2GB -e REMOTE_DATA_MAX_CONCURRENT_FETCHES=8 "$IMAGE"
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          time curl -sS --max-time 240 "http://127.0.0.1:8080/v1/forecast?latitude=39.2&longitude=-120.2&hourly=temperature_2m&models=ecmwf_ifs025&forecast_days=1" | head -c 600
+        env:
+          IMAGE: ghcr.io/open-meteo/open-meteo@sha256:580d1da37525a0878fc9a9e6188c75a96523f109d1834886ff7d94e6f56b5d54 # 1.10.1
+      - env:
+          ARGS: ${{ inputs.regions }}
+        run: node own-program-compare.mjs $ARGS
+      - run: |
+          OPEN_METEO=http://127.0.0.1:8080 node fetch.mjs tahoe
+          node -e "const d=JSON.parse(require('fs').readFileSync('public/data/tahoe.json'));console.log(Object.keys(d).join(), d.models.length, d.resorts.map(r=>r.id+' '+r.average.mid.slice(0,10).reduce((a,b)=>a+(b||0),0).toFixed(1)).join())"
+      - if: always()
+        run: |
+          docker logs --tail 60 open-meteo
+          docker stats --no-stream open-meteo
+          docker exec open-meteo du -sh /app/data
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparison
+          path: own-program-result
+          retention-days: 14
