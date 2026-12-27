@@ -19,7 +19,7 @@ for (const g of REGIONS) {
   if (!want.length && !due(g, old)) { console.log(`${g.name}: still fresh`); continue; }
   try {
     const d = await build(g, common, m => console.error(m), WEST.includes(g.id) ? track : null);
-    d.past = Extras.keepPast(old, d.made);
+    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale ? old : null, d.made);
     await writeFile(file, JSON.stringify(d));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);
   } catch (e) { failed++; console.error(`${g.name}: ${e.message}`); }

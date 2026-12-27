@@ -35,7 +35,8 @@ export const snowRatio = t => Math.min(18, Math.max(8, 10 - 0.55 * t));
 export const snowInches = (mm, t) => mm / 25.4 * snowShare(t) * snowRatio(t);
 
 // One model at one resort: hourly precipitation and mid-mountain temperature into 12-hour blocks.
-export function toBlocks(h, resort, start, nowWall) {
+// scale corrects a region where every model is too wet or too dry (SCALE in places.mjs).
+export function toBlocks(h, resort, start, nowWall, scale = 1) {
   const mk = () => Array(BLOCKS).fill(null);
   const out = { snow: { base: mk(), mid: mk(), summit: mk() }, liquid: mk(), lo: mk(), hi: mk(), wind: mk(), gust: mk(), level: mk() };
   const acc = Array.from({ length: BLOCKS }, () => ({ n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: [], w: [], g: [], lv: 0, lw: 0 }));
@@ -43,8 +44,10 @@ export function toBlocks(h, resort, start, nowWall) {
     // Precipitation at a timestamp is the total for the hour that ends then.
     const t = Date.parse(iso + 'Z') - HOUR, b = Math.floor((t - start) / (12 * HOUR));
     if (b < 0 || b >= BLOCKS || t + HOUR <= nowWall) return;
-    const p = h.precipitation?.[i], c = h.temperature_2m?.[i], a = acc[b];
+    const c = h.temperature_2m?.[i], a = acc[b];
+    let p = h.precipitation?.[i];
     if (p == null || c == null) return;
+    p *= scale;
     a.n++; a.liq += p; a.t.push(c);
     for (const e of ['base', 'mid', 'summit']) a[e] += snowInches(p, c - (resort[e] - resort.mid) * M * LAPSE);
     const lv = resort.mid + (c - 1) / LAPSE / M, w = p + 0.01;
@@ -190,7 +193,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   const models = combined.then(all => pool(asked, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
     const got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
     if (track) hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
-    raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall));
+    raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall, region.scale));
     if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
   })));
 
@@ -282,13 +285,14 @@ export async function build(region, common = shared(), log = () => {}, track = n
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, weighted: west, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+  return { region: region.id, weighted: west, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
 }
 
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due
 // once a new slot has begun since the last forecast. Slots start at 3am local time, `every` hours apart, so even a
-// refresh that runs a few hours late is there before the lifts open. A region that lacks a newly added ski area is always due.
-export const lacks = (region, old) => !old?.resorts || region.resorts.some(r => !old.resorts.some(x => x.id === r.id));
+// refresh that runs a few hours late is there before the lifts open. A region that lacks a newly added ski area,
+// or was made with another scale, is always due.
+export const lacks = (region, old) => !old?.resorts || (old.scale ?? 1) !== region.scale || region.resorts.some(r => !old.resorts.some(x => x.id === r.id));
 export function due(region, old, now = Date.now()) {
   const slot = ms => Math.floor((wall(ms, region.tz) - 3 * HOUR) / (region.every * HOUR));
   return region.every <= 3 || lacks(region, old) || slot(now) > slot(Date.parse(old.made));

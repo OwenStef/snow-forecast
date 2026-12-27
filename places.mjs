@@ -424,6 +424,10 @@ Thompson Pass|61.135|-145.730|2600|5000`,
 };
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
+// In Alaska every model runs too wet, so rain and snow are cut to 70% there. Fitted to 21 stations near Alyeska,
+// Arctic Valley and Eaglecrest from Sept 23 to Dec 24, 2026. Tested on weeks and areas left out of the fit, it cut the
+// miss on days 1 to 3 by 16% to 20%, but days when over an inch of water fell came out 2% to 13% worse.
+export const SCALE = { alaska: 0.7, 'bc-alaska': 0.7 };
 // every = hours between refreshes. Open-Meteo's free limit is 10,000 calls a day, so the western US comes first:
 // 113 places x 5.03 calls x 8 a day, 98 others in North America x 5.03 x 4, 100 abroad x 4.11 x 2, and 75 backcountry
 // spots x 5.03 x 2. That is about 8,100, plus an estimated 1,400 for storm odds. Check this sum before adding places or
@@ -431,7 +435,7 @@ export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'color
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');
   const abroad = area === 'Japan' || area === 'Europe', touring = area === 'Backcountry';
-  return { id, name, tz, area, abroad, touring, west: WEST.includes(id) || (touring && id !== 'bc-alaska'), every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
+  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west: WEST.includes(id) || (touring && id !== 'bc-alaska'), every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };

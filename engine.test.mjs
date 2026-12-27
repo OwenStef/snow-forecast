@@ -65,3 +65,9 @@ test('names work in the widgets, which split lists at commas and take the first 
   const all = REGIONS.flatMap(g => g.resorts); assert.ok(all.every(r => !r.name.includes(',')));
   const kinds = REGIONS.map(g => !!g.touring); assert.ok(kinds.lastIndexOf(false) < kinds.indexOf(true));
 });
+test('Alaska is scaled down for every model, and a change of scale makes a region due', () => {
+  const g = REGIONS.find(x => x.id === 'alaska'), h = hours(24, 2.54, 0), full = toBlocks(h, R, start, wall(now, TZ)), cut = toBlocks(h, R, start, wall(now, TZ), g.scale);
+  assert.ok(Math.abs(cut.snow.mid[0] / full.snow.mid[0] - 0.7) < .01 && Math.abs(cut.liquid[0] / full.liquid[0] - 0.7) < .02); assert.equal(cut.hi[0], full.hi[0]);
+  const old = { made: new Date(now).toISOString(), resorts: g.resorts }, west = REGIONS.find(x => x.id === 'vermont');
+  assert.ok(due(g, old, now)); assert.ok(!due(g, { ...old, scale: 0.7 }, now)); assert.ok(!due(west, { ...old, resorts: west.resorts }, now));
+});
