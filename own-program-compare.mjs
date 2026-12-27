@@ -40,7 +40,7 @@ for (const id of ids) {
       const cold = await ask(OWN, g, long); // reads the files, so that the two answers below are made at the same moment
       const [own, site] = await Promise.all([ask(OWN, g, long), ask(SITE, g, long)]);
       console.log(`First time ${cold.ms} ms. ${long ? 'Long' : 'Other'} models: program ${own.ms} ms, normal address ${site.ms} ms`);
-      for (const m of MODELS.filter(x => LONG.includes(x.id) === long && (!g.abroad || !NEAR.includes(x.id)))) for (const [k, v] of [['own', own], ['site', site]]) got[k][m.id] = v.list.map(x => ({ h: pick(x.hourly, m.id), offset: x.utc_offset_seconds }));
+      for (const m of MODELS.filter(x => LONG.includes(x.id) === long && (!g.abroad || !NEAR.includes(x.id)))) for (const [k, v] of [['own', own], ['site', site]]) got[k][m.id] = v.list.map(x => ({ h: one ? x.hourly : pick(x.hourly, m.id), offset: x.utc_offset_seconds }));
     }
   } catch (e) { failed = true; console.log(`FAILED ${id}: ${e.message}`); spent += cost; continue; }
   spent += cost;
@@ -61,6 +61,7 @@ for (const id of ids) {
           const d = Math.abs(a - b); max = Math.max(max, d); if (d < 0.051) same++;
         });
       });
+      if (!n && v !== 'wind_gusts_10m') throw new Error(`${m} ${v}: nothing to compare`);
       line.push(`${v} ${same}/${n}${only ? ` (${only} hours in one only)` : ''} max ${max.toFixed(1)}`);
     }
     console.log(`${m} [run: files ${await run('https://openmeteo.s3.amazonaws.com', FILES[m])}, site ${await run(SITE, FILES[m])}]: ${line.join('; ')}`);
