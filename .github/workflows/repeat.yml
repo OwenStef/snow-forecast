@@ -1,0 +1,44 @@
+name: Keep forecasts fresh
+# GitHub's own timers can run most of a day late, so this workflow keeps itself going instead: it waits, asks whether
+# a refresh is due (check.yml), then starts itself again. The wait is the "refresh-timer" environment's wait timer
+# (Settings > Environments, 30 minutes), which uses no machine while it waits.
+# A push starts it again if it ever stops. Only one can be waiting, because a new run replaces the old one.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: write
+concurrency:
+  group: repeat
+  cancel-in-progress: true
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: refresh-timer
+    outputs:
+      waited: ${{ steps.waited.outputs.ok }}
+    steps:
+      # Without the wait timer this would start itself over and over, so it stops here instead.
+      - id: waited
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          began=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .run_started_at)
+          minutes=$(( ($(date +%s) - $(date -d "$began" +%s)) / 60 ))
+          echo "Waited $minutes minutes"
+          if [ "$minutes" -ge 10 ]; then echo ok=yes >> "$GITHUB_OUTPUT"; else echo "::warning::No wait timer is set, so this stops here"; fi
+  check:
+    needs: wait
+    if: needs.wait.outputs.waited == 'yes'
+    uses: ./.github/workflows/check.yml
+  again: # even if the check failed
+    needs: [wait, check]
+    if: ${{ !cancelled() && needs.wait.outputs.waited == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/repeat.yml/dispatches -f ref=main
