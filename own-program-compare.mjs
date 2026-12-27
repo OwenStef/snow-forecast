@@ -1,13 +1,13 @@
 // Asks Open-Meteo's own program (running beside this script) and the normal address for the same forecasts, and compares
 // every hour. Changes nothing on the site. It stops before the normal address would cost more than BUDGET calls.
-// Usage: node own-program-test.mjs [region ...]. Then times the program alone on every region, which costs no calls.
+// Usage: node own-program-compare.mjs [region ...] [all]. `all` also times the program alone on every region, which costs no calls.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { blend, dayZero, pick, toBlocks, wall, REGIONS } from './engine.mjs';
 import { CALLS, LONG, MODELS, NEAR } from './places.mjs';
 
 const OWN = 'http://127.0.0.1:8080', SITE = 'https://api.open-meteo.com', BUDGET = 200, M = 0.3048;
 const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_10m'];
-const ids = process.argv.slice(2), out = new URL('./own-program-result/', import.meta.url);
+const everywhere = process.argv.includes('all'), ids = process.argv.slice(2).filter(x => x !== 'all'), out = new URL('./own-program-result/', import.meta.url);
 await mkdir(out, { recursive: true });
 
 // The same two requests that build() in engine.mjs makes.
@@ -19,7 +19,8 @@ const query = (g, long) => {
   });
 };
 async function ask(host, g, long) {
-  const t = Date.now(), r = await fetch(host + query(g, long), { headers: { 'User-Agent': 'storm-sense/1.0' }, signal: AbortSignal.timeout(280000) });
+  const t = Date.now(), r = await fetch(host + query(g, long), { headers: { 'User-Agent': 'storm-sense/1.0', Connection: 'close' }, signal: AbortSignal.timeout(280000) })
+    .catch(e => { throw new Error(`${host}: ${e.message}, ${e.cause?.code ?? ''} ${e.cause?.message ?? ''} after ${Date.now() - t} ms`); });
   const text = await r.text();
   if (!r.ok) throw new Error(`HTTP ${r.status} ${text.slice(0, 300)}`);
   return { list: [JSON.parse(text)].flat(), ms: Date.now() - t };
@@ -35,8 +36,9 @@ for (const id of ids) {
   const got = { own: {}, site: {} };
   try {
     for (const long of [true, false]) {
-      const own = await ask(OWN, g, long), site = await ask(SITE, g, long);
-      console.log(`${long ? 'Long' : 'Other'} models: program ${own.ms} ms, normal address ${site.ms} ms`);
+      const cold = await ask(OWN, g, long); // reads the files, so that the two answers below are made at the same moment
+      const [own, site] = await Promise.all([ask(OWN, g, long), ask(SITE, g, long)]);
+      console.log(`First time ${cold.ms} ms. ${long ? 'Long' : 'Other'} models: program ${own.ms} ms, normal address ${site.ms} ms`);
       for (const m of MODELS.filter(x => LONG.includes(x.id) === long && (!g.abroad || !NEAR.includes(x.id)))) for (const [k, v] of [['own', own], ['site', site]]) got[k][m.id] = v.list.map(x => ({ h: pick(x.hourly, m.id), offset: x.utc_offset_seconds }));
     }
   } catch (e) { failed = true; console.log(`FAILED ${id}: ${e.message}`); spent += cost; continue; }
@@ -75,11 +77,14 @@ for (const id of ids) {
 }
 console.log(`\nCalls used at the normal address: about ${Math.round(spent)}`);
 
+let bad = 0;
+if (everywhere) {
 console.log('\n== The program alone, every region');
-const t0 = Date.now(); let places = 0, bad = 0;
+const t0 = Date.now(); let places = 0;
 for (const g of REGIONS) for (const long of [true, false]) {
   try { const r = await ask(OWN, g, long); if (long) places += r.list.length; if (r.ms > 5000) console.log(`${g.id} ${long ? 'long' : 'other'}: ${(r.ms / 1000).toFixed(1)} s`); }
   catch (e) { bad++; console.log(`${g.id} ${long ? 'long' : 'other'}: ${e.message}`); }
 }
 console.log(`${places} places in ${Math.round((Date.now() - t0) / 1000)} s, ${bad} requests failed`);
+}
 process.exitCode = failed || bad ? 1 : 0;
