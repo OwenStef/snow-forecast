@@ -76,7 +76,7 @@ for (const id of ids) {
   // What people see: the average mid-mountain snow for each day.
   let n = 0, same = 0, max = 0;
   g.resorts.forEach((r, i) => {
-    const [a, b] = ['own', 'site'].map(k => blend(Object.fromEntries(Object.entries(blocks[k]).map(([m, x]) => [m, x[i].snow.mid])), g.west));
+    const [a, b] = ['own', 'site'].map(k => blend(Object.fromEntries(Object.entries(blocks[k]).map(([m, x]) => [m, x[i].snow.mid])), g.weights));
     const tot = x => Array.from({ length: 15 }, (_, d) => (x[d * 2] ?? 0) + (x[d * 2 + 1] ?? 0)), ta = tot(a), tb = tot(b);
     ta.forEach((x, d) => { n++; const e = Math.abs(x - tb[d]); max = Math.max(max, e); if (e < 0.05) same++; });
     console.log(`  ${r.name}: 5 days ${ta.slice(0, 5).reduce((x, y) => x + y).toFixed(1)} in, site ${tb.slice(0, 5).reduce((x, y) => x + y).toFixed(1)} in`);

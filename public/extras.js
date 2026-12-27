@@ -296,5 +296,9 @@ function chances(odds, start, id, elev, from, to, total, limits = [1, 6, 12]) {
 }
 const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : Math.round(p / 5) * 5 + '%';
 
-globalThis.Extras = { ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
+// Weather Service alerts, asked for by forecast zone. The refresh and the page both use this, so they read them the same way.
+const alertZones = resorts => [...new Set(resorts.flatMap(r => (r.zones ?? []).filter(z => /^[A-Z]{2}Z\d{3}$/.test(z))))];
+const alertsUrl = zones => 'https://api.weather.gov/alerts/active?zone=' + zones.join();
+const readAlerts = j => j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires, zones: p.geocode?.UGC }));
+globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
 })();

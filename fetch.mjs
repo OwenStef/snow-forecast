@@ -3,13 +3,14 @@
 // Usage: node fetch.mjs [region ...]. Naming regions fetches them whatever their age,
 // and `new` fetches only regions with no forecast yet for one of their ski areas, or without their hourly file. With HISTORY=folder it also saves the station forecasts for grading.
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { build, due, lacks, shared, summary, REGIONS } from './engine.mjs';
+import { build, due, get, lacks, pool, shared, summary, REGIONS } from './engine.mjs';
 import { WEST } from './places.mjs';
 import { SOONER } from './own.mjs';
 import { GAUGES } from './gauges.mjs';
 import { avalanche } from './avalanche.mjs';
 import { fell, keepEvening } from './fell.mjs';
 import { saveForecast } from './grade.mjs';
+import { saveSeason } from './season.mjs';
 import { spotsFile } from './spots.mjs';
 import './public/extras.js';
 const want = process.argv.slice(2), onlyNew = want[0] === 'new', common = shared(), dir = new URL('./public/data/', import.meta.url);
@@ -30,12 +31,24 @@ for (const g of REGIONS) {
     const { hours, evening, ...d } = await build(g, { ...common, ownOnly: extra }, m => console.error(m), extra ? null : WEST.includes(g.id) ? track : GAUGES.some(x => x.region === g.id) ? others : null);
     if (extra && !common.program.works()) throw new Error("kept the last forecast, because Open-Meteo's own program failed");
     Object.assign(evenings, evening);
-    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale ? old : null, d.made);
+    // A forecast made with another scale or other weights is not a fair "before" for what changed.
+    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale && !!old?.leans === d.leans ? old : null, d.made);
     await writeFile(file, JSON.stringify(d));
     await writeFile(new URL(`hours-${g.id}.json`, dir), JSON.stringify(hours));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);
   } catch (e) { if (!extra) failed++; console.error(`${g.name}: ${e.message}`); }
   await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
+}
+// Alerts cannot wait for a region's next forecast, so every US region's are asked for on each run. It costs none of Open-Meteo's limit.
+// When that fails the last ones stay, with the time they were checked.
+for (const g of REGIONS.filter(g => !g.abroad && !g.id.startsWith('canada'))) {
+  const file = new URL(g.id + '.json', dir), d = await readFile(file, 'utf8').then(JSON.parse).catch(() => null);
+  if (!d || Date.now() - Date.parse(d.alertsAt) < 6e4) continue;
+  // A place whose zone is not known yet, because its last refresh could not get it or is older than this.
+  await pool(d.resorts.filter(r => !Extras.alertZones([r]).length), 4, r => get(`https://api.weather.gov/points/${r.lat},${r.lon}`)
+    .then(({ properties: p }) => { r.zones = [p.forecastZone, p.county].filter(Boolean).map(u => u.split('/').pop()); }).catch(e => console.error(`${r.name}: no alert zone: ${e.message}`)));
+  const zones = Extras.alertZones(d.resorts); if (!zones.length) continue;
+  await get(Extras.alertsUrl(zones)).then(j => writeFile(file, JSON.stringify({ ...d, alerts: Extras.readAlerts(j), alertsAt: new Date().toISOString() }))).catch(e => console.error(`${g.name}: alerts kept from last time: ${e.message}`));
 }
 const lastDanger = await readFile(new URL('avalanche.json', dir), 'utf8').then(JSON.parse).catch(() => null);
 await avalanche(REGIONS, common, lastDanger).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
@@ -43,6 +56,7 @@ for (const [folder, list] of [[process.env.HISTORY, track], [`${process.env.HIST
 // What the snow stations measured, beside the forecast made the evening before. It costs none of Open-Meteo's limit.
 if (process.env.HISTORY) await keepEvening(process.env.HISTORY, evenings).catch(e => console.error(`Saving tomorrow's forecast: ${e.message}`));
 await fell(REGIONS, common, process.env.HISTORY).then(all => Promise.all(Object.entries(all).map(([id, x]) => writeFile(new URL(`fell-${id}.json`, dir), JSON.stringify(x))))).catch(e => console.error(`Measured snow kept from last time: ${e.message}`));
+await saveSeason(REGIONS, common, dir).then(l => console.log(`Season snowpack: ${l.length ? 'asked the stations for ' + l.join(', ') : 'still fresh'}`)).catch(e => console.error(`Season snowpack: ${e.message}`));
 const index = await Promise.all(REGIONS.map(async g => summary(g, await readFile(new URL(g.id + '.json', dir), 'utf8').then(JSON.parse).catch(() => null))));
 await writeFile(new URL('regions.json', dir), JSON.stringify(index));
 await writeFile(new URL('names.json', dir), JSON.stringify(globalThis.Extras.NAMES)); // for names typed in the widgets

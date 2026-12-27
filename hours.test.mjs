@@ -7,9 +7,9 @@ const during = (a, b, v = .5) => i => i >= a && i < b ? v : 0;
 test('hours add up to the 12-hour totals', () => {
   const series = (p, n) => ({ time: Array.from({ length: n }, (_, i) => new Date(start + (i + 1) * H).toISOString().slice(0, 16)), precipitation: Array.from({ length: n }, (_, i) => p * (1 + i % 5)), temperature_2m: Array.from({ length: n }, (_, i) => -4 + i % 7) });
   const h = { gfs_hrrr: series(.4, 48), icon_global: series(1.1, HOURS) }, list = Object.entries(h).map(([id, x]) => [id, x, toBlocks(x, R, start, start + 3 * H)]);
-  const by = byHour(list, R, start, start + 3 * H, true);
+  const by = byHour(list, R, start, start + 3 * H, 'west');
   assert.equal(by.snow.mid[2], null); assert.ok(by.snow.mid[3] > 0);
-  for (const e of ['base', 'mid', 'summit']) { const all = blend(Object.fromEntries(list.map(([id, , b]) => [id, b.snow[e]])), true); for (let b = 0; b < 14; b++) assert.ok(Math.abs(T.sum(by.snow[e], b * 12, b * 12 + 12) - all[b]) < .07, `${e} ${b}`); }
+  for (const e of ['base', 'mid', 'summit']) { const all = blend(Object.fromEntries(list.map(([id, , b]) => [id, b.snow[e]])), 'west'); for (let b = 0; b < 14; b++) assert.ok(Math.abs(T.sum(by.snow[e], b * 12, b * 12 + 12) - all[b]) < .07, `${e} ${b}`); }
 });
 test('a storm starts, peaks and stops; a short break does not split it', () => {
   const [s, ...more] = T.storms(area(i => i >= 20 && i < 25 ? .2 : i >= 29 && i < 32 ? 1 : i >= 60 && i < 70 ? .3 : 0), 'mid', 10);
@@ -60,28 +60,34 @@ test('rain or snow follows the same rule as the snow totals', async () => {
   assert.deepEqual(w.level.slice(0, 6), [5000, 5000, 5000, 5000, null, null]); assert.equal(w.wind[1], 10); assert.equal(w.dir, undefined);
 });
 // Temperatures are Fahrenheit at mid-mountain. 32 F is 0 C.
-const falling = (temp, { water = .1, snow = 1, sky } = {}) => { const by = g => Array.from({ length: HOURS }, (_, i) => typeof g === 'function' ? g(i) : g), s = by(i => i >= 10 && i < 30 ? snow : 0); return { snow: { base: s, mid: s, summit: s }, water: by(i => i >= 10 && i < 30 ? water : 0), temp: by(temp), ...sky && { nws: { sky: by(sky) } } }; };
-const UTAH = { ...R, lat: 40.6, lon: -111.6 }, TAHOE = { ...R, lat: 39.2, lon: -120.2 }, kindOf = (a, p = UTAH, e = 'mid', from = 0, to = 48, now = 0) => T.snowType(a, p, e, from, to, now)?.text ?? null;
-test('snow is named by how cold it is while it falls', () => {
-  assert.deepEqual([33, 32, 28, 26, 22, 21, 5].map(t => kindOf(falling(t))), ['Wet, heavy snow', 'Dense powder', 'Dense powder', 'Soft powder', 'Soft powder', 'Light, dry powder', 'Light, dry powder']);
-  assert.equal(kindOf(falling(i => i >= 10 && i < 30 ? 15 : 45)), 'Light, dry powder', 'dry hours do not count');
+const falling = (temp, { water = .015, snow = 1, sky } = {}) => { const by = g => Array.from({ length: HOURS }, (_, i) => typeof g === 'function' ? g(i) : g), s = by(i => i >= 10 && i < 30 ? snow : 0); return { snow: { base: s, mid: s, summit: s }, water: by(i => i >= 10 && i < 30 ? water : 0), temp: by(temp), ...sky && { nws: { sky: by(sky) } } }; };
+const UTAH = { ...R, lat: 40.6, lon: -111.6 }, TAHOE = { ...R, lat: 39.2, lon: -120.2 }, see = (a, p = UTAH, e = 'mid', from = 0, to = 48, now = 0) => T.snowType(a, p, e, from, to, now), kindOf = (...a) => see(...a)?.text ?? null;
+test('snow gets lighter as it gets colder, and heavier in a wet storm', () => {
+  assert.deepEqual([33, 28, 24, 18].map(t => kindOf(falling(t))), ['Wet, heavy snow', 'Dense powder', 'Soft powder', 'Light, dry powder']);
+  assert.deepEqual([.005, .015, .05].map(water => kindOf(falling(18, { water }))), ['Light, dry powder, maybe blower', 'Light, dry powder', 'Soft powder']);
+  assert.equal(kindOf(falling(i => i >= 10 && i < 30 ? 18 : 45)), 'Light, dry powder', 'dry hours do not count');
   assert.equal(kindOf(falling(29), UTAH, 'base'), 'Wet, heavy snow'); assert.equal(kindOf(falling(29), UTAH, 'summit'), 'Soft powder');
 });
+test('the scale keeps its order, stays within what was measured, and calls blower only a chance', () => {
+  for (let c = -30; c <= 5; c += .5) for (const w of [0, .05, .3, 1, 9]) { const d = T.density(c, w); assert.ok(3 < d.low && d.low < d.mid && d.mid < d.high && d.high < 30, `${c} ${w}`); }
+  assert.deepEqual(T.density(-30, 9), T.density(-16, 1.2));
+  const s = see(falling(18, { water: .005 })); assert.ok(s.blower && s.mid >= 16); assert.equal(s.short, 'Maybe blower powder'); assert.equal(see(falling(18)).blower, false);
+});
 test('Sierra cement is only said in the Sierra Nevada, and only for wet snow', () => {
-  assert.equal(kindOf(falling(33), TAHOE), 'Sierra cement'); assert.equal(T.snowType(falling(33), TAHOE, 'mid', 0, 48, 0).plain, 'wet, heavy snow'); assert.equal(kindOf(falling(15), TAHOE), 'Light, dry powder');
+  assert.equal(kindOf(falling(33), TAHOE), 'Sierra cement'); assert.equal(see(falling(33), TAHOE).plain, 'wet, heavy snow'); assert.equal(kindOf(falling(18), TAHOE), 'Light, dry powder');
   for (const [lat, lon] of [[41.32, -122.2], [34.23, -116.86], [45.33, -121.7], [40.6, -115.4], [43.2, 141.0]]) assert.equal(kindOf(falling(33), { ...R, lat, lon }), 'Wet, heavy snow');
 });
 test('no word for little snow, for mostly rain, for hours gone by or for snow far ahead', () => {
   assert.equal(kindOf(falling(20, { snow: .04 })), null); assert.equal(kindOf(falling(35)), null); assert.equal(kindOf(falling(20), UTAH, 'mid', 0, 48, 30), null);
-  const late = falling(20); for (const k of ['base', 'mid', 'summit']) late.snow[k] = late.snow[k].map((_, i) => i >= 130 && i < 150 ? 1 : 0); late.water = late.water.map((_, i) => i >= 130 && i < 150 ? .1 : 0);
+  const late = falling(18), on = v => (_, i) => i >= 130 && i < 150 ? v : 0; for (const k of ['base', 'mid', 'summit']) late.snow[k] = late.snow[k].map(on(1)); late.water = late.water.map(on(.015));
   assert.equal(kindOf(late, UTAH, 'mid', 0, HOURS, 0), null); assert.equal(kindOf(late, UTAH, 'mid', 0, HOURS, 40), 'Light, dry powder');
-  assert.equal(T.snowType({ ...falling(20), temp: Array(HOURS).fill(null) }, UTAH, 'mid', 0, 48, 0), null);
+  assert.equal(see({ ...falling(20), temp: Array(HOURS).fill(null) }), null);
 });
 test('a change during the storm is named only when it is a big one', () => {
   const turn = (a, b, at = 21) => falling(i => i < at ? a : b);
-  assert.equal(kindOf(turn(33, 15)), 'Wet, heavy snow at first, then light, dry powder'); assert.equal(kindOf(turn(33, 24), TAHOE), 'Sierra cement at first, then soft powder');
-  assert.equal(kindOf(turn(15, 33, 20), TAHOE), 'Light, dry powder at first, then wet, heavy snow');
-  assert.equal(T.snowType(turn(29, 24), UTAH, 'mid', 0, 48, 0).then, null);
+  assert.equal(kindOf(turn(33, 18)), 'Wet, heavy snow at first, then light, dry powder'); assert.equal(kindOf(turn(33, 24), TAHOE), 'Sierra cement at first, then soft powder');
+  assert.equal(kindOf(turn(18, 33, 20), TAHOE), 'Light, dry powder at first, then wet, heavy snow'); assert.equal(see(turn(33, 18)).short, 'Wet, heavy snow, then light, dry powder');
+  assert.equal(see(turn(28, 24)).then, null);
 });
 test('a cold, clear night after a thaw needs all three, and the cloud forecast', () => {
   const temp = (hi, lo) => i => i % 24 < 12 ? hi : lo, at = (hi, lo, sky) => T.coldClear(falling(temp(hi, lo), { sky }), UTAH, 'mid', 24);
