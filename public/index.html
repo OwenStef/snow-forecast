@@ -295,8 +295,6 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D&&!
   tell(had?`Removed ${name}`:`${name} added to Favorites`,had&&(()=>{S.fav=was;save();render()}));S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):[...S.fav,d.fav];q=`[data-fav="${d.fav}"]`}else return;
  save();render();app.querySelector(q)?.focus({preventScroll:true});if(d.fav)more(S.region,D)});
 app.addEventListener('toggle',e=>{if(e.target.id==='more')MORE=e.target.open},true);
-// The account box was closed, perhaps after signing in or out.
-addEventListener('snowaccount',()=>{label();if(D&&!drag){const y=scrollY;render();scrollTo(0,y)}});
 const label=()=>{const b=document.querySelector('.links [data-account]'),A=globalThis.SnowAccount;if(!b||!A)return;b.hidden=!A.CONFIG.apiKey;b.textContent=A.session()?'Your account':'Sign in or create an account'};
 label();
 app.addEventListener('input',e=>{if(e.target.id==='find'){Q=e.target.value;document.getElementById('found').innerHTML=found(Q)}});

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sign in · Storm Sense</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22395f">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="account.css"></head><body>
+<main>
+<p><a href="./">‹ Back to the forecast</a></p>
+<section id="out">
+<h1>Sign in</h1>
+<p>An account keeps your favorites and layout the same on every device. The app works without one.</p>
+<form id="signin" method="post" data-what="signInWithPassword">
+<label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<button class="main" type="submit">Sign in</button>
+</form>
+<a class="main other" href="signup.html">Create an account</a>
+<button type="button" id="reset">Forgot password</button>
+</section>
+<section id="in" hidden>
+<h1>Your account</h1>
+<p id="who"></p>
+<p>Your favorites, their order, your page layout and your settings save by themselves. Sign in on another device to see them there.</p>
+<a class="main" href="./">Done</a>
+<button type="button" id="leave">Sign out</button>
+<button type="button" id="delete">Delete account</button>
+</section>
+<p id="say" role="status"></p>
+</main>
+<script src="account.js"></script><script src="account-page.js"></script>
+</body></html>

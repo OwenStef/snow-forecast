@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Create account · Storm Sense</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22395f">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="account.css"></head><body>
+<main>
+<p><a href="./">‹ Back to the forecast</a></p>
+<section id="out">
+<h1>Create your account</h1>
+<p>It keeps your favorites and layout the same on every device.</p>
+<form id="signup" method="post" data-what="signUp">
+<label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" required>
+<label for="password">Password, 6 or more characters</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+<button class="main" type="submit">Create account</button>
+</form>
+<a href="account.html">I already have an account</a>
+</section>
+<p id="say" role="status"></p>
+</main>
+<script src="account.js"></script><script src="account-page.js"></script>
+</body></html>
