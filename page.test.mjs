@@ -336,7 +336,9 @@ run('Near me on Regions lists the closest ski areas, and only those on the pass 
   const p = await open('#regions', { at: { latitude: 45.68, longitude: -111.04 } }), first = () => p.locator('#found > .lnw').first().textContent(); await p.click('[data-near]'); await p.locator('h2', { hasText: 'Ski areas near you' }).waitFor();
   assert.match(await first(), /Bridger Bowl.*miles away, Wyoming and Montana/); await p.click('[data-pass=ikon]'); await p.locator('h2', { hasText: /Ikon areas, nearest first/ }).waitFor(); assert.match(await first(), /Big Sky/);
   assert.equal(await p.evaluate(() => JSON.stringify(localStorage).includes('45.68')), false); await p.click('[data-near]'); await p.locator('h2', { hasText: 'most snow first' }).waitFor();
-  const q = await open('#regions'); await q.click('[data-near]'); await q.locator('text=not allowed to see your location').waitFor(); assert.ok(await q.locator('details.st').count());
+  const q = await open('#regions'); await q.click('[data-near]'); const said = q.locator('text=not allowed to see your location'); await said.waitFor(); assert.ok(await q.locator('details.st').count());
+  await q.click('[data-pass=epic]'); assert.equal(await said.count(), 0); assert.equal(await q.getAttribute('[data-near]', 'aria-pressed'), 'false');
+  await q.click('[data-near]'); await said.waitFor(); await q.fill('#find', 'vail'); await q.fill('#find', ''); assert.equal(await said.count(), 0);
 });
 run('the map loads only when opened, groups close pins, and a pin opens its spot', async open => {
   const p = await open('#backcountry'), asked = []; p.on('request', q => asked.push(q.url())); await p.h1('Find a touring spot'); assert.equal(await p.locator('script[src="leaflet.js"]').count(), 0);
