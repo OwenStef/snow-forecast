@@ -119,7 +119,9 @@ const fit=list=>{const names=list.split(', ');while(names.join(', ').length>100)
 const fill={
  'snow-forecast.js':(text,o)=>(o.dataset.code?text.replace(/^const LINK = .*$/m,`const LINK = "${o.dataset.code}";`):text).replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(o.value)};`),
  'claude-request.txt':(text,o)=>{
-  if(o.dataset.code)return text.replace('const CODE = ""',`const CODE = "${o.dataset.code}"`);
+  // Claude's own check cannot read the stars, so it only sees the picture that asks for them. That one never changes with the
+  // day, and the check refuses a "clock" row for it. With a ski area filled in the days do move on, and the row has to stay.
+  if(o.dataset.code)return text.replace('const CODE = ""',`const CODE = "${o.dataset.code}"`).replace(/ *\{\s*"kind": "clock"[^}]*\},\n/,'');
   return text.replace(/(location: \{ title: "Location", type: "text", default: )""/,(_,a)=>a+JSON.stringify(fit(o.value)))},
 };
 buttons.forEach(b=>{
