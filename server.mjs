@@ -5,6 +5,7 @@ import { networkInterfaces } from 'node:os';
 import { avalanche } from './avalanche.mjs';
 import { build, shared, summary, REGIONS } from './engine.mjs';
 import { spotsFile } from './spots.mjs';
+import './public/extras.js';
 const PORT = +process.env.PORT || 8080, MAX_AGE = 3 * 3600e3, cache = {};
 const list = () => JSON.stringify(REGIONS.map(g => summary(g, cache[g.id]?.data && JSON.parse(cache[g.id].data))));
 const fresh = region => {
@@ -25,6 +26,7 @@ createServer(async (q, s) => {
   try {
     const region = REGIONS.find(g => path === `/data/${g.id}.json`), hourly = REGIONS.find(g => path === `/data/hours-${g.id}.json`), json = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
     if (path === '/data/regions.json') s.writeHead(200, json).end(list());
+    else if (path === '/data/names.json') s.writeHead(200, json).end(JSON.stringify(globalThis.Extras.NAMES));
     else if (path === '/data/avalanche.json') s.writeHead(200, json).end(await danger());
     else if (path === '/data/spots.json') s.writeHead(200, json).end(JSON.stringify(spotsFile(REGIONS)));
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }

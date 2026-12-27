@@ -45,4 +45,5 @@ if (process.env.HISTORY) await keepEvening(process.env.HISTORY, evenings).catch(
 await fell(REGIONS, common, process.env.HISTORY).then(all => Promise.all(Object.entries(all).map(([id, x]) => writeFile(new URL(`fell-${id}.json`, dir), JSON.stringify(x))))).catch(e => console.error(`Measured snow kept from last time: ${e.message}`));
 const index = await Promise.all(REGIONS.map(async g => summary(g, await readFile(new URL(g.id + '.json', dir), 'utf8').then(JSON.parse).catch(() => null))));
 await writeFile(new URL('regions.json', dir), JSON.stringify(index));
+await writeFile(new URL('names.json', dir), JSON.stringify(globalThis.Extras.NAMES)); // for names typed in the widgets
 process.exitCode = failed ? 1 : 0;
