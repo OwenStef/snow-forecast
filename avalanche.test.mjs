@@ -14,3 +14,9 @@ test('no rating and expired forecasts are never shown as current', () => {
 test('a forecast issued the evening before is for the next day', () => {
   assert.equal(new Date(A.day(A.zone(map({ start_date: '2026-12-27T02:00:00', end_date: '2026-12-28T02:00:00' })))).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', day: 'numeric' }), '27');
 });
+test('a rating covers a later date only when it holds at noon there', () => {
+  const tz = 'America/Los_Angeles', c = (from, to, d) => A.covers(A.zone(map({ start_date: from, end_date: to })), d, tz);
+  assert.ok(c('2026-12-27T15:00:00', '2026-12-28T12:00:00', '2026-12-27')); assert.ok(!c('2026-12-27T15:00:00', '2026-12-28T12:00:00', '2026-12-28'), 'ends at 4 AM');
+  assert.ok(c('2026-12-28T00:30:00', '2026-12-29T00:30:00', '2026-12-28'), 'issued the evening before'); assert.ok(!c('2026-12-28T00:30:00', '2026-12-29T00:30:00', '2026-12-30'));
+  assert.ok(!A.covers(A.zone(map({ danger: 'no rating' })), '2026-12-26', tz)); assert.ok(!c('2026-12-27T15:00:00', null, '2026-12-28'));
+});

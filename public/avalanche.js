@@ -19,9 +19,15 @@ function zone(f) {
 const live = (z, now = Date.now()) => z.level > 0 && (z.until ? Date.parse(z.until) : z.from ? Date.parse(z.from) + 864e5 : 0) > now;
 // The day a forecast is for is the one in the middle of its hours: some centers publish the evening before.
 const day = z => z.from && z.until ? (Date.parse(z.from) + Date.parse(z.until)) / 2 : null;
+// Whether a rating is for a date in the center's own time: it has to hold at noon there. One for today says nothing about Wednesday.
+const covers = (z, date, tz) => {
+  if (!(z.level > 0 && z.from)) return false;
+  const at = t => new Date(t).toLocaleString('sv-SE', { timeZone: tz }).slice(0, 16), noon = date + ' 12:00';
+  return at(z.from) <= noon && at(z.until ?? Date.parse(z.from) + 864e5) > noon;
+};
 
 // A European zone can carry tomorrow's rating. It takes over when it starts, also without signal.
 const turn = (z, now = Date.now()) => z?.next && Date.parse(z.next.from) <= now ? { ...z, ...z.next, next: undefined } : z;
 
-globalThis.Avalanche = { LEVELS, mapUrl, zone, live, day, turn };
+globalThis.Avalanche = { LEVELS, mapUrl, zone, live, day, covers, turn };
 })();

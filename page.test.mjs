@@ -270,6 +270,13 @@ run('a rating shows on its own spot only, and never after it expires', async ope
   const q = await open('#donner-pass', { data: { avalanche: zoneOf(4, new Date(Date.now() - 6e4).toISOString()) } }); await q.locator('.av', { hasText: 'Expired' }).waitFor(); assert.doesNotMatch(await q.textContent('.avy'), /High\b|Dangerous/);
   await q.goto(base + '#mores-creek-summit'); await q.locator('.avy', { hasText: 'No avalanche center forecasts this spot' }).waitFor(); assert.equal(await q.locator('.avy .av').count(), 0);
 });
+run('a later day never shows the rating of today', async open => {
+  const clock = new Date(Date.parse(day(0) + 'T18:00Z')), at = h => new Date(clock.getTime() + h * 36e5).toISOString(), now = zoneOf(3, at(18)); now.zones[1].from = at(-3);
+  const p = await open(`#donner-pass/${day(0)}`, { clock, data: { avalanche: now } }); await p.locator('.avy .av.a3').waitFor();
+  await p.click(`[data-day="donner-pass/${day(3)}"]`); await p.locator('.avy', { hasText: 'No rating for this day yet' }).waitFor(); assert.equal(await p.locator('.av').count(), 0); assert.doesNotMatch(await p.textContent('.avy'), /Considerable|Dangerous/);
+  const next = zoneOf(4, at(30)); next.zones[1].from = at(6); const q = await open(`#donner-pass/${day(1)}`, { clock, data: { avalanche: next } }); await q.locator('.avy .av.a4').waitFor();
+  assert.ok((await q.textContent('.avy')).includes(' for ' + new Date(day(1) + 'T12:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' })));
+});
 run('the Backcountry tab: states, search, stars, and back to the same state', async open => {
   const p = await open('#backcountry', { prefs: { fav: ['kirkwood', 'tony-grove'], region: 'tahoe' } }); await p.h1('Find a touring spot');
   await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st').count(), 17);
