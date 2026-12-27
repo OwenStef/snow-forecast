@@ -20,3 +20,10 @@ test('a rating covers a later date only when it holds at noon there', () => {
   assert.ok(c('2026-12-28T00:30:00', '2026-12-29T00:30:00', '2026-12-28'), 'issued the evening before'); assert.ok(!c('2026-12-28T00:30:00', '2026-12-29T00:30:00', '2026-12-30'));
   assert.ok(!A.covers(A.zone(map({ danger: 'no rating' })), '2026-12-26', tz)); assert.ok(!c('2026-12-27T15:00:00', null, '2026-12-28'));
 });
+test('details come only from the forecast on the map, and incomplete ratings are left out', () => {
+  const product = (over = {}) => ({ product_type: 'forecast', published_time: '2026-12-26T14:00:00+00:00', danger: [{ lower: 1, middle: 2, upper: 3, valid_day: 'current' }, { lower: -1, middle: 2, upper: 3, valid_day: 'tomorrow' }], forecast_avalanche_problems: [{ rank: 1, name: 'Wind Slab', likelihood: 'likely', size: ['1', '2'], location: ['north upper', 'east upper', 'north middle'] }], ...over });
+  const z = A.zone(map()), d = A.detail(z, product());
+  assert.deepEqual(d.now, [3, 2, 1]); assert.equal(d.next, null); assert.deepEqual(A.where(d.problems[0].where), [['Above treeline', ['N', 'E']], ['Near treeline', ['N']]]);
+  for (const p of [null, product({ published_time: '2026-02-22T14:31:00+00:00' }), product({ product_type: 'summary' })]) assert.equal(A.detail(z, p), null);
+  assert.equal(A.detail(A.zone(map({ danger: 'no rating' })), product()), null);
+});

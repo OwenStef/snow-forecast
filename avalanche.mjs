@@ -1,7 +1,7 @@
 // The avalanche danger for every US and European place that a service covers: public/data/avalanche.json. Runs on every refresh, because
 // a new forecast comes out each morning or evening. It costs none of Open-Meteo's limit.
 //   { made, zones: { zone id: forecast }, places: { place id: zone id } }
-import { inside } from './engine.mjs';
+import { get, inside, pool } from './engine.mjs';
 import { europe } from './europe.mjs';
 import './public/avalanche.js';
 
@@ -15,5 +15,10 @@ export async function avalanche(regions, common, old = null) {
     const f = map.features.find(f => inside(r, f.geometry));
     if (f) { places[r.id] = f.id; zones[f.id] = globalThis.Avalanche.zone(f); }
   }
+  const A = globalThis.Avalanche;
+  if (map && A.DETAIL) await pool(Object.entries(zones).filter(([, z]) => z.level), 6, async ([id, z]) => {
+    const d = A.detail(z, await get(A.productUrl(z.id, id)).catch(e => { console.error(`Avalanche details, ${z.name}: ${e.message}`); }));
+    if (d) z.detail = d;
+  });
   return { made: new Date().toISOString(), zones: { ...zones, ...eu.zones }, places: { ...places, ...eu.places } };
 }
