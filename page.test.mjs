@@ -237,3 +237,8 @@ run('what fell shows measured snow beside the forecast, and nothing without a st
   assert.match(await rows.nth(2).textContent(), /1 day12″24″1\.2″2\.4″/); assert.match(await rows.nth(5).textContent(), /7 days84″–/);
   await p.goto(base + '#homewood'); await p.h1('Homewood'); assert.equal(await p.locator('.fell').count(), 0);
 });
+run('the rain or snow line names the hours that are wet at the base', async open => {
+  const p = await open('#kirkwood', { data: { 'hours-tahoe': { from: 6, to: 40 } }, clock: new Date(Date.parse(day(0) + 'T18:00Z')) }); await p.h1('Kirkwood');
+  await p.locator('h2', { hasText: 'Rain or snow line' }).waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
+  assert.match(await p.locator('.rlb').last().getAttribute('aria-label'), /Base: Dry from .* Snow from/);
+});

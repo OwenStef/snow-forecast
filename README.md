@@ -26,7 +26,7 @@ No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to a
 
 ## Storm times and day pages
 
-Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
+Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
 
 ## What actually fell
 

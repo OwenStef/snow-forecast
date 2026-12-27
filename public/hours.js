@@ -86,5 +86,35 @@ function levels(area, from, to, base) {
   if (lv[from] > base) for (let i = from + 1; i < to; i++) if (lv[i] != null && lv[i] <= base && lv.slice(i, Math.min(to, i + 3)).every(v => v == null || v <= base)) { out.base = i; break; }
   return out;
 }
-globalThis.Hours = { EXACT, near, say, sayIn, pace, current, time, clock, weekday, dayHours, storms, within, levels, sum };
+// Rain or snow, hour by hour, at one height. shift = degrees F between there and mid-mountain, where area.temp is.
+// The same rule as the snow totals (snowShare in engine.mjs): all snow at 0.5 C, all rain at 2.5 C.
+const share = f => Math.min(1, Math.max(0, (2.5 - (f - 32) / 1.8) / 2));
+const WET = 0.01; // inches of water in an hour
+function kind(area, i, shift) {
+  if (area.temp[i] == null || area.water[i] == null) return null;
+  if (area.water[i] < WET) return 'dry';
+  const s = share(area.temp[i] + shift);
+  return s >= 0.75 ? 'snow' : s > 0.25 ? 'mix' : 'rain';
+}
+// What to show: a day and a half by the hour from just before the next rain or snow, or two days in steps of 3 hours when
+// that reaches past the hours a clock time means something. Null when nothing falls.
+function wetSpell(area, now, end = area.temp.length) {
+  const a = Math.max(0, now);
+  let i = a;
+  while (i < end && !(area.water[i] >= WET)) i++;
+  if (i >= end) return null;
+  let from = i - a <= 6 ? a : i - 3;
+  if (from + EXACT - now <= EXACT + 6) return { from, to: Math.min(end, from + EXACT), step: 1 };
+  from = Math.max(a, Math.floor(from / 3) * 3);
+  return { from, to: from + Math.floor((Math.min(end, from + 48) - from) / 3) * 3, step: 3 };
+}
+// One word for a step of several hours: the one that brings the most water.
+function kinds(area, from, to, step, shift) {
+  return Array.from({ length: Math.ceil((to - from) / step) }, (_, k) => {
+    const sum = {}; let any = null;
+    for (let i = from + k * step; i < Math.min(to, from + (k + 1) * step); i++) { const x = kind(area, i, shift); any ??= x; if (x && x !== 'dry') sum[x] = (sum[x] || 0) + area.water[i]; }
+    return Object.entries(sum).sort((a, b) => b[1] - a[1])[0]?.[0] ?? any;
+  });
+}
+globalThis.Hours = { share, kind, kinds, wetSpell, EXACT, near, say, sayIn, pace, current, time, clock, weekday, dayHours, storms, within, levels, sum };
 })();

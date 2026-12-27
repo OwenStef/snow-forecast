@@ -157,6 +157,22 @@ export function nwsSnow(layer, start, now, tz) {
   return sum.map((s, b) => { const need = Math.min(12, (start + (b + 1) * 12 * HOUR - wall(now, tz)) / HOUR); return need <= 0 && n[b + 1] ? 0 : n[b] && n[b] >= need * 0.8 ? round(s, 2) : null; });
 }
 
+// The Weather Service's own snow level (ft), wind (mph, and the degrees it blows from) and cloud (%), hour by hour from `start`.
+// Hours it does not cover are null, and a layer it leaves out is missing.
+export const NWS_HOURS = 24 * 5;
+export function nwsHours(p, start, tz) {
+  const out = {}, mph = v => Math.round(v / 1.609344);
+  for (const [name, layer, f] of [['level', 'snowLevel', v => Math.round(v / M / 100) * 100], ['wind', 'windSpeed', mph], ['gust', 'windGust', mph], ['dir', 'windDirection', Math.round], ['sky', 'skyCover', Math.round]]) {
+    const list = Array(NWS_HOURS).fill(null);
+    for (const { validTime, value } of p[layer]?.values || []) {
+      const [a, d] = validTime.split('/'), from = Math.round((wall(Date.parse(a), tz) - start) / HOUR);
+      if (value != null) for (let i = Math.max(0, from); i < Math.min(NWS_HOURS, from + Math.max(1, Math.round(seconds(d) / 3600))); i++) list[i] = f(value);
+    }
+    if (list.some(v => v != null)) out[name] = list;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 export async function pool(items, size, fn) {
   const out = []; let i = 0;
   await Promise.all(Array.from({ length: size }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
@@ -240,7 +256,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     catch (e) { log(`${region.id}, ${name}: ${e.message}`); sources.push({ id, name, by, url, ok: false, error: 'No data on this refresh' }); return null; }
   };
   const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null, guide: GUIDES[r.id] }));
-  const raw = {}, hourly = {}, west = region.west;
+  const raw = {}, hourly = {}, official = {}, west = region.west;
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
   // variables x models / 10 for each place, more past 14 days (LONG in places.mjs). The daily sum is in places.mjs. If it fails, ask for each model alone.
@@ -276,6 +292,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
             snow: nwsSnow(g.properties.snowfallAmount, start, now, tz), elevation: Math.round(g.properties.elevation.value / M),
             periods: f.properties.periods.slice(0, 6).map(x => ({ name: x.name, temp: x.temperature, text: x.detailedForecast || x.shortForecast })),
           };
+          official[r.id] = nwsHours(g.properties, start, tz);
           good++;
         } catch (e) { log(`NWS ${r.name}: ${e.message}`); }
       });
@@ -338,6 +355,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
     areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, west, region.scale)])) };
+  for (const id in official) if (official[id]) hours.areas[id].nws = official[id];
   // The forecast for tomorrow at each place's station, kept so that it can be set beside what was measured there.
   const evening = {}, known = s && region.id !== 'bc-new-england' ? await common.stations() : [];
   resorts.forEach((r, i) => {

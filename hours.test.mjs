@@ -39,3 +39,16 @@ test('the current hour follows the ski area, and days run 6am to 6am', () => {
   assert.deepEqual(T.dayHours(f, '2026-12-27'), [48, 72]); assert.equal(T.dayHours(f, '2027-01-02'), null); assert.equal(T.dayHours(f, '2026-12-24'), null);
 });
 test('refreshes that skip a region keep its hourly file', () => assert.match(readFileSync(new URL('.github/workflows/forecast.yml', import.meta.url), 'utf8'), /hours-\$id\.json/));
+
+test('rain or snow follows the same rule as the snow totals', async () => {
+  const { snowShare, nwsHours } = await import('./engine.mjs');
+  for (const f of [20, 33, 34.7, 36, 40]) assert.ok(Math.abs(globalThis.Hours.share(f) - snowShare((f - 32) / 1.8)) < 1e-9);
+  const T = globalThis.Hours, by = f => Array.from({ length: 168 }, (_, i) => f(i));
+  const a = { temp: by(i => i < 20 ? 40 : 30), water: by(i => i >= 10 && i < 30 ? .1 : 0) };
+  assert.deepEqual(T.wetSpell(a, 5), { from: 5, to: 41, step: 1 }); assert.deepEqual(T.wetSpell({ ...a, water: by(i => i > 80 ? .1 : 0) }, 5), { from: 78, to: 126, step: 3 });
+  assert.equal(T.wetSpell(a, 60), null);
+  assert.deepEqual([5, 12, 25].map(i => T.kind(a, i, 0)), ['dry', 'rain', 'snow']); assert.equal(T.kind(a, 25, 4), 'mix'); assert.equal(T.kind({ temp: [null], water: [null] }, 0, 0), null);
+  assert.deepEqual(T.kinds(a, 6, 36, 6, 0), ['rain', 'rain', 'snow', 'snow', 'dry']);
+  const start = Date.parse('2026-12-27T06:00Z'), w = nwsHours({ snowLevel: { values: [{ validTime: '2026-12-27T12:00:00+00:00/PT6H', value: 1524 }] }, windSpeed: { values: [{ validTime: '2026-12-27T15:00:00+00:00/PT1H', value: 16.09 }] }, windDirection: { values: [] } }, start, 'America/Los_Angeles');
+  assert.deepEqual(w.level.slice(0, 6), [5000, 5000, 5000, 5000, null, null]); assert.equal(w.wind[1], 10); assert.equal(w.dir, undefined);
+});
