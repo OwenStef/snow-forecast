@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
-import { index, region } from './samples.mjs';
+import { day, hours, index, region } from './samples.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
 const skip = playwright ? false : 'Playwright is not installed';
@@ -46,6 +46,7 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     const id = route.request().url().split('/').pop().replace('.json', ''), o = data[id];
     if (wait[id]) await new Promise(r => setTimeout(r, wait[id]));
     if (typeof o === 'number') return route.fulfill({ status: o }).catch(() => {});
+    if (id.startsWith('hours-')) return route.fulfill(o === null ? { status: 404 } : { json: hours(id.slice(6), o) }).catch(() => {});
     if (/^(odds|scores|avalanche|push|alerts)/.test(id)) return route.fulfill({ status: 404 });
     await route.fulfill({ json: id === 'regions' ? index(data.all) : region(id, o ?? data.all) }).catch(() => {});
   });
@@ -198,4 +199,34 @@ run('periods are named after the days they really cover', async open => {
 run('search takes places, countries and slips', async open => {
   const p = await open('#regions'), first = () => p.locator('#found .ln b').first().textContent();
   for (const [q, name] of [['Vail, CO', 'Vail'], ['brekenridge', 'Breckenridge'], ['kirkwod', 'Kirkwood'], ['Heavenly ski resort', 'Heavenly'], ['usa', 'Palisades Tahoe']]) { await p.fill('#find', q); assert.equal(await first(), name, q); }
+});
+run('a day has its own link, and back leads to the ski area, then to where you were', async open => {
+  const p = await open('#favorites', { prefs: { fav: ['kirkwood'], region: 'utah' } });
+  await p.click('.row [data-go=kirkwood]'); await p.h1('Kirkwood'); await p.click(`.wx[data-go="kirkwood/${day(1)}"]`);
+  await p.locator('h2', { hasText: /Hour by hour|Through the day/ }).waitFor(); assert.equal(new URL(p.url()).hash, `#kirkwood/${day(1)}`);
+  await p.click(`[data-day="kirkwood/${day(3)}"]`); assert.equal(new URL(p.url()).hash, `#kirkwood/${day(3)}`);
+  assert.ok(await p.locator('nav a[href="#favorites"][aria-current]').count());
+  await p.reload(); await p.locator(`[data-day="kirkwood/${day(3)}"][aria-pressed=true]`).waitFor();
+  await p.click('[data-back]'); await p.h1('Kirkwood'); assert.match(await p.textContent('[data-back]'), /Favorites/);
+  await p.click('[data-back]'); await p.locator('h2', { hasText: /^Your favorites$/ }).waitFor(); assert.equal((await p.prefs()).region, 'utah');
+});
+run('a day link opened from the widget leads on to the ski area; a day that is over opens the ski area', async open => {
+  const p = await open(`#kirkwood/${day(2)}`); await p.locator('.dts').waitFor(); await p.click('[data-go=kirkwood]'); await p.h1('Kirkwood');
+  for (const d of ['2020-01-01', day(40), 'soon']) { const q = await open('#kirkwood/' + d); await q.h1('Kirkwood'); assert.equal(new URL(q.url()).hash, '#kirkwood'); }
+});
+run('the next storm shows its times, and the chart reads out an hour', async open => {
+  const p = await open('#kirkwood'); const s = p.locator('h2', { hasText: 'Next storm: 10' }); await s.waitFor(); await p.locator('text=The snow level drops from 7,000 ft to 4,000 ft').waitFor();
+  await p.locator('.bars').scrollIntoViewIfNeeded(); const b = await p.locator('.bars').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + 60); assert.match(await p.textContent('#read'), /of snow, 25°/);
+});
+run('without hourly data the pages still work', async open => {
+  const data = { 'hours-tahoe': null }, p = await open('#kirkwood', { data }); await p.h1('Kirkwood'); await p.locator('.wx').first().waitFor(); assert.equal(await p.locator('h2', { hasText: 'Next storm' }).count(), 0);
+  await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('text=not available here').waitFor(); await p.locator('h3', { hasText: 'night' }).waitFor();
+});
+run('the storm section lands after the best day in a layout saved before it existed', async open => {
+  const p = await open('#kirkwood', { prefs: { page: { order: ['weather', 'best', 'daynight', 'ground', 'nws', 'changes', 'chances', 'agree', 'compare'], off: ['ground'] } } }); await p.locator('[data-chart]').waitFor();
+  const at = await p.$$eval('#app .w > h2, #app .w > .best', a => a.map(x => x.classList.contains('best') ? 'best' : x.textContent)); assert.ok(at[0] === 'Weather' && at.at(at.indexOf('best') + 1).startsWith('Next storm'), at.join());
+});
+run('day pages fit a small phone', async open => {
+  const p = await open(`#kirkwood/${day(1)}`, { width: 320 }); await p.locator('[data-chart]').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
+  await p.goto(base + '#kirkwood'); await p.locator('.when').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
 });

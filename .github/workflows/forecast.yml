@@ -31,6 +31,7 @@ jobs:
           mkdir -p public/data
           for id in $(node -e "import('./places.mjs').then(m => console.log(m.REGIONS.map(g => g.id).join(' ')))"); do
             curl -fsS --max-time 30 -o "public/data/$id.json" "$SITE/data/$id.json" || rm -f "public/data/$id.json"
+            curl -fsS --max-time 30 -o "public/data/hours-$id.json" "$SITE/data/hours-$id.json" || rm -f "public/data/hours-$id.json"
           done
           curl -fsS --max-time 30 -o public/data/scores.json "$SITE/data/scores.json" || rm -f public/data/scores.json
           curl -fsS --max-time 30 -o public/data/alerts.json "$SITE/data/alerts.json" || rm -f public/data/alerts.json

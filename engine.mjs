@@ -69,6 +69,33 @@ export function toBlocks(h, resort, start, nowWall, scale = 1) {
   return out;
 }
 
+// The same average hour by hour, for the storm view. list = [[model id, its hourly response, its 12-hour blocks]].
+// Only models that count in a 12-hour block count in its hours, so the hours add up to the totals shown
+// elsewhere, within about 2%. Past 36 hours several models only give 3 to 6 hour steps, which Open-Meteo spreads evenly.
+// agree = percent of the models with snow at mid-mountain in that hour. Hours already over are null.
+export const HOURS = 24 * 7;
+export function byHour(list, resort, start, nowWall, west, scale = 1) {
+  const mk = () => Array(HOURS).fill(null), out = { snow: { base: mk(), mid: mk(), summit: mk() }, water: mk(), temp: mk(), level: mk(), gust: mk(), agree: mk() };
+  const acc = Array.from({ length: HOURS }, () => ({ w: 0, n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: 0, g: 0, gn: 0, yes: 0 }));
+  for (const [id, h, blocks] of list) h.time.forEach((iso, k) => {
+    const t = Date.parse(iso + 'Z') - HOUR, i = Math.round((t - start) / HOUR), a = acc[i], p = h.precipitation?.[k] * scale, c = h.temperature_2m?.[k];
+    if (!a || t + HOUR <= nowWall || !isFinite(p) || h.precipitation[k] == null || c == null || blocks.snow.mid[Math.floor(i / 12)] == null) return;
+    const w = weight(id, Math.floor(i / 24) + 1, west);
+    a.w += w; a.n++; a.liq += w * p; a.t += c;
+    for (const e of ['base', 'mid', 'summit']) a[e] += w * snowInches(p, c - (resort[e] - resort.mid) * M * LAPSE);
+    if (snowInches(p, c) >= 0.01) a.yes++;
+    if (h.wind_gusts_10m?.[k] != null) { a.g += h.wind_gusts_10m[k]; a.gn++; }
+  });
+  acc.forEach((a, i) => {
+    if (!a.n) return;
+    const c = a.t / a.n;
+    for (const e of ['base', 'mid', 'summit']) out.snow[e][i] = round(a[e] / a.w, 2);
+    out.water[i] = round(a.liq / a.w / 25.4, 2); out.temp[i] = Math.round(cToF(c)); out.gust[i] = a.gn ? Math.round(a.g / a.gn) : null;
+    out.level[i] = Math.round(Math.max(0, resort.mid + (c - 1) / LAPSE / M) / 100) * 100; out.agree[i] = Math.round(a.yes / a.n * 100);
+  });
+  return out;
+}
+
 export function average(lists) {
   return Array.from({ length: BLOCKS }, (_, b) => {
     const v = lists.map(l => l[b]).filter(x => x != null);
@@ -168,6 +195,7 @@ const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_1
 // A combined response names each series variable_model.
 export const pick = (hourly, id) => Object.fromEntries([['time', hourly.time], ...VARS.map(v => [v, hourly[`${v}_${id}`]])]);
 
+// The result's `hours` go in a file of their own, which only ski area and day pages load.
 // track, if given, collects each station's forecast for grading.
 export async function build(region, common = shared(), log = () => {}, track = null) {
   const { tz, abroad } = region, canada = region.id.startsWith('canada'), asked = MODELS.filter(m => !abroad || !NEAR.includes(m.id));
@@ -192,7 +220,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   const combined = ask(asked.map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
   const models = combined.then(all => pool(asked, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
     const got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
-    if (track) hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
+    hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
     raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall, region.scale));
     if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
   })));
@@ -272,6 +300,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
     const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
     r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), west).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
   });
+  const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
+    areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, west, region.scale)])) };
   if (track && s) {
     const known = await common.stations(), seen = new Set(), ids = Object.keys(raw);
     resorts.forEach((r, i) => {
@@ -285,7 +315,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, weighted: west, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+  return { region: region.id, weighted: west, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {}, hours };
 }
 
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due

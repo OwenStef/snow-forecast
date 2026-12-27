@@ -24,6 +24,10 @@ No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to a
 
 `public/extras.js` picks the best ski day, compares this forecast with earlier ones (each region file carries them as `past`) and works out storm odds. `odds.mjs` fetches the ensemble runs for the western regions once a day into `data/odds-REGION.json`.
 
+## Storm times and day pages
+
+Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
+
 ## iPhone widget for friends
 
 `public/widget/` holds a setup page and a script for the free [Scriptable](https://scriptable.app) app. The page is served at `/widget/`. The script reads the published `data/` files, so changes to their fields need a matching change in `public/widget/snow-forecast.js`.
