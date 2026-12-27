@@ -31,7 +31,8 @@ for (const g of REGIONS) {
     const { hours, evening, ...d } = await build(g, { ...common, ownOnly: extra }, m => console.error(m), extra ? null : WEST.includes(g.id) ? track : GAUGES.some(x => x.region === g.id) ? others : null);
     if (extra && !common.program.works()) throw new Error("kept the last forecast, because Open-Meteo's own program failed");
     Object.assign(evenings, evening);
-    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale ? old : null, d.made);
+    // A forecast made with another scale or other weights is not a fair "before" for what changed.
+    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale && !!old?.leans === d.leans ? old : null, d.made);
     await writeFile(file, JSON.stringify(d));
     await writeFile(new URL(`hours-${g.id}.json`, dir), JSON.stringify(hours));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);

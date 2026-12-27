@@ -24,7 +24,7 @@ test('humidity lowers the snow level and changes nothing else', () => {
   const h = hours(25, 1, 2), dry = toBlocks(h, R, start, wall(now, TZ)), wet = toBlocks(h, R, start, wall(now, TZ), 1, drop);
   assert.equal(dry.level[0], 8000); assert.equal(wet.level[0], Math.round((7500 + (1 - drop[0]) / .0065 / .3048) / 100) * 100); assert.equal(wet.level[1], 8000); // no humidity that night: the line as before
   assert.deepEqual({ ...wet, level: 0 }, { ...dry, level: 0 });
-  const a = byHour([['gfs_global', h, dry]], R, start, wall(now, TZ), true), b = byHour([['gfs_global', h, dry]], R, start, wall(now, TZ), true, 1, drop);
+  const a = byHour([['gfs_global', h, dry]], R, start, wall(now, TZ), 'west'), b = byHour([['gfs_global', h, dry]], R, start, wall(now, TZ), 'west', 1, drop);
   assert.equal(b.level[3], wet.level[0]); assert.equal(b.level[14], a.level[14]); assert.deepEqual({ ...b, level: 0 }, { ...a, level: 0 });
 });
 test('NWS amounts keep their total', () => {
@@ -53,12 +53,18 @@ test('the West refreshes every time, other regions once per slot, before the lif
 test('point in polygon', () => { const g = { type: 'Polygon', coordinates: [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]] }; assert.ok(inside({ lat: 1, lon: 1 }, g)); assert.ok(!inside({ lat: 3, lon: 1 }, g)); });
 test('combined responses split by model', () => { const h = pick({ time: ['t'], precipitation_a: [1], precipitation_a_b: [2] }, 'a'); assert.deepEqual([h.time, h.precipitation], [['t'], [1]]); });
 test('western average leans on the better models through day 4 only', () => {
-  const a = Array(BLOCKS).fill(4), b = Array(BLOCKS).fill(0), w = blend({ ncep_nbm_conus: a, jma_gsm: b }, true);
-  assert.ok(w[0] > 3 && w[7] > 3); assert.equal(w[8], 2); assert.equal(blend({ ncep_nbm_conus: a, jma_gsm: b }, false)[0], 2);
-  assert.equal(blend({ ncep_nbm_conus: Array(BLOCKS).fill(null), jma_gsm: a }, true)[0], 4); // a missing model does not drag it down
-  assert.equal(blend({ jma_gsm: Array(BLOCKS).fill(null) }, true)[0], null);
+  const a = Array(BLOCKS).fill(4), b = Array(BLOCKS).fill(0), w = blend({ ncep_nbm_conus: a, jma_gsm: b }, 'west');
+  assert.ok(w[0] > 3 && w[7] > 3); assert.equal(w[8], 2); assert.equal(blend({ ncep_nbm_conus: a, jma_gsm: b }, null)[0], 2);
+  assert.equal(blend({ ncep_nbm_conus: Array(BLOCKS).fill(null), jma_gsm: a }, 'west')[0], 4); // a missing model does not drag it down
+  assert.equal(blend({ jma_gsm: Array(BLOCKS).fill(null) }, 'west')[0], null);
 });
-test('every model has a weight', () => { for (const m of MODELS) for (const d of [1, 2]) assert.ok(WEIGHTS[m.id] && weight(m.id, d, true) > 0, m.id); });
+test('every model has a weight', () => { for (const m of MODELS) for (const [list, w] of Object.entries(WEIGHTS)) for (const d of [1, 2]) assert.ok(w[m.id] && weight(m.id, d, list) > 0, `${list} ${m.id}`); });
+test('British Columbia and Alaska lean on their better models on day 1 only', () => {
+  const a = Array(BLOCKS).fill(4), b = Array(BLOCKS).fill(0), find = id => REGIONS.find(g => g.id === id).weights;
+  for (const id of ['canada-bc', 'alaska', 'bc-alaska']) { const w = blend({ ukmo_global_deterministic_10km: a, jma_gsm: b }, find(id)); assert.ok(w[0] > 2.5 && w[1] > 2.5, id); assert.equal(w[2], 2); assert.equal(w[8], 2); }
+  for (const id of ['canada-alberta', 'canada-east', 'vermont', 'midwest', 'hokkaido', 'austria', 'bc-new-england']) assert.equal(find(id), null, id);
+  for (const id of ['tahoe', 'bc-utah']) assert.equal(find(id), 'west', id);
+});
 test('station days run midnight to midnight standard time', () => {
   const first = nextStationDay(Date.parse('2026-12-25T23:00:00Z')); // 3pm Pacific
   assert.equal(new Date(first).toISOString(), '2026-12-26T08:00:00.000Z');
