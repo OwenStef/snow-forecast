@@ -29,7 +29,7 @@ test('a chart without news says so, and draws nothing without a station', () => 
   assert.equal(S.draw(file, 'b', f), ''); assert.equal(S.draw(file, 'c', f), ''); assert.equal(S.draw(null, 'a', f), '');
 });
 test('files are written once, used again while new, and kept when the stations fail', async () => {
-  const now = Date.parse('2026-12-27T20:00Z'), dir = pathToFileURL(await mkdtemp(tmpdir() + '/season-') + '/'), real = globalThis.fetch, asked = [];
+  const now = Date.parse('2026-12-27T20:00Z'), dir = pathToFileURL(await mkdtemp(tmpdir() + '/season-') + '/'), real = globalThis.fetch, wait = globalThis.setTimeout, asked = [], waits = [];
   const st = { stationTriplet: '1:CA:SNTL', name: 'Test', latitude: 39, longitude: -120, elevation: 8000 }, g = { id: 'x', resorts: [{ id: 'here', lat: 39, lon: -120, mid: 8000 }, { id: 'far', lat: 45, lon: -120, mid: 8000 }] };
   const regions = [g, { ...g, id: 'spots', touring: true }, { ...g, id: 'japan', abroad: true }], common = { stations: async () => [st] }, none = () => Promise.reject(Error('404')), stored = async () => JSON.parse(await readFile(new URL('season-x.json', dir), 'utf8'));
   globalThis.fetch = async u => { asked.push(String(u)); return new Response(JSON.stringify([{ stationTriplet: st.stationTriplet, data: [{ values: days('2025-10-01', 452, i => ({ value: 5, median: 6 })) }] }])); };
@@ -38,9 +38,11 @@ test('files are written once, used again while new, and kept when the stations f
     const f = await stored(); assert.deepEqual(Object.keys(f.places), ['here']); assert.equal(f.stations['1:CA:SNTL'].now.length, 87);
     assert.deepEqual(await saveSeason(regions, common, dir, { now: now + 36e5, live: none }), []); assert.equal(asked.length, 1);
     globalThis.fetch = async () => { throw Error('down'); };
-    assert.deepEqual(await saveSeason(regions, common, dir, { now: now + 864e5, live: none }), ['x']); assert.equal((await stored()).made, f.made);
+    globalThis.setTimeout = (f, ms, ...a) => { waits.push(ms); return wait(f, 0, ...a); }; // the pauses between tries add up to 90 seconds, so only their lengths are checked
+    assert.deepEqual(await saveSeason(regions, common, dir, { now: now + 864e5, live: none }), ['x']); assert.equal((await stored()).made, f.made); assert.deepEqual(waits, [3000, 12000, 27000, 48000]);
+    globalThis.setTimeout = wait;
     const empty = pathToFileURL(await mkdtemp(tmpdir() + '/season-') + '/');
     assert.deepEqual(await saveSeason(regions, common, empty, { now: now + 36e5, live: async () => JSON.stringify(f) }), []); assert.equal(JSON.parse(await readFile(new URL('season-x.json', empty), 'utf8')).made, f.made, 'taken back from the site');
     assert.deepEqual(await season([{ id: 'dry', resorts: [] }], [st], now), {});
-  } finally { globalThis.fetch = real; }
+  } finally { globalThis.fetch = real; globalThis.setTimeout = wait; }
 });
