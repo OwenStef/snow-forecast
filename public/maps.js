@@ -44,7 +44,7 @@
     for (let i = 0; i < d.length; i += 4) {
       const v = d[i + 3] < 128 ? null : find(d[i], d[i + 1], d[i + 2]);
       if (v == null) { d[i + 3] = 0; continue; }
-      [d[i], d[i + 1], d[i + 2]] = paint(v); d[i + 3] = 255; seen[i / 4] = v;
+      [d[i], d[i + 1], d[i + 2]] = paint(v); d[i + 3] = 255; seen[i / 4] = v; c.any = true;
     }
     x.putImageData(im, 0, 0); c.at = (u, v) => seen[(v * c.height | 0) * c.width + (u * c.width | 0)]; return c;
   }
@@ -180,7 +180,7 @@
         };
         const draw = async () => {
           const mine = ++turn, v = view; label();
-          try { const c = await wait(fetchFrame(frames[at]), () => alive && mine === turn); if (alive && mine === turn && v === view) { show(c, v); card.classList.remove('off'); } return true; }
+          try { const c = await wait(fetchFrame(frames[at]), () => alive && mine === turn); if (alive && mine === turn && v === view) { show(c, v); if (!c.any && !gap) msg.textContent = frames[at].ahead ? 'Nothing forecast to fall here at this hour.' : 'Nothing showing on radar here.'; } return true; }
           catch { if (alive && mine === turn && v === view) { wipe(); } return false; }
         };
         const go = i => { at = (i + frames.length) % frames.length; note?.remove(); return draw(); };
@@ -196,7 +196,7 @@
           card.querySelector('input').oninput = e => { pause(); go(+e.target.value); };
           card.querySelector('[data-now]').onclick = () => { pause(); go(frames.now); };
           card.querySelector('.mplay').onclick = e => { if (playing) return pause(); playing = 1; e.currentTarget.textContent = '❚❚'; e.currentTarget.setAttribute('aria-label', 'Pause'); step(); };
-          return draw();
+          return draw().then(ok => { if (!ok && live() && at === frames.now && at) { at--; return draw(); } }); // the newest picture can be missing, so show the one before it
         };
         try { await load(); if (live()) await ready(); } catch { if (live()) fail('The radar could not be loaded. Check your connection.'); }
         // A map left open keeps up with the radar
@@ -215,7 +215,7 @@
         const on = () => span[1] - span[0] > 1 ? 'of new snow in 5 days' : 'of new snow ' + (span[0] ? 'on ' + dayName(noon(span[0]), 'long') : 'today');
         const draw = () => {
           spots.clearLayers(); mark(); const near = m.getZoom() >= 8, b = m.getBounds().pad(.05), put = [];
-          const inside = all.filter(r => b.contains([r.lat, r.lon])), rows = inside.map(r => ({ ...r, v: total(r), on: on() })).filter(r => r.v != null).sort((x, y) => own.has(y.id) - own.has(x.id) || y.v - x.v);
+          const inside = all.filter(r => b.contains([r.lat, r.lon])), rows = inside.map(r => ({ ...r, v: total(r), on: on() })).filter(r => r.v != null).sort((x, y) => (y.id === o.at?.id) - (x.id === o.at?.id) || own.has(y.id) - own.has(x.id) || y.v - x.v);
           // The snowiest places get a number. One that would sit on top of another is a dot until there is room.
           for (const r of rows) {
             const p = m.latLngToContainerPoint([r.lat, r.lon]), w = near ? 26 + r.name.length * 3.6 : 24, fits = r.v >= .05 && !put.some(q => Math.abs(q.p.x - p.x) < q.w + w && Math.abs(q.p.y - p.y) < 27);
@@ -328,13 +328,16 @@
       if (gone || mine !== asked) got?.stop?.(); else { now = got || {}; if (view !== first) now.moved?.(); } // the map can change size while a layer loads
       o.changed?.(id);
     }
+    // Drawing the pins again would close a popup that one of them holds, so that waits until it is closed
+    const pins = () => { if (m._popup?._source && m._popup.isOpen()) return; layer === 'snow' ? now.moved?.() : places(); };
     const start = LAYERS.some(l => l[0] === o.layer) ? o.layer : 'radar';
     if (o.view) m.setView(...o.view); else if (o.at) m.setView([o.at.lat, o.at.lon], 8); else if (o.home?.length) m.fitBounds(o.home, { padding: [40, 40], maxZoom: 9 }); else m.fitBounds(WEST);
-    m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); if (layer !== 'snow') places(); cover(); now.moved?.(); }, 180); });
+    m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); cover(); if (layer !== 'snow') now.moved?.(); pins(); }, 180); });
+    m.on('popupclose', () => setTimeout(() => { if (!gone) pins(); }));
     m.on('click', e => { const say = now.tap?.(e.latlng); if (say) note = L.popup(UNDER).setLatLng(e.latlng).setContent(say).openOn(m); });
     pick.onclick = e => { const b = e.target.closest('[data-layer]'); if (b && b.dataset.layer !== layer) set(b.dataset.layer); };
     card.addEventListener('click', e => { if (e.target.closest('[data-reload]')) set(layer); });
-    const ro = new ResizeObserver(() => m.invalidateSize({ pan: false })); ro.observe(el);
+    const ro = new ResizeObserver(() => m.invalidateSize({ animate: false })); ro.observe(el);
     set(start);
     return { map: m, view: () => [m.getCenter(), m.getZoom()], west: () => m.fitBounds(WEST), close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
   }

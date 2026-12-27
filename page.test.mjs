@@ -381,6 +381,13 @@ run('the map asks again when a radar request stalls or fails', async open => {
   const p = await open('#regions'); let stalled = 0; await services(p); await p.context().route(/GetCapabilities/, x => { if (stalled++) return x.fallback(); }); await p.evaluate(() => { location.hash = 'map'; }); await p.waitForTimeout(3500); await p.locator('.mimg').waitFor(); assert.equal(stalled, 2);
   const q = await open('#regions'); let failed = 0; await services(q); await q.context().route(/GetCapabilities/, x => failed++ ? x.fallback() : x.abort()); await q.evaluate(() => { location.hash = 'map'; }); await q.locator('.mimg').waitFor(); assert.equal(failed, 2);
 });
+run('the map keeps the place in the middle, keeps a popup that slides the map, and says when nothing is falling', async open => {
+  const p = await open('#map/alta'); await services(p); await p.context().route(/geo\.weather\.gc\.ca.*GetMap/, x => x.fulfill({ body: png(0, 0, 0, 0), contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } })); await p.reload();
+  await p.locator('.mtell', { hasText: 'Nothing showing on radar' }).waitFor(); await p.waitForTimeout(400);
+  const m = await p.locator('.mmap').boundingBox(), i = await p.locator('.mpin.here i').boundingBox(); assert.ok(Math.abs(i.y + i.height / 2 - m.y - m.height / 2) < 6, 'centered after the card grows');
+  await p.mouse.move(m.x + 195, m.y + 250); await p.mouse.down(); await p.mouse.move(m.x + 195, m.y + 100, { steps: 6 }); await p.waitForTimeout(200); await p.mouse.up(); await p.waitForTimeout(700);
+  await p.locator('.mpin.here i').click(); await p.waitForTimeout(900); assert.equal(await p.locator('.leaflet-popup-content', { hasText: 'Alta' }).count(), 1);
+});
 run('the map waits out an empty list of warnings, and says none only when the list is really there', async open => {
   const p = await open('#map'); await services(p); const answer = (x, body) => x.fulfill({ body: JSON.stringify(body), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); let blank = 2, all = 0, asked = 0;
   await p.context().route(/watch_warn_adv/, x => /returnCountOnly/.test(x.request().url()) ? answer(x, { count: all }) : (asked++, blank-- > 0 ? answer(x, { type: 'FeatureCollection', features: [] }) : x.fallback()));
