@@ -1,13 +1,14 @@
 // Asks Open-Meteo's own program (running beside this script) and the normal address for the same forecasts, and compares
 // every hour. Changes nothing on the site. It stops before the normal address would cost more than BUDGET calls.
-// Usage: node own-program-compare.mjs [region ...] [all]. `all` also times the program alone on every region, which costs no calls.
+// Usage: node own-program-compare.mjs [region ...] [all] [model=ID]. `all` also times the program alone on every region, which costs no calls.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { blend, dayZero, pick, toBlocks, wall, REGIONS } from './engine.mjs';
-import { CALLS, LONG, MODELS, NEAR } from './places.mjs';
+import { CALLS, LONG, MODELS as ALL, NEAR } from './places.mjs';
 
 const OWN = 'http://127.0.0.1:8080', SITE = 'https://api.open-meteo.com', BUDGET = 200, M = 0.3048;
 const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_10m'];
-const everywhere = process.argv.includes('all'), ids = process.argv.slice(2).filter(x => x !== 'all'), out = new URL('./own-program-result/', import.meta.url);
+const args = process.argv.slice(2), one = args.find(x => x.startsWith('model='))?.slice(6), MODELS = ALL.filter(m => !one || m.id === one);
+const everywhere = args.includes('all'), ids = args.filter(x => x !== 'all' && !x.startsWith('model=')), out = new URL('./own-program-result/', import.meta.url);
 await mkdir(out, { recursive: true });
 
 // The same two requests that build() in engine.mjs makes.
@@ -30,12 +31,12 @@ const FILES = { ecmwf_ifs025: 'ecmwf_ifs025', ecmwf_aifs025_single: 'ecmwf_aifs0
 
 let spent = 0, failed = false;
 for (const id of ids) {
-  const g = REGIONS.find(x => x.id === id), cost = g.resorts.length * CALLS(g.abroad);
+  const g = REGIONS.find(x => x.id === id), cost = g.resorts.length * (one ? 4 / 10 * 16 / 14 : CALLS(g.abroad));
   if (spent + cost > BUDGET) { console.log(`${id}: skipped, it would pass ${BUDGET} calls`); continue; }
   console.log(`\n== ${g.name}, ${g.resorts.length} places`);
   const got = { own: {}, site: {} };
   try {
-    for (const long of [true, false]) {
+    for (const long of [true, false].filter(x => MODELS.some(m => LONG.includes(m.id) === x))) {
       const cold = await ask(OWN, g, long); // reads the files, so that the two answers below are made at the same moment
       const [own, site] = await Promise.all([ask(OWN, g, long), ask(SITE, g, long)]);
       console.log(`First time ${cold.ms} ms. ${long ? 'Long' : 'Other'} models: program ${own.ms} ms, normal address ${site.ms} ms`);
@@ -63,6 +64,10 @@ for (const id of ids) {
       line.push(`${v} ${same}/${n}${only ? ` (${only} hours in one only)` : ''} max ${max.toFixed(1)}`);
     }
     console.log(`${m} [run: files ${await run('https://openmeteo.s3.amazonaws.com', FILES[m])}, site ${await run(SITE, FILES[m])}]: ${line.join('; ')}`);
+    if (line.some(x => !/^\S+ (\d+)\/\1 /.test(x))) for (const k of ['own', 'site']) { // where they differ: the last hour each one covers, and its water by day
+      const h = got[k][m][0].h, p = h.precipitation;
+      console.log(`  ${k}: until ${h.time[p.findLastIndex(x => x != null)]}, mm by day ${Array.from({ length: 10 }, (_, d) => p.slice(d * 24, d * 24 + 24).reduce((x, y) => x + (y ?? 0), 0).toFixed(1)).join(' ')}`);
+    }
     for (const k of ['own', 'site']) blocks[k][m] = got[k][m].map((x, i) => toBlocks(x.h, g.resorts[i], start, nowWall, g.scale));
   }
   // What people see: the average mid-mountain snow for each day.

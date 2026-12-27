@@ -28,7 +28,7 @@ jobs:
           time curl -sS --max-time 240 "http://127.0.0.1:8080/v1/forecast?latitude=39.2&longitude=-120.2&hourly=temperature_2m&models=ecmwf_ifs025&forecast_days=1" | head -c 600
         env:
           IMAGE: ghcr.io/open-meteo/open-meteo@sha256:580d1da37525a0878fc9a9e6188c75a96523f109d1834886ff7d94e6f56b5d54 # 1.10.1
-      - run: node own-program-compare.mjs tahoe
+      - run: node own-program-compare.mjs tahoe model=ecmwf_aifs025_single
       - if: always()
         run: |
           docker logs --tail 60 open-meteo
