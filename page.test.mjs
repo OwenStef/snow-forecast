@@ -219,7 +219,7 @@ run('the next storm shows its times, and the chart reads out an hour', async ope
   await p.locator('.bars').scrollIntoViewIfNeeded(); const b = await p.locator('.bars').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + 60); assert.match(await p.textContent('#read'), /of snow, 25°/);
 });
 run('without hourly data the pages still work', async open => {
-  const data = { 'hours-tahoe': null }, p = await open('#kirkwood', { data }); await p.h1('Kirkwood'); await p.locator('.wx').first().waitFor(); assert.equal(await p.locator('h2', { hasText: 'Next storm' }).count(), 0);
+  const data = { 'hours-tahoe': null }, p = await open('#kirkwood', { data }); await p.h1('Kirkwood'); let asked = 0; p.on('request', q => { if (q.url().includes('hours-')) asked++; }); await p.waitForTimeout(500); assert.ok(asked <= 1, `asked ${asked} times`); await p.locator('.wx').first().waitFor(); assert.equal(await p.locator('h2', { hasText: 'Next storm' }).count(), 0);
   await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('text=not available here').waitFor(); await p.locator('h3', { hasText: 'night' }).waitFor();
 });
 run('the storm section lands after the best day in a layout saved before it existed', async open => {

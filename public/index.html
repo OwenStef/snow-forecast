@@ -277,8 +277,9 @@ function nearStations(r){const L=(r.stations||[]).filter(x=>D.stations[x.id]?.de
   <div>${[h?.day!=null?`${sign(h.day)} in 24 hours`:d?.d1!=null?`${sign(d.d1)} in a day`:'',week!=null?`${sign(week)} in 7 days`:'',h?`${h.temp}°, between ${h.low}° and ${h.high}° in the last day`:''].filter(Boolean).join('. ')}</div>
   <div class="s">${[s.water==null?'':`${E(s.water)}″ of water in the snow${s.normal==null?'':`, ${s.normal}% of the median for the date`}`,h?`Read ${when(h.at)}`:l?`Read ${md(l[0])}`:''].filter(Boolean).join('. ')}</div></div>`}).join('')||'<p>No snow station within 20 miles.</p>'}<p class="s" style="margin-top:10px">Depth, change in depth and temperature at automatic government stations.</p></section>`}
 // Hourly forecasts sit in a file per region, loaded with the first ski area opened there. H[region] is null when there is none.
+// Asked for once, and again only when refresh() fetches newer forecasts: every answer draws the page, which would ask again.
 const H={},HASKED={},T=Hours;
-function loadHours(id){if(HASKED[id])return;HASKED[id]=1;J(`data/hours-${id}.json`).then(h=>{H[id]=h},()=>{H[id]??=null;delete HASKED[id]}).then(()=>{if(D.region===id&&H[id]!==undefined&&onArea())redraw()})}
+function loadHours(id){if(HASKED[id])return;HASKED[id]=1;J(`data/hours-${id}.json`).then(h=>{H[id]=h},()=>{H[id]??=null}).then(()=>{if(D.region===id&&H[id]!==undefined&&onArea())redraw()})}
 const onArea=()=>D.resorts.some(r=>r.id===here());
 const dayLink=(r,d,i)=>`${E(r.id)}/${X.plus(d.start,i)}`;
 const fast=p=>`up to about ${rate(p.inches)}″ ${p.hours>1?`in ${p.hours} hours`:'an hour'}`,at=(f,i)=>`${T.weekday(f,i,'short')} ${T.clock(f,i)}`,ft=v=>v.toLocaleString()+' ft',rate=v=>v<.95?v.toFixed(1):v.toFixed(1).replace('.0','');
