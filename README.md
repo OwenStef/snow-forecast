@@ -46,7 +46,7 @@ Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 
 | "Maybe blower": was 20:1 or lighter | 36% | 42% |
 | Everything else: was 20:1 or lighter | 10% | 9% |
 
-Blower is only ever a chance, because no rule tried got it right most of the time. "Cascade concrete" fell short in a first test, and nothing in the data shows graupel. The words show only where they were tested: the US without Alaska. Most observers were lower than ski area summits (the median western one is at 5,900 ft), and NBM and HRRR, which count most on the site, were not in the test. Snow that starts more than 5 days out gets no word.
+Blower is only ever a chance, because no rule tried got it right most of the time. "Cascade concrete" fell short in a first test, and nothing in the data shows graupel. The words show only where they were tested: the US without Alaska. Most observers were lower than ski area summits (the median western one is at 5,900 ft), and NBM and HRRR, which count most on the site, were not in the test. ECMWF forecasts from November and December 2026 still held up in the West 3 and 5 days ahead (wet 80% and 77%, light 77% and 77%), though the band held 42 to 43% of snowfalls and not half. Blower came true 31% of the time 3 days ahead but 25% at 5, so it shows only for snow starting within 3 days. Snow that starts more than 5 days out gets no word.
 
 The totals use `snowRatio()`, which gives 10 or more in cold snow however wet the storm is, so in big, wet storms they run deeper than this scale would. New snow also settles before observers measure it.
 

@@ -72,6 +72,8 @@ test('the scale keeps its order, stays within what was measured, and calls blowe
   for (let c = -30; c <= 5; c += .5) for (const w of [0, .05, .3, 1, 9]) { const d = T.density(c, w); assert.ok(3 < d.low && d.low < d.mid && d.mid < d.high && d.high < 30, `${c} ${w}`); }
   assert.deepEqual(T.density(-30, 9), T.density(-16, 1.2));
   const s = see(falling(18, { water: .005 })); assert.ok(s.blower && s.mid >= 16); assert.equal(s.short, 'Maybe blower powder'); assert.equal(see(falling(18)).blower, false);
+  const later = falling(18, { water: .005 }), move = v => (_, i) => i >= 80 && i < 100 ? v : 0; later.snow.mid = later.snow.mid.map(move(1)); later.water = later.water.map(move(.005));
+  assert.deepEqual([0, 20].map(now => see(later, UTAH, 'mid', 0, HOURS, now).blower), [false, true], 'only within 3 days');
 });
 test('Sierra cement is only said in the Sierra Nevada, and only for wet snow', () => {
   assert.equal(kindOf(falling(33), TAHOE), 'Sierra cement'); assert.equal(see(falling(33), TAHOE).plain, 'wet, heavy snow'); assert.equal(kindOf(falling(18), TAHOE), 'Light, dry powder');

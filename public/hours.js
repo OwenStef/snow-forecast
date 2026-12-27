@@ -133,7 +133,8 @@ function kinds(area, from, to, step, shift) {
 // The scale is inches of snow per inch of water: mid = the middle one for past snowfalls like it, low to high = the middle half of them. It comes
 // from the air temperature at that height while it snows, and the water in 24 hours: a wet storm packs down more. Fitted on about 56,000 measured
 // snowfalls and checked on a winter left out of the fit (README). Humidity and wind added almost nothing, and nothing in this data shows graupel.
-// blower = 16 or more in the middle, where about 1 in 3 past snowfalls were blower powder (20 or more). It is never more than a chance.
+// blower = 16 or more in the middle, where about 1 in 3 past snowfalls were blower powder (20 or more). It is never more than a chance,
+// and only for snow that starts within 3 days: 5 days out it came true 1 time in 4.
 // The words describe falling snow, never danger or stability. place = the ski area, with its heights and position. now = the current hour.
 // word names it, plain says the same without slang, feel describes it, short is for one line and text for a heading. When the snow changes a
 // lot on the way, `then` is what it changes to.
@@ -170,7 +171,7 @@ function snowType(area, place, elev, from, to, now) {
   const all = type(hit);
   if (!all) return null;
   const name = d => { const [plain, feel] = SNOWS[step(d)]; return { word: !step(d) && sierra(place) ? 'Sierra cement' : plain[0].toUpperCase() + plain.slice(1), plain, feel }; };
-  const blower = all.mid >= BLOWER, one = { ...name(all), ...all, blower };
+  const blower = all.mid >= BLOWER && hit.find(h => h.snow > 0).i - now < 72, one = { ...name(all), ...all, blower };
   // The first and second half of the snow, by the water in it. One step apart is too close to call.
   let sum = 0;
   const half = add(hit, 'ice') / 2, cut = hit.findIndex(h => (sum += h.ice) >= half) + 1, a = type(hit.slice(0, cut)), b = type(hit.slice(cut));
