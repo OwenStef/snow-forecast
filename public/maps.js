@@ -45,11 +45,16 @@
   const paints = Object.fromEntries(Object.entries(KIND).flatMap(([k, [, ...c]]) => c.map((h, i) => [k + i, rgb(h)])));
   const ramp = RAMP.map(rgb), findSky = nearest(OBSERVED), findModel = nearest(FORECAST), findDepth = nearest(DEPTH);
 
+  const RUNS = false;
   const LAYERS = [
     ['radar', 'Radar', 'Snow and rain now, the last 3 hours and the next 18'],
     ['snow', 'Forecast', 'Forecast snow at every ski area, day by day'],
     ['depth', 'On the ground', 'How deep the snow is now'],
     ['warn', 'Warnings', 'Winter storm warnings, watches and advisories'],
+    ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
+    ['sat', 'Satellite', 'What the ground and clouds looked like from space'],
+    // Waits for OpenSnowMap's permission to use its map here. Set RUNS to true to show it.
+    ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
 
   function open(box, o) {
@@ -79,7 +84,7 @@
     const area = () => { const c = m.getCenter(); let best, far = 1e9; for (const r of all) { const d = (r.lat - c.lat) ** 2 + ((r.lon - c.lng) * .7) ** 2; if (d < far) far = d, best = r; } return best?.g.area; };
     let ground, water, lines;
     const under = () => {
-      const near = m.getZoom() >= 9, a = near && area(), want = near && !['Japan', 'Europe'].includes(a) ? a === 'Canada' ? CBMT : TOPO : RELIEF;
+      const near = m.getZoom() >= 9, a = near && area(), want = near && !['Japan', 'Europe'].includes(a) && layer !== 'sat' ? a === 'Canada' ? CBMT : TOPO : RELIEF;
       if (want !== ground) { ground?.remove(); ground = want.addTo(m); }
       for (const w of [water, lines]) if (w) { if (want === RELIEF) w.addTo(m); else w.remove(); }
     };
@@ -119,7 +124,7 @@
     const key = rows => `<div class="mkey">${rows.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
     const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const dayName = (t, w = 'short') => new Date(t).toLocaleDateString('en-US', { weekday: w });
-    const fail = say => { card.innerHTML = `<p>${say}</p><button class="mbtn" data-retry>Try again</button>`; };
+    const fail = say => { card.innerHTML = `<p>${say}</p><button class="mbtn" data-reload>Try again</button>`; };
     const offUS = '<p class="ms">This layer covers the US only.</p>';
 
     const RUN = {
@@ -234,12 +239,50 @@
         return { stop() { group?.remove(); m.getPane('data').style.pointerEvents = 'none'; } };
       },
 
+      // --- The Weather Prediction Center's chances of a big storm
+      odds() {
+        cite('Storm chances: <a href="https://www.wpc.ncep.noaa.gov/wwd/winter_wx.shtml">NOAA Weather Prediction Center</a>');
+        let day = 1, size = 8, group, turn = 0; const C = ['#8dc0f2', '#2270cd', '#2a2a86'], IDS = { 4: 1, 8: 2, 12: 3 }, kept = {};
+        const seg = (n, list, v) => `<div class="mdays">${list.map(([t, x]) => `<button data-${n}="${x}" aria-pressed="${x === v}">${t}</button>`).join('')}</div>`;
+        const draw = async () => {
+          const mine = ++turn;
+          card.innerHTML = seg('ahead', [['Day 1', 1], ['Day 2', 2], ['Day 3', 3]], day) + seg('least', [4, 8, 12].map(x => [`${inch(x)} or more`, x]), size) + key([[C[0], 'Slight, 10 to 39%'], [C[1], 'Moderate, 40 to 69%'], [C[2], 'High, 70% or more']]) + '<p class="ms mnote"></p><p class="ms">This layer covers the lower 48 states and the edge of Canada.</p>';
+          const id = (day - 1) * 5 + IDS[size], note = card.querySelector('.mnote');
+          try {
+            const d = await (kept[id] ??= get(`${NOAA}/vector/rest/services/precip/wpc_prob_winter_precip/MapServer/${id}/query?where=1%3D1&outFields=dn,outlook,valid_time,start_time,end_time&maxAllowableOffset=0.03&geometryPrecision=2&f=geojson`)); if (mine !== turn) return; if (!d.features) throw 0;
+            group?.remove(); const lv = f => /high/i.test(f.properties.outlook) ? 2 : /mod/i.test(f.properties.outlook) ? 1 : 0;
+            group = L.geoJSON(d.features.sort((a, b) => lv(a) - lv(b)), { pane: 'data', renderer: L.svg({ pane: 'data', padding: .3 }), interactive: false, style: f => ({ color: C[lv(f)], weight: 1, fillColor: C[lv(f)], fillOpacity: .5 }) }).addTo(m);
+            const p = d.features[0]?.properties, t = x => { const y = Date.parse(x.replace(' ', 'T') + 'Z'); return `${dayName(y)} ${clock(y)}`; }; note.textContent = p ? `${t(p.start_time)} to ${t(p.end_time)}` : 'No area has a 10% chance or more.';
+          } catch { delete kept[id]; if (mine === turn) { group?.remove(); note.textContent = 'This could not be loaded.'; } }
+        };
+        const click = e => { const b = e.target.closest('[data-ahead],[data-least]'); if (!b) return; if (b.dataset.ahead) day = +b.dataset.ahead; else size = +b.dataset.least; draw(); };
+        card.addEventListener('click', click); draw();
+        return { stop() { turn = -1; group?.remove(); card.removeEventListener('click', click); } };
+      },
+
+      // --- NASA's daily picture
+      sat() {
+        cite('Satellite: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software-policies">NASA GIBS</a>');
+        const iso = k => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10); let tiles;
+        const draw = k => { tiles?.remove(); tiles = L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${iso(k)}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`, { pane: 'data', maxNativeZoom: 9 }).addTo(m); card.querySelectorAll('[data-ago]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ago === k)); };
+        card.innerHTML = `<div class="mdays">${[5, 4, 3, 2, 1].map(k => `<button data-ago="${k}">${k === 1 ? 'Yesterday' : dayName(Date.parse(iso(k) + 'T12:00'))}</button>`).join('')}</div><p class="ms">One picture a day, around 1:30 PM. On a clear day, snow on the ground shows white. On a cloudy day the clouds hide it.</p>`;
+        const click = e => { const b = e.target.closest('[data-ago]'); if (b) draw(+b.dataset.ago); }; card.addEventListener('click', click); draw(1);
+        return { stop() { tiles?.remove(); card.removeEventListener('click', click); } };
+      },
+
+      // --- Lifts and runs from OpenStreetMap
+      runs() {
+        cite('Runs and lifts: <a href="https://www.opensnowmap.org/">OpenSnowMap</a>, <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
+        const tiles = L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', { pane: 'data', minZoom: 9, maxNativeZoom: 16 }).addTo(m);
+        const say = () => { card.innerHTML = m.getZoom() < 11 ? '<p>Zoom in on a ski area to see its lifts and runs.</p>' : '<p class="ms">Lifts and runs, drawn by volunteers. It does not show what is open today. Outside North America the background has no names.</p>'; };
+        say(); return { moved: say, stop() { tiles.remove(); } };
+      },
     };
 
     let now = {}, moving = 0;
     async function set(id) {
       now.stop?.(); now = {}; wipe(); m.closePopup(); layer = id; const mine = ++asked, first = view = look();
-      pick.querySelectorAll('button').forEach(b => { const on = b.dataset.layer === id; b.setAttribute('aria-pressed', on); if (on && pick.scrollWidth > pick.clientWidth) pick.scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' }); });
+      pick.querySelectorAll('button').forEach(b => { const on = b.dataset.layer === id; b.setAttribute('aria-pressed', on); });
       box.dataset.on = id; spots.clearLayers(); if (id !== 'snow') places(); under();
       const got = await RUN[id](() => !gone && mine === asked); // a layer that answers late leaves the card alone
       if (gone || mine !== asked) got?.stop?.(); else { now = got || {}; if (view !== first) now.moved?.(); } // the map can change size while a layer loads
@@ -250,7 +293,7 @@
     m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); if (layer !== 'snow') places(); now.moved?.(); }, 180); });
     m.on('click', e => { const say = now.tap?.(e.latlng); if (say) note = L.popup().setLatLng(e.latlng).setContent(say).openOn(m); });
     pick.onclick = e => { const b = e.target.closest('[data-layer]'); if (b && b.dataset.layer !== layer) set(b.dataset.layer); };
-    card.addEventListener('click', e => { if (e.target.closest('[data-retry]')) set(layer); });
+    card.addEventListener('click', e => { if (e.target.closest('[data-reload]')) set(layer); });
     const ro = new ResizeObserver(() => m.invalidateSize({ pan: false })); ro.observe(el);
     set(start);
     return { map: m, view: () => [m.getCenter(), m.getZoom()], close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };

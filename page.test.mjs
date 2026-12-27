@@ -323,7 +323,14 @@ run('the map of layers: radar, its next hours, snow on the ground, warnings, and
   await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: 'Heavy rain' }).waitFor(); assert.match(await p.textContent('.mnote'), /one model/);
   await p.click('[data-layer=depth]'); await p.locator('.mscale').waitFor(); await p.locator('.mimg').waitFor(); await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: '20 to 39 inches' }).waitFor();
   await p.click('[data-layer=warn]'); await p.locator('.mkey', { hasText: 'Advisory (none now)' }).waitFor(); await p.locator('.mmap path.leaflet-interactive').click(); await p.locator('.leaflet-popup-content a[href*="cwa=rev&wwa=winter%20storm%20warning"]').waitFor();
-  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 4); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 6); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+});
+run('the map shows the chance of a big storm by day and size, and the satellite picture by day', async open => {
+  const p = await open('#map', { width: 320 }), asked = await services(p); await p.context().route(/wpc_prob_winter_precip/, r => { const id = r.request().url().match(/MapServer\/(\d+)/)[1]; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { type: 'FeatureCollection', features: id === '8' ? [] : [{ type: 'Feature', properties: { outlook: 'High (70-100%)', start_time: '2026-12-28 12:00:00', end_time: '2026-12-29 12:00:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 36]]] } }] } }); });
+  await p.click('[data-layer=odds]'); await p.locator('.mnote', { hasText: 'Mon 4:00 AM to Tue 4:00 AM' }).waitFor(); await p.locator('.mmap path[fill="#2a2a86"]').waitFor();
+  await p.click('[data-ahead="2"]'); await p.click('[data-least="12"]'); await p.locator('.mnote', { hasText: 'No area has a 10% chance' }).waitFor(); assert.equal(await p.locator('.mmap path[fill="#2a2a86"]').count(), 0);
+  await p.click('[data-layer=sat]'); await p.click('[data-ago="3"]'); const day = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10); await p.waitForTimeout(300); assert.ok(asked.some(u => u.includes('gibs.earthdata.nasa.gov') && u.includes(`/${day}/`)));
+  assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
 });
 run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
   const p = await open('#map/alta'); await services(p); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });
@@ -336,7 +343,7 @@ run('the map opens at a touring spot, on snow where there is no radar, and says 
   const p = await open('#map/mount-ellis'); await services(p, { next: true }); await p.reload(); await p.locator('.mpin.own em', { hasText: 'Mount Ellis' }).waitFor(); await p.locator('.mimg').waitFor(); assert.equal(await p.getAttribute('.mslide input', 'max'), '15');
   const q = await open('#map/zermatt', { width: 1280 }); await q.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.ok((await q.locator('.mmap').boundingBox()).x > 300);
   const s = await open('#regions'); await s.context().route(/geo\.weather\.gc\.ca/, async x => { await new Promise(ok => setTimeout(ok, 700)); await x.abort().catch(() => {}); }); await s.evaluate(() => { location.hash = 'map'; }); await s.click('[data-layer=snow]'); await s.waitForTimeout(1000); assert.equal(await s.locator('.mdays').count(), 1, 'a radar that fails late does not replace the layer opened after it');
-  const r = await open('#map'); await r.locator('text=radar could not be loaded').waitFor(); await services(r); await r.click('[data-retry]'); await r.locator('.mimg').waitFor();
+  const r = await open('#map'); await r.locator('text=radar could not be loaded').waitFor(); await services(r); await r.click('[data-reload]'); await r.locator('.mimg').waitFor();
 });
 run('old Snowpack links open the outlook at the snow on the ground', async open => {
   const p = await open('#snowpack'); await p.h1('Tahoe outlook'); await p.locator('#ground').waitFor(); assert.ok(await p.locator('nav a[href="#outlook"][aria-current]').count());
