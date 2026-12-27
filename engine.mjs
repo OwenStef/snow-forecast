@@ -429,14 +429,14 @@ export function due(region, old, now = Date.now(), every = region.every) {
 }
 
 // Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days, days = the first 8
-// days one by one from start, so the page can move on at midnight. also = other words for the region.
+// days one by one from start, so the page can move on at midnight. lat and lon put a ski area on the map. also = other words for the region.
 export const summary = (region, data) => ({
   id: region.id, name: region.name, area: region.area, touring: region.touring || undefined, also: ALSO[region.id] ?? [], start: data?.start, tz: region.tz,
   resorts: region.resorts.map(r => {
     const d = data?.resorts.find(x => x.id === r.id);
     const half = d && (d.average?.mid ?? average(Object.values(d.models).map(m => m.mid)));
     const days = half && Array.from({ length: 8 }, (_, i) => half[i * 2] == null && half[i * 2 + 1] == null ? null : round((half[i * 2] || 0) + (half[i * 2 + 1] || 0), 2));
-    return { id: r.id, name: r.name, snow: days && round(days.slice(0, 5).reduce((a, b) => a + (b || 0), 0), 1), days };
+    return { id: r.id, name: r.name, ...region.touring ? {} : { lat: r.lat, lon: r.lon }, snow: days && round(days.slice(0, 5).reduce((a, b) => a + (b || 0), 0), 1), days };
   }),
 });
 
