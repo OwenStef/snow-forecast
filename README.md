@@ -70,6 +70,8 @@ A spot's page starts with the avalanche center's rating, then last night's snow 
 
 The Snowpack section draws snow depth at a station, from the last bare ground to now, and splits today's snow at a day you pick. `public/snowpack.js` holds the sums and drawings. The page asks SNOTEL for the season's daily depths when a spot is opened; without them it draws the last 8 days. Snow that was there on a day can only settle or melt, so what lies above the lowest depth since then is newer. Below the drawing are the problems on the avalanche center's current list, each with a general sketch. No source here measures layers, so never draw one in the measured column.
 
+"Local forecasters" links to people and local offices who write the forecast themselves. `public/forecasters.js` lists each one with the places it covers. It holds links and our own one-line descriptions only, never their words or numbers, and a place nobody covers has no row. On touring spots the links are under "Read more". Open every link each October, and take out anyone who has stopped writing.
+
 Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces that later storms buried, and names what the weather then can form: rain, thaw and freeze (crusts), or air that was cold for the depth or swung widely (facets). `stack()` settles each day's snow to the measured depth to place them. It is an estimate from one station: it misses surface hoar and wind, and says nothing about stability. On 2026-12-27 it found 4 of 7 dated layers that forecasters had described near its stations, within about 2 days: the misses were the December 15 crust at Stevens Pass and the December 23 layers at Stevens and Snoqualmie.
 
 ## Without signal
@@ -79,6 +81,20 @@ Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces 
 ## What actually fell
 
 `fell.mjs` writes `data/fell-REGION.json` on every refresh: hourly depth, water, temperature and wind for the last week at the SNOTEL stations near each place, beside the forecast for the same hours. That forecast is the last one made before each station day began, kept in `hourly/DAY.json` on the `history` branch at the station's height. `public/fell.js` does the sums, for the refresh and the page. Opening a place also asks its stations directly for newer hours. None of this uses Open-Meteo's limit.
+
+## This winter beside last winter
+
+`season.mjs` writes `data/season-REGION.json` for ski areas with a SNOTEL station nearby: inches of water in the snow for each day from October 1 to June 30, this winter and last, and the station's median, which the page calls normal. `public/season.js` draws it inside "Snow on the ground". The stations are asked about twice a day, in three requests. In between, a refresh takes back the files already online by itself, so the workflow does not list them. Newer stations have no median, and the page says so.
+
+## Chain controls
+
+`public/roads.js` shows California's chain controls on ski area pages in Tahoe and the rest of California. The phone reads Caltrans' [free files](https://cwwp2.dot.ca.gov/documentation/cc/cc.htm) itself, one for each district, when the page opens and every 5 minutes while it is seen. Nothing passes through our refresh, which could be 3 hours old. Each file is up to about 215 KB.
+
+- `PLACES` lists the roads to each ski area by the state's own mile numbers. A new ski area in California needs a line there, and a test fails without one.
+- It never says a road is open. R-0 always comes with "Confirm with Caltrans", because on December 27, 2026 Caltrans' [road page](https://roads.dot.ca.gov/) still required chains on US-50 and SR-267 while these files said R-0.
+- A status it does not know is never counted as R-0. Notices for trucks only are left out.
+- No status shows when the state's file is over 2 hours old, or when nothing in a district's file has changed for 45 days. That is so for China Peak, whose file has not changed since May 2020.
+- [QuickMap](https://quickmap.dot.ca.gov/) is the state's official live map. On December 27, 2026 its 133 other posted checkpoints matched these files exactly, and it was current for China Peak too. Its data cannot be read by a page on another site, so we link to it. X charges for reading posts, so its accounts are only linked.
 
 ## iPhone widget for friends
 
