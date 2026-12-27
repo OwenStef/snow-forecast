@@ -516,7 +516,9 @@ function sheets(r,parts,keys){const A=answers(r),ks=keys.filter(k=>parts[k]),can
  return ks.length?`<div class="rows">${ks.map(k=>{if(k==='best')return parts[k];const on=wide?k===last:SHUT.includes(k);
   return`<h2 class="rh"><button data-row="${k}" aria-expanded="${on}" aria-controls="p-${k}"><span><b>${PARTS.page[k]}</b><span class="s">${E(A[k])}</span></span></button></h2><div class="pan" id="p-${k}"${on?'':' hidden'}>${parts[k]}</div>`}).join('')}</div>`:''}
 function openRow(k){const wide=WIDE.matches,on=!wide&&SHUT.includes(k);SHUT=SHUT.filter(x=>x!==k);if(!on)SHUT.push(k);
- for(const b of app.querySelectorAll('[data-row]')){const me=b.dataset.row===k,is=wide?me:me?!on:b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',is);document.getElementById('p-'+b.dataset.row).hidden=!is}}
+ for(const b of app.querySelectorAll('[data-row]')){const me=b.dataset.row===k,is=wide?me:me?!on:b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',is);document.getElementById('p-'+b.dataset.row).hidden=!is}
+ // Beside the rows, what opened starts at its top even when its row is far down.
+ if(wide){const t=document.getElementById('p-'+k).getBoundingClientRect().top;if(t<64)scrollBy(0,t-64)}}
 // The other way to divide the page: one subject at a time.
 const TOPICS={storm:['Storm',['storm','line']],days:['Days',['weather','daynight','nws']],snow:['Snowpack',['ground','fell']],models:['Models',['changes','chances','agree','compare']]};let TOPIC='storm';
 function topics(r,parts){const mine=placed('page').filter(k=>!S.page.off.includes(k)&&parts[k]),has=Object.keys(TOPICS).filter(t=>TOPICS[t][1].some(k=>mine.includes(k))),t=has.includes(TOPIC)?TOPIC:has[0],ks=t?mine.filter(k=>TOPICS[t][1].includes(k)):[];
