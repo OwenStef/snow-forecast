@@ -4,10 +4,10 @@
 <link rel="stylesheet" href="account.css"></head><body>
 <main>
 <h1>Autofill test</h1>
-<p>Fill the two boxes from Passwords, as you did before. Then tap Copy report and paste it to Claude. The report holds only how many characters each box has, never what you typed. Nothing is sent or signed in.</p>
+<p>Fill your email, then use the strong password your iPhone suggests, as you did when signing up. Then tap Copy report and paste it to Claude. The report holds only how many characters each box has, never what you typed. Nothing is sent or signed in.</p>
 <form id="f">
 <label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username">
-<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password">
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="6">
 <button class="main" type="submit">Done</button>
 </form>
 <button type="button" id="copy">Copy report</button>
