@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#22395f"><meta name="apple-mobile-web-app-title" content="Storm Sense">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1524);--ink:light-dark(#0c2036,#eef5fc);--soft:light-dark(#50657d,#a4b9ce);--line:light-dark(#e3eaf1,#1c3047);--fill:light-dark(#eef4fa,#13253a);--blue:light-dark(#1a66c2,#7cbcf7);--hot:light-dark(#cb2f22,#ff8377);
 --h0:light-dark(#f0f4f8,#12233a);--h1:light-dark(#d7ebfc,#173a5e);--h2:light-dark(#aad5f9,#1d5488);--h3:light-dark(#6ab4f3,#2a76ba);--h4:light-dark(#2270cd,#62b0f3);--h5:light-dark(#144d9f,#a6d5fd);--h6:light-dark(#2a2a86,#e8f4ff);
@@ -48,6 +48,7 @@ table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeri
 .rl{margin:0 0 8px}.rlr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:6px}.rlr b,.rlr .s{display:block;line-height:1.25}.rlb{display:flex;gap:1px;height:36px;border-radius:9px;overflow:hidden}.rlb i{flex:1}.rlx{position:relative;height:20px}.rlx span{position:absolute;font-size:13px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}.rlx .l{transform:none}
 .k-snow{background:var(--h4);color:light-dark(#fff,#0a1a2e)}.k-mix{background:light-dark(#b9a3e3,#8f78c4);color:light-dark(#0c2036,#fff)}.k-rain{background:light-dark(#3f9c7c,#4fb592);color:light-dark(#fff,#0a1a2e)}.k-dry{background:var(--fill)}.k-none{background:none}.rlk{display:flex;gap:16px;font-size:14px;color:var(--soft);margin-bottom:14px}.rlk span{display:flex;align-items:center;gap:6px}.rlk i{width:14px;height:14px;border-radius:4px}
 .am th,.am td{padding:8px 2px;font-size:15px;line-height:1.2}.am td:nth-child(2){white-space:normal}.am th{font-size:13px;color:var(--soft)}.am .name{width:58px;font-size:15px}
+.sig{padding-block:12px}.sig .n{display:block;font-size:30px;line-height:1.1;margin-bottom:2px}.sig button{color:var(--blue);font-weight:600;min-height:44px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}.item{padding:14px 0;border-bottom:1px solid var(--line)}
 .find{font:inherit;font-size:17px;width:100%;max-width:520px;min-height:50px;border:0;border-radius:16px;padding:0 18px;margin:16px 0 0;background:#fff;color:#0c2036}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:12px;align-items:center;width:100%;text-align:start;border-bottom:1px solid var(--line);padding:11px 0}.ln .n{font-size:22px;border-radius:11px;text-align:center;padding:8px 0}.ln b{font-weight:600;font-size:17px}.ln .s{display:block}
@@ -132,7 +133,7 @@ const danger=z=>!z?'':V.live(z)?rating(z.level):`<span class="av">${z.level?'Exp
 const dangerLine=r=>`<span class="s more">Avalanche danger: ${AV===null?'loading':AV===false?'could not be loaded':danger(zoneOf(r))||'<span class="av">No forecast here</span>'}</span>`;
 function zoneBody(z){const d=V.live(z)&&V.day(z),full=`<a class="get" href="${link(z.link)}">Read the full forecast</a>`;
  if(!z.level)return`<p>The ${E(z.center)} has not rated the danger in this zone. That does not mean it is safe. It may have other information.</p>${full}`;
- if(!V.live(z))return`${danger(z)}<p>The ${E(z.center)} forecast expired ${when(z.until)}. Check for a new one before you go.</p>${full}`;
+ if(!V.live(z))return`${danger(z)}<p>The ${E(z.center)} forecast expired${z.until?' '+when(z.until):''}. Check for a new one before you go.</p>${full}`;
  return`${danger(z)}${z.notice?`<p><b>${E({warning:'Avalanche warning in effect',watch:'Avalanche watch in effect'}[z.notice]||'Special avalanche bulletin in effect')}</b></p>`:''}
  <p>Highest danger in the zone${d?` for ${new Date(d).toLocaleDateString('en-US',{timeZone:D.tz,weekday:'long'})}`:''}, rated by the ${E(z.center)}. Issued ${when(z.from)}${z.until?`, expires ${when(z.until)}`:''}.</p>${z.advice?`<p>${E(z.advice)}</p>`:''}<p>The full forecast shows which slopes and elevations are dangerous, and why.</p>${full}`}
 const guide=r=>r.guide?`<p style="margin:16px 0">Check parking, access and closures with the <a href="${link(r.guide[1])}">${E(r.guide[0])}</a>.</p>`:'';
@@ -144,7 +145,10 @@ async function fresh(){if(!AV)return;const ids=[...new Set(D.resorts.map(r=>AV.p
   try{for(const f of(await J(V.mapUrl(c))).features)if(f.id in AV.zones)AV.zones[f.id]=V.zone(f)}catch{delete ASKED[c]}}));
  if(JSON.stringify(AV.zones)!==was)showAV()}
 const showAV=()=>{if(D&&!EDIT&&!drag&&here()!=='regions')redraw()};
-const loadAV=()=>J('data/avalanche.json').then(a=>{AV=a;showAV()}).catch(()=>{AV??=false;showAV()});
+// A rating goes when it expires, also while the page stays open or there is no signal.
+let LIT;const expire=()=>{if(!AV)return;const s=Object.values(AV.zones).map(z=>+V.live(z)).join('');if(LIT!==undefined&&LIT!==s)showAV();LIT=s};
+setInterval(expire,3e4);
+const loadAV=()=>J('data/avalanche.json').then(a=>{AV=a;LIT=undefined;expire();showAV()}).catch(()=>{AV??=false;showAV()});
 // A forecast that is a day old reaches one day less far, so periods end where the forecast does.
 const have=()=>blend(D.resorts[0]).length/2,upto=n=>Math.max(1,Math.min(n,have())),part=(a,b)=>`${a+1}–${Math.max(a+1,upto(b))}`;
 const mtot=(a,x,y)=>{const s=a.slice(x*2,y*2);return!s.length||s.some(v=>v==null)?null:sum(s)};
@@ -190,7 +194,10 @@ function drawMap(){const m=document.getElementById('map');if(!m)return;
  m.innerHTML=`<svg aria-hidden="true"><polygon points="${L.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="var(--h3)" stroke="var(--h3)" stroke-width="10" stroke-linejoin="round"/><text x="${c[0]}" y="${c[1]}" text-anchor="middle" font-size="15" font-weight="600" fill="light-dark(#0c2036,#fff)" style="fill:light-dark(#0c2036,#fff)">Lake Tahoe</text>${P.map(p=>`<path d="M${p.x} ${p.y}L${p.a} ${p.b}" stroke="var(--ink)" stroke-opacity=".45"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--ink)"/>`).join('')}</svg>${P.map(p=>{const v=total(p.r,0,S.win);return`<button data-go="${E(p.r.id)}" class="${heat(v,2)}" style="left:${p.a.toFixed(1)}px;top:${p.b.toFixed(1)}px"><b class="n">${inch(v)}</b><span${p.bare?' class="vh"':''}>${E(p.r.name)}</span></button>`}).join('')}`}
 const ro=new ResizeObserver(drawMap);
 
-const old=(d=D)=>{const h=Math.floor((Date.now()-Date.parse(d.made))/36e5);return h<Math.max(12,(d.every||3)+6)?'':`<div class="w" style="padding-block:10px;font-weight:600">These forecasts are ${h<48?h+' hours':Math.floor(h/24)+' days'} old. Newer ones could not be loaded yet.</div>`};
+// Which files came from the copy kept on this phone (sw.js) because there was no signal.
+const SAVED={},aged=t=>{const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/6e4)),h=Math.round(m/60),[n,w]=m<60?[m,'minute']:h<48?[h,'hour']:[Math.round(h/24),'day'];return`${n} ${w}${n>1?'s':''}`};
+const old=(d=D)=>{if(SAVED[`data/${d.region}.json`])return`<div class="w sig"><b class="n">This forecast is ${aged(d.made)} old</b><span>No signal, so this is the last one saved on this phone. <button data-signal>Try again</button></span></div>`;
+ const h=Math.floor((Date.now()-Date.parse(d.made))/36e5);return h<Math.max(12,(d.every||3)+6)?'':`<div class="w" style="padding-block:10px;font-weight:600">These forecasts are ${h<48?h+' hours':Math.floor(h/24)+' days'} old. Newer ones could not be loaded yet.</div>`};
 const alertBar=()=>old()+(live()?.length?`<a href="#outlook/${E(D.region)}" class="warn"><div class="w">${E([...new Set(live().map(a=>a.event))].join(', '))}</div></a>`:'');
 
 const span=()=>S.win===1?'today':`next ${upto(S.win)} days`;
@@ -451,14 +458,14 @@ function found(q){
 function regions(){if(EDIT)return sheet(saved(),`<h2>Regions</h2>${how}${list('regions',byOrder().map(g=>item(g.id,g.name,S.regions.off.includes(g.id),1)).join(''),'Regions')}${reset('regions')}`);
  return hero(5,`<h1>Find a ski area or touring spot</h1><input class="find" id="find" type="search" placeholder="Search ${every().length} places" aria-label="Search ski areas" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${E(Q)}">`,1,tool)+`<div class="w" id="found">${found(Q)}</div>`}
 function snowpack(){const L=Object.values(D.stations).filter(s=>s.depth.length).sort((a,b)=>b.depth.at(-1)[1]-a.depth.at(-1)[1]),mx=Math.max(1,...L.map(s=>s.depth.at(-1)[1]));
- return hero(0,L.length?`<h1>Deepest at ${E(L[0].name)}</h1><div class="n big">${L[0].depth.at(-1)[1]}″</div><div class="s">Snow on the ground at ${D.region==='bc-new-england'?'volunteer and government observer':'government'} stations, ${E(D.name)}</div>`:`<h1>No snow stations here</h1><div class="s" style="margin-top:6px">SNOTEL stations cover the western US, not ${E(D.name)}</div>`)+`<div class="w"><div class="list">${L.map(s=>{const d=s.depth.at(-1)[1],w=s.depth[0][1];return`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:34px">${d}″</span></div><div class="meter"><div style="width:${d/mx*100}%"></div></div><div class="s">${(+s.elevation).toLocaleString()} ft. ${sign(d-w)} since ${md(s.depth[0][0])}. ${s.water==null?'':E(s.water)+'″ of water'}${s.normal==null?'':`, ${s.normal}% of the median for the date`}</div></div>`}).join('')}</div></div>`}
+ return old()+hero(0,L.length?`<h1>Deepest at ${E(L[0].name)}</h1><div class="n big">${L[0].depth.at(-1)[1]}″</div><div class="s">Snow on the ground at ${D.region==='bc-new-england'?'volunteer and government observer':'government'} stations, ${E(D.name)}</div>`:`<h1>No snow stations here</h1><div class="s" style="margin-top:6px">SNOTEL stations cover the western US, not ${E(D.name)}</div>`)+`<div class="w"><div class="list">${L.map(s=>{const d=s.depth.at(-1)[1],w=s.depth[0][1];return`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:34px">${d}″</span></div><div class="meter"><div style="width:${d/mx*100}%"></div></div><div class="s">${(+s.elevation).toLocaleString()} ft. ${sign(d-w)} since ${md(s.depth[0][0])}. ${s.water==null?'':E(s.water)+'″ of water'}${s.normal==null?'':`, ${s.normal}% of the median for the date`}</div></div>`}).join('')}</div></div>`}
 // Alerts that ended since the last refresh are left out.
 const live=()=>D.alerts?.filter(a=>!a.ends||Date.parse(a.ends)>Date.now());
 const OFFICE={PIH:'Pocatello',BOI:'Boise',OTX:'Spokane',STO:'Sacramento',REV:'Reno',SGX:'San Diego',MFR:'Medford',HNX:'Hanford',LOX:'Los Angeles',FGZ:'Flagstaff',ABQ:'Albuquerque',VEF:'Las Vegas',PHI:'Philadelphia',BGM:'Binghamton',CTP:'State College',LWX:'Baltimore and Washington',RLX:'Charleston, WV',PBZ:'Pittsburgh',GSP:'Greenville-Spartanburg',PQR:'Portland, OR',PDT:'Pendleton',SEW:'Seattle',RIW:'Riverton',TFX:'Great Falls',MSO:'Missoula',BYZ:'Billings',CYS:'Cheyenne',BTV:'Burlington',ALY:'Albany',BUF:'Buffalo',DLH:'Duluth',MPX:'Twin Cities',GRB:'Green Bay',MKX:'Milwaukee',MQT:'Marquette',APX:'Gaylord',UNR:'Rapid City',ILN:'Wilmington, OH',GYX:'Gray, ME',BOX:'Boston',GJT:'Grand Junction',BOU:'Denver and Boulder',PUB:'Pueblo',SLC:'Salt Lake City',AFC:'Anchorage',AJK:'Juneau'};
 const cap=s=>String(s??'').replace(/^./,c=>c.toUpperCase());
 // The avalanche zones that this region's places are in.
 const zones=()=>AV?[...new Set(D.resorts.map(r=>AV.places[r.id]))].map(id=>AV.zones[id]).filter(Boolean):[];
-function outlook(){const A=live();return hero(A?.length?14:2,`<h1>${E(D.name)} outlook</h1><p class="s" style="margin:6px 0 0">Alerts, avalanche danger and the forecasters' own notes</p>`,1)+`<div class="w">
+function outlook(){const A=live();return old()+hero(A?.length?14:2,`<h1>${E(D.name)} outlook</h1><p class="s" style="margin:6px 0 0">Alerts, avalanche danger and the forecasters' own notes</p>`,1)+`<div class="w">
  <h2>Alerts</h2>${D.abroad?'<p>This app shows alerts for the US only. Check the local weather service.</p>':A==null?'<p>Alerts are not available here on this refresh.</p>':A.length?A.map(a=>`<details class="item"><summary><span style="color:var(--hot)">${E(a.event)}</span>${a.ends?`, until ${when(a.ends)}`:''}<br><span class="s">${E([...new Set(String(a.area??'').split('; '))].slice(0,2).join(', '))}</span></summary><p class="s">${E(a.area)}</p><pre>${E(a.text)}${a.action?'\n\n'+E(a.action):''}</pre></details>`).join(''):'<p>No active weather alerts.</p>'}
  <h2>Avalanche danger</h2>${zones().length?zones().map(z=>`<div class="item"><h3>${E(z.name)}</h3><div class="avy" style="background:none;padding:0;margin-top:10px">${zoneBody(z)}</div></div>`).join(''):D.abroad?`<p>This app shows avalanche danger for the US only. ${D.tz==='Asia/Tokyo'?'<a href="https://nadare.jp/">Check the Japan Avalanche Network</a>':'<a href="https://www.avalanches.org/">Check the European avalanche services</a>'}.</p>`:AV===null?'<p>Loading the avalanche forecasts.</p>':`<p>${AV?'No avalanche center forecasts for these places':'The avalanche forecasts could not be loaded'}. <a href="https://avalanche.org/">Check avalanche.org</a>.</p>`}
  ${D.abroad?'':`<h2>Forecast discussion</h2>${D.discussions?.length?D.discussions.map(d=>`<details class="item"><summary>${E(OFFICE[d.office]||d.office)} office, ${when(d.issued)}</summary><pre>${E(d.text)}</pre></details>`).join(''):'<p>Not available on this refresh.</p>'}`}</div>`}
@@ -521,6 +528,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D&&!
  if(d.go){location.hash=d.go;return}
  // Moving between days keeps one step back to where you came from.
  if(d.day){history.replaceState({n:N},'','#'+d.day);TRAIL[N]=d.day;render();app.querySelector('.dts [aria-pressed=true]')?.focus({preventScroll:true});return}
+ if('signal' in d){t.disabled=true;refresh();return}
  if('back' in d){history.back();return}
  if('retry' in d){if(REG.length&&!PARTIAL)go();else start();return}
  if('again' in d){if(PARTIAL){start();return}BAD.clear();redraw();more(D.region,D);return}
@@ -568,7 +576,7 @@ const pickRow=li=>{const on=!li.classList.contains('sel');for(const x of li.pare
 addEventListener('keydown',e=>{if(e.key==='Escape'&&EDIT&&!drag){EDIT=false;render();scrollTo(0,0);settle('h1')}});
 app.addEventListener('keydown',e=>{const g=e.target.closest('.grip'),up=e.key==='ArrowUp';if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickRow(g.parentElement);return}if(!g||!up&&e.key!=='ArrowDown')return;e.preventDefault();
  const li=g.parentElement,x=up?li.previousElementSibling:li.nextElementSibling;if(!x)return;li.parentElement.insertBefore(x,up?li.nextSibling:li);dropped(li.parentElement)});
-const J=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),cache={};
+const J=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);SAVED[u]=!!r.headers.get('X-Storm-Saved');return r.json()}),cache={};
 const notice=(title,rest)=>{ro.disconnect();app.innerHTML=`<div class="hero snowy"><div class="w" style="padding-bottom:32px"><h1>${E(title)}</h1>${rest}</div></div>`;scrollTo(0,0)};
 const failed=name=>notice(name?`The ${name} forecast could not be loaded`:'The forecasts could not be loaded','<p>Check your connection.</p><button class="pick" data-retry>Try again</button>');
 const load=id=>cache[id]??=J(`data/${id}.json`).then(d=>{prep(d);X.advance(d);return d});
@@ -589,8 +597,14 @@ async function go(){const h=here(),g=REG.find(g=>g.id===h||g.resorts.some(r=>r.i
 // Odds and favorites from other regions arrive after the page is drawn.
 async function more(id,d){const want=[];
  if(d.weighted&&!d.touring&&!(id in ODDS))want.push(J(`data/odds-${id}.json`).then(o=>ODDS[id]=o).catch(()=>ODDS[id]=null));
+ keepSoon();
  for(const g of REG)if(!BAD.has(g.id)&&g.resorts.some(r=>S.fav.includes(r.id)&&!FAV[r.id]))want.push(load(g.id).then(x=>{for(const r of x.resorts)FAV[r.id]={r,d:x}}).catch(()=>{delete cache[g.id];BAD.add(g.id)}));
  if(!want.length){HOLD=0;return}await Promise.all(want);if(D===d&&here()!=='regions'){redraw();if(HOLD>scrollY)scrollTo(0,HOLD)}HOLD=0}
+// Asks sw.js to keep what a day without signal needs, once the page is quiet.
+let keeping;function keepSoon(){if(!('serviceWorker' in navigator))return;clearTimeout(keeping);keeping=setTimeout(async()=>{if(!D||SAVED[`data/${D.region}.json`])return;
+ const ids=[...new Set([D.region,S.region,...REG.filter(g=>g.resorts.some(r=>S.fav.includes(r.id))).map(g=>g.id)])].filter(id=>REG.some(g=>g.id===id)),far=id=>['Canada','Japan','Europe'].includes(REG.find(g=>g.id===id).area)||id==='bc-new-england';
+ (await navigator.serviceWorker.ready).active?.postMessage({keep:['regions','avalanche','scores',...ids.flatMap(id=>[id,'hours-'+id,...far(id)?[]:['fell-'+id]])].map(n=>`data/${n}.json`)})},3000)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 loadAV();
 J('data/scores.json').then(s=>{SCORE=s;if(D&&here()==='sources')render()}).catch(()=>{});
 // Opens on the favorites list when you asked for that and the address does not name a page.
@@ -609,7 +623,7 @@ start();
 // An app left open keeps its page for days, so coming back to it fetches anything newer.
 async function refresh(){
  if(document.hidden||!D||EDIT||drag)return;adopt();
- if(Date.now()-loaded<9e5)return;
+ if(Date.now()-loaded<9e5&&!SAVED[`data/${D.region}.json`])return;
  const id=D.region,at=loaded;loaded=Date.now();
  // Only the region on the screen has to arrive. A favorite's region that does not keeps the forecast it had.
  try{const r=await J('data/regions.json'),need=[...new Set([id,...r.filter(g=>g.resorts.some(x=>S.fav.includes(x.id))).map(g=>g.id)])],got=await Promise.allSettled(need.map(g=>J(`data/${g}.json`)));
@@ -619,6 +633,6 @@ async function refresh(){
   need.forEach((g,i)=>{const d=got[i].value;if(!d)return;prep(d);X.advance(d);cache[g]=Promise.resolve(d);for(const x of d.resorts)if(S.fav.includes(x.id))FAV[x.id]={r:x,d}});
   D=got[0].value;if(WANT===id)redraw();else go();more(id,D)
  }catch{loaded=at;redraw()}}
-document.addEventListener('visibilitychange',refresh);addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+document.addEventListener('visibilitychange',()=>{expire();refresh()});addEventListener('online',()=>{if(D&&SAVED[`data/${D.region}.json`])refresh()});addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 }
 </script></body></html>

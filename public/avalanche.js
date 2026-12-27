@@ -15,7 +15,8 @@ function zone(f) {
     advice: level ? p.travel_advice : null, from: utc(p.start_date), until: utc(p.end_date), notice: p.warning?.product || null,
   };
 }
-const live = (z, now = Date.now()) => z.level > 0 && (!z.until || Date.parse(z.until) > now);
+// A rating without an end date counts for a day, so that one saved for use without signal cannot stay on.
+const live = (z, now = Date.now()) => z.level > 0 && (z.until ? Date.parse(z.until) : z.from ? Date.parse(z.from) + 864e5 : 0) > now;
 // The day a forecast is for is the one in the middle of its hours: some centers publish the evening before.
 const day = z => z.from && z.until ? (Date.parse(z.from) + Date.parse(z.until)) / 2 : null;
 

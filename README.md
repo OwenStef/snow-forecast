@@ -32,6 +32,10 @@ Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 
 
 `#SPOT/morning`, such as `#donner-pass/morning`, gathers what to look at before a tour: the avalanche center's rating first, then last night's snow and wind at the nearest stations, today's weather and the sun times (`public/morning.js`). It states facts only and never says whether to go.
 
+## Without signal
+
+`public/sw.js` keeps the page, your region, your favorites' regions and anything you opened. The internet always comes first: the saved copy is used when it fails, or takes over 4 seconds. The page then says how old the forecast is, in large type. Avalanche ratings go when they expire, by the phone's own clock. The same file shows storm alerts. The account, alerts and widget pages are never saved.
+
 ## What actually fell
 
 `fell.mjs` writes `data/fell-REGION.json` on every refresh: hourly depth, water, temperature and wind for the last week at the SNOTEL stations near each place, beside the forecast for the same hours. That forecast is the last one made before each station day began, kept in `hourly/DAY.json` on the `history` branch at the station's height. `public/fell.js` does the sums, for the refresh and the page. Opening a place also asks its stations directly for newer hours. None of this uses Open-Meteo's limit.
