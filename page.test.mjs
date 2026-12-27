@@ -538,6 +538,14 @@ run('a much stronger Weather Service gust shows beside the average, and says whi
   await p.context().route('**/data/hours-tahoe.json', r => r.fulfill({ json: f })); await p.reload(); await p.locator('[data-row=weather]', { hasText: 'Weather Service 150' }).waitFor();
   await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
 });
+run('strong gusts by day say that lifts may go on hold, where that was checked', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map((_, k) => k === 2 ? 40 : k === 5 ? 90 : 20); });
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood');
+  assert.match(await p.textContent('[data-row=weather]'), /gusts 40 mph, lifts may go on hold$/);
+  await p.goto(base + `#kirkwood/${day(1)}`); await p.getByText('went on hold about 6 times in 10').waitFor(); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await p.goto(base + `#kirkwood/${day(2)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /gusts 90 mph/); assert.equal(await p.getByText('Lifts may go on hold').count(), 0); // that gust comes at night
+  await p.goto(base + `#homewood/${day(1)}`); await p.h1('Homewood'); assert.equal(await p.getByText('Lifts may go on hold').count(), 0);
+});
 run('new alerts come straight from the Weather Service, and the page says when it checked', async open => {
   const p = await open(); await p.locator('.row').first().waitFor(); const file = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), ends = new Date(Date.now() + 2 * 864e5).toISOString(); let down = true, asked = '';
   file.resorts.forEach(r => { r.zones = [r.id === 'kirkwood' ? 'CAZ133' : 'CAZ072', 'CAC003']; }); file.alerts = []; file.alertsAt = new Date(Date.now() - 5 * 36e5).toISOString();
