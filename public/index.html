@@ -84,11 +84,18 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 .st{border-bottom:1px solid var(--line)}.st>summary{display:grid;grid-template-columns:minmax(0,1fr) 62px 12px;gap:12px;align-items:center;padding:11px 0;list-style:none;font-weight:400}.st>summary::-webkit-details-marker{display:none}.st>summary::after{content:'›';color:var(--soft);font-size:22px;transform:rotate(90deg);justify-self:center}.st[open]>summary::after{transform:rotate(-90deg)}.st b{font-weight:600;font-size:17px;display:block}.st>summary .n{font-size:22px;border-radius:11px;text-align:center;padding:8px 0}.st>div{padding:0 0 14px 14px}.st .lnw:last-of-type .ln{border-bottom:0}.st .pill{margin-top:4px}
 .ln .av,.st .av{font-size:13px;margin-top:3px}.hero .ask{display:flex;gap:10px;margin-top:12px}.hero .ask .pick{margin:0;min-height:48px;justify-content:center}.hero .ask [aria-pressed=true]{background:#fff;color:#0c2036}
 #topo{height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:320px;border-radius:18px;overflow:hidden;background:light-dark(#e6eef4,#12263a);position:relative;z-index:0;font:15px/1.4 Barlow,system-ui,sans-serif}#topo .pin{display:grid;place-items:center;background:none;border:0}#topo .pin i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1a66c2;border:3px solid #fff;box-shadow:0 1px 6px rgb(0 0 0/.45);font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;color:#fff}#topo .pin.many i{width:36px;height:36px;background:#0c2036}#topo .pin.you i{background:#cb2f22}#topo .leaflet-popup-content{margin:12px 16px;font-size:15px}#topo .leaflet-popup-content b{font-size:17px}#topo .leaflet-popup-content a{display:flex;align-items:center;min-height:44px;font-weight:600;color:#1a66c2}
+[hidden]{display:none!important}.rows{margin-top:14px;border-top:1px solid var(--line)}.rh{margin:0;font:inherit;border-bottom:1px solid var(--line)}.rh button{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:0 12px;align-items:center;width:100%;min-height:62px;padding:10px 0;text-align:start}.rh b{display:block;font:600 19px/1.15 'Barlow Condensed','Barlow',system-ui,sans-serif}.rh .s{display:block;line-height:1.35}.rh button::after{content:'›';color:var(--soft);font-size:22px;transform:rotate(90deg);justify-self:center}.rh [aria-expanded=true]::after{transform:rotate(-90deg)}
+.rh:has([aria-expanded=true]){border-bottom:0}.pan{padding:4px 0 22px;border-bottom:1px solid var(--line)}.pan h2{margin-top:28px}.rows>.best{margin:14px 0}
+.tpc{position:sticky;z-index:3;top:0;background:var(--bg);padding:10px 0;margin-top:6px}.tpc .seg button{padding:0 4px}
+@media(max-width:899px){.pan>h2:first-child,.pan>section>h2:first-child{display:none}}
+@media(min-width:900px){html[data-flow]{--nav:56px}html[data-flow] body{padding:var(--nav) 0 0}html[data-flow] .w{max-width:1160px}html[data-flow] nav{inset:0 0 auto;height:var(--nav);box-shadow:0 1px 0 var(--line);padding:0;gap:8px}html[data-flow] nav a{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:0 18px;font-size:15px}html[data-flow] nav svg{margin:0;width:20px;height:20px}html[data-flow] .toast{bottom:24px}
+.rows{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:48px;align-items:start}.rows>.rh,.rows>.best{grid-column:1}.rows>.pan{grid-column:2;grid-row:1/span 40;border:0;padding:0 0 24px}.rows .pan>h2:first-child,.rows .pan>section>h2:first-child{margin-top:20px}.rh:has([aria-expanded=true]){border-bottom:1px solid var(--line)}.rh button{padding-inline:14px 8px}.rh [aria-expanded=true]{background:var(--fill);border-radius:12px}.rh button::after,.rh [aria-expanded=true]::after{transform:none}
+.tpc{top:var(--nav)}.tpp{columns:2;column-gap:48px}.tpp>*{break-inside:avoid}.tpp h2{margin-top:20px}.tpp.one{columns:1}}
 </style></head><body>
 <main id="app"><div class="hero snowy low"><div class="w"><h1>Storm Sense</h1><p class="s">Loading the latest forecasts</p></div></div></main>
 <footer class="w"><h2>Put it on your iPhone</h2><p>A free widget shows the next 5 days of snow for your ski area on your Home Screen. Set it up with the free Scriptable app, or with Claude if you have a paid plan.</p>
 <a class="get" href="widget/">Get the widget</a><details><summary>See the 5 steps for Scriptable</summary><ol><li>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a>.</li><li>On the <a href="widget/">widget page</a>, pick your ski area and tap Copy the widget.</li><li>In Scriptable, tap +, paste, name it Storm Sense and tap Done.</li><li>Touch and hold your Home Screen, tap Edit, then Add Widget (or + on older iPhones), and choose Scriptable.</li><li>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</li></ol></details>
-<div class="links"><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><button data-units>Units</button><a href="#sources">How this forecast is made</a></div></footer>
+<div class="links"><a href="widget/" id="wlink">Put it on your iPhone</a><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><button data-units>Units</button><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div><div class="vh" id="count" role="status"></div>
 <nav aria-label="Sections"><a href="#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#backcountry"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Backcountry</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a></nav>
 <script src="extras.js?v=5"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="morning.js?v=2"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
@@ -106,6 +113,8 @@ const FIRST=!LS('prefs'),S=clean(LS('prefs'));
 // Layout: the order and hidden sections of the two main pages, and your own order of ski areas in each region.
 const PARTS={home:{best:'Best day to ski',areas:'Ski areas',map:'Map of the lake'},
  page:{best:'Best day to ski here',storm:'Next storm',line:'Rain or snow line',weather:'Weather',daynight:'Snow, day and night',ground:'Snow on the ground',fell:'What actually fell',nws:'Weather Service forecast',changes:'What changed',chances:'Chances of snow',agree:'How much the models agree',compare:'Every forecast compared'}};
+// Which way of moving through a page is on: 'answers', 'topics' or 'now'. Only for choosing between previews.
+const guise=()=>globalThis.FLOW||'answers';
 const DETAIL=['changes','chances','agree','compare'];
 let MORE=false;
 const arrange=(ids,order=[])=>[...order.filter(i=>ids.includes(i)),...ids.filter(i=>!order.includes(i))];
@@ -254,7 +263,7 @@ const alertBar=(r,date)=>{const seen=(live()||[]).filter(a=>(!r||hits(a,r)!==fal
  return old()+(text.length?`<a href="#outlook/${E(D.region)}" class="warn"><div class="w">${E(text.slice(0,3).join(', '))}${text.length>3?` and ${text.length-3} more`:''}</div></a>`:'')};
 
 // The days that lists and totals cover: from A() up to, not including, B(). The weekend is a look for now, not a saved setting.
-let WKND=false;const sat=()=>{const d=date(0).getUTCDay();return d===6?0:6-d},A=()=>WKND?sat():0,B=()=>WKND?Math.min(sat()+2,have()):upto(S.win);
+const WHOLE=new Set;let WKND=false;const sat=()=>{const d=date(0).getUTCDay();return d===6?0:6-d},A=()=>WKND?sat():0,B=()=>WKND?Math.min(sat()+2,have()):upto(S.win);
 const span=()=>WKND?(sat()===6?'next weekend':'this weekend'):S.win===1?'today':`next ${upto(S.win)} days`;
 const strip=r=>{const n=B()-A();return`<span class="strip${n>10?' tight':''}" aria-hidden="true">${Array.from({length:n},(_,k)=>{const i=k+A(),v=total(r,i,i+1);return`<span${i<SHOW?` data-i="${i}"`:''}><b class="${heat(v)}">${v==null||v<(n>10?.5:.05)?'':bare(v)}</b>${n>7?dn(i,{weekday:'narrow'})+'<br>'+dn(i,{day:'numeric'}):dow(i)}</span>`}).join('')}</span>`};
 const dayName=(d,i)=>new Date(Date.parse(X.plus(d.start,i)+'T12:00Z')).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'});
@@ -319,9 +328,11 @@ const NEARBY={tahoe:'bc-california',california:'bc-california',northwest:'bc-nor
 const home1=()=>D.region===S.region||here()===D.region?'':`<button class="pill" data-go="${E(S.region)}" style="margin-top:14px">Your region is ${E(REG.find(g=>g.id===S.region)?.name??'Tahoe')} ›</button>`;
 function home(){
  const by=[...D.resorts].sort((a,b)=>total(b,A(),B())-total(a,A(),B())),top=by[0],v=total(top,A(),B()),R=ordered();
+ // The first few, and every favorite here. A list that is only a little longer shows whole.
+ const first=Math.max(6,R.filter(r=>S.fav.includes(r.id)).length),few6=guise()!=='now'&&!WHOLE.has(D.region)&&R.length>first+2;
  const near=REG.find(g=>g.id===NEARBY[D.region]);
  const parts={best:D.touring?'':best(),areas:`<div class="bar"><h2>${D.touring?'Touring spots':'Ski areas'}</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">${PIN.some(id=>D.resorts.some(r=>r.id===id))?'Favorites, then snow':'Most snow'}</option><option value="name"${S.sort==='name'?' selected':''}>Name</option><option value="mine"${S.sort==='mine'&&S.mine[D.region]?' selected':''}>My order</option></select></div>
- <div class="list">${R.map(r=>row(r)).join('')}</div>
+ <div class="list">${(few6?R.slice(0,first):R).map(r=>row(r)).join('')}</div>${few6?`<button class="pill" data-all style="margin-top:16px">Show all ${R.length} ${D.touring?'touring spots':'ski areas'}</button>`:''}
  <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models${CM?'':', in inches'}.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.${D.abroad?' Forecasts here refresh about twice a day and have not been checked against measured snow.':''}${D.touring?` Forecasts here refresh about twice a day${D.region==='bc-alaska'?', and Alaska forecasts have run high':''}. Avalanche ratings come from the avalanche centers and refresh more often.`:''}</p>${near?`<button class="pill" data-go="${near.id}" style="margin-top:8px">${E(near.name)} ›</button>`:''}${D.touring?`<button class="pill" data-go="outlook/${E(D.region)}" style="margin-top:8px">Alerts and avalanche zones here ›</button>`:''}`,
  map:D.region==='tahoe'?`<h2>Around the lake, ${span()}</h2><div id="map"></div>`:''};
  if(EDIT)return editor('home',parts,saved());
@@ -471,7 +482,7 @@ function parking(r,s){
 // A touring spot: danger first, then what changes by the hour, then the forecast. Facts only, never whether to go.
 const FRONT=['storm','line','weather'];
 function spotPage(r,parts){
- const s=SP&&SP.spots[r.id]||{},ne=D.region==='bc-new-england',mine=placed('page').filter(k=>!S.page.off.includes(k)&&!(ne&&k==='ground')),show=on=>mine.filter(k=>FRONT.includes(k)===on).map(k=>parts[k]||'').join(''),rest=show(false),
+ const s=SP&&SP.spots[r.id]||{},ne=D.region==='bc-new-england',mine=placed('page').filter(k=>!S.page.off.includes(k)&&!(ne&&k==='ground')),show=on=>{const ks=mine.filter(k=>FRONT.includes(k)===on);return on&&guise()!=='now'?sheets(r,parts,ks):ks.map(k=>parts[k]||'').join('')},rest=show(false),
   page=(title,x)=>x?`<h3>${title}</h3><a href="${link(x[0])}">${E(site(x[0]))}</a><div class="s">${E(x[1])}</div>`:'',fold=(title,html)=>html?`<details><summary>${title}</summary><div style="padding-bottom:16px">${html}</div></details>`:'';
  const start=s.start?.[3]?'':s.start?.[0]||s.from,know=`<p>${start?`Starts at ${E(start)}, ${ft(r.base)}. `:''}${s.top?`High point: ${E(s.top)}, ${ft(r.summit)}.`:start?`The usual terrain tops out near ${ft(r.summit)}.`:`The usual terrain runs from ${ft(r.base)} to ${ft(r.summit)}.`}</p>${s.facts?`<ul>${s.facts.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}${(s.start||s.address)&&APPLE?`<p class="lk"><a href="${link(drive(s))}">Directions in Google Maps</a></p>`:''}`;
  const read=page('Guide',s.guide)+page('Trip report',s.report)+(s.land?`<h3>Land manager</h3><a href="${link(s.land)}">${E(site(s.land))}</a>`:''),join=(s.classes?`<h3>Avalanche classes</h3><a href="${link(s.classes)}">${E(site(s.classes))}</a>`:'')+(s.group?`<h3>Local group or guides</h3><a href="${link(s.group[1])}">${E(s.group[0])}</a>`:'');
@@ -483,6 +494,34 @@ function spotPage(r,parts){
  ${dayAhead(r)}${show(true)}
  <div class="fold">${fold('More forecast detail',rest)}${SP===null?'<p class="s" style="padding-top:14px">Loading what we know about this spot.</p>':SP===false?'<p class="s" style="padding-top:14px">Links and rules for this spot could not be loaded.</p>':fold('Know the spot',know)+fold('Read more',read&&read+'<p class="s" style="margin:12px 0 0">These pages belong to others, and can be out of date.</p>')+fold('Learn and join',join)}</div>
  <p class="s" style="margin-top:18px">${SP?`Links and rules checked ${E(SP.checked)}. Permits, prices and plowing change, so check the source. `:''}This page gathers facts for your own planning. It does not know about slopes or your group.${s.start?' Some parking points come from map data: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>.':''}</p></div>`}
+// The short answer each section of a page gives before it is opened. One without an answer has only its title.
+function answers(r){
+ const f=H[D.region],a=f?.areas[r.id],now=a?T.current(f,D.tz):0,near=a&&now<f.hours-24,s=near?T.storms(a,S.elev,now)[0]:null,open=s&&s.to>=f.hours-1,shift=LOWER(r,S.elev),x=r.wx,at=Array.from({length:Math.min(SHOW,have())},(_,i)=>[i,total(r,i,i+1)||0]),top=at.reduce((p,q)=>q[1]>p[1]?q:p,at[0]),g=x.gust.slice(0,2).filter(v=>v!=null),lo=x.lo.slice(0,2).filter(v=>v!=null),hi=x.hi.slice(0,2).filter(v=>v!=null);
+ const w=near&&(s?T.event(a,s,now,LOWER(r,'base')):T.wetSpell(a,now)),snow=D.touring?null:depthOf(r),c=FELL[D.region]&&W.compare(FELL[D.region],r.id)?.rows[0],five=total(r,0,5),n=S.win>=3?Math.min(10,S.win):5,m=moved(r,0,n),steps=five<10?[1,6,12]:five<30?[6,12,24]:five<60?[12,24,36]:[24,48,72],p=odds(r,0,5,steps),nws=r.nws?.periods.find(q=>!(q.ends&&Date.parse(q.ends)<Date.now()));
+ return{storm:s?`${inch(s.total)}, ${s.now?'snowing now':'from '+T.say(f,s.from,now)}${open?'':` ${s.now?'until':'to'} ${T.say(f,s.to,now,true)}`}`:near?'No storm in the hourly forecast':'',
+  line:w?falls(f,a,r,w,now).text.split('. ')[0].replace(/\.$/,''):near?'No rain or snow expected':'',
+  weather:lo.length?`${dow(0)} ${deg(Math.min(...lo)+shift)} to ${degs(Math.max(...hi)+shift)}${g.length?`, gusts to ${mph(Math.max(...g))}`:''}`:'',
+  daynight:top[1]<.05?'No snow in the next 10 days':`Most on ${dn(top[0],{weekday:'long'})}, ${inch(top[1])}`,
+  ground:snow?`${deep(snow.now)} deep${snow.s.normal==null?'':`, ${snow.s.normal}% of the median`}`:D.touring?'Depth at the nearest stations':'No station reading here',
+  fell:c?c.snow!=null?`${amount(c.snow)} measured in the last day`:`${wet(c.water)} of water in the last day`:'',
+  nws:nws?`${nws.name}: ${(nws.short||nws.text).split('. ')[0].replace(/\.$/,'')}`:'',
+  changes:m?m.moved?`${m.moved>0?'Up':'Down'} ${inch(Math.abs(m.now-m.before))} ${m.since}`:'Little has changed':'',
+  chances:p?`${cap(X.percent(p[1]))} chance of ${inch(steps[1])} or more in 5 days`:'',
+  agree:`${range(r,0,5)||spread(r,0,5)} over 5 days`,compare:`${D.models.length} models${r.nws?' and the Weather Service':''}, side by side`}}
+// Sections as rows that say their answer and open in place. On a wide screen the rows stay on the left and one is open beside them.
+// SHUT is what you opened, newest last, kept from one ski area to the next.
+const WIDE=matchMedia('(min-width:900px)');let SHUT=[];
+WIDE.addEventListener('change',()=>{if(D&&!EDIT)redraw()});
+function sheets(r,parts,keys){const A=answers(r),ks=keys.filter(k=>parts[k]),can=ks.filter(k=>k!=='best'),wide=WIDE.matches,last=SHUT.filter(k=>can.includes(k)).at(-1)||can[0];
+ return ks.length?`<div class="rows">${ks.map(k=>{if(k==='best')return parts[k];const on=wide?k===last:SHUT.includes(k);
+  return`<h2 class="rh"><button data-row="${k}" aria-expanded="${on}" aria-controls="p-${k}"><span><b>${PARTS.page[k]}</b><span class="s">${E(A[k])}</span></span></button></h2><div class="pan" id="p-${k}"${on?'':' hidden'}>${parts[k]}</div>`}).join('')}</div>`:''}
+function openRow(k){const wide=WIDE.matches,on=!wide&&SHUT.includes(k);SHUT=SHUT.filter(x=>x!==k);if(!on)SHUT.push(k);
+ for(const b of app.querySelectorAll('[data-row]')){const me=b.dataset.row===k,is=wide?me:me?!on:b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',is);document.getElementById('p-'+b.dataset.row).hidden=!is}}
+// The other way to divide the page: one subject at a time.
+const TOPICS={storm:['Storm',['storm','line']],days:['Days',['weather','daynight','nws']],snow:['Snowpack',['ground','fell']],models:['Models',['changes','chances','agree','compare']]};let TOPIC='storm';
+function topics(r,parts){const mine=placed('page').filter(k=>!S.page.off.includes(k)&&parts[k]),has=Object.keys(TOPICS).filter(t=>TOPICS[t][1].some(k=>mine.includes(k))),t=has.includes(TOPIC)?TOPIC:has[0],ks=t?mine.filter(k=>TOPICS[t][1].includes(k)):[];
+ return`${mine.includes('best')?parts.best:''}${t?`<div class="tpc"><div class="seg" role="group" aria-label="Subject">${has.map(x=>`<button data-topic="${x}" aria-pressed="${x===t}">${TOPICS[x][0]}</button>`).join('')}</div></div><div class="tpp${ks.length<2?' one':''}">${ks.map(k=>`<div>${parts[k]}</div>`).join('')}</div>`:''}`}
+const chips=r=>`<div class="dts">${Array.from({length:Math.min(SHOW,have())},(_,k)=>dateChip(r,X.plus(D.start,k),'data-go')).join('')}</div>`;
 const SHOW=10;
 function day(r,i){
  const d=X.plus(D.start,i),b=blend(r),x=r.wx,v=total(r,i,i+1),shift=(r.mid-r[S.elev])*.3048*.0065*1.8,f=H[D.region],a=f?.areas[r.id],span=a&&T.dayHours(f,d),now=a?T.current(f,D.tz):0,name=dn(i,{weekday:'long'}),full=dn(i,{weekday:'long',month:'long',day:'numeric'});
@@ -523,7 +562,7 @@ function resort(r){
  if(D.touring)return spotPage(r,parts);
  return alertBar(r)+hero(five,`<div class="top">${way(r)}${tool}</div><div class="name1"><h1>${E(r.name)}</h1>${share(r.id,r.name)}${star(r.id,r.name)}</div><div class="s">Snow expected at ${ft(r[S.elev])}. Updated ${ago(D.made)}</div>
  <div class="tot3">${[[0,5],[5,10],[10,15]].map(([p,q])=>`<div><div class="s">Days ${part(p,q)}</div><div class="n">${big(inch(total(r,p,q)))}</div><div class="s">${spread(r,p,q)}</div></div>`).join('')}</div><div class="s" style="margin-top:8px">Small numbers: the lowest to the highest model.</div>`)+
- `<div class="w"><div class="ctl">${elevs()}</div>${layout('page',parts)}${EU()?euSection(r):''}</div>`}
+ `<div class="w"><div class="ctl">${elevs()}</div>${guise()==='now'?layout('page',parts):chips(r)+(guise()==='topics'?topics(r,parts):sheets(r,parts,placed('page').filter(k=>!S.page.off.includes(k))))}${EU()?euSection(r):''}</div>`}
 
 // Favorites from any region, in the order they are starred or dragged into. Each row is drawn with its own
 // region's dates and models.
@@ -553,6 +592,8 @@ const RANK=a=>['West coast','Rockies and Southwest'].indexOf(a)>>>0;
 function regionList(){const L=shown(),areas=[...new Set(L.map(g=>g.area))].sort((a,b)=>RANK(a)-RANK(b));
  if(!L.length)return'<p style="margin-top:28px">Every region is hidden. Tap Customize to show them again.</p>';
  if(L.some(g=>S.regions.order.includes(g.id)))return`<h2>Regions</h2><div class="list">${L.map(regionLine).join('')}</div>`;
+ if(guise()!=='now')return`<div class="two" style="margin-top:28px">${areas.map(a=>{const G=L.filter(g=>g.area===a),b=G.map(g=>({g,v:Math.max(-1,...g.resorts.map(r=>soon(g,r)??-1))})).sort((x,y)=>y.v-x.v)[0];
+  return`<details class="st" data-st="${E(a)}"${OPEN.has(a)?' open':''}><summary><span><b>${E(a)}</b><span class="s">${G.length} region${G.length>1?'s':''}${b.v>=.5?`, most in ${E(b.g.name)}`:''}</span></span><span class="n ${b.v<0?'':heat(b.v,2)}">${b.v<0?'–':inch(b.v)}</span></summary><div>${G.map(regionLine).join('')}</div></details>`}).join('')}</div>`;
  return`<div class="two">${areas.map(a=>`<section><h2>${E(a)}</h2>${L.filter(g=>g.area===a).map(regionLine).join('')}</section>`).join('')}</div>`}
 const line=(id,name,sub,v)=>`<button class="ln" data-go="${E(id)}"><span><b>${E(name)}</b><span class="s">${E(sub)}</span></span><span class="n ${v==null?'':heat(v,2)}">${v==null?'›':inch(v)}</span></button>`;
 const areaLine=r=>`<div class="lnw">${line(r.id,r.name,r.g.name,r.snow)}${star(r.id,r.name)}</div>`;
@@ -567,7 +608,7 @@ function found(q){
 function regions(){if(EDIT)return sheet(saved(),`<h2>Regions</h2>${how}${list('regions',byOrder().map(g=>item(g.id,g.name,S.regions.off.includes(g.id),1)).join(''),'Regions')}${reset('regions')}`);
  return hero(5,`<h1>Find a ski area or touring spot</h1><input class="find" id="find" type="search" placeholder="Search ${every().length} places" aria-label="Search ski areas" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${E(Q)}">`,1,tool)+`<div class="w" id="found">${found(Q)}</div>`}
 // The Backcountry tab: search, spots near you, your starred ones, then every state. NEAR is where you are, kept on this page only.
-let NEAR=null;const OPEN=new Set;
+let NEAR=null;const OPEN=new Set(['West coast','Rockies and Southwest']);
 const spotsAll=()=>every().filter(r=>r.g.touring).map(r=>({...r,...SP&&SP.spots[r.id]}));
 const apart=(a,b)=>{const q=Math.PI/180,h=Math.sin((b.lat-a.lat)*q/2)**2+Math.cos(a.lat*q)*Math.cos(b.lat*q)*Math.sin((b.lon-a.lon)*q/2)**2;return 7918*Math.asin(Math.sqrt(h))};
 const spotLine=(r,sub='')=>`<div class="lnw"><button class="ln" data-go="${E(r.id)}"><span><b>${E(r.name)}</b>${sub?`<span class="s">${E(sub)}</span>`:''}${AV===null?'':AV===false?'':danger(zoneOf(r))||'<span class="s">No avalanche center here</span>'}</span><span class="n ${r.snow==null?'':heat(r.snow,2)}">${r.snow==null?'›':inch(r.snow)}</span></button>${star(r.id,r.name)}</div>`;
@@ -645,7 +686,7 @@ function sources(){const ok=D.sources.filter(s=>s.ok).length;return hero(0,`<h1>
 // WANT is the region the address asks for. While it loads, or when it could not be, the page says so instead.
 let WANT=null;
 // Finds the same control again after the page is redrawn.
-const spot=()=>{const x=document.activeElement;if(!app.contains(x))return null;if(x.id)return'#'+x.id;const k=['go','fav','set','edit','reset','hide','back','account','again','near','share'].find(k=>k in x.dataset);
+const spot=()=>{const x=document.activeElement;if(!app.contains(x))return null;if(x.id)return'#'+x.id;const k=['go','fav','set','edit','reset','hide','back','account','again','near','share','row','topic','all'].find(k=>k in x.dataset);
  return k?`[data-${k}="${CSS.escape(x.dataset[k])}"]${x.dataset.v?`[data-v="${x.dataset.v}"]`:''}`:'h1'};
 const settle=q=>{if(!q)return;const x=app.querySelector(q)||app.querySelector('h1');if(!x)return;if(x.tagName==='H1')x.tabIndex=-1;x.focus({preventScroll:true});if(q==='#find')x.setSelectionRange(x.value.length,x.value.length)};
 let LAST=null;
@@ -658,12 +699,14 @@ function render(){if(drag){drag.redraw=true;return}if(!D||WANT!=null&&WANT!==D.r
  if(onMap()&&LAST===page&&document.getElementById('topo')){LAST=page;return}
  // A day that is over, or too far off, shows the ski area instead.
  let i=r&&sub()?X.gap(D.start,sub()):null;if(i!==null&&!(DATE.test(sub())&&i>=0&&i<SHOW)){i=null;history.replaceState({n:N},'','#'+r.id);TRAIL[N]=r.id}
- const strip=app.querySelector('.dts')?.scrollLeft;
+ const strip=app.querySelector('.dts')?.scrollLeft,same=page===LAST;
  LAST=page;app.innerHTML=r?i===null?resort(r):day(r,i):{forecast:home,favorites,regions,backcountry,outlook,sources,compare}[tab]();
  document.title=`${r?r.name+(i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',compare:'Ski areas compared',regions:'Regions',backcountry:'Backcountry',sources:'How this forecast is made'}[tab]||D.name} · Storm Sense`;
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
- mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=!!r&&!!D.touring;settle(q);
+ mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=guise()==='now'?!!r&&!!D.touring:tab!=='favorites';document.getElementById('wlink').hidden=guise()==='now'||tab==='favorites'||!!r&&!!D.touring;
+ guise()==='now'?delete document.documentElement.dataset.flow:document.documentElement.dataset.flow=guise();settle(q);
  const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id)}if(D.touring||tab==='outlook')fresh();if(D.touring)loadSpots();if(onMap())topo()
+ if(r&&i===null&&same&&strip)app.querySelector('.dts').scrollLeft=strip;
  if(i!==null){const s=app.querySelector('.dts'),b=s?.querySelector('[aria-pressed=true]');if(s){s.scrollLeft=strip||0;if(b.offsetLeft<s.scrollLeft||b.offsetLeft+b.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=b.offsetLeft-s.clientWidth/2+30}}}
 const mark=tab=>document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 const redraw=()=>{const y=scrollY;render();scrollTo(0,y);toGround()};
@@ -712,6 +755,9 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D&&!
  if('retry' in d){if(REG.length&&!PARTIAL)go();else start();return}
  if('again' in d){if(PARTIAL){start();return}BAD.clear();redraw();more(D.region,D);return}
  if('near' in d){locate();return}
+ if(d.row){openRow(d.row);return}
+ if(d.topic){TOPIC=d.topic;const y=scrollY,bar=app.querySelector('.tpc'),top=bar.getBoundingClientRect().top;render();const now=app.querySelector('.tpc'),edge=parseInt(getComputedStyle(now).top)||0;now.style.position='static';const base=now.getBoundingClientRect().top+scrollY;now.style.position='';scrollTo(0,top<=edge+1?base-edge:y);app.querySelector(`[data-topic="${d.topic}"]`)?.focus({preventScroll:true});return}
+ if('all' in d){const n=app.querySelectorAll('.list .row').length;WHOLE.add(D.region);redraw();app.querySelectorAll('.list .go')[n]?.focus({preventScroll:true});return}
  if('wknd' in d){WKND=!WKND;PIN=[...S.fav];render();app.querySelector('[data-wknd]')?.focus({preventScroll:true});return}
  if(d.share){const u=location.href.split('#')[0]+'#'+d.share,copy=()=>navigator.clipboard?.writeText(u).then(()=>tell('Link copied'),()=>tell('The link could not be copied'))??tell('This browser cannot copy links');if(navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy();return}
  if(d.move){const li=t.closest('li'),x=+d.move<0?li.previousElementSibling:li.nextElementSibling;if(x)li.parentElement.insertBefore(li,+d.move<0?x:x.nextSibling);dropped(li.parentElement);ends(li);(t.disabled?li.querySelector('.mv button:not(:disabled)')||li.querySelector('.grip'):t).focus({preventScroll:true});return}
