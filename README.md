@@ -34,6 +34,20 @@ In Europe, `europe.mjs` reads the official bulletins that avalanche.report colle
 
 Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The storm box, the rain or snow line and the day page take their hours from `event()` and their words from `falls()` in `index.html`, so that they cannot disagree. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). Our own snow level is the height where wet bulb (air temperature corrected for humidity) is 1 °C. The humidity comes from the Weather Service grid that is already fetched, so in Canada, abroad and past about 7 days the line is where air is 1 °C. Snow totals don't use humidity: the same rule did not pass on snow totals over two past winters. A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
 
+### Snow in words
+
+`Hours.snowType()` names the falling snow: wet, heavy snow (above 0 °C at that height while it falls), dense powder (down to -3 °C), soft powder (down to -6 °C) or light, dry powder. In the Sierra Nevada the first one is "Sierra cement". It changes no snow total. It was tested on about 39,500 snowfalls whose snow and water were both measured (GHCN-Daily and CoCoRaHS), with forecasts from the first hours of each run:
+
+| Winter 2023-24, not used to choose the words | West | East and Midwest |
+|---|---|---|
+| Wet, heavy snow: denser than typical snow (12:1) | 90% | 95% |
+| Light, dry powder: lighter than typical snow | 86% | 81% |
+| Inches of snow per inch of water, wet to light | 6.5, 11.3, 14.1, 16.7 | 5.7, 10.7, 13.6, 18.5 |
+
+ECMWF forecasts made 5 days ahead in November and December 2026 still held up in the West (76% and 84%), so later snow gets no word. An earlier version claimed more exact densities and failed its test on winter 2025-26. "Blower" (20:1) was right only a third to under half of the time, "Cascade concrete" fell just short, and nothing in the data shows graupel. The words show only where they were tested: the US without Alaska. Most observers were lower than ski area summits (the median western one is at 5,900 ft), and NBM and HRRR, which count most on the site, were not in the test.
+
+`Hours.coldClear()` is true for a cold, clear night after a thaw. In February to April 2026, 73% of those nights were measured below freezing and clear at 46 western airports, against 31% of all nights after a thaw. Whether the snow refroze was not measured, so never write that it did.
+
 ## Units, regions and sharing
 
 Everything inside is in inches, feet, °F and mph; `index.html` converts on the screen only. The units and the order of Favorites are saved as `storm-units` and `storm-favorites-sort`, outside the `snow-` options that accounts carry. A phone set to another country starts in metric.

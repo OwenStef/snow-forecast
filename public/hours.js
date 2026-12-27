@@ -128,5 +128,45 @@ function kinds(area, from, to, step, shift) {
     return Object.entries(sum).sort((a, b) => b[1] - a[1])[0]?.[0] ?? any;
   });
 }
-globalThis.Hours = { share, kind, kinds, wetSpell, event, falling, turns, blocks, EXACT, near, say, sayIn, current, time, clock, weekday, dayHours, storms, within, sum };
+// The snow that falls in the hours [from, to), in skiers' words, from the air temperature at that height while it falls. Null when
+// less than an inch falls, when most of what falls is rain, or when it starts more than 5 days out, past where the words were tested.
+// Checked against the measured density of about 39,500 snowfalls in the winters from 2023 to 2026 (README): the first word means denser than
+// typical snow (12 inches to an inch of water) and the last one lighter, and the ones between fall in order. Graupel and blower powder can't
+// be told from this data. Wind and humidity added almost nothing. The words describe falling snow, never danger or stability.
+// place = the ski area, with its heights and position. now = the current hour. word is short and plain says the same without slang.
+// text is what to show: the word, or both when the snow changes a lot on the way, in which case `then` is the second one.
+const SNOWS = ['wet, heavy snow', 'dense powder', 'soft powder', 'light, dry powder'], TYPED = 1, OUT = 120;
+const sierra = p => p.lat > 35.4 && p.lat < 40.3 && p.lon > -121.7 && p.lon < -117.8; // the only place where the slang is used and was tested
+function snowType(area, place, elev, from, to, now) {
+  const shift = (place.mid - place[elev]) * 0.3048 * 0.0065 * 1.8, hit = [];
+  for (let i = Math.max(from, now); i < Math.min(to, area.temp.length); i++) {
+    if (area.temp[i] == null || !(area.water[i] > 0)) continue;
+    const f = area.temp[i] + shift;
+    hit.push({ i, c: (f - 32) / 1.8, water: area.water[i], ice: area.water[i] * share(f), snow: area.snow[elev][i] || 0 });
+  }
+  const add = (a, k) => a.reduce((x, h) => x + h[k], 0);
+  const type = a => {
+    const ice = add(a, 'ice');
+    if (add(a, 'snow') < TYPED || ice <= add(a, 'water') / 2) return null;
+    const c = a.reduce((x, h) => x + h.c * h.ice, 0) / ice;
+    return c > 0 ? 0 : c > -3 ? 1 : c >= -6 ? 2 : 3;
+  };
+  const all = type(hit);
+  if (all == null || hit.find(h => h.snow > 0).i - now >= OUT) return null;
+  const name = k => { const plain = SNOWS[k]; return { word: !k && sierra(place) ? 'Sierra cement' : plain[0].toUpperCase() + plain.slice(1), plain }; };
+  // The first and second half of the snow, by the water in it. One step apart is too close to call.
+  let sum = 0;
+  const half = add(hit, 'ice') / 2, cut = hit.findIndex(h => (sum += h.ice) >= half) + 1, a = type(hit.slice(0, cut)), b = type(hit.slice(cut));
+  if (a == null || b == null || Math.abs(a - b) < 2) return { ...name(all), then: null, text: name(all).word };
+  return { ...name(a), then: name(b), text: `${name(a).word} at first, then ${name(b).plain}` };
+}
+// A thaw at that height on the date (36 F or warmer in the afternoon) and then a cold, clear night (28 F or colder, 30% cloud or less), when wet
+// snow often firms up. The words to show are "cold, clear night", never that it froze: only the night was tested, not the snow.
+// Null when the hours or the Weather Service's cloud don't reach that far, which is about 5 days and only in the US.
+function coldClear(area, place, elev, from) {
+  const shift = (place.mid - place[elev]) * 0.3048 * 0.0065 * 1.8, day = area.temp.slice(from + 4, from + 12), night = area.temp.slice(from + 12, from + 24), sky = (area.nws?.sky || []).slice(from + 12, from + 24);
+  if (from < 0 || [day, night, sky].some(a => a.some(v => v == null)) || day.length < 8 || night.length < 12 || sky.length < 12) return null;
+  return Math.max(...day) + shift >= 36 && Math.min(...night) + shift <= 28 && sum(sky, 0, 12) / 12 <= 30;
+}
+globalThis.Hours = { snowType, coldClear, share, kind, kinds, wetSpell, event, falling, turns, blocks, EXACT, near, say, sayIn, current, time, clock, weekday, dayHours, storms, within, sum };
 })();
