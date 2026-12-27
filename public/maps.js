@@ -1,5 +1,5 @@
 // The map page: one map with a choice of layers. Loaded only when someone opens it, with leaflet.js and map-lines.json.
-// StormMaps.open(box, { regions, starred, metric, at, view, layer, changed }) draws it, and returns close() and view().
+// StormMaps.open(box, { regions, starred, metric, at, home, view, layer, changed }) draws it, and returns close() and view().
 // at is the place to open on, and view and layer are where the map was left.
 // regions is data/regions.json with a lat and lon on every ski area.
 (() => {
@@ -57,6 +57,7 @@
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
 
+  const WEST = [[32.5, -124], [49, -104.5]];
   function open(box, o) {
     const L = window.L, dark = () => getComputedStyle(box).colorScheme === 'dark' || (getComputedStyle(box).colorScheme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches);
     const inch = v => o.metric ? `${Math.round(v * 2.54)} cm` : `${v >= .05 && v < 1 ? v.toFixed(1) : Math.round(v)}″`;
@@ -320,14 +321,14 @@
       o.changed?.(id);
     }
     const start = LAYERS.some(l => l[0] === o.layer) ? o.layer : 'radar';
-    if (o.view) m.setView(...o.view); else if (o.at) m.setView([o.at.lat, o.at.lon], 8); else m.fitBounds([[32.5, -124], [49, -104.5]]);
+    if (o.view) m.setView(...o.view); else if (o.at) m.setView([o.at.lat, o.at.lon], 8); else if (o.home?.length) m.fitBounds(o.home, { padding: [40, 40], maxZoom: 9 }); else m.fitBounds(WEST);
     m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); if (layer !== 'snow') places(); cover(); now.moved?.(); }, 180); });
     m.on('click', e => { const say = now.tap?.(e.latlng); if (say) note = L.popup(UNDER).setLatLng(e.latlng).setContent(say).openOn(m); });
     pick.onclick = e => { const b = e.target.closest('[data-layer]'); if (b && b.dataset.layer !== layer) set(b.dataset.layer); };
     card.addEventListener('click', e => { if (e.target.closest('[data-reload]')) set(layer); });
     const ro = new ResizeObserver(() => m.invalidateSize({ pan: false })); ro.observe(el);
     set(start);
-    return { map: m, view: () => [m.getCenter(), m.getZoom()], close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
+    return { map: m, view: () => [m.getCenter(), m.getZoom()], west: () => m.fitBounds(WEST), close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
   }
   window.StormMaps = { open };
 })();

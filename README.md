@@ -44,13 +44,13 @@ A total can count models that stop before its period ends. The table marks those
 
 ## How a page unfolds
 
-A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
+A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. The four sections on the models (`DETAIL`) share one row, "How sure is this forecast?", unless someone moved them up. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
 
 ## Backcountry tab and spot pages
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
 
-`#map` is a map with six layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls:
+`#map` opens on your starred ski areas, or on your region when there are none, and Whole West zooms out. `#map` is a map with six layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls:
 
 - **Radar:** Environment Canada's North American radar for the last 3 hours, then NOAA's HRRR model from Iowa State for the next 18 (US only). Both are redrawn in the same colors. Environment Canada asks heavy users, over 86,400 requests a day, to get in touch. Playing the whole loop once makes about 16.
 - **Forecast:** the totals in `data/regions.json`, which also holds each ski area's `lat` and `lon`.

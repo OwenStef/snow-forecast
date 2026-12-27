@@ -223,9 +223,9 @@ function search(regions, text) {
 // full, the day itself half, the previous day a quarter. Wind, rain and warmth count against a day.
 // blend = 12-hour snow at the chosen height, wx = the area's weather, feet = that height, mid = mid-mountain, base = the bottom,
 // where rain is worth a word (`below`) but does not change the order. all = the day's own snow, 6am to 6am, as its page shows it.
-function skiDays(blend, wx, feet, mid, base) {
+function skiDays(blend, wx, feet, mid, base, last = 6) {
   const shift = (mid - feet) * 0.3048 * 0.0065 * 1.8, out = [];
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= last; i++) {
     const night = blend[i * 2 - 1], day = blend[i * 2], gust = wx.gust[i * 2], hi = wx.hi[i * 2];
     if (night == null || day == null || hi == null) continue;
     const temp = Math.round(hi + shift), fresh = night + day / 2 + (blend[i * 2 - 2] || 0) / 4;
