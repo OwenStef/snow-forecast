@@ -49,7 +49,7 @@
   const LAYERS = [
     ['radar', 'Radar', 'Snow and rain now, the last 3 hours and the next 18'],
     ['snow', 'Forecast', 'Forecast snow at every ski area, day by day'],
-    ['depth', 'On the ground', 'How deep the snow is now'],
+    ['depth', 'Snow depth', 'How deep the snow on the ground is now'],
     ['warn', 'Warnings', 'Winter storm warnings, watches and advisories'],
     ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
     ['sat', 'Satellite', 'What the ground and clouds looked like from space'],

@@ -336,7 +336,7 @@ run('the map shows the chance of a big storm by day and size, and the satellite 
   assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
 });
 run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
-  const p = await open('#alta'); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });
+  const p = await open('#alta', { prefs: { region: 'tahoe' } }); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });
   const all = await p.locator('.mtop').textContent(); await p.click('[data-span="1,2"]'); assert.notEqual(await p.locator('.mtop').textContent(), all);
   await p.click('[data-see] >> nth=0'); await p.click('.leaflet-popup-content a'); await p.locator('.pick[data-back]', { hasText: 'Map' }).waitFor(); assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
   await p.click('.pick[data-back]'); await p.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.equal(new URL(p.url()).hash, '#map/alta');

@@ -54,7 +54,7 @@ A ski area's page opens as rows. Each row gives its short answer (`answers()` in
 
 - **Radar:** Environment Canada's North American radar for the last 3 hours, then NOAA's HRRR model from Iowa State for the next 18 (US only). Both are redrawn in the same colors. Environment Canada asks heavy users, over 86,400 requests a day, to get in touch. Playing the whole loop once makes about 16.
 - **Forecast:** the totals in `data/regions.json`, which also holds each ski area's `lat` and `lon`.
-- **On the ground:** NOAA's daily snow depth (NOHRSC). In December 2026 it was within 10 inches at 73 of 88 western SNOTEL stations.
+- **Snow depth:** NOAA's daily snow depth (NOHRSC). In December 2026 it was within 10 inches at 73 of 88 western SNOTEL stations.
 - **Warnings:** the Weather Service's winter warnings, watches and advisories.
 - **Big storms:** the Weather Prediction Center's chances of 4, 8 or 12 inches or more on each of the next 3 days.
 - **Satellite:** NASA's daily picture (VIIRS, through GIBS).
