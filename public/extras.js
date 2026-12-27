@@ -238,10 +238,17 @@ function skiDays(blend, wx, feet, mid, base, last = 6) {
   }
   return out.sort((a, b) => b.score - a.score);
 }
-const windWord = (g, u) => g == null ? '' : g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? `windy, gusts ${u.wind(g)}` : `very windy, gusts ${u.wind(g)}, lifts may close`;
+// The day's strongest gust (6 AM to 6 PM, average of the models, mph) from which lifts often go on hold, for the ski areas where that
+// held up. Set on last winter's lift status, then checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day
+// before, with 5 false alarms on 79 other days, and about as well up to 5 days ahead. On the mountain it blows far harder than these numbers.
+// Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work.
+const HOLDS = { 'palisades-tahoe': 29, 'mammoth-mountain': 34, heavenly: 36, kirkwood: 31, 'deer-valley': 28 };
+const mayHold = (id, gust, i) => gust != null && i <= 5 && gust >= (HOLDS[id] ?? Infinity);
+const windWord = (g, u, hold) => hold ? `${g < 40 ? 'breezy' : g < 55 ? 'windy' : 'very windy'}, gusts ${u.wind(g)}, lifts may go on hold` : g == null ? '' : g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? `windy, gusts ${u.wind(g)}` : `very windy, gusts ${u.wind(g)}, lifts may close`;
 const US = { snow: v => (v < 1 ? v.toFixed(1) : String(Math.round(v))) + '″', wind: g => g + ' mph', temp: t => t + '°F' };
-const reason = (d, u = US) => [d.night >= 0.5 ? `${u.snow(d.night)} the night before${d.all >= 0.5 ? `, ${u.snow(d.all)} more that day and night` : ''}` : d.all >= 0.5 ? `${u.snow(d.all)} that day and night` : 'little or no new snow',
-  windWord(d.gust, u), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
+// id = the ski area, for its own wind limit. Without one, only very strong gusts mention the lifts.
+const reason = (d, u = US, id) => [d.night >= 0.5 ? `${u.snow(d.night)} the night before${d.all >= 0.5 ? `, ${u.snow(d.all)} more that day and night` : ''}` : d.all >= 0.5 ? `${u.snow(d.all)} that day and night` : 'little or no new snow',
+  windWord(d.gust, u, mayHold(id, d.gust, d.i)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
 
 // Each refresh keeps what the last one said, so the page can show what changed. Kept: full-day snow for 10 days,
 // one copy at least every 5 hours, for up to 40 hours.
@@ -300,5 +307,5 @@ const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%
 const alertZones = resorts => [...new Set(resorts.flatMap(r => (r.zones ?? []).filter(z => /^[A-Z]{2}Z\d{3}$/.test(z))))];
 const alertsUrl = zones => 'https://api.weather.gov/alerts/active?zone=' + zones.join();
 const readAlerts = j => j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires, zones: p.geocode?.UGC }));
-globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
+globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, mayHold, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
 })();
