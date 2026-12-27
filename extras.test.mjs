@@ -62,6 +62,34 @@ test('towns and passes find the places near them', () => {
   assert.equal(names('Donner Summit')[0], 'Sugar Bowl'); assert.ok(names('hakuba').includes('Tsugaike Kogen')); assert.deepEqual(names('Island Park'), ['Lionhead']); assert.ok(names('snoqualmie pass').includes('Alpental')); assert.ok(names('tahoe ci').includes('Homewood'));
   for (const [n, ids] of Object.entries(X.CLOSE)) { assert.equal(X.norm(n), n); for (const id of ids) assert.ok(all.some(g => g.resorts.some(r => r.id === id)), id); }
 });
+test('every other name finds its place, and a shared one finds all of them', () => {
+  const all = REGIONS.map(g => ({ ...g, also: ALSO[g.id] })), ids = q => X.search(all, q).map(r => r.id), real = new Set(all.flatMap(g => g.resorts.map(r => r.id))), seen = new Set;
+  for (const [id, list] of Object.entries(X.NAMES)) {
+    assert.ok(real.has(id), id);
+    for (const n of list) {
+      assert.ok(!seen.has(X.norm(n)), `${n} is listed twice`); seen.add(X.norm(n));
+      const found = ids(n); assert.ok(found.includes(id), n);
+      if (!(X.norm(n) in X.CLOSE)) assert.equal(found[0], id, n); // CLOSE keeps its own order
+    }
+  }
+  for (const [n, list] of Object.entries(X.SHARED)) {
+    assert.ok(!seen.has(X.norm(n)), `${n} is listed twice`); seen.add(X.norm(n));
+    const found = ids(n); for (const id of list) assert.ok(real.has(id) && found.includes(id), `${n}: ${id}`);
+    assert.ok([...list, ...X.CLOSE[X.norm(n)] ?? []].includes(found[0]), n);
+  }
+  for (const [n, list] of Object.entries(X.CLOSE)) assert.deepEqual(ids(n).slice(0, list.length), list, n);
+});
+test('other names do not get in the way of real names and regions', () => {
+  const all = REGIONS.map(g => ({ ...g, also: ALSO[g.id] })), ids = q => X.search(all, q).map(r => r.id);
+  for (const g of all) for (const r of g.resorts) assert.equal(X.norm(X.search(all, r.name)[0].name), X.norm(r.name), r.name);
+  assert.equal(ids('flagstaff')[0], 'taos-ski-valley'); assert.equal(ids('Mount Washington')[0], 'mount-washington');
+  assert.deepEqual(ids('Girdwood'), ['alyeska']); assert.deepEqual(ids('Helena'), ['great-divide']); assert.deepEqual(ids('Sunriver'), ['mt-bachelor']); // once spelling guesses
+  assert.deepEqual(ids('Jackson NH'), ['doublehead']); assert.ok(ids('Jackson WY').includes('teton-pass'));
+  assert.deepEqual(ids('Girdwood Alaska'), ['alyeska']); assert.deepEqual(ids('Sunriver, OR'), ['mt-bachelor']); assert.deepEqual(ids('Medford MA'), []);
+  assert.deepEqual(ids('kirkwod'), ['kirkwood']);
+  const spots = all.filter(g => g.touring); // the Backcountry tab does not guess at a name that belongs to a ski area
+  assert.deepEqual(X.search(spots, 'Helena'), []); assert.deepEqual(X.search(spots, 'Moab').map(r => r.id), ['la-sal-mountains']);
+});
 test('other names belong to regions that exist', () => {
   for (const id in ALSO) assert.ok(REGIONS.some(g => g.id === id), id);
 });
