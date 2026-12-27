@@ -339,7 +339,7 @@ Voss|60.645|6.380|932|3163
 Narvik|68.430|17.460|427|3301`,
   // Backcountry touring spots: trailhead and the top of the usual terrain. Keep these last, and keep commas out of
   // the names, because the widgets look places up by name in this order and split lists at commas.
-  'bc-california|California backcountry|America/Los_Angeles|Backcountry': `
+  'bc-california|California and Nevada backcountry|America/Los_Angeles|Backcountry': `
 Donner Pass|39.310|-120.325|7050|8250
 Castle Peak|39.362|-120.350|7200|9100
 Tamarack Peak|39.317|-119.920|8600|9900
@@ -353,7 +353,11 @@ Mammoth Lakes Basin|37.590|-119.000|8900|11600
 Rock Creek|37.445|-118.745|8900|12500
 Bishop Creek|37.180|-118.560|8500|12500
 Mount Shasta Avalanche Gulch|41.370|-122.215|6950|10400
-Lassen Peak|40.480|-121.505|6700|10400`,
+Lassen Peak|40.480|-121.505|6700|10400
+Jakes Peak|38.975|-120.120|6300|9180
+Echo Peak|38.850|-120.070|7000|8900
+Virginia Lakes|38.045|-119.270|9300|12000
+Lamoille Canyon|40.600|-115.375|7400|10800`,
   'bc-northwest|Oregon and Washington backcountry|America/Los_Angeles|Backcountry': `
 Artist Point|48.850|-121.692|4200|5500
 Washington Pass|48.525|-120.650|5000|7500
@@ -366,7 +370,10 @@ Hurricane Ridge|47.970|-123.500|5200|5750
 Mount Hood South Side|45.355|-121.710|5900|9300
 Tumalo Mountain|44.022|-121.665|6350|7775
 Crater Lake Rim|42.910|-122.145|7100|8000
-McCully Basin|45.255|-117.140|5600|9000`,
+McCully Basin|45.255|-117.140|5600|9000
+Broken Top|44.080|-121.700|6300|9000
+Mount Bailey|43.155|-122.220|5300|8300
+Mount Adams South Climb|46.165|-121.497|5600|11500`,
   'bc-idaho|Idaho backcountry|America/Boise|Backcountry': `
 Mores Creek Summit|43.932|-115.666|6100|8100
 Banner Summit|44.305|-115.235|7050|8700
@@ -386,8 +393,12 @@ Timpanogos|40.395|-111.625|6900|11000
 Wolf Creek Pass (UT)|40.485|-111.035|8500|9900
 Trial Lake|40.680|-110.950|8900|11000
 Fairview Canyon|39.670|-111.320|8700|9900
-La Sal Mountains|38.455|-109.255|9600|12000`,
-  'bc-colorado|Colorado and New Mexico backcountry|America/Denver|Backcountry': `
+La Sal Mountains|38.455|-109.255|9600|12000
+Franklin Basin|41.940|-111.590|6700|9000
+Grizzly Gulch|40.598|-111.620|8700|10500
+Days Fork|40.620|-111.635|7400|10400
+Abajo Mountains|37.840|-109.465|8500|11300`,
+  'bc-colorado|Colorado and Southwest backcountry|America/Denver|Backcountry': `
 Cameron Pass|40.520|-105.893|10280|12500
 Buffalo Pass|40.545|-106.685|8600|10500
 Rabbit Ears Pass|40.385|-106.610|9400|10500
@@ -403,7 +414,13 @@ Washington Gulch|38.950|-107.020|9500|12300
 Red Mountain Pass|37.899|-107.712|11000|13000
 Coal Bank Pass|37.700|-107.778|10600|12500
 Lizard Head Pass|37.810|-107.910|10200|12500
-Williams Lake (Taos)|36.565|-105.430|10200|12500`,
+Williams Lake (Taos)|36.565|-105.430|10200|12500
+Jones Pass|39.775|-105.880|10400|12700
+Kebler Pass|38.850|-107.100|9000|11500
+Mayflower Gulch|39.425|-106.160|10950|12500
+Saint Marys Glacier|39.835|-105.645|10400|11700
+Molas Pass|37.740|-107.698|10900|12500
+San Francisco Peaks|35.335|-111.670|9300|12300`,
   'bc-rockies|Wyoming and Montana backcountry|America/Denver|Backcountry': `
 Teton Pass|43.497|-110.955|7700|10000
 Grand Teton National Park|43.690|-110.790|6700|10500
@@ -416,11 +433,38 @@ Beehive Basin|45.335|-111.390|7900|10700
 Hyalite Canyon|45.440|-110.960|7000|10000
 Marias Pass|48.300|-113.400|5200|7500
 Jewel Basin|48.160|-113.950|4500|7400
-Lolo Pass|46.635|-114.580|5200|6500`,
+Lolo Pass|46.635|-114.580|5200|6500
+Battle Pass|41.155|-106.975|9000|10500
+Powder River Pass|44.150|-107.080|9000|10400`,
   'bc-alaska|Alaska backcountry|America/Anchorage|Backcountry': `
 Turnagain Pass|60.780|-149.210|1000|3500
 Hatcher Pass|61.775|-149.300|3000|4900
-Thompson Pass|61.135|-145.730|2600|5000`,
+Thompson Pass|61.135|-145.730|2600|5000
+Summit Lake (AK)|60.630|-149.500|1300|4000`,
+  'bc-new-england|Northeast backcountry|America/New_York|Backcountry': `
+Tuckerman Ravine|44.262|-71.297|2030|5100
+Gulf of Slides|44.245|-71.285|2030|4900
+Baldface Glade|44.236|-71.055|500|3000
+Maple Villa Glade|44.105|-71.118|500|2200
+West Side Glade|44.085|-71.205|600|1200
+Cooley-Jericho Glade|44.168|-71.813|1200|2600
+Crescent Ridge Glade|44.400|-71.298|1800|3200
+Ski Tow Glade|44.453|-71.573|1300|2050
+The Pike Glades|44.005|-71.973|700|2050
+Black and White Glade|44.580|-70.637|700|2300
+Oquossoc Glade|44.944|-70.778|1500|2440
+Doublehead|44.168|-71.131|1500|3050
+Mount Cardigan|43.650|-71.914|1400|3150
+Mount Moosilauke|44.024|-71.831|2450|4800
+Katahdin Chimney Pond|45.915|-68.905|1500|4500
+Brandon Gap|43.835|-72.960|1800|3300
+Braintree Mountain|43.952|-72.775|1290|3030
+Dutch Hill|42.812|-73.004|1940|2600
+Willoughby State Forest|44.713|-72.060|1300|2650
+Camels Hump|44.320|-72.886|1500|4080
+Thunderbolt Trail|42.638|-73.158|1200|3490
+Mount Marcy|44.113|-73.924|2180|5340
+Wright Peak|44.152|-73.980|2180|4580`,
 };
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
@@ -428,14 +472,23 @@ export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'color
 // Arctic Valley and Eaglecrest from Sept 23 to Dec 24, 2026. Tested on weeks and areas left out of the fit, it cut the
 // miss on days 1 to 3 by 16% to 20%, but days when over an inch of water fell came out 2% to 13% worse.
 export const SCALE = { alaska: 0.7, 'bc-alaska': 0.7 };
+// Who looks after a backcountry spot, for its parking and access rules. These are links only: their maps and words are their own.
+const GBA = 'Granite Backcountry Alliance', gba = 'https://granitebackcountryalliance.org/', CTA = 'Catamount Trail Association', cta = 'https://catamounttrail.org/bc-zones/bc-zones/';
+export const GUIDES = {
+  'tuckerman-ravine': ['Mount Washington Avalanche Center', 'https://www.mountwashingtonavalanchecenter.org/'], 'gulf-of-slides': ['Mount Washington Avalanche Center', 'https://www.mountwashingtonavalanchecenter.org/'],
+  'baldface-glade': [GBA, gba + 'baldface'], 'maple-villa-glade': [GBA, gba + 'bartlett-mountain'], 'west-side-glade': [GBA, gba + 'westsideglade'], 'cooley-jericho-glade': [GBA, gba + 'cooleyjericho-glade'],
+  'crescent-ridge-glade': ['Trail Finder', 'https://www.trailfinder.info/trails/trail/crescent-ridge-glade'], 'ski-tow-glade': [GBA, gba + 'ski-tow-glade'], 'the-pike-glades': [GBA, gba + 'the-pike-glades'], 'black-and-white-glade': [GBA, gba + 'black-white-glade'],
+  'oquossoc-glade': ['High Peaks Alliance', 'https://highpeaksalliance.org/blog/oquossoc-glade-is-ready-for-snow/'], 'brandon-gap': [CTA, cta + 'brandon-gap-rasta/'], 'braintree-mountain': [CTA, cta + 'braintree-mountain-forest-rasta/'],
+  'dutch-hill': [CTA, cta + 'dutch-hill-recreation-area-dhash/'], 'willoughby-state-forest': [CTA, cta + 'willoughby-state-forest-nekbc/'],
+};
 // every = hours between refreshes. Open-Meteo's free limit is 10,000 calls a day, so the western US comes first:
-// 113 places x 5.03 calls x 8 a day, 98 others in North America x 5.03 x 4, 100 abroad x 4.11 x 2, and 75 backcountry
-// spots x 5.03 x 2. That is about 8,100, plus an estimated 1,400 for storm odds. Check this sum before adding places or
-// refreshing more often.
+// one place costs 4.57 calls in the US and Canada and 3.77 abroad (CALLS). That is 113 places x 8 a day, 98 others in North
+// America x 4, and 100 abroad and 118 backcountry spots x 2: about 7,800, plus an estimated 1,400 for storm odds. Check this
+// sum before adding places or refreshing more often.
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');
   const abroad = area === 'Japan' || area === 'Europe', touring = area === 'Backcountry';
-  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west: WEST.includes(id) || (touring && id !== 'bc-alaska'), every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
+  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west: WEST.includes(id) || (touring && !['bc-alaska', 'bc-new-england'].includes(id)), every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };
@@ -449,6 +502,7 @@ export const ALSO = {
   utah: ['UT', 'Salt Lake City', 'Salt Lake'], colorado: ['CO', 'Denver'], rockies: ['Wyoming', 'Montana', 'WY', 'MT', 'Bozeman'],
   southwest: ['New Mexico', 'Arizona', 'NM', 'AZ', 'Nevada', 'Las Vegas', 'Flagstaff'], midwest: ['Minnesota', 'Wisconsin', 'Michigan', 'MN', 'WI', 'MI', 'South Dakota', 'Indiana'], vermont: ['VT'],
   'new-england': ['New England', 'New Hampshire', 'Maine', 'Massachusetts', 'NH', 'ME', 'MA', 'Boston'], 'new-york': ['NY', 'Lake Placid'],
+  'bc-new-england': ['New England backcountry', 'New York backcountry', 'New Hampshire', 'Vermont', 'Maine', 'Adirondacks', 'White Mountains', 'NH', 'VT', 'ME'],
   'mid-atlantic': ['Mid-Atlantic', 'Pennsylvania', 'North Carolina', 'West Virginia', 'Maryland', 'New Jersey', 'Virginia', 'PA', 'NC', 'WV', 'MD', 'NJ', 'VA', 'Poconos'],
   'canada-bc': ['BC', 'Vancouver'], 'canada-alberta': ['AB', 'Calgary'], 'canada-east': ['Quebec', 'Ontario', 'QC', 'ON', 'Montreal', 'Toronto'],
   hokkaido: ['Japan', 'Sapporo'], honshu: ['Japan', 'Nagano', 'Niigata', 'Tokyo'], france: ['French Alps', 'Alps'], switzerland: ['Swiss Alps', 'Alps'],
@@ -463,6 +517,9 @@ export const WEIGHTS = {
   gfs_hrrr: [1.7, 1], icon_global: [1, 1.1], gem_global: [0.7, 0.8], ukmo_global_deterministic_10km: [1.7, 1.8],
   meteofrance_arpege_world: [0.6, 0.5], jma_gsm: [0.4, 0.2], cma_grapes_global: [0.1, 0.4],
 };
+// Models that reach past 14 days. Open-Meteo charges variables x models / 10 for up to 14 days and more beyond, so only
+// these are asked for all 16. The others stop sooner anyway, and lose nothing.
+export const LONG = ['ecmwf_ifs025', 'ecmwf_aifs025_single', 'gfs_global'];
 // Models that cover only North America, so they are not asked for abroad.
 export const NEAR = ['ncep_nbm_conus', 'gfs_hrrr'];
 export const MODELS = [
@@ -478,3 +535,5 @@ export const MODELS = [
   ['jma_gsm', 'JMA', 'Japan'],
   ['cma_grapes_global', 'CMA', 'China'],
 ].map(([id, name, by]) => ({ id, name, by }));
+// Open-Meteo calls for one place, by the formula its X-RateLimit headers confirmed on 2026-12-27.
+export const CALLS = abroad => { const n = MODELS.length - (abroad ? NEAR.length : 0) - LONG.length, vars = 4; return vars * LONG.length / 10 * 16 / 14 + vars * n / 10; };

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
-import { MODELS, WEIGHTS } from './places.mjs';
+import { MODELS, WEIGHTS, CALLS, GUIDES } from './places.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
 const hours = (n, p, c) => ({ time: Array.from({ length: n }, (_, i) => new Date(start + i * H).toISOString().slice(0, 16)), precipitation: Array(n).fill(p), temperature_2m: Array(n).fill(c) });
@@ -22,7 +22,7 @@ test('average skips models with no value', () => { const a = Array(BLOCKS).fill(
 test('resort ids are unique', () => { const ids = REGIONS.flatMap(g => [g.id, ...g.resorts.map(r => r.id)]); assert.equal(new Set(ids).size, ids.length); });
 test('places make sense', () => { for (const g of REGIONS) { assert.doesNotThrow(() => wall(now, g.tz)); for (const r of g.resorts) assert.ok(/^[a-z-]+$/.test(r.id) && Math.abs(r.lat) < 90 && Math.abs(r.lon) < 180 && r.base <= r.summit && r.summit < 14000, r.name); } });
 test('daily forecast calls stay under the free limit', () => {
-  const calls = REGIONS.reduce((n, g) => n + g.resorts.length * (g.abroad ? 4.11 : 5.03) * 24 / g.every, 0);
+  const calls = REGIONS.reduce((n, g) => n + g.resorts.length * CALLS(g.abroad) * 24 / g.every, 0);
   assert.ok(calls + 1400 < 9500, `${Math.round(calls)} plus 1,400 for storm odds`);
 });
 test('the West refreshes every time, other regions once per slot, before the lifts open', () => {
@@ -70,4 +70,9 @@ test('Alaska is scaled down for every model, and a change of scale makes a regio
   assert.ok(Math.abs(cut.snow.mid[0] / full.snow.mid[0] - 0.7) < .01 && Math.abs(cut.liquid[0] / full.liquid[0] - 0.7) < .02); assert.equal(cut.hi[0], full.hi[0]);
   const old = { made: new Date(now).toISOString(), resorts: g.resorts }, west = REGIONS.find(x => x.id === 'vermont');
   assert.ok(due(g, old, now)); assert.ok(!due(g, { ...old, scale: 0.7 }, now)); assert.ok(!due(west, { ...old, resorts: west.resorts }, now));
+});
+test('every guide link belongs to a backcountry spot', () => { const ids = REGIONS.filter(g => g.touring).flatMap(g => g.resorts.map(r => r.id)); for (const [id, [, url]] of Object.entries(GUIDES)) assert.ok(ids.includes(id) && url.startsWith('https://'), id); });
+test('western model weights stay in the West', () => {
+  for (const id of ['bc-alaska', 'bc-new-england', 'new-england', 'alaska']) assert.ok(!REGIONS.find(g => g.id === id).west, id);
+  for (const id of ['bc-utah', 'tahoe']) assert.ok(REGIONS.find(g => g.id === id).west, id);
 });

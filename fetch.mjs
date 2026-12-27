@@ -26,7 +26,7 @@ for (const g of REGIONS) {
   } catch (e) { failed++; console.error(`${g.name}: ${e.message}`); }
   await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
 }
-await avalanche(REGIONS, common, m => console.error(m)).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
+await avalanche(REGIONS, common).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
 if (track?.length) await saveForecast(process.env.HISTORY, track).catch(e => console.error(`Saving for grading: ${e.message}`));
 const index = await Promise.all(REGIONS.map(async g => summary(g, await readFile(new URL(g.id + '.json', dir), 'utf8').then(JSON.parse).catch(() => null))));
 await writeFile(new URL('regions.json', dir), JSON.stringify(index));

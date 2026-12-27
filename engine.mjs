@@ -1,5 +1,5 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
-import { ALSO, REGIONS, MODELS, NEAR, WEIGHTS } from './places.mjs';
+import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS } from './places.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
@@ -175,6 +175,27 @@ async function latest(out, used, now) {
   const stamp = ms => new Date(ms).toISOString().slice(0, 16).replace('T', ' '), q = new URLSearchParams({ stationTriplets: [...used.keys()].join(), elements: 'TOBS,SNWD', duration: 'HOURLY', beginDate: stamp(now - 36 * HOUR), endDate: stamp(now) });
   for (const s of await get(`${AWDB}data?${q}`)) if (out[s.stationTriplet]) out[s.stationTriplet].hourly = reading(s.data, used.get(s.stationTriplet).dataTimeZone ?? -8, now);
 }
+// The Northeast has no SNOTEL. Weather Service observers there report snow depth once a day, most of them around 7am.
+// The stations are the same shape as SNOTEL's, without water or hourly readings.
+const IEM = 'https://mesonet.agron.iastate.edu/api/1/';
+// Some are named after an observer's mailing address: keep only the town.
+const title = name => { const s = name.replace(/^P\.?O\.? Box( \d+| at)?\s+/i, '').replace(/\s+(NH|ME|VT|MA|NY)$/i, ''); return s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s; };
+export async function observers(resorts, nowWall) {
+  const nets = ['NH', 'ME', 'VT', 'MA', 'NY'].map(s => s + '_COOP'), day = d => new Date(nowWall - d * 24 * HOUR).toISOString().slice(0, 10), depth = {};
+  const places = (await pool(nets, 2, n => get(`${IEM}network/${n}.json`))).flatMap(x => x.data);
+  await pool(nets.flatMap(n => [8, 7, 2, 1, 0].map(d => [n, day(d)])), 2, async ([n, date]) => {
+    for (const x of (await get(`${IEM}daily.json?network=${n}&date=${date}`)).data) if (x.snowd != null && x.snowd >= 0) (depth[x.station] ??= []).push([date, Math.round(x.snowd)]);
+  });
+  const all = places.filter(p => p.elevation > -100 && depth[p.id]?.some(v => v[0] >= day(2))).map(p => ({ ...p, stationTriplet: p.id, elevation: Math.round(p.elevation / M) })), out = {};
+  for (const r of resorts) {
+    const near = around(r, all);
+    if (near.length) r.station = near[0].id;
+    r.stations = near.map(s => ({ id: s.id, miles: Math.round(miles(r, s)) }));
+    for (const s of near) out[s.id] = { name: title(s.name), elevation: s.elevation, depth: depth[s.id].sort((a, b) => a[0] < b[0] ? -1 : 1), water: null, normal: null };
+  }
+  if (!Object.keys(out).length) throw new Error('no reports here');
+  return out;
+}
 export function reading(data, zone, now) {
   const el = c => (data.find(d => d.stationElement.elementCode === c)?.values ?? []).filter(v => v.value != null).map(v => [Date.parse(v.date.replace(' ', 'T') + 'Z') - zone * HOUR, v.value]).filter(v => v[0] <= now && now - v[0] <= 30 * HOUR);
   const t = el('TOBS'), d = el('SNWD'), last = t.at(-1), deep = d.at(-1);
@@ -204,22 +225,23 @@ export async function build(region, common = shared(), log = () => {}, track = n
     try { const v = await fn(); sources.push({ id, name, by, url, ok: true }); return v; }
     catch (e) { log(`${region.id}, ${name}: ${e.message}`); sources.push({ id, name, by, url, ok: false, error: 'No data on this refresh' }); return null; }
   };
-  const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null }));
+  const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null, guide: GUIDES[r.id] }));
   const raw = {}, hourly = {}, west = region.west;
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
-  // variables x models / 10 x days / 14 for each place, and never less than 1. The daily sum is in places.mjs. If it fails, ask for each model alone.
+  // variables x models / 10 for each place, more past 14 days (LONG in places.mjs). The daily sum is in places.mjs. If it fails, ask for each model alone.
   const ask = async ids => {
     const q = new URLSearchParams({
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
-      hourly: VARS.join(), models: ids.join(), timezone: tz, wind_speed_unit: 'mph', forecast_days: '16',
+      hourly: VARS.join(), models: ids.join(), timezone: tz, wind_speed_unit: 'mph', forecast_days: ids.some(id => LONG.includes(id)) ? '16' : '14',
     });
     const j = await get('https://api.open-meteo.com/v1/forecast?' + q);
     return Array.isArray(j) ? j : [j];
   };
-  const combined = ask(asked.map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
-  const models = combined.then(all => pool(asked, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
-    const got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
+  const batch = long => ask(asked.filter(m => LONG.includes(m.id) === long).map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
+  const combined = batch(true).then(async far => ({ far, near: await batch(false) }));
+  const models = combined.then(both => pool(asked, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
+    const all = both[LONG.includes(m.id) ? 'far' : 'near'], got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
     hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
     raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall, region.scale));
     if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
@@ -269,7 +291,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     if (!hits.length) throw new Error('no forecast zone here');
     return hits.map(({ properties: p }) => ({ zone: p.name, center: p.center, danger: p.danger, advice: p.travel_advice, link: p.link }));
   });
-  const stations = abroad ? null : attempt('snotel', 'SNOTEL snow stations', 'US Department of Agriculture', 'https://www.nrcs.usda.gov/', async () => {
+  const stations = abroad ? null : region.id === 'bc-new-england' ? attempt('coop', 'Snow depth reports', 'Weather Service observers, collected by Iowa State University', 'https://mesonet.agron.iastate.edu/COOP/', () => observers(resorts, nowWall)) : attempt('snotel', 'SNOTEL snow stations', 'US Department of Agriculture', 'https://www.nrcs.usda.gov/', async () => {
     const all = await common.stations(), used = new Map();
     for (const r of resorts) {
       const near = region.touring ? around(r, all) : [nearest(r, all)].filter(Boolean);
@@ -307,13 +329,15 @@ export async function build(region, common = shared(), log = () => {}, track = n
     resorts.forEach((r, i) => {
       if (!r.station || seen.has(r.station)) return; // areas that share a station: the first one speaks for it
       seen.add(r.station);
-      const st = known.find(x => x.stationTriplet === r.station), first = nextStationDay(now, st.dataTimeZone);
+      const st = known.find(x => x.stationTriplet === r.station);
+      if (!st) return; // only SNOTEL measures the water that forecasts are graded on
+      const first = nextStationDay(now, st.dataTimeZone);
       const by = ids.map(id => stationDays(hourly[id][i].h, hourly[id][i].offset, r.mid, st.elevation, first));
       const mix = (d, k) => { let v = 0, w = 0; ids.forEach((id, n) => { const x = by[n][d]; if (x) { const q = weight(id, d + 1, west); v += q * x[k]; w += q; } }); return w ? round(v / w, 2) : null; };
       track.push({ station: r.station, area: r.id, region: region.id, day: new Date(first + (st.dataTimeZone ?? -8) * HOUR).toISOString().slice(0, 10), models: Object.fromEntries(ids.map((id, n) => [id, by[n]])), app: Array.from({ length: LEADS }, (_, d) => mix(d, 0) == null ? null : [mix(d, 0), mix(d, 1)]) });
     });
   }
-  const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
+  const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'coop', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
   return { region: region.id, weighted: west, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {}, hours };
 }

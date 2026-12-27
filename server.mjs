@@ -16,7 +16,7 @@ const fresh = region => {
 };
 let zones = { at: 0 };
 const danger = async () => {
-  if (Date.now() - zones.at > MAX_AGE / 3) zones = { at: Date.now(), data: JSON.stringify(await avalanche(REGIONS, shared(), console.error)) };
+  if (Date.now() - zones.at > MAX_AGE / 3) zones = { at: Date.now(), data: JSON.stringify(await avalanche(REGIONS, shared())) };
   return zones.data;
 };
 createServer(async (q, s) => {
