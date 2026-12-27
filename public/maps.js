@@ -108,11 +108,12 @@
     };
     const ask = (key, make) => { const v = view; if (!v.kept.has(key)) { const p = make(v); v.kept.set(key, p); p.catch(() => v.kept.delete(key)); } return v.kept.get(key); };
     const show = (c, v = view) => { const old = shown; shown = L.svgOverlay(c, v.b, { pane: 'data', opacity: layer === 'depth' ? .8 : .85 }).addTo(m); c.classList.add('mimg'); old?.remove(); };
-    // Says so when a picture is slow, so an empty map isn't read as no snow
-    const wait = (p, el, still) => {
-      const was = el.textContent, busy = 'Loading this picture.', t = setTimeout(() => { if (still()) el.textContent = busy; }, 600);
-      const done = () => { clearTimeout(t); if (still() && el.textContent === busy) el.textContent = was; };
-      p.then(done, done); return p;
+    // Says so on the map when a picture is slow or missing, so an empty map isn't read as no snow. In the card it
+    // would change the map's height, which asks for the picture again.
+    const msg = el.appendChild(document.createElement('div')); msg.className = 'mtell'; msg.setAttribute('role', 'status');
+    const wait = (p, still) => {
+      const t = setTimeout(() => { if (still()) msg.textContent = 'Loading…'; }, 600), end = say => () => { clearTimeout(t); if (still()) msg.textContent = say; };
+      p.then(end(''), end('This picture could not be loaded. Move the map to try again.')); return p;
     };
     const wipe = () => { shown?.remove(); shown = null; };
     const sample = ll => { if (!shown) return; const b = shown.getBounds(), a = merc(b.getSouthWest()), z = merc(b.getNorthEast()), p = merc(ll), u = (p.x - a.x) / (z.x - a.x), v = (z.y - p.y) / (z.y - a.y); return u < 0 || v < 0 || u >= 1 || v >= 1 ? undefined : shown._image.at?.(u, v) ?? null; };
@@ -153,12 +154,12 @@
           const f = frames[at], mins = Math.round((Date.now() - f.t) / 6e4), today = dayName(f.t) === dayName(Date.now());
           card.querySelector('.mwhen').innerHTML = `<b>${today ? '' : dayName(f.t) + ' '}${clock(f.t)}</b> <span class="${f.ahead ? 'next' : ''}">${f.ahead ? 'Forecast' : at === frames.now ? `Latest, ${mins} min ago` : 'Radar'}</span>`;
           const r = card.querySelector('input'); r.value = at; r.setAttribute('aria-valuetext', `${clock(f.t)}, ${f.ahead ? 'forecast' : 'radar'}`);
-          card.querySelector('.mnote').textContent = f.ahead && area() === 'Canada' ? 'The next hours cover the US only.' : ['Japan', 'Europe'].includes(area()) ? 'Radar covers the US and Canada only.' : f.ahead ? 'The next hours come from one model, so they can differ from our snow totals.' : '';
+          card.querySelector('.mnote').textContent = area() === 'Canada' ? 'The next hours cover the US only.' : ['Japan', 'Europe'].includes(area()) ? 'Radar covers the US and Canada only.' : 'The next hours come from one model, so they can differ from our snow totals.';
         };
         const draw = async () => {
           const mine = ++turn, v = view; label();
-          try { const c = await wait(fetchFrame(frames[at]), card.querySelector('.mnote'), () => alive && mine === turn); if (alive && mine === turn && v === view) { show(c, v); card.classList.remove('off'); } return true; }
-          catch { if (alive && mine === turn && v === view) { wipe(); card.querySelector('.mnote').textContent = 'This picture could not be loaded.'; } return false; }
+          try { const c = await wait(fetchFrame(frames[at]), () => alive && mine === turn); if (alive && mine === turn && v === view) { show(c, v); card.classList.remove('off'); } return true; }
+          catch { if (alive && mine === turn && v === view) { wipe(); } return false; }
         };
         const go = i => { at = (i + frames.length) % frames.length; note?.remove(); return draw(); };
         const pause = () => { clearTimeout(playing); playing = 0; const b = card.querySelector('.mplay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Play'); } };
@@ -216,11 +217,11 @@
       depth() {
         cite('Snow depth: <a href="https://www.nohrsc.noaa.gov/nsa/">NOAA NOHRSC</a>');
         const words = i => o.metric ? DEEPCM[i] + ' cm' : DEEP[i][0] + ' inches', step = i => Math.min(i, 7);
-        card.innerHTML = `<div class="mscale">${RAMP.map((c, i) => `<span><i style="background:${c}"></i>${(o.metric ? ['1', '5', '10', '25', '50', '100', '150', '250+'] : ['0', '2', '4', '10', '20', '39', '59', '98+'])[i]}</span>`).join('')}</div><p class="ms mnote"></p><p class="ms">${o.metric ? 'Centimeters' : 'Inches'} of snow on the ground. Tap the map to read a spot.</p><p class="ms">NOAA estimates this once a day in squares about half a mile wide, so one slope can differ a lot. It covers the lower 48 states and southern Canada.</p>`;
+        card.innerHTML = `<div class="mscale">${RAMP.map((c, i) => `<span><i style="background:${c}"></i>${(o.metric ? ['1', '5', '10', '25', '50', '100', '150', '250+'] : ['0', '2', '4', '10', '20', '39', '59', '98+'])[i]}</span>`).join('')}</div><p class="ms">${o.metric ? 'Centimeters' : 'Inches'} of snow on the ground. Tap the map to read a spot.</p><p class="ms">NOAA estimates this once a day in squares about half a mile wide, so one slope can differ a lot. It covers the lower 48 states and southern Canada.</p>`;
         const draw = async () => {
-          const v = view, note = card.querySelector('.mnote'); note.textContent = '';
-          try { const c = await wait(ask('depth', v => picture(`${NOAA}/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer/export?bbox=${v.box}&bboxSR=3857&imageSR=3857&size=${v.w},${v.h}&layers=show:3&transparent=true&f=image&format=png32`, findDepth, i => ramp[step(i)])), note, () => layer === 'depth' && v === view); if (layer === 'depth' && v === view) show(c, v); }
-          catch { if (layer === 'depth' && v === view) note.textContent = 'The snow depth could not be loaded. Move the map to try again.'; }
+          const v = view;
+          try { const c = await wait(ask('depth', v => picture(`${NOAA}/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer/export?bbox=${v.box}&bboxSR=3857&imageSR=3857&size=${v.w},${v.h}&layers=show:3&transparent=true&f=image&format=png32`, findDepth, i => ramp[step(i)])), () => layer === 'depth' && v === view); if (layer === 'depth' && v === view) show(c, v); }
+          catch { if (layer === 'depth' && v === view) wipe(); }
         };
         draw();
         return { moved: draw, stop() {}, tap: ll => { const i = sample(ll); return i === undefined ? null : `<b>${i == null ? 'No snow, or not covered' : words(i)}</b><br>Snow on the ground, NOAA estimate`; } };
@@ -255,11 +256,11 @@
           card.innerHTML = seg('ahead', [['Day 1', 1], ['Day 2', 2], ['Day 3', 3]], day) + seg('least', [4, 8, 12].map(x => [`${inch(x)} or more`, x]), size) + key([[C[0], 'Slight, 10 to 39%'], [C[1], 'Moderate, 40 to 69%'], [C[2], 'High, 70% or more']]) + '<p class="ms mnote"></p><p class="ms">This layer covers the lower 48 states and the edge of Canada.</p>';
           const id = (day - 1) * 5 + IDS[size], note = card.querySelector('.mnote');
           try {
-            const d = await wait(kept[id] ??= get(`${NOAA}/vector/rest/services/precip/wpc_prob_winter_precip/MapServer/${id}/query?where=1%3D1&outFields=dn,outlook,valid_time,start_time,end_time&maxAllowableOffset=0.03&geometryPrecision=2&f=geojson`), note, () => mine === turn); if (mine !== turn) return; if (!d.features) throw 0;
+            const d = await wait(kept[id] ??= get(`${NOAA}/vector/rest/services/precip/wpc_prob_winter_precip/MapServer/${id}/query?where=1%3D1&outFields=dn,outlook,valid_time,start_time,end_time&maxAllowableOffset=0.03&geometryPrecision=2&f=geojson`), () => mine === turn); if (mine !== turn) return; if (!d.features) throw 0;
             group?.remove(); const lv = f => /high/i.test(f.properties.outlook) ? 2 : /mod/i.test(f.properties.outlook) ? 1 : 0;
             group = L.geoJSON(d.features.sort((a, b) => lv(a) - lv(b)), { pane: 'data', renderer: L.svg({ pane: 'data', padding: .3 }), interactive: false, style: f => ({ color: C[lv(f)], weight: 1, fillColor: C[lv(f)], fillOpacity: .5 }) }).addTo(m);
             const p = d.features[0]?.properties, t = x => { const y = Date.parse(x.replace(' ', 'T') + 'Z'); return `${dayName(y)} ${clock(y)}`; }; note.textContent = p ? `${t(p.start_time)} to ${t(p.end_time)}` : 'No area has a 10% chance or more.';
-          } catch { delete kept[id]; if (mine === turn) { group?.remove(); note.textContent = 'This could not be loaded.'; } }
+          } catch { delete kept[id]; if (mine === turn) { group?.remove(); } }
         };
         const click = e => { const b = e.target.closest('[data-ahead],[data-least]'); if (!b) return; if (b.dataset.ahead) day = +b.dataset.ahead; else size = +b.dataset.least; draw(); };
         card.addEventListener('click', click); draw();
@@ -287,7 +288,7 @@
 
     let now = {}, moving = 0;
     async function set(id) {
-      now.stop?.(); now = {}; wipe(); m.closePopup(); layer = id; const mine = ++asked, first = view = look();
+      now.stop?.(); now = {}; wipe(); msg.textContent = ''; m.closePopup(); layer = id; const mine = ++asked, first = view = look();
       pick.querySelectorAll('button').forEach(b => { const on = b.dataset.layer === id; b.setAttribute('aria-pressed', on); });
       box.dataset.on = id; spots.clearLayers(); if (id !== 'snow') places(); under();
       const got = await RUN[id](() => !gone && mine === asked); // a layer that answers late leaves the card alone
