@@ -529,6 +529,19 @@ run('a much stronger Weather Service gust shows beside the average, and says whi
   await p.context().route('**/data/hours-tahoe.json', r => r.fulfill({ json: f })); await p.reload(); await p.locator('[data-row=weather]', { hasText: 'Weather Service 150' }).waitFor();
   await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
 });
+run('new alerts come straight from the Weather Service, and the page says when it checked', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const file = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), ends = new Date(Date.now() + 2 * 864e5).toISOString(); let down = true, asked = '';
+  file.resorts.forEach(r => { r.zones = [r.id === 'kirkwood' ? 'CAZ133' : 'CAZ072', 'CAC003']; }); file.alerts = []; file.alertsAt = new Date(Date.now() - 5 * 36e5).toISOString();
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: file }));
+  await p.context().route('https://api.weather.gov/**', r => { asked = r.request().url(); return down ? r.abort() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { features: [{ properties: { event: 'Winter Storm Warning', areaDesc: 'West Slope', description: 'Snow.', ends, geocode: { UGC: ['CAZ133'] } } }] } }); });
+  await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood'); await p.locator('.rh.to', { hasText: /No weather alerts here when last checked.*Checked 5 hours ago/ }).waitFor(); assert.equal(await p.locator('.warn').count(), 0);
+  down = false; await p.reload(); await p.locator('.warn', { hasText: 'Winter Storm Warning' }).waitFor(); assert.match(asked, /zone=(CAZ\d{3},?)+$/); assert.match(await p.textContent('.rh.to'), /Checked just now/);
+  await p.goto(base + '#heavenly'); await p.locator('.rh.to', { hasText: 'No weather alerts here right now' }).waitFor();
+});
+run('the map follows the region you looked at, and its wide view is your half of the country', async open => {
+  const p = await open('#tahoe'); await services(p); await p.locator('.row').first().waitFor(); await p.goto(base + '#stowe'); await p.h1('Stowe'); await p.click('nav a[href="#map"]'); await p.locator('[data-west]', { hasText: 'Whole East' }).waitFor();
+  await p.click('[data-layer=snow]'); await p.locator('.mtop button').first().waitFor(); assert.doesNotMatch(await p.textContent('.mtop'), /Palisades|Kirkwood/); assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
+});
 run('back is named after the region it returns to', async open => {
   const p = await open('#regions', { prefs: { region: 'tahoe' } }); await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');
   await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor(); await p.click('.row [data-go] >> nth=0'); await p.locator('[data-back]').waitFor(); assert.match(await p.textContent('[data-back]'), /Colorado/);

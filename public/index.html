@@ -105,7 +105,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <a class="get" href="widget/">Get the widget</a><details><summary>See the 5 steps for Scriptable</summary><ol><li>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a>.</li><li>On the <a href="widget/">widget page</a>, pick your ski area and tap Copy the widget.</li><li>In Scriptable, tap +, paste, name it Storm Sense and tap Done.</li><li>Touch and hold your Home Screen, tap Edit, then Add Widget (or + on older iPhones), and choose Scriptable.</li><li>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</li></ol></details>
 <div class="links"><a href="widget/" id="wlink">Put it on your iPhone</a><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><button data-units>Units</button><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div><div class="vh" id="count" role="status"></div>
-<script src="extras.js?v=6"></script><script src="passes.js"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="season.js"></script><script src="roads.js"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
+<script src="extras.js?v=7"></script><script src="passes.js"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="season.js"></script><script src="roads.js"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -202,7 +202,14 @@ async function fresh(){if(!AV)return;const ids=[...new Set(D.resorts.map(r=>AV.p
 const showAV=()=>{if(D&&!EDIT&&!drag&&here()!=='regions')redraw()};
 // A rating goes when it expires, also while the page stays open or there is no signal.
 let LIT;const expire=()=>{if(!AV)return;const s=Object.values(AV.zones).map(z=>V.turn(z)).map(z=>V.live(z)?z.from:0).join();if(LIT!==undefined&&LIT!==s)showAV();LIT=s};
-setInterval(expire,3e4);
+setInterval(()=>{expire();alertsNow()},3e4);
+// Alerts straight from the Weather Service too, every 10 minutes at most: a new warning cannot wait for the next refresh.
+// The page's own copy stays when that fails, and says when it was checked.
+async function alertsNow(){if(!D||document.hidden)return;const L=here()==='favorites'?[...new Set([D,...S.fav.map(id=>FAV[id]?.d).filter(Boolean)])]:[D];
+ await Promise.all(L.map(async d=>{const zones=X.alertZones(d.resorts),k='alerts-'+d.region;if(!zones.length||Date.now()-(ASKED[k]||0)<6e5)return;ASKED[k]=Date.now();
+  try{const was=JSON.stringify(d.alerts);d.alerts=X.readAlerts(await J(X.alertsUrl(zones)));d.alertsAt=new Date().toISOString();
+   if(JSON.stringify(d.alerts)!==was)showAV();else for(const e of app.querySelectorAll('.chk'))e.textContent=checked()}catch{ASKED[k]-=54e4}}))}
+const checked=()=>`Checked ${ago(D.alertsAt??D.made)}`,behind=()=>Date.now()-Date.parse(D.alertsAt??D.made)>72e5;
 const loadAV=()=>again('data/avalanche.json').then(a=>{AV=a;LIT=undefined;expire();showAV()}).catch(()=>{AV??=false;showAV()});
 // A forecast that is a day old reaches one day less far, so periods end where the forecast does.
 const have=()=>blend(D.resorts[0]).length/2,upto=n=>Math.max(1,Math.min(n,have())),part=(a,b)=>`${a+1}–${Math.max(a+1,upto(b))}`;
@@ -272,7 +279,7 @@ const alertWords=(seen,r)=>kinds(seen).flatMap(([event,A])=>{const vague=[...new
 const activeFor=(r)=>(live()||[]).filter(a=>!r||hits(a,r)!==false);
 // The row that leads to the alerts, avalanche ratings and forecasters' notes, and says whether there is an alert.
 const noteRow=r=>{if(D.abroad||CANADA())return'';const L=activeFor(r),t=alertWords(L,r);
- return`<h2 class="rh to"><button data-go="outlook/${E(D.region)}"><span><b>Alerts and forecasters’ notes</b><span class="s">${E(D.alerts==null?'Alerts are not available on this refresh':t.length?t.slice(0,2).join(', ')+(t.length>2?` and ${t.length-2} more`:''):`No weather alerts ${r?'here':'in this region'} right now`)}</span><span class="s">Also avalanche danger, snow stations and what the forecasters wrote</span></span></button></h2>`};
+ return`<h2 class="rh to"><button data-go="outlook/${E(D.region)}"><span><b>Alerts and forecasters’ notes</b><span class="s">${E(D.alerts==null?'Alerts are not available on this refresh':t.length?t.slice(0,2).join(', ')+(t.length>2?` and ${t.length-2} more`:''):`No weather alerts ${r?'here':'in this region'} ${behind()?`when last checked`:'right now'}`)}</span>${D.alerts==null?'':`<span class="s chk">${checked()}</span>`}<span class="s">Also avalanche danger, snow stations and what the forecasters wrote</span></span></button></h2>`};
 const alertBar=(r,date)=>{const seen=(live()||[]).filter(a=>(!r||hits(a,r)!==false)&&!(date&&a.ends&&new Date(a.ends).toLocaleDateString('en-CA',{timeZone:D.tz})<date));
  const text=alertWords(seen,r);
  return old()+(text.length?`<a href="#outlook/${E(D.region)}" class="warn"><div class="w">${E(text.slice(0,3).join(', '))}${text.length>3?` and ${text.length-3} more`:''}</div></a>`:'')};
@@ -769,13 +776,15 @@ async function topo(){const el=document.getElementById('topo');let L;
 // The map of layers: radar, forecast, snow on the ground and warnings. maps.js, its styles and Leaflet load only when it is opened.
 let MAPS=null,LAYER,WHERE={},MAPJS;
 const shutMap=()=>{if(!MAPS)return;WHERE={at:MAPS.at,key:MAPS.key,view:MAPS.view()};MAPS.close();MAPS=null};
-const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='maps.css?v=3';j.src='maps.js?v=3';let n=0;c.onload=j.onload=()=>++n===2&&ok(StormMaps);c.onerror=j.onerror=()=>{MAPJS=null;c.remove();j.remove();no()};document.head.append(c,j)});
-const mapPage=()=>`<div class="w" style="max-width:none;padding-top:env(safe-area-inset-top)"><div class="bar" style="margin:8px 0 4px"><h1>Map</h1>${prev()!=null&&sub()?'<button class="pill" data-back>‹ Back</button>':'<button class="pill" data-west>Whole West</button>'}</div></div><div id="maps"><p class="w">Loading the map.</p></div>`;
+const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='maps.css?v=3';j.src='maps.js?v=4';let n=0;c.onload=j.onload=()=>++n===2&&ok(StormMaps);c.onerror=j.onerror=()=>{MAPJS=null;c.remove();j.remove();no()};document.head.append(c,j)});
+// The wide view the map's button gives: the half of the country your region is in.
+const EAST=()=>D.resorts.some(r=>r.lon>-100)&&!D.abroad&&!CANADA();
+const mapPage=()=>`<div class="w" style="max-width:none;padding-top:env(safe-area-inset-top)"><div class="bar" style="margin:8px 0 4px"><h1>Map</h1>${prev()!=null&&sub()?'<button class="pill" data-back>‹ Back</button>':`<button class="pill" data-west>${EAST()?'Whole East':'Whole West'}</button>`}</div></div><div id="maps"><p class="w">Loading the map.</p></div>`;
 async function layers(){const el=document.getElementById('maps'),id=sub();let M;
  try{const at=every().find(r=>r.id===id);[M]=await Promise.all([mapsJs(),leaf(),at?.g.touring&&loadSpots()])}catch{}
  if(!el?.isConnected||MAPS)return;if(!M){el.innerHTML='<p class="w">The map could not be loaded. Check your connection. The forecasts work without it.</p>';return}
  const r=every().find(r=>r.id===id),at=r&&{...r,...r.g.touring&&SP?SP.spots[id]:{}},ok=at?.lat!=null,mine=every().filter(x=>S.fav.includes(x.id)&&x.lat!=null),home=mine.length?mine:every().filter(x=>x.g.id===D.region&&x.lat!=null),key=S.fav+D.region,far=['Japan','Europe'].includes((r??home[0])?.g.area),again=WHERE.view&&(WHERE.at||'')===id&&(id||WHERE.key===key);
- const x=M.open(el,{regions:REG,starred:S.fav,metric:CM,at:ok?at:null,view:again?WHERE.view:null,layer:far&&!again?'snow':LAYER,home:home.map(x=>[x.lat,x.lon]),changed:l=>{LAYER=l}});MAPS={...x,at:id,key,metric:CM}}
+ const x=M.open(el,{regions:REG,starred:S.fav,metric:CM,at:ok?at:null,view:again?WHERE.view:null,layer:far&&!again?'snow':LAYER,east:EAST(),home:home.map(x=>[x.lat,x.lon]),changed:l=>{LAYER=l}});MAPS={...x,at:id,key,metric:CM}}
 function ground(){const L=Object.values(D.stations).filter(s=>s.depth.length).sort((a,b)=>b.depth.at(-1)[1]-a.depth.at(-1)[1]),mx=Math.max(1,...L.map(s=>s.depth.at(-1)[1])),TOP=5;
  const one=s=>{const d=s.depth.at(-1)[1],w=s.depth[0][1];return`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:34px">${big(deep(d))}</span></div><div class="meter"><div style="width:${d/mx*100}%"></div></div><div class="s">${ft(+s.elevation)}. ${sign(d-w)} since ${md(s.depth[0][0])}.${soaked(s)?` ${water(+s.water)} of water${s.normal==null?'':`, ${s.normal}% of normal for the date`}`:''}</div></div>`};
  return`<h2 id="ground">Snow on the ground</h2>${L.length?`<p>Deepest at ${E(L[0].name)}, measured at ${D.region==='bc-new-england'?'volunteer and government observer':'government'} stations.</p><div class="list">${L.slice(0,TOP).map(one).join('')}</div>${L.length>TOP?`<details><summary>All ${L.length} stations</summary><div class="list">${L.slice(TOP).map(one).join('')}</div></details>`:''}`:`<p>No snow stations here. SNOTEL stations cover the western US.</p>`}`}
@@ -794,11 +803,11 @@ const spell=a=>(String(a.text??'').replace(/\s+/g,' ').match(/\* ?WHEN\.\.\.(.*?
 const alertItem=a=>`<details class="item"><summary><span style="color:var(--hot)">${E(a.event)}</span>${a.ends?`, until ${when(a.ends)}`:''}<br><span class="s">${E(spell(a)||[...new Set(String(a.area??'').split('; '))].slice(0,2).join(', '))}</span></summary>${D.resorts.some(x=>hits(a,x))?`<p>${D.touring?"Spots":"Ski areas"} in it: ${E(D.resorts.filter(x=>hits(a,x)).map(x=>x.name).join(", "))}.</p>`:""}<p class="s">${E(a.area)}</p><pre>${E(flow(a.text))}${a.action?'\n\n'+E(flow(a.action)):''}</pre></details>`;
 // The place whose page led here. Its own alerts and avalanche zone come first.
 const cameFrom=()=>{const id=prev()?.split('/')[0];return D.resorts.find(r=>r.id===id)};
-function alertList(A,r){if(!A.length)return'<p>No active weather alerts.</p>';if(!r)return A.map(alertItem).join('');
+function alertList(A,r){if(!A.length)return`<p>No ${behind()?'weather alerts when last checked':'active weather alerts'}.</p>`;if(!r)return A.map(alertItem).join('');
  const L=k=>A.filter(a=>hits(a,r)===k),mine=L(true),maybe=L(null),rest=L(false),part=(t,l)=>l.length?`<h3 class="grp">${t}</h3>${l.map(alertItem).join('')}`:'';
- return(mine.length||maybe.length?part('At '+E(r.name),mine):`<p>No weather alerts at ${E(r.name)} right now.</p>`)+part(`May cover ${E(r.name)}`,maybe)+part('Other areas',rest)}
+ return(mine.length||maybe.length?part('At '+E(r.name),mine):`<p>No weather alerts at ${E(r.name)} ${behind()?'when last checked':'right now'}.</p>`)+part(`May cover ${E(r.name)}`,maybe)+part('Other areas',rest)}
 function outlook(){const A=live(),R=cameFrom(),mine=R&&AV&&AV.places[R.id],Z=zones().sort((a,b)=>(b.key===mine)-(a.key===mine));return old()+hero(A?.length?14:2,`<h1>${E(D.name)} alerts and notes</h1><p class="s" style="margin:6px 0 0">${CANADA()?'Storm Sense has forecasts here, but no alerts or station readings':`Weather alerts, avalanche danger, snow on the ground and what the forecasters wrote`}</p>`,1,'',R?`<div class="top"><button class="pick" data-back><span>‹ ${E(R.name)}</span></button></div>`:'')+`<div class="w">${sub()||D.touring?'':home2()}
- <h2>Alerts</h2>${CANADA()?'<p>Storm Sense shows US alerts only. <a href="https://weather.gc.ca/">Check Environment Canada</a> for warnings here.</p>':D.abroad?'<p>This app shows alerts for the US only. Check the local weather service.</p>':A==null?'<p>Alerts are not available here on this refresh.</p>':alertList(A,R)}
+ <h2>Alerts</h2>${CANADA()?'<p>Storm Sense shows US alerts only. <a href="https://weather.gc.ca/">Check Environment Canada</a> for warnings here.</p>':D.abroad?'<p>This app shows alerts for the US only. Check the local weather service.</p>':A==null?'<p>Alerts are not available here on this refresh.</p>':`<p class="s chk">${checked()}</p>`+alertList(A,R)}
  <h2>Avalanche danger</h2>${zones().length&&!D.touring?'<p>Ratings cover the open mountain, not the runs a ski area looks after.</p>':''}${Z.length?Z.map(z=>`<div class="item"><h3>${E(zoneName(z))}</h3><div class="avy" style="background:none;padding:0;margin-top:10px">${zoneBody(z)}</div></div>`).join(''):D.abroad?`<p>${EU()?(AV===null?'Loading the avalanche forecasts.':AV?'No avalanche service forecasts for these places.':'The avalanche forecasts could not be loaded.')+' <a href="https://www.avalanches.org/">Check the European avalanche services</a>':'This app does not show avalanche danger for Japan. <a href="https://nadare.jp/">Check the Japan Avalanche Network</a>'}.</p>`:CANADA()?'<p>Storm Sense does not show avalanche danger for Canada. <a href="https://avalanche.ca/">Check Avalanche Canada</a>.</p>':AV===null?'<p>Loading the avalanche forecasts.</p>':`<p>${AV?'No avalanche center forecasts for these places':'The avalanche forecasts could not be loaded'}. <a href="https://avalanche.org/">Check avalanche.org</a>.</p>`}
  ${CANADA()?'':ground()}
  ${D.abroad||CANADA()?'':`<h2>What the forecasters wrote</h2>${D.discussions?.length?D.discussions.map(d=>{const k=keyMessages(d.text);return`<div class="item"><h3>${E(OFFICE[d.office]||d.office)} office</h3><div class="s">${when(d.issued)}</div>${k.length?`<ul class="keym">${k.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}<details><summary>${k.length?'Their full discussion':'Their discussion'}, in weather terms</summary><pre>${E(flow(d.text))}</pre></details></div>`}).join(''):'<p>Not available on this refresh.</p>'}`}</div>`}
@@ -840,7 +849,7 @@ function render(){if(drag){drag.redraw=true;return}if(!D||WANT!=null&&WANT!==D.r
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
  mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab==='outlook'?D.touring?'backcountry':'forecast':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=tab!=='favorites';document.getElementById('wlink').hidden=tab==='favorites'||!!r&&!!D.touring;
  settle(q);
- const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id);if(i===null&&r.station&&!D.touring)loadSeason(D.region);if(i===null)loadRoads()}if(D.touring||tab==='outlook')fresh();if(D.touring)loadSpots();if(r&&D.touring&&i===null)loadPack(r);if(onMap())topo();if(tab==='map')layers()
+ const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id);if(i===null&&r.station&&!D.touring)loadSeason(D.region);if(i===null)loadRoads()}if(D.touring||tab==='outlook')fresh();alertsNow();if(D.touring)loadSpots();if(r&&D.touring&&i===null)loadPack(r);if(onMap())topo();if(tab==='map')layers()
  if(r&&i===null&&same&&strip)app.querySelector('.dts').scrollLeft=strip;
  if(i!==null){const s=app.querySelector('.dts'),b=s?.querySelector('[aria-pressed=true]');if(s){s.scrollLeft=strip||0;if(b.offsetLeft<s.scrollLeft||b.offsetLeft+b.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=b.offsetLeft-s.clientWidth/2+30}}}
 const mark=tab=>document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -859,8 +868,8 @@ addEventListener('storage',e=>{if(e.key==='snow-prefs'||e.key===null)adopt()});a
 history.scrollRestoration='manual';
 // Forecast and Outlook stay with the ski area you were just looking at, without making its region yours. A touring spot leads only to the
 // outlook there: its forecasts have a tab of their own.
-const follows=(h,from,seen)=>{const tab=h||'forecast';if(!['forecast','outlook','snowpack'].includes(tab))return;if(sub())return REG.some(g=>g.id===sub())?sub():undefined;
- const x=(from||'').split('/')[0],g=REG.find(g=>g.resorts.some(r=>r.id===x)),id=g?.id??(['forecast','outlook','snowpack',seen].includes(x)?seen:undefined);
+const follows=(h,from,seen)=>{const tab=h||'forecast';if(!['forecast','outlook','snowpack','map'].includes(tab))return;if(sub())return REG.some(g=>g.id===sub())?sub():undefined;
+ const x=(from||'').split('/')[0],g=REG.find(g=>g.resorts.some(r=>r.id===x)),id=g?.id??(['forecast','outlook','snowpack','map',seen].includes(x)?seen:undefined);
  return tab==='forecast'&&REG.find(g=>g.id===id)?.touring?undefined:id};
 const keepTrail=()=>{try{sessionStorage.setItem('storm-trail',JSON.stringify({TRAIL,AT,WAS,SEEN}));sessionStorage.setItem('storm-at',path())}catch{}};
 addEventListener('scroll',()=>{if(path()===TRAIL[N]&&(!WANT||WANT===D?.region))AT[N]=scrollY},{passive:true});
@@ -958,8 +967,8 @@ let turn=0,SHOWN=S.region,PARTIAL=false;
 // Shows the page in the address. Only the last call counts, so a slow region cannot replace the one opened after it.
 async function go(){const h=here(),g=REG.find(g=>g.id===h||g.resorts.some(r=>r.id===h))||['outlook','snowpack'].includes(h)&&REG.find(g=>g.id===sub())||undefined,mine=++turn;
  // Opening a region makes it yours. A look at one ski area elsewhere does not, except on a first visit. Backcountry has its own tab, so it never does.
- if(PARTIAL&&!g&&h&&!['forecast','favorites','regions','backcountry','snowpack','outlook','sources','compare'].includes(h)){WANT='';failed();return false}
- const own=g&&!g.touring&&(g.id===h||FIRST&&!D),id=g?.id??(['','forecast','outlook','snowpack'].includes(h)&&REG.some(x=>x.id===SEEN[N])?SEEN[N]:REG.some(x=>x.id===S.region)?S.region:'tahoe'),name=REG.find(x=>x.id===id)?.name;
+ if(PARTIAL&&!g&&h&&!['forecast','favorites','regions','backcountry','snowpack','outlook','sources','compare','map'].includes(h)){WANT='';failed();return false}
+ const own=g&&!g.touring&&(g.id===h||FIRST&&!D),id=g?.id??(['','forecast','outlook','snowpack','map'].includes(h)&&REG.some(x=>x.id===SEEN[N])?SEEN[N]:REG.some(x=>x.id===S.region)?S.region:'tahoe'),name=REG.find(x=>x.id===id)?.name;
  WANT=id;PIN=[...S.fav];
  const slow=setTimeout(()=>{if(mine===turn)notice(name?`Loading ${name}`:'Loading the latest forecasts','')},250);
  try{const d=await load(id);if(mine!==turn)return false;if(own&&S.region!==id){S.region=id;save()}SHOWN=S.region;BAD.delete(id);D=d;render();more(id,d);return true}
@@ -1010,6 +1019,6 @@ async function refresh(){
   need.forEach((g,i)=>{const d=got[i].value;if(!d)return;prep(d);X.advance(d);same(d);cache[g]=Promise.resolve(d);for(const x of d.resorts)if(S.fav.includes(x.id))FAV[x.id]={r:x,d}});
   D=got[0].value;if(WANT===id)redraw();else go();more(id,D)
  }catch{loaded=at;redraw()}}
-document.addEventListener('visibilitychange',()=>{expire();refresh();loadRoads()});addEventListener('online',()=>{if(D&&SAVED[`data/${D.region}.json`])refresh()});addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+document.addEventListener('visibilitychange',()=>{expire();refresh();loadRoads();alertsNow()});addEventListener('online',()=>{if(D&&SAVED[`data/${D.region}.json`])refresh()});addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 }
 </script></body></html>

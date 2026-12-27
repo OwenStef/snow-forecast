@@ -3,7 +3,7 @@
 // Usage: node fetch.mjs [region ...]. Naming regions fetches them whatever their age,
 // and `new` fetches only regions with no forecast yet for one of their ski areas, or without their hourly file. With HISTORY=folder it also saves the station forecasts for grading.
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { build, due, lacks, shared, summary, REGIONS } from './engine.mjs';
+import { build, due, get, lacks, pool, shared, summary, REGIONS } from './engine.mjs';
 import { WEST } from './places.mjs';
 import { SOONER } from './own.mjs';
 import { GAUGES } from './gauges.mjs';
@@ -38,6 +38,17 @@ for (const g of REGIONS) {
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);
   } catch (e) { if (!extra) failed++; console.error(`${g.name}: ${e.message}`); }
   await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
+}
+// Alerts cannot wait for a region's next forecast, so every US region's are asked for on each run. It costs none of Open-Meteo's limit.
+// When that fails the last ones stay, with the time they were checked.
+for (const g of REGIONS.filter(g => !g.abroad && !g.id.startsWith('canada'))) {
+  const file = new URL(g.id + '.json', dir), d = await readFile(file, 'utf8').then(JSON.parse).catch(() => null);
+  if (!d || Date.now() - Date.parse(d.alertsAt) < 6e4) continue;
+  // A place whose zone is not known yet, because its last refresh could not get it or is older than this.
+  await pool(d.resorts.filter(r => !Extras.alertZones([r]).length), 4, r => get(`https://api.weather.gov/points/${r.lat},${r.lon}`)
+    .then(({ properties: p }) => { r.zones = [p.forecastZone, p.county].filter(Boolean).map(u => u.split('/').pop()); }).catch(e => console.error(`${r.name}: no alert zone: ${e.message}`)));
+  const zones = Extras.alertZones(d.resorts); if (!zones.length) continue;
+  await get(Extras.alertsUrl(zones)).then(j => writeFile(file, JSON.stringify({ ...d, alerts: Extras.readAlerts(j), alertsAt: new Date().toISOString() }))).catch(e => console.error(`${g.name}: alerts kept from last time: ${e.message}`));
 }
 const lastDanger = await readFile(new URL('avalanche.json', dir), 'utf8').then(JSON.parse).catch(() => null);
 await avalanche(REGIONS, common, lastDanger).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
