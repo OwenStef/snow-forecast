@@ -80,9 +80,11 @@ if(globalThis.document&&CONFIG.apiKey&&CONFIG.projectId){
  // Signing in and creating are separate forms: a phone only offers a strong password when the field says it is a new one.
  function draw(create,email=''){
   const s=session();
-  box.innerHTML=(s?`<h3>Your account</h3><p class="s">Signed in as ${E(s.email)}. Your favorites and settings are saved to this account.</p><button class="main" data-a="close">Done</button><button class="alt" data-a="out">Sign out</button><button class="alt" data-a="delete">Delete account</button>`
+  box.innerHTML=(s?`<h3>Your account</h3><p class="s">Signed in as ${E(s.email)}. Your favorites, their order, your page layout and your settings save by themselves. Sign in on another device to see them there.</p><button class="main" data-a="close">Done</button><button class="alt" data-a="out">Sign out</button><button class="alt" data-a="delete">Delete account</button>`
   :`<h3>${create?'Create your account':'Save your settings'}</h3><p class="s">An account keeps your favorites and settings the same on every device. The app works without one.</p><form data-what="${create?'signUp':'signInWithPassword'}"><input id="${create?'new':'in'}-email" name="email" type="email" autocomplete="username" autocapitalize="none" placeholder="Email" aria-label="Email" value="${E(email)}" required><input id="${create?'new':'current'}-password" name="password" type="password" autocomplete="${create?'new':'current'}-password" placeholder="Password, 6 or more characters" aria-label="Password" minlength="6" required><button class="main">${create?'Create account':'Sign in'}</button>${create?'':'<button type="button" class="main" data-a="new">Create account</button>'}</form>${create?'<button class="alt" data-a="old">I already have an account</button>':'<button class="alt" data-a="reset">Forgot password</button>'}<button class="alt" data-a="close">Not now</button>`)+'<p role="status"></p>'}
- const redraw=changed=>{if(changed)location.reload();else if(box.open)draw()};
+ // After a reload brought in the account's options, show that the sign-in worked.
+ const redraw=changed=>{if(changed){if(box.open)sessionStorage.setItem('acct-open',1);location.reload()}else if(box.open)draw()};
+ box.addEventListener('close',()=>dispatchEvent(new Event('snowaccount')));
  const run=async f=>{say('');try{await f()}catch(e){say(e.message)}};
  // The app's Customize screen shows the button that opens this box.
  api.open=()=>{draw();box.showModal()};
@@ -100,5 +102,6 @@ if(globalThis.document&&CONFIG.apiKey&&CONFIG.projectId){
  for(const t of['click','change','pointerup'])addEventListener(t,soon,true);
  addEventListener('visibilitychange',()=>{if(session())auto()});
  addEventListener('pageshow',e=>{if(e.persisted)auto()});
+ if(sessionStorage.getItem('acct-open')){sessionStorage.removeItem('acct-open');api.open()}
  auto()}
 }
