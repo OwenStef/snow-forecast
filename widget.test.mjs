@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { REGIONS as EVERY } from './places.mjs';
 import { index, region } from './samples.mjs';
+import './public/extras.js';
 // Both widgets leave out backcountry spots
 const REGIONS = EVERY.filter(g => !g.touring);
 const read = path => readFileSync(new URL('public/widget/' + path, import.meta.url), 'utf8');
@@ -12,6 +13,7 @@ const read = path => readFileSync(new URL('public/widget/' + path, import.meta.u
 const answer = (url, options) => {
   if (url.includes('firestore')) { const fav = options?.stars?.(url.split('/').pop()); return fav ? { fields: { fav: { stringValue: JSON.stringify(fav) } } } : null; }
   const id = url.split('/').pop().replace('.json', '');
+  if (id === 'names') { if (options?.names === null) throw Error('no names'); return globalThis.Extras.NAMES; }
   return id === 'regions' ? index() : region(id, options?.[id] ?? options?.all);
 };
 // Scriptable: any name works, keeps what is written to it and collects the text of the widget
@@ -60,6 +62,14 @@ test('names as people type them', async () => {
     assert.equal((await scriptable(typed)).link.split('#')[1], id, typed);
     assert.deepEqual([...(await app(typed)).f.areas.map(a => a[0])], [id], typed);
   }
+});
+test('typed names can be nearby towns and old names, and the widgets work without that list', async () => {
+  const ski = new Set(REGIONS.flatMap(g => g.resorts.map(r => r.id))), show = async (typed, options) => [await scriptable(typed, { family: 'large', options }), await app(typed, { family: 'large', options })];
+  for (const [id, list] of Object.entries(globalThis.Extras.NAMES)) if (ski.has(id)) for (const n of list) {
+    const [s, c] = await show(n); assert.equal(s.link.split('#')[1], id, n); assert.deepEqual([...c.f.areas.map(a => a[0])], [id], n);
+  }
+  const [s, c] = await show('Girdwood, Alta'); assert.match(s.text, /Alyeska.*Alta/); assert.match(c.text, /Alyeska.*Alta/);
+  for (const { text } of await show('Alta, Girdwood', { names: null })) assert.match(text, /Not found: Girdwood/);
 });
 test('only favorites show, and with none there is a prompt', async () => {
   for (const family of ['small', 'medium', 'large']) for (const { text } of [await app('', { family }), await scriptable(null, { family })]) {

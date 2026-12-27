@@ -38,7 +38,7 @@ Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 
 
 Everything inside is in inches, feet, °F and mph; `index.html` converts on the screen only. The units and the order of Favorites are saved as `storm-units` and `storm-favorites-sort`, outside the `snow-` options that accounts carry. A phone set to another country starts in metric.
 
-Forecast and Outlook stay with the region of the ski area you just looked at (`follows()`), without changing your saved region. `#compare/alta,vail` shows the ski areas someone shared, without touching your stars. Red warnings are matched to a place by its Weather Service zone or county (`resorts[].zones`, `alerts[].zones`). The search also knows nearby towns, landmarks, old names and misspellings. They are in `public/extras.js`: `NAMES` for names of one place, `SHARED` and `CLOSE` for names that fit several, which show every one. The widgets do not use them.
+Forecast and Outlook stay with the region of the ski area you just looked at (`follows()`), without changing your saved region. `#compare/alta,vail` shows the ski areas someone shared, without touching your stars. Red warnings are matched to a place by its Weather Service zone or county (`resorts[].zones`, `alerts[].zones`). The search also knows nearby towns, landmarks, old names and misspellings. They are in `public/extras.js`: `NAMES` for names of one place, `SHARED` and `CLOSE` for names that fit several, which show every one. Each fetch writes `NAMES` to `data/names.json`, where the widgets look up a name someone typed.
 
 A total can count models that stop before its period ends. The table marks those with a star, and the range uses only models that reach at least 80% of the period.
 
