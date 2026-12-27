@@ -3,8 +3,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { avalanche } from './avalanche.mjs';
-import { build, shared, summary, REGIONS } from './engine.mjs';
+import { build, get, shared, summary, REGIONS } from './engine.mjs';
 import { spotsFile } from './spots.mjs';
+import { worldWarnings } from './world-warnings.mjs';
 import './public/extras.js';
 const PORT = +process.env.PORT || 8080, MAX_AGE = 3 * 3600e3, cache = {};
 const list = () => JSON.stringify(REGIONS.map(g => summary(g, cache[g.id]?.data && JSON.parse(cache[g.id].data))));
@@ -16,7 +17,11 @@ const fresh = region => {
   c.busy.catch(console.error); // show the old one now, the new one next time
   return c.data;
 };
-let zones = { at: 0 };
+let zones = { at: 0 }, winter = { at: 0 };
+const warnings = async () => {
+  if (Date.now() - winter.at > MAX_AGE) winter = { at: Date.now(), data: JSON.stringify(await worldWarnings(get)) };
+  return winter.data;
+};
 const danger = async () => {
   if (Date.now() - zones.at > MAX_AGE / 3) zones = { at: Date.now(), data: JSON.stringify(await avalanche(REGIONS, shared())) };
   return zones.data;
@@ -28,11 +33,12 @@ createServer(async (q, s) => {
     if (path === '/data/regions.json') s.writeHead(200, json).end(list());
     else if (path === '/data/names.json') s.writeHead(200, json).end(JSON.stringify(globalThis.Extras.NAMES));
     else if (path === '/data/avalanche.json') s.writeHead(200, json).end(await danger());
+    else if (path === '/data/warnings.json') s.writeHead(200, json).end(await warnings());
     else if (path === '/data/spots.json') s.writeHead(200, json).end(JSON.stringify(spotsFile(REGIONS)));
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (hourly) { await fresh(hourly); s.writeHead(200, json).end(cache[hourly.id].hours); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
-    else if (['/extras.js', '/passes.js', '/avalanche.js', '/hours.js', '/account.js', '/alerts.js', '/fell.js', '/season.js', '/roads.js', '/morning.js', '/widget-link.js', '/leaflet.js', '/maps.js', '/sw.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
+    else if (['/extras.js', '/passes.js', '/avalanche.js', '/hours.js', '/account.js', '/alerts.js', '/fell.js', '/season.js', '/roads.js', '/morning.js', '/widget-link.js', '/leaflet.js', '/maps.js', '/map-sources.js', '/sw.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
     else if (path === '/leaflet.css' || path === '/maps.css') s.writeHead(200, { 'Content-Type': 'text/css' }).end(await readFile(new URL('./public' + path, import.meta.url)));
     else if (path === '/map-lines.json') s.writeHead(200, { 'Content-Type': 'application/json' }).end(await readFile(new URL('./public/map-lines.json', import.meta.url)));
     else if (path === '/manifest.json') s.writeHead(200, { 'Content-Type': 'application/json' }).end(await readFile(new URL('./public/manifest.json', import.meta.url)));
