@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Autofill test · Storm Sense</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="account.css"></head><body>
+<main>
+<h1>Autofill test</h1>
+<p>Fill the two boxes from Passwords, as you did before. Then tap Copy report and paste it to Claude. The report holds only how many characters each box has, never what you typed. Nothing is sent or signed in.</p>
+<form id="f">
+<label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username">
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password">
+<button class="main" type="submit">Done</button>
+</form>
+<button type="button" id="copy">Copy report</button>
+<pre id="log" style="white-space:pre-wrap;font-size:13px"></pre>
+</main>
+<script>
+{
+// Records what the browser does during a fill. Only lengths are read from the boxes.
+const out=document.getElementById('log'),t0=Date.now(),boxes=[...document.querySelectorAll('input')];
+const lines=[navigator.userAgent];let last='';
+const note=what=>{lines.push(`${((Date.now()-t0)/1000).toFixed(1)}s ${what} [email ${boxes[0].value.length}, password ${boxes[1].value.length}]`);out.textContent=lines.join('\n')};
+for(const b of boxes)for(const e of['focus','blur','beforeinput','input','change','paste'])b.addEventListener(e,x=>note(`${b.id} ${e}${x.inputType?' '+x.inputType:''}`));
+for(const e of['focus','blur','pageshow','resize'])addEventListener(e,()=>note('page '+e));
+document.addEventListener('visibilitychange',()=>note('page '+document.visibilityState));
+// A value can change without any event, so look for that too.
+setInterval(()=>{const now=boxes.map(b=>b.value.length+(b.matches(':-webkit-autofill')?'a':'')).join();if(now!==last){last=now;note('values '+now)}},300);
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();note('done tapped')});
+document.getElementById('copy').addEventListener('click',e=>navigator.clipboard.writeText(lines.join('\n')).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Select the text below and copy it'));
+note('start');
+}
+</script>
+</body></html>
