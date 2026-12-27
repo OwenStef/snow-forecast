@@ -4,6 +4,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { blend, dayZero, pick, toBlocks, wall, REGIONS } from './engine.mjs';
 import { CALLS, LONG, MODELS as ALL, NEAR } from './places.mjs';
+import { fixed, offset } from './own.mjs';
 
 const OWN = 'http://127.0.0.1:8080', SITE = 'https://api.open-meteo.com', BUDGET = 200, M = 0.3048;
 const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_10m'];
@@ -11,16 +12,17 @@ const args = process.argv.slice(2), one = args.find(x => x.startsWith('model='))
 const everywhere = args.includes('all'), ids = args.filter(x => x !== 'all' && !x.startsWith('model=')), out = new URL('./own-program-result/', import.meta.url);
 await mkdir(out, { recursive: true });
 
-// The same two requests that build() in engine.mjs makes.
-const query = (g, long) => {
+// The same two requests that build() in engine.mjs makes. The program is given the clock as fixed hours, because its own list of
+// time zones is out of date (see own.mjs).
+const query = (g, long, tz) => {
   const asked = MODELS.filter(m => (!g.abroad || !NEAR.includes(m.id)) && LONG.includes(m.id) === long).map(m => m.id), r = g.resorts;
   return '/v1/forecast?' + new URLSearchParams({
     latitude: r.map(x => x.lat).join(), longitude: r.map(x => x.lon).join(), elevation: r.map(x => Math.round(x.mid * M)).join(),
-    hourly: VARS.join(), models: asked.join(), timezone: g.tz, wind_speed_unit: 'mph', forecast_days: long ? '16' : '14',
+    hourly: VARS.join(), models: asked.join(), timezone: tz, wind_speed_unit: 'mph', forecast_days: long ? '16' : '14',
   });
 };
 async function ask(host, g, long) {
-  const t = Date.now(), r = await fetch(host + query(g, long), { headers: { 'User-Agent': 'storm-sense/1.0', Connection: 'close' }, signal: AbortSignal.timeout(280000) })
+  const t = Date.now(), r = await fetch(host + query(g, long, host === OWN ? fixed(offset(g.tz)) ?? g.tz : g.tz), { headers: { 'User-Agent': 'storm-sense/1.0', Connection: 'close' }, signal: AbortSignal.timeout(280000) })
     .catch(e => { throw new Error(`${host}: ${e.message}, ${e.cause?.code ?? ''} ${e.cause?.message ?? ''} after ${Date.now() - t} ms`); });
   const text = await r.text();
   if (!r.ok) throw new Error(`HTTP ${r.status} ${text.slice(0, 300)}`);

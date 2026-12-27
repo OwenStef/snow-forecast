@@ -5,6 +5,7 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { build, due, lacks, shared, summary, REGIONS } from './engine.mjs';
 import { WEST } from './places.mjs';
+import { SOONER } from './own.mjs';
 import { GAUGES } from './gauges.mjs';
 import { avalanche } from './avalanche.mjs';
 import { fell, keepEvening } from './fell.mjs';
@@ -21,15 +22,19 @@ for (const g of REGIONS) {
   const file = new URL(g.id + '.json', dir), old = await readFile(file, 'utf8').then(JSON.parse).catch(() => null);
   const lost = !await access(new URL(`hours-${g.id}.json`, dir)).then(() => true, () => false); // its hourly file went missing
   if (onlyNew && !lacks(g, old) && !lost) continue;
-  if (!want.length && !due(g, old) && !lost) { console.log(`${g.name}: still fresh`); continue; }
+  // An extra refresh runs only on Open-Meteo's own program. If that fails, the region waits for its normal turn.
+  // Grading keeps using only the normal ones.
+  const extra = !want.length && !due(g, old) && !lost;
+  if (extra && !(SOONER[g.id] && common.program.works() && due(g, old, Date.now(), SOONER[g.id]))) { console.log(`${g.name}: still fresh`); continue; }
   try {
-    const { hours, evening, ...d } = await build(g, common, m => console.error(m), WEST.includes(g.id) ? track : GAUGES.some(x => x.region === g.id) ? others : null);
+    const { hours, evening, ...d } = await build(g, { ...common, ownOnly: extra }, m => console.error(m), extra ? null : WEST.includes(g.id) ? track : GAUGES.some(x => x.region === g.id) ? others : null);
+    if (extra && !common.program.works()) throw new Error("kept the last forecast, because Open-Meteo's own program failed");
     Object.assign(evenings, evening);
     d.past = Extras.keepPast((old?.scale ?? 1) === d.scale ? old : null, d.made);
     await writeFile(file, JSON.stringify(d));
     await writeFile(new URL(`hours-${g.id}.json`, dir), JSON.stringify(hours));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);
-  } catch (e) { failed++; console.error(`${g.name}: ${e.message}`); }
+  } catch (e) { if (!extra) failed++; console.error(`${g.name}: ${e.message}`); }
   await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
 }
 const lastDanger = await readFile(new URL('avalanche.json', dir), 'utf8').then(JSON.parse).catch(() => null);
