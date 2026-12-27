@@ -1,5 +1,6 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
 import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS } from './places.mjs';
+import { program } from './own.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
@@ -240,6 +241,7 @@ const AWDB = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/';
 export const shared = () => ({
   stations: once(() => get(`${AWDB}stations?stationTriplets=${encodeURIComponent('*:*:SNTL')}&activeOnly=true`)),
   avalanche: once(() => get('https://api.avalanche.org/v2/public/products/map-layer')),
+  program: program(),
 });
 
 const VARS = ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_gusts_10m'];
@@ -265,7 +267,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
       hourly: VARS.join(), models: ids.join(), timezone: tz, wind_speed_unit: 'mph', forecast_days: ids.some(id => LONG.includes(id)) ? '16' : '14',
     });
-    const j = await get('https://api.open-meteo.com/v1/forecast?' + q);
+    const j = await common.program?.(region, q, resorts.length, ids) ?? await get('https://api.open-meteo.com/v1/forecast?' + q);
     return Array.isArray(j) ? j : [j];
   };
   const batch = long => ask(asked.filter(m => LONG.includes(m.id) === long).map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });

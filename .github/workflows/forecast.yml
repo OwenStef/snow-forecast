@@ -53,6 +53,27 @@ jobs:
         continue-on-error: true
         run: |
           git fetch -q --depth 1 origin history && git worktree add -q -B history history FETCH_HEAD
+      - name: Start Open-Meteo's own program
+        # It answers for the regions listed in own.mjs. If it does not start, the refresh asks the normal address instead.
+        # The version is pinned, so an update to the program cannot change the forecasts by surprise.
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          IMAGE: ghcr.io/open-meteo/open-meteo@sha256:580d1da37525a0878fc9a9e6188c75a96523f109d1834886ff7d94e6f56b5d54 # 1.10.1
+        run: |
+          docker run -d --name open-meteo -p 127.0.0.1:8080:8080 \
+            -e REMOTE_DATA_DIRECTORY=https://openmeteo.s3.amazonaws.com/data/ \
+            -e CACHE_SIZE=2GB -e REMOTE_DATA_MAX_CONCURRENT_FETCHES=8 "$IMAGE"
+          for i in $(seq 60); do
+            if curl -s -o /dev/null http://127.0.0.1:8080/; then
+              echo "OPEN_METEO=http://127.0.0.1:8080" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs --tail 40 open-meteo
+          exit 1
       - name: Fetch new forecasts
         env:
           HISTORY: history
