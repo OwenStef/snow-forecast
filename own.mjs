@@ -4,9 +4,13 @@
 // Whenever anything looks wrong this gives up for the rest of the refresh, and build() asks the normal address as
 // before. That costs no more than it did before the switch, as long as `every` in places.mjs still fits the limit.
 import { NEAR } from './places.mjs';
+import { wall } from './clock.mjs';
 
 // Regions that use the program. Everything else still asks the normal address.
 export const OWN = ['tahoe'];
+// Hours between refreshes while the program answers, for regions in OWN that should update more often than `every` in
+// places.mjs, such as { hokkaido: 6 }. The extra refreshes never ask the normal address, so a failure costs no more than today.
+export const SOONER = {};
 
 const FILES = 'https://openmeteo.s3.amazonaws.com/data/', HOUR = 3600e3;
 // Two models that publish every 6 hours. If their files stop changing, the free hosting has stopped or is stuck.
@@ -18,8 +22,29 @@ async function json(url, wait) {
   return r.json();
 }
 
-// Models that should have values but have none. Two cover only part of North America, so they may be empty.
-export const empty = (list, ids) => ids.filter(id => !NEAR.includes(id) && !list.some(x => (x.hourly[`precipitation_${id}`] ?? x.hourly.precipitation)?.some(v => v != null)));
+// How many hours ahead each model still reaches just before its next long run arrives, less a day. One that stops sooner is
+// out of date. This reads the answer itself, so it also notices when a model's files move and the old ones stay online.
+// Measured on 2026-12-27. Two models cover only part of North America, so they may be empty.
+export const REACH = {
+  ecmwf_ifs025: 315, ecmwf_aifs025_single: 315, gfs_global: 330, ncep_nbm_conus: 225, gfs_hrrr: 15, icon_global: 135, gem_global: 195,
+  ukmo_global_deterministic_10km: 120, meteofrance_arpege_world: 55, jma_gsm: 200, cma_grapes_global: 80,
+};
+export function outdated(list, ids, now = Date.now()) {
+  const ahead = (id, v) => Math.max(...list.map(x => {
+    const h = x.hourly, last = (h[`${v}_${id}`] ?? h[v])?.findLastIndex(y => y != null) ?? -1;
+    return last < 0 ? -Infinity : (Date.parse(h.time[last] + 'Z') - x.utc_offset_seconds * 1000 - now) / HOUR;
+  }));
+  return ids.filter(id => {
+    const hours = Math.min(ahead(id, 'precipitation'), ahead(id, 'temperature_2m'));
+    return hours < REACH[id] && !(NEAR.includes(id) && hours === -Infinity);
+  });
+}
+
+// The program carries its own list of time zones, which misses that British Columbia and Alberta stopped changing their
+// clocks in 2026. Its hours were one off there, so the clock is checked against Node's.
+export const offset = (tz, now = Date.now()) => (wall(now, tz) - Math.floor(now / 60e3) * 60e3) / 1000;
+// The same clock as a zone without a name, or null for part hours. The sign is backwards in these names: Etc/GMT+7 is 7 hours behind.
+export const fixed = seconds => seconds % 3600 ? null : `Etc/GMT${seconds > 0 ? '-' : '+'}${Math.abs(seconds / 3600)}`;
 
 export const program = (host = process.env.OPEN_METEO, log = console.log) => {
   let broken = !host, fresh;
@@ -28,15 +53,23 @@ export const program = (host = process.env.OPEN_METEO, log = console.log) => {
     if (!(age < STALE)) throw new Error(`the ${m} files are ${Math.round(age / HOUR)} hours old`);
   }));
   // The answer to one forecast request, or null when the normal address should be asked instead.
-  return async (region, query, places, ids) => {
+  const ask = async (region, query, places, ids) => {
     if (broken || !OWN.includes(region.id)) return null;
     try {
       const began = Date.now();
       await check();
-      const list = [await json(`${host}/v1/forecast?${query}`, 180000)].flat(); // the first request reads the most files
+      const get = async q => [await json(`${host}/v1/forecast?${q}`, 180000)].flat(); // the first request reads the most files
+      const right = offset(region.tz), wrong = list => list.some(x => x.utc_offset_seconds !== right);
+      let list = await get(query);
+      if (wrong(list) && fixed(right)) {
+        const q = new URLSearchParams(query);
+        q.set('timezone', fixed(right));
+        list = await get(q);
+      }
+      if (wrong(list)) throw new Error(`its clock is wrong for ${region.tz}`);
       if (list.length !== places) throw new Error(`${list.length} of ${places} places`);
-      const none = empty(list, ids);
-      if (none.length) throw new Error(`nothing for ${none.join(', ')}`);
+      const old = outdated(list, ids);
+      if (old.length) throw new Error(`missing or out of date: ${old.join(', ')}`);
       log(`${region.name}: ${ids.length} models from Open-Meteo's own program in ${((Date.now() - began) / 1000).toFixed(1)} s`);
       return list;
     } catch (e) {
@@ -45,4 +78,5 @@ export const program = (host = process.env.OPEN_METEO, log = console.log) => {
       return null;
     }
   };
+  return Object.assign(ask, { works: () => !broken });
 };

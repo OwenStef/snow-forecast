@@ -18,7 +18,7 @@ The East, Midwest and British Columbia are graded too, once a day, against the s
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
-The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails or the files are old, the refresh asks the normal address instead. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name.
+The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails, a model is missing or out of date (`REACH`), or its clock is wrong, the refresh asks the normal address instead. `SOONER` can list regions to refresh more often than `every` while the program answers; those extra refreshes never use the normal address, so the daily sum doesn't change. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name.
 
 ## Avalanche forecasts
 
@@ -38,9 +38,13 @@ Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 
 
 Everything inside is in inches, feet, °F and mph; `index.html` converts on the screen only. The units and the order of Favorites are saved as `storm-units` and `storm-favorites-sort`, outside the `snow-` options that accounts carry. A phone set to another country starts in metric.
 
-Forecast and Outlook stay with the region of the ski area you just looked at (`follows()`), without changing your saved region. `#compare/alta,vail` shows the ski areas someone shared, without touching your stars. Red warnings are matched to a place by its Weather Service zone or county (`resorts[].zones`, `alerts[].zones`). The search also knows nearby towns, landmarks, old names and misspellings. They are in `public/extras.js`: `NAMES` for names of one place, `SHARED` and `CLOSE` for names that fit several, which show every one. The widgets do not use them.
+Forecast and Outlook stay with the region of the ski area you just looked at (`follows()`), without changing your saved region. `#compare/alta,vail` shows the ski areas someone shared, without touching your stars. Red warnings are matched to a place by its Weather Service zone or county (`resorts[].zones`, `alerts[].zones`). The search also knows nearby towns, landmarks, old names and misspellings. They are in `public/extras.js`: `NAMES` for names of one place, `SHARED` and `CLOSE` for names that fit several, which show every one. Each fetch writes `NAMES` to `data/names.json`, where the widgets look up a name someone typed.
 
 A total can count models that stop before its period ends. The table marks those with a star, and the range uses only models that reach at least 80% of the period.
+
+## How a page unfolds
+
+A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
 
 ## Backcountry tab and spot pages
 

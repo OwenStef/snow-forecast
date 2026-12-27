@@ -47,7 +47,7 @@ run('without signal the last forecast opens, with its age, and favorites work', 
   made = new Date(Date.now() - 5 * 36e5).toISOString(); await p.goto(base); await p.h1('Most at'); await p.kept('hours-utah');
   assert.equal(await p.locator('.sig').count(), 0);
   mode = 'down'; await p.goto(base + '#alta'); await p.reload(); await p.h1('Alta'); assert.match(await p.textContent('.sig'), /This forecast is 5 hours old/);
-  await p.locator('h2', { hasText: 'Next storm' }).waitFor();
+  await p.locator('[data-row=storm]').waitFor();
   await p.click('nav a[href="#favorites"]'); await p.locator('.row [data-go=alta]').waitFor(); assert.match(await p.textContent('.sig'), /5 hours old/);
   await p.goto(base + '#vail'); await p.h1('Colorado forecast could not be loaded');
   // Signal comes back
@@ -72,11 +72,13 @@ run('around the minute of expiry a rating is right on every page that shows it, 
   const date = new Date(until - 6e4).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
   // Ratings can sit in a folded list, so they only have to be in the page. No page is touched while its rating runs out.
   const shown = () => p.locator('.av.a3').count(), rated = () => p.locator('.av.a3').first().waitFor({ state: 'attached' }), expired = () => p.locator('.av', { hasText: 'Expired' }).first().waitFor({ state: 'attached' });
+  // A region lists its first few places until you ask for the rest.
+  const reload = async h => { await p.reload(); if (h === 'bc-california') await p.click('[data-all]'); };
   for (const h of ['donner-pass', 'donner-pass/' + date, 'bc-california', 'outlook/bc-california', 'backcountry']) {
-    await p.clock.setSystemTime(new Date(until - 6e4)); await p.goto(base + '#' + h); await p.reload(); await rated();
+    await p.clock.setSystemTime(new Date(until - 6e4)); await p.goto(base + '#' + h); await reload(h); await rated();
     await p.clock.fastForward(3e4); assert.ok(await shown(), h + ' lost its rating early');
     await p.clock.fastForward(61e3); await expired(); assert.equal(await shown(), 0, h + ' kept an expired rating');
-    await p.reload(); await expired(); assert.equal(await shown(), 0, h + ' opened with an expired rating');
+    await reload(h); await expired(); assert.equal(await shown(), 0, h + ' opened with an expired rating');
   }
 });
 run('with signal a new version of the site shows at once', async p => {

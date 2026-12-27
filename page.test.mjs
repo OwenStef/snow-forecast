@@ -68,6 +68,8 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
   await page.goto(base + path);
   return Object.assign(page, { errors, h1: text => page.locator('h1', { hasText: text }).waitFor(), prefs: () => page.evaluate(() => JSON.parse(localStorage.getItem('snow-prefs'))) });
 }
+// A section of a ski area's page is a row that opens. The storm row waits for the hourly forecast.
+const unfold = (page, k) => page.click(`[data-row=${k}]`), whole = page => page.click('[data-all]');
 const names = page => page.$$eval('.row h3', a => a.map(x => x.textContent));
 const run = (name, f) => test(name, { skip }, async () => { const pages = []; try { await f(async (...a) => { const p = await open(...a); pages.push(p); return p; }); for (const p of pages) assert.deepEqual(p.errors, []); } finally { for (const p of pages) await p.context().close(); } });
 
@@ -89,7 +91,7 @@ run('a slow region says so, and never replaces the page opened after it', async 
 });
 run('without the list of regions, your own region still opens', async open => {
   const p = await open('', { data: { regions: 500 }, prefs: { region: 'utah' } });
-  await p.locator('.pick', { hasText: 'Utah' }).waitFor(); assert.ok((await names(p)).includes('Alta'));
+  await p.locator('.pick', { hasText: 'Utah' }).waitFor(); await whole(p); assert.ok((await names(p)).includes('Alta'));
 });
 run('back goes where its label says, also after a reload', async open => {
   const p = await open('', { prefs: { fav: ['kirkwood'] } });
@@ -151,7 +153,7 @@ run('resetting one region leaves the others arranged', async open => {
   assert.equal(s.sort, 'mine'); assert.deepEqual(s.mine, { tahoe: ['homewood', 'boreal'] });
 });
 run('the keyboard keeps its place', async open => {
-  const p = await open(), on = () => p.evaluate(() => document.activeElement.tagName + (document.activeElement.dataset.go ?? ''));
+  const p = await open(), on = () => p.evaluate(() => document.activeElement.tagName + (document.activeElement.dataset.go ?? '')); await whole(p);
   await p.focus('.row [data-go=kirkwood]'); await p.keyboard.press('Enter'); await p.h1('Kirkwood'); await p.waitForTimeout(50); assert.equal(await on(), 'H1');
   await p.focus('[data-edit="1"]'); await p.keyboard.press('Enter'); await p.h1('Customize'); await p.keyboard.press('Escape'); await p.h1('Kirkwood');
 });
@@ -208,7 +210,7 @@ run('customizing keeps an order you made, and a reset can be undone', async open
   await p.click('[data-reset=home]'); await p.click('.toast button'); assert.deepEqual((await p.prefs()).mine.tahoe, ['homewood', 'boreal']);
 });
 run('unfolded details stay open when the page is drawn again', async open => {
-  const p = await open('#kirkwood'); await p.click('summary:has-text("Day and night detail")'); await p.click('[data-v=base]');
+  const p = await open('#kirkwood'); await unfold(p, 'weather'); await p.click('summary:has-text("Day and night detail")'); await p.click('[data-v=base]');
   assert.ok(await p.locator('details[open]', { hasText: 'Day and night detail' }).count());
 });
 run('periods are named after the days they really cover', async open => {
@@ -220,7 +222,7 @@ run('search takes places, countries and slips', async open => {
 });
 run('a day has its own link, and back leads to the ski area, then to where you were', async open => {
   const p = await open('#favorites', { prefs: { fav: ['kirkwood'], region: 'utah' } });
-  await p.click('.row [data-go=kirkwood]'); await p.h1('Kirkwood'); await p.click(`.wx[data-go="kirkwood/${day(1)}"]`);
+  await p.click('.row [data-go=kirkwood]'); await p.h1('Kirkwood'); await unfold(p, 'weather'); await p.click(`.wx[data-go="kirkwood/${day(1)}"]`);
   await p.locator('h2', { hasText: /Hour by hour|Through the day/ }).waitFor(); assert.equal(new URL(p.url()).hash, `#kirkwood/${day(1)}`);
   await p.click(`[data-day="kirkwood/${day(3)}"]`); assert.equal(new URL(p.url()).hash, `#kirkwood/${day(3)}`);
   assert.ok(await p.locator('nav a[href="#favorites"][aria-current]').count());
@@ -233,30 +235,31 @@ run('a day link opened from the widget leads on to the ski area; a day that is o
   for (const d of ['2020-01-01', day(40), 'soon']) { const q = await open('#kirkwood/' + d); await q.h1('Kirkwood'); assert.equal(new URL(q.url()).hash, '#kirkwood'); }
 });
 run('the next storm shows its times, and the chart reads out an hour', async open => {
-  const p = await open('#kirkwood'); const s = p.locator('h2', { hasText: 'Next storm: 10' }); await s.waitFor(); await p.locator('text=The snow level drops from 7,000 ft to 4,000 ft').waitFor();
+  const p = await open('#kirkwood'); await unfold(p, 'line'); await p.locator('text=The snow level drops from 7,000 ft to 4,000 ft').waitFor();
+  assert.match(await p.textContent('[data-row=storm]'), /^Next storm10/); await unfold(p, 'storm');
   await p.locator('.bars').scrollIntoViewIfNeeded(); const b = await p.locator('.bars').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + 60); assert.match(await p.textContent('#read'), /of snow, 25°/);
 });
 run('without hourly data the pages still work', async open => {
-  const data = { 'hours-tahoe': null }, p = await open('#kirkwood', { data }); await p.h1('Kirkwood'); let asked = 0; p.on('request', q => { if (q.url().includes('hours-')) asked++; }); await p.waitForTimeout(500); assert.ok(asked <= 1, `asked ${asked} times`); await p.locator('.wx').first().waitFor(); assert.equal(await p.locator('h2', { hasText: 'Next storm' }).count(), 0);
+  const data = { 'hours-tahoe': null }, p = await open('#kirkwood', { data }); await p.h1('Kirkwood'); let asked = 0; p.on('request', q => { if (q.url().includes('hours-')) asked++; }); await p.waitForTimeout(500); assert.ok(asked <= 1, `asked ${asked} times`); await unfold(p, 'weather'); await p.locator('.wx').first().waitFor(); assert.equal(await p.locator('h2', { hasText: 'Next storm' }).count(), 0);
   await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('text=not available here').waitFor(); await p.locator('h3', { hasText: 'night' }).waitFor();
 });
 run('the storm section lands after the best day in a layout saved before it existed', async open => {
-  const p = await open('#kirkwood', { prefs: { page: { order: ['weather', 'best', 'daynight', 'ground', 'nws', 'changes', 'chances', 'agree', 'compare'], off: ['ground'] } } }); await p.locator('[data-chart]').waitFor();
-  const at = await p.$$eval('#app .w > h2, #app .w > .best', a => a.map(x => x.classList.contains('best') ? 'best' : x.textContent)); assert.ok(at[0] === 'Weather' && at.at(at.indexOf('best') + 1).startsWith('Next storm'), at.join());
+  const p = await open('#kirkwood', { prefs: { page: { order: ['weather', 'best', 'daynight', 'ground', 'nws', 'changes', 'chances', 'agree', 'compare'], off: ['ground'] } } }); await p.locator('[data-row=storm]').waitFor();
+  const at = await p.$$eval('.rows > .best, [data-row]', a => a.map(x => x.dataset.row ?? 'best')); assert.ok(at[0] === 'weather' && at[at.indexOf('best') + 1] === 'storm' && !at.includes('ground'), at.join());
 });
 run('day pages fit a small phone', async open => {
   const p = await open(`#kirkwood/${day(1)}`, { width: 320 }); await p.locator('[data-chart]').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
-  await p.goto(base + '#kirkwood'); await p.locator('.when').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
+  await p.goto(base + '#kirkwood'); for (const k of await p.locator('[data-row=storm]').waitFor().then(() => p.$$eval('[data-row]', a => a.map(x => x.dataset.row)))) await unfold(p, k); await p.locator('.when').waitFor(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320);
 });
 run('what fell shows measured snow beside the forecast, and nothing without a station', async open => {
-  const p = await open('#kirkwood', { data: { 'fell-tahoe': 'fell' } }); await p.h1('Kirkwood');
+  const p = await open('#kirkwood', { data: { 'fell-tahoe': 'fell' } }); await p.h1('Kirkwood'); await unfold(p, 'fell');
   const rows = p.locator('.fell tr'); await rows.nth(2).waitFor();
   assert.match(await rows.nth(2).textContent(), /1 day12″24″1\.2″2\.4″/); assert.match(await rows.nth(5).textContent(), /7 days84″–/);
   await p.goto(base + '#homewood'); await p.h1('Homewood'); assert.equal(await p.locator('.fell').count(), 0);
 });
 run('the rain or snow line names the hours that are wet at the base', async open => {
-  const p = await open('#kirkwood', { data: { 'hours-tahoe': { from: 6, to: 40 } }, clock: new Date(Date.parse(day(0) + 'T18:00Z')) }); await p.h1('Kirkwood');
-  await p.locator('h2', { hasText: 'Rain or snow line' }).waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
+  const p = await open('#kirkwood', { data: { 'hours-tahoe': { from: 6, to: 40 } }, clock: new Date(Date.parse(day(0) + 'T18:00Z')) }); await p.h1('Kirkwood'); await unfold(p, 'line');
+  await p.locator('.rlb').first().waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
   assert.match(await p.locator('.rlb').last().getAttribute('aria-label'), /^Base: Snow from [^,]*$/);
 });
 const zoneOf = (level, until) => ({ made: new Date().toISOString(), places: { 'donner-pass': 1 }, zones: { 1: { name: 'Test Zone', center: 'Test Center', id: 'T', level, link: 'https://example.com/', advice: 'Dangerous conditions.', from: new Date(Date.now() - 36e5).toISOString(), until, notice: null } } });
@@ -351,10 +354,10 @@ run('European ski areas show their service\'s own rating with its credit, or onl
 run('Back closes Customize, and leads to the row that was tapped', async open => {
   const p = await open('#idaho'); await p.locator('.row').first().waitFor(); await p.click('[data-edit="1"]'); await p.h1('Customize'); await p.goBack(); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
   await p.click('[data-edit="1"]'); await p.click('[data-edit=""]'); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
-  await p.click('.row [data-go=brundage]'); await p.h1('Brundage'); await p.goBack(); await p.locator('.row').first().waitFor(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => document.activeElement.dataset.go), 'brundage');
+  await whole(p); await p.click('.row [data-go=brundage]'); await p.h1('Brundage'); await p.goBack(); await p.locator('.row').first().waitFor(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => document.activeElement.dataset.go), 'brundage');
 });
 run('units switch to metric everywhere, and stay out of the synced options', async open => {
-  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await p.click('[data-units]'); await p.locator('.when').waitFor(); const text = await p.textContent('#app');
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await p.click('[data-units]'); await unfold(p, 'storm'); await p.locator('.when').waitFor(); const text = await p.textContent('#app');
   assert.doesNotMatch(text, /″|\bmph\b|°F|\d ft\b/); assert.match(text, /km\/h/); await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('.when, .hr').first().waitFor(); assert.doesNotMatch(await p.textContent('#app'), /″|\bmph\b|°F|\d ft\b/);
   assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('snow-') && localStorage[k].includes('metric'))), false); await p.reload(); await p.locator('[data-units]', { hasText: 'Switch to inches' }).waitFor();
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390);
@@ -368,4 +371,25 @@ run('Weekend shows Saturday and Sunday, and a day tile opens that day', async op
   const p = await open(''); await p.click('[data-wknd]'); await p.locator('h1', { hasText: 'weekend' }).waitFor(); const n = new Date(day(0) + 'T12:00Z').getUTCDay();
   assert.equal(await p.locator('.row').first().locator('.strip>span').count(), 2); assert.equal((await p.prefs())?.win ?? 5, 5);
   await p.locator('.row .strip [data-i]').first().click(); await p.waitForTimeout(50); assert.match(await p.evaluate(() => location.hash), new RegExp('/' + day(n === 6 ? 0 : 6 - n) + '$'));
+});
+run('a ski area opens as short answers, and what you unfold stays unfolded', async open => {
+  const p = await open('#kirkwood'), shut = () => p.locator('.pan:visible').count(); await p.locator('[data-row=storm]').waitFor(); assert.equal(await shut(), 0);
+  assert.equal(await p.locator('.w > .dts button').count(), 10); assert.match(await p.textContent('[data-row=weather]'), /Today .*°.* to .*°F/);
+  assert.doesNotMatch((await p.$$eval('[data-row]', a => a.map(x => x.textContent))).join(), /undefined|NaN|null/);
+  await unfold(p, 'weather'); await unfold(p, 'compare'); assert.equal(await shut(), 2); assert.equal(await p.getAttribute('[data-row=weather]', 'aria-expanded'), 'true');
+  await p.goto(base + '#heavenly'); await p.h1('Heavenly'); assert.ok(await p.locator('.wx').first().isVisible());
+  await unfold(p, 'weather'); assert.equal(await shut(), 1); assert.equal(await p.evaluate(() => document.activeElement.dataset.row), 'weather');
+});
+run('on a wide screen one section is open beside the rows, and starts at its top', async open => {
+  const p = await open('#kirkwood', { width: 1280 }), shown = () => p.$$eval('.pan', a => a.filter(x => x.offsetHeight).map(x => x.id).join()); await p.locator('#p-storm [data-chart]').waitFor(); assert.equal(await shown(), 'p-storm');
+  await unfold(p, 'compare'); assert.equal(await shown(), 'p-compare'); await unfold(p, 'compare'); assert.equal(await shown(), 'p-compare');
+  assert.ok(await p.evaluate(() => { const y = document.getElementById('p-compare').getBoundingClientRect().top; return y >= 0 && y < innerHeight; }));
+  assert.ok(await p.evaluate(() => document.querySelector('nav').getBoundingClientRect().top === 0 && document.documentElement.scrollWidth <= innerWidth));
+});
+run('long lists start short but never leave out a favorite', async open => {
+  const fav = ['truckee', 'homewood', 'diamond-peak'], p = await open('', { prefs: { fav, region: 'tahoe' } }); await p.locator('.row').first().waitFor();
+  assert.equal(await p.locator('.row').count(), 6); for (const id of fav) assert.equal(await p.locator(`.row [data-go=${id}]`).count(), 1);
+  await whole(p); assert.equal(await p.locator('.row').count(), 16); assert.equal(await p.locator('[data-all]').count(), 0);
+  await p.click('nav a[href="#regions"]'); await p.locator('summary', { hasText: 'Japan' }).waitFor(); assert.equal(await p.locator('[data-go=hokkaido]').isVisible(), false);
+  await p.click('summary:has-text("Japan")'); await p.click('[data-go=hokkaido]'); await p.goBack(); await p.locator('[data-go=hokkaido]').waitFor();
 });
