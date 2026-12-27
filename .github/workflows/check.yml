@@ -1,12 +1,16 @@
 name: Check forecast age
 # GitHub skips many scheduled runs, sometimes for hours, so this asks four times an hour, away from the busy full
-# hour. It starts a refresh only when the last one began 3 or more hours ago. That keeps it to 8 refreshes a day,
+# hour. forecast.yml has its own timer that asks the same question, because GitHub keeps a separate timer for each
+# file and a new one can take most of a day to start. A push asks too. It starts a refresh only when the last one began 3 or more hours ago. That keeps it to 8 refreshes a day,
 # which the sum in places.mjs relies on.
-# Failed refreshes count too, so an outage cannot use up the limit.
+# Failed refreshes count too, so an outage cannot use up the limit. Ones cancelled by a newer push do not.
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
 permissions:
   actions: write
 concurrency:
@@ -21,7 +25,7 @@ jobs:
     steps:
       - run: |
           since=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
-          recent=$(gh api "$RUNS/runs?created=%3E$since&per_page=100" --jq '[.workflow_runs[] | select(.event != "push")] | length')
+          recent=$(gh api "$RUNS/runs?created=%3E$since&per_page=100" --jq '[.workflow_runs[] | select(.event == "workflow_dispatch" and .conclusion != "cancelled")] | length')
           echo "Refreshes started since $since: $recent"
           if [ "$recent" -eq 0 ]; then
             gh api -X POST "$RUNS/dispatches" -f ref=main

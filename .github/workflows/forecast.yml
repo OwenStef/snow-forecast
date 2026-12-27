@@ -2,6 +2,8 @@ name: Refresh forecasts
 # check.yml starts a refresh about every 3 hours. Regions outside the western US sit some of them out. With storm odds
 # that is about 9,500 of Open-Meteo's 10,000 free daily calls (estimate). The sum is in places.mjs.
 on:
+  schedule: # only asks whether a refresh is due, see the timer job
+    - cron: '12,42 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
@@ -10,10 +12,16 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'schedule' && 'timer' || 'pages' }}
   cancel-in-progress: false
 jobs:
+  timer:
+    if: github.event_name == 'schedule'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/check.yml
   refresh:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
