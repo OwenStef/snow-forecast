@@ -242,6 +242,13 @@ run('the next storm shows its times, and the chart reads out an hour', async ope
   assert.match(await p.textContent('[data-row=storm]'), /^Next storm10/); await unfold(p, 'storm');
   await p.locator('.bars').scrollIntoViewIfNeeded(); const b = await p.locator('.bars').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + 60); assert.match(await p.textContent('#read'), /of snow, 25°/);
 });
+run('the type of snow shows with the storm and on its day, for the chosen height, and only where it was tested', async open => {
+  const p = await open('#kirkwood', { width: 320 }), says = async re => { await p.waitForFunction(r => new RegExp(r).test(document.querySelector('#p-storm')?.textContent), re); }; await p.locator('[data-row=storm] .s', { hasText: 'Dense powder' }).waitFor(); await unfold(p, 'storm');
+  await p.locator('#p-storm h3', { hasText: 'Dense powder' }).waitFor(); await says('water made 8 to 13″ of snow'); assert.equal(await p.locator('#p-storm .ts').count(), 1); assert.equal(await p.locator('.tsl span').last().textContent(), 'Blower'); assert.equal(await p.locator('h3, p, [data-row]').filter({ hasText: /blower/i }).count(), 0); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+  await p.getByRole('button', { name: 'Base', exact: true }).click(); await says('water made 7 to 11″ of snow'); await p.getByRole('button', { name: 'Mid-mountain', exact: true }).click();
+  await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('.hero div', { hasText: /^Dense powder$/ }).waitFor(); assert.equal(await p.locator('.ts').count(), 1); await p.goto(base + `#kirkwood/${day(4)}`); await p.locator('text=Some snow is possible').first().waitFor(); assert.equal(await p.locator('.ts').count(), 0);
+  for (const id of ['whistler-blackcomb', 'niseko-united', 'alyeska']) { const r = REGIONS.flatMap(g => g.resorts).find(x => x.id === id); assert.ok(r, id); await p.goto(base + '#' + id); await p.h1(r.name); await p.locator('[data-row=storm] .s', { hasText: 'from' }).waitFor(); assert.equal(await p.locator('text=/powder|cement/i').count(), 0, id); }
+});
 run('without hourly data the pages still work', async open => {
   const data = { 'hours-tahoe': null }, p = await open('#kirkwood', { data }); await p.h1('Kirkwood'); let asked = 0; p.on('request', q => { if (q.url().includes('hours-')) asked++; }); await p.waitForTimeout(500); assert.ok(asked <= 1, `asked ${asked} times`); await unfold(p, 'weather'); await p.locator('.wx').first().waitFor(); assert.equal(await p.locator('h2', { hasText: 'Next storm' }).count(), 0);
   await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('text=not available here').waitFor(); await p.locator('h3', { hasText: 'night' }).waitFor();
@@ -563,6 +570,14 @@ run('a much stronger Weather Service gust shows beside the average, and says whi
   const p = await open('#kirkwood'); await p.h1('Kirkwood'); const f = await p.evaluate(() => fetch('data/hours-tahoe.json').then(r => r.json())), w = f.areas.kirkwood; w.nws = { ...w.nws, gust: Array.from({ length: f.hours }, () => 150) };
   await p.context().route('**/data/hours-tahoe.json', r => r.fulfill({ json: f })); await p.reload(); await p.locator('[data-row=weather]', { hasText: 'Weather Service 150' }).waitFor();
   await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
+});
+run('strong gusts by day say that lifts may go on hold, where that was checked', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map((_, k) => k === 2 ? 40 : k === 5 ? 90 : 20); });
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood');
+  assert.match(await p.textContent('[data-row=weather]'), /gusts 40 mph, lifts may go on hold$/);
+  await p.goto(base + `#kirkwood/${day(1)}`); await p.getByText('went on hold about 6 times in 10').waitFor(); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await p.goto(base + `#kirkwood/${day(2)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /gusts 90 mph/); assert.equal(await p.getByText('Lifts may go on hold').count(), 0); // that gust comes at night
+  await p.goto(base + `#homewood/${day(1)}`); await p.h1('Homewood'); assert.equal(await p.getByText('Lifts may go on hold').count(), 0);
 });
 run('new alerts come straight from the Weather Service, and the page says when it checked', async open => {
   const p = await open(); await p.locator('.row').first().waitFor(); const file = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), ends = new Date(Date.now() + 2 * 864e5).toISOString(); let down = true, asked = '';

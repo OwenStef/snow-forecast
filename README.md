@@ -30,9 +30,27 @@ In Europe, `europe.mjs` reads the official bulletins that avalanche.report colle
 
 `public/extras.js` picks the best ski day, compares this forecast with earlier ones (each region file carries them as `past`) and works out storm odds. `odds.mjs` fetches the ensemble runs for the western regions once a day into `data/odds-REGION.json`.
 
+**Lift holds.** For Palisades Tahoe, Mammoth, Heavenly, Kirkwood and Deer Valley, `HOLDS` in `public/extras.js` gives the daytime gust from which "lifts may go on hold" shows. The numbers were set on winter 2025-26 and checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day before, with 5 false alarms on 79 other days. The old rule of 55 mph caught none of them, and still applies everywhere else. Heavenly and Kirkwood do not say why a lift is on hold, so some of those days may not be wind. Wind direction was tried and did not help. The site uses no lift status.
+
 ## Storm times and day pages
 
 Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The storm box, the rain or snow line and the day page take their hours from `event()` and their words from `falls()` in `index.html`, so that they cannot disagree. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). Our own snow level is the height where wet bulb (air temperature corrected for humidity) is 1 °C. The humidity comes from the Weather Service grid that is already fetched, so in Canada, abroad and past about 7 days the line is where air is 1 °C. Snow totals don't use humidity: the same rule did not pass on snow totals over two past winters. A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
+
+### Snow in words
+
+`Hours.snowType()` places the falling snow on a scale of inches of snow per inch of water, and names it: wet, heavy snow (under 9), dense powder (9 to 12), soft powder (12 to 15) or light, dry powder (15 or more). In the Sierra Nevada the first one is "Sierra cement". It changes no snow total. The scale comes from the temperature while it snows and the water in 24 hours, fitted on snowfalls in winters 2024-25 and 2025-26 whose snow and water were both measured (GHCN-Daily and CoCoRaHS). The band is the middle half of past snowfalls like it. Forecasts were from the first hours of each run.
+
+| Winter 2023-24, not used to fit the scale | West | East and Midwest |
+|---|---|---|
+| Snowfalls inside the band, which should be half | 52% | 48% |
+| Wet, heavy snow: denser than typical snow (12:1) | 86% | 89% |
+| Light, dry powder: lighter than typical snow | 81% | 80% |
+
+Blower (20:1 or lighter) is the light end of the scale, but no forecast is called blower, because no rule tried got it right most of the time: 36% in the West and 42% in the East at best. "Cascade concrete" fell short in a first test, and nothing in the data shows graupel. The words show only where they were tested: the US without Alaska. Most observers were lower than ski area summits (the median western one is at 5,900 ft), and NBM and HRRR, which count most on the site, were not in the test. ECMWF forecasts from November and December 2026 still held up in the West 3 and 5 days ahead (wet 80% and 77%, light 77% and 77%), though the band held 42 to 43% of snowfalls and not half. Snow that starts more than 5 days out gets no word.
+
+The totals use `snowRatio()`, which gives 10 or more in cold snow however wet the storm is, so in big, wet storms they run deeper than this scale would. New snow also settles before observers measure it.
+
+`Hours.coldClear()` is true for a cold, clear night after a thaw. In February to April 2026, 73% of those nights were measured below freezing and clear at 46 western airports, against 31% of all nights after a thaw. Whether the snow refroze was not measured, so never write that it did.
 
 ## Units, regions and sharing
 

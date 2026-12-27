@@ -11,6 +11,14 @@ test('best day has the most fresh snow, unless wind or rain spoil it', () => {
   assert.match(X.reason(X.skiDays(b, w, 8000, 8000)[0]), /^9″ the night before, light wind, high 25°F$/);
   w.level[3] = 9500; w.liquid[3] = 1; assert.ok(X.skiDays(b, w, 8000, 8000).find(d => d.i === 2).rain);
 });
+test('lift holds are named from each ski area\'s own gust, and only for the next 5 days', () => {
+  const d = (gust, i = 2) => ({ i, night: 0, all: 0, gust, temp: 25 }), says = (id, gust, i) => X.reason(d(gust, i), undefined, id);
+  assert.match(says('palisades-tahoe', 29), /breezy, gusts 29 mph, lifts may go on hold/); assert.doesNotMatch(says('palisades-tahoe', 28), /lifts/);
+  assert.match(says('heavenly', 36), /lifts may go on hold/); assert.doesNotMatch(says('heavenly', 35), /lifts/);
+  assert.doesNotMatch(says('palisades-tahoe', 40, 6), /lifts/); assert.match(says('palisades-tahoe', 60, 6), /lifts may close/);
+  assert.doesNotMatch(says('alta', 40), /lifts/); assert.match(says('alta', 60), /lifts may close/); assert.equal(X.mayHold('kirkwood', null, 0), false);
+  const ids = new Set(REGIONS.flatMap(r => r.resorts.map(x => x.id))); for (const id of ['palisades-tahoe', 'mammoth-mountain', 'heavenly', 'kirkwood', 'deer-valley']) { assert.ok(ids.has(id), id); assert.ok(X.mayHold(id, 40, 1), id); }
+});
 const region = (made, start, v) => ({ made, start, resorts: [{ id: 'a', average: { base: list(v), mid: list(v), summit: list(v) } }] });
 test('earlier forecasts are kept and compared by date', () => {
   const old = region('2026-12-25T12:00:00Z', '2026-12-25', 1), now = region('2026-12-26T12:00:00Z', '2026-12-26', 3);
