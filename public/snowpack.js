@@ -1,12 +1,12 @@
 // The snowpack drawing on a touring spot's page: how deep the snow is at a station, when it arrived, and the avalanche
 // problems the center itself lists. Plain functions, shared by the page and the tests. Depths are in inches.
-// It draws only what was measured or reported. Nothing here works out a weak layer, how deep one is or how strong it is.
+// What was measured or reported and what is only estimated are kept apart, here and on the page. Nothing here judges stability.
 (() => {
 const DAY = 864e5, STALE = 3; // days after which a depth is too old to draw
 const SEASON = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?';
-// The address that gives a station's depth at the end of each day since October 1. Only SNOTEL stations have it.
-const address = (ids, today) => { const y = +today.slice(0, 4) - (today.slice(5) < '10-01'); return SEASON + new URLSearchParams({ stationTriplets: ids.join(), elements: 'SNWD', duration: 'DAILY', beginDate: `${y}-10-01`, endDate: today }); };
-const daily = answer => (answer.data?.find(d => d.stationElement.elementCode === 'SNWD')?.values ?? []).filter(v => v.value != null).map(v => [v.date.slice(0, 10), v.value]);
+// The address that gives a station's depth, water, precipitation and temperature for each day since October 1. Only SNOTEL stations have it.
+const address = (ids, today) => { const y = +today.slice(0, 4) - (today.slice(5) < '10-01'); return SEASON + new URLSearchParams({ stationTriplets: ids.join(), elements: 'SNWD,WTEQ,PREC,TMAX,TMIN,TAVG', duration: 'DAILY', beginDate: `${y}-10-01`, endDate: today }); };
+const daily = list => list.filter(r => r.depth != null).map(r => [r.date, r.depth]);
 // The snow on the ground now: [[date, depth]], oldest first, from the last day the ground was bare. now = a newer reading, { date, depth }.
 // Null when there is no recent reading. `bare` says whether the list reaches back to bare ground, so that it holds the whole snowpack.
 // sensor = false for people's daily reports, where a zero can also mean that nobody looked: they never say the ground was bare.
@@ -54,10 +54,69 @@ const ART = {
 };
 const sketch = art => `<svg viewBox="0 0 64 48" aria-hidden="true">${art === 'cornice' ? ART.cornice : ART[art].replace(BASE, BASE + GROUND)}</svg>`;
 
+// The estimate. Everything below is worked out from one station's daily depth, water, precipitation and temperature. It says what the
+// weather can form and about where that would lie now. It never says that a layer is there, how weak it is, or whether a slope is safe.
+const CODES = { SNWD: 'depth', WTEQ: 'water', PREC: 'fall', TMAX: 'max', TMIN: 'min', TAVG: 'avg' };
+// One station's answer as days: [{ date, depth, water, fall, max, min, avg }], oldest first.
+function days(answer) {
+  const out = {};
+  for (const d of answer.data ?? []) { const k = CODES[d.stationElement.elementCode]; if (k) for (const v of d.values) if (v.value != null) (out[v.date.slice(0, 10)] ??= { date: v.date.slice(0, 10) })[k] = v.value; }
+  return Object.values(out).sort((a, b) => a.date < b.date ? -1 : 1);
+}
+const COLD = 10, SWING = 25, THAW = 40, WET = 0.1, ICE = 50; // °C per meter, °F, °F, inches of water, percent of ice at which snow stops settling
+// How thick each day's snow is now. New snow gets the density usual for its temperature; every day the layers are fitted to the
+// measured depth, and lighter snow settles more. Returns [{ date, water, thick }] from the ground up, one for each day that added water.
+function stack(rows) {
+  const L = [], total = () => L.reduce((x, l) => x + l.thick, 0);
+  // Settles the layers to a height, more those with more air in them.
+  const fit = height => {
+    const cut = total() - height, room = L.map(l => Math.max(0, l.thick - l.water / (ICE / 100))), all = room.reduce((x, y) => x + y, 0);
+    if (cut <= 0) return;
+    if (all > 0) L.forEach((l, i) => { l.thick -= Math.min(room[i], cut * room[i] / all); });
+    const k = height / total(); if (k < 1) L.forEach(l => { l.thick *= k; });
+  };
+  rows.forEach((r, i) => {
+    if (!i) return;
+    const gain = Math.max(0, r.water - rows[i - 1].water), rise = r.depth - total(), density = Math.min(18, Math.max(6, 8 + ((r.avg ?? 25) - 20) * 0.3)) / 100;
+    if (gain < 0.05 && rise < 2) return fit(r.depth);
+    fit(r.depth - Math.min(r.depth, Math.max(rise, gain / density)));
+    L.push({ date: r.date, water: Math.max(gain, 0.01), thick: r.depth - total() });
+  });
+  return L;
+}
+// The old surfaces that storms have buried since the ground was bare, newest first, with the weather that shaped each one, and the snow
+// between them. list = days() of one station. Null when the station lacks what this needs.
+function estimate(list, today) {
+  let v = (list ?? []).filter(r => r.date <= today && r.depth != null && r.water != null && r.fall != null);
+  v = v.slice(Math.max(0, v.findLastIndex(r => r.depth === 0)));
+  const last = v.at(-1);
+  if (v.length < 8 || v[0].depth !== 0 || last.depth < 8 || Date.parse(today) - Date.parse(last.date) > STALE * DAY) return null;
+  if (v.some((r, i) => i && Date.parse(r.date) - Date.parse(v[i - 1].date) > 2 * DAY) || v.filter(r => r.max == null || r.min == null || r.avg == null).length > v.length * 0.1) return null;
+  if (last.water <= 0 || last.water > 0.6 * last.depth) return null;
+  const L = stack(v), wet = i => i > 0 && v[i].fall - v[i - 1].fall >= WET, mild = r => r.avg != null && r.avg >= 35, above = date => L.filter(l => l.date > date).reduce((x, l) => x + l.thick, 0);
+  const cold = r => r.avg != null && r.depth >= 2 && (32 - r.avg) / 1.8 / (r.depth * 0.0254) >= COLD, rain = i => wet(i) && mild(v[i]) && v[i].depth <= v[i - 1].depth + 1;
+  const found = [];
+  for (let i = 1; i < v.length - 1; i++) {
+    // The last dry or rainy day before snow that is still there.
+    if (v[i].depth < 2 || wet(i) && !rain(i) || !(wet(i + 1) && !rain(i + 1))) continue;
+    let a = i; while (a > 1 && (!wet(a - 1) || rain(a - 1)) && v[a - 1].depth >= 2) a--;
+    const spell = v.slice(a, i + 1), wetDays = spell.filter((_, k) => rain(a + k)).length;
+    if (spell.length < 3 && !wetDays) continue;
+    const n = f => spell.filter(f).length, thaw = n(r => r.max >= THAW && r.min < 32), signs = [];
+    if (wetDays) signs.push('rain'); if (thaw >= 2) signs.push('thaw');
+    if (n(cold) >= 3) signs.push('cold'); if (n(r => r.max - r.min >= SWING && r.min < 28) >= 3) signs.push('swing');
+    const newer = last.depth - Math.min(...v.slice(i).map(r => r.depth));
+    found.push({ date: v[i].date, from: spell[0].date, signs, down: Math.round(Math.max(newer, above(v[i].date))), least: newer, high: Math.max(...spell.map(r => r.max ?? -99)), low: Math.min(...spell.map(r => r.min ?? 99)) });
+  }
+  // Surfaces with less than 3 inches between them are one, dated by the newer.
+  const buried = found.reverse().filter((x, i, all) => x.down >= 3 && x.down < last.depth - 1 && (!i || x.down - all[i - 1].down >= 3));
+  return { date: last.date, depth: last.depth, buried, base: v.filter(cold).length };
+}
+
 // The scale beside the drawing, in the units shown: at most five round steps.
 function scale(depth) {
   const step = [5, 10, 20, 50, 100, 200].find(s => depth / s <= 4) ?? 500, top = Math.max(step, Math.ceil(depth / step) * step);
   return { top, marks: Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step) };
 }
-globalThis.Snowpack = { address, daily, pack, after, nearest, kind, sketch, scale };
+globalThis.Snowpack = { address, daily, days, estimate, stack, pack, after, nearest, kind, sketch, scale };
 })();
