@@ -29,7 +29,8 @@ for (const g of REGIONS) {
   } catch (e) { failed++; console.error(`${g.name}: ${e.message}`); }
   await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
 }
-await avalanche(REGIONS, common).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
+const lastDanger = await readFile(new URL('avalanche.json', dir), 'utf8').then(JSON.parse).catch(() => null);
+await avalanche(REGIONS, common, lastDanger).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
 if (track?.length) await saveForecast(process.env.HISTORY, track).catch(e => console.error(`Saving for grading: ${e.message}`));
 // What the snow stations measured, beside the forecast made the evening before. It costs none of Open-Meteo's limit.
 if (process.env.HISTORY) await keepEvening(process.env.HISTORY, evenings).catch(e => console.error(`Saving tomorrow's forecast: ${e.message}`));

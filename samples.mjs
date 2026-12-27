@@ -6,7 +6,7 @@ const list = f => Array.from({ length: 30 }, (_, i) => f(i));
 export function region(id, { first = 0, snow = n => n + 1, made } = {}) {
   const g = REGIONS.find(x => x.id === id), at = k => n => list(() => snow(n) / 2 * k);
   const heights = n => ({ base: at(.5)(n), mid: at(1)(n), summit: at(2)(n) });
-  return { region: id, weighted: false, every: 3, touring: g.touring, name: g.name, tz: g.tz, made: made ?? new Date(Date.now() + first * 864e5 - 36e5).toISOString(), start: day(first, g.tz),
+  return { region: id, weighted: false, every: 3, touring: g.touring, abroad: g.abroad, name: g.name, tz: g.tz, made: made ?? new Date(Date.now() + first * 864e5 - 36e5).toISOString(), start: day(first, g.tz),
     models: [{ id: 'a', name: 'Model A' }, { id: 'b', name: 'Model B' }], sources: [{ id: 'a', name: 'Model A', by: 'Test', url: 'https://example.com/', ok: true }], alerts: [], discussions: [], avalanche: [], stations: {}, past: [],
     resorts: g.resorts.map((r, n) => ({ ...r, station: null, nws: null, average: heights(n), models: { a: heights(n), b: heights(n) },
       wx: { liquid: list(() => .1), lo: list(() => 20), hi: list(() => 30), wind: list(() => 10), gust: list(() => 20), level: list(() => 3000) } })) };

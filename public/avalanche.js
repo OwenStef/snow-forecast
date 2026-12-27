@@ -20,5 +20,8 @@ const live = (z, now = Date.now()) => z.level > 0 && (z.until ? Date.parse(z.unt
 // The day a forecast is for is the one in the middle of its hours: some centers publish the evening before.
 const day = z => z.from && z.until ? (Date.parse(z.from) + Date.parse(z.until)) / 2 : null;
 
-globalThis.Avalanche = { LEVELS, mapUrl, zone, live, day };
+// A European zone can carry tomorrow's rating. It takes over when it starts, also without signal.
+const turn = (z, now = Date.now()) => z?.next && Date.parse(z.next.from) <= now ? { ...z, ...z.next, next: undefined } : z;
+
+globalThis.Avalanche = { LEVELS, mapUrl, zone, live, day, turn };
 })();

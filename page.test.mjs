@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
+import { europe } from './europe.mjs';
+import { REGIONS } from './engine.mjs';
 import { day, hours, index, measured, region } from './samples.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
@@ -54,6 +56,7 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (id.startsWith('hours-')) return route.fulfill(o === null ? { status: 404 } : { json: hours(id.slice(6), o) }).catch(() => {});
     if (o === 'spot') return route.fulfill({ json: measured('donner-pass', clock?.getTime()) }).catch(() => {});
     if (o === 'fell') return route.fulfill({ json: measured('kirkwood') }).catch(() => {});
+    if (id === 'avalanche' && o) return route.fulfill({ json: o }).catch(() => {});
     if (/^(odds|scores|avalanche|push|alerts|fell)/.test(id)) return route.fulfill({ status: 404 });
     await route.fulfill({ json: id === 'regions' ? index(data.all) : region(id, o ?? data.all) }).catch(() => {});
   });
@@ -273,4 +276,16 @@ run('the setup page copies a widget that is already connected', async open => {
   const [code] = Object.keys(accounts.widgets); assert.deepEqual(accounts.widgets[code], ['alta']);
   await p.click('[data-copy="snow-forecast.js"]'); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const LINK = "${code}";`));
   await p.click('[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const CODE = "${code}"`));
+});
+run('European ski areas show their service\'s own rating with its credit, or only a link', async open => {
+  const now = Date.now(), at = h => new Date(now + h * 36e5).toISOString(), one = (id, level, from, to) => ({ regions: [{ regionID: id }], publicationTime: at(from), validTime: { startTime: at(from), endTime: at(to) }, dangerRatings: [{ mainValue: level }] });
+  const files = { CH: [one('CH-4222', 'very_high', -3, 2), one('CH-4222', 'low', 2, 26), one('CH-4115', 'high', -30, -6)] };
+  const avalanche = { made: at(0), ...await europe(REGIONS, null, now, async url => { const s = url.match(/\d-([A-Z][\w-]*)\.json$/)[1]; if (!files[s]) throw new Error('down'); return { bulletins: files[s] }; }) };
+  const p = await open('#zermatt', { data: { avalanche } }), box = async (path, name) => { await p.goto(base + path); await p.h1(name); return (await p.locator('.avy').count()) ? p.textContent('.avy') : ''; };
+  await p.h1('Zermatt'); await p.locator('.av.a5').waitFor(); const text = await p.textContent('.avy');
+  assert.match(text, /5 Very high/); assert.doesNotMatch(text, /Extreme/); assert.match(text, /WSL Institute for Snow and Avalanche Research SLF.*CC BY 4\.0.*Simplified/);
+  assert.match(await p.getAttribute('.avy .get', 'href'), /^https:\/\/www\.slf\.ch\//);
+  const expired = await box('#verbier', 'Verbier'); assert.match(expired, /Expired/); assert.doesNotMatch(expired, /High/);
+  assert.match(await box('#zugspitze', 'Zugspitze'), /does not have permission/); assert.match(await box('#chamonix', 'Chamonix'), /could not be loaded/); assert.match(await box('#trysil', 'Trysil'), /No avalanche service forecasts/);
+  assert.equal(await box('#niseko-united', 'Niseko'), ''); assert.equal(await box('#kirkwood', 'Kirkwood'), '');
 });

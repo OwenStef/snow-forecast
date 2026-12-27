@@ -18,7 +18,9 @@ No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to a
 
 ## Avalanche forecasts
 
-`avalanche.mjs` writes `data/avalanche.json` on every refresh from avalanche.org: each zone's rating, dates, advice and link, unchanged, and which zone each US place is in. That is all avalanche.org's public service offers other sites, so elevation detail and avalanche problems are left to the centers' pages. `GUIDES` in `places.mjs` links a spot to the group that looks after it. `public/avalanche.js` reads the format, on the server and in the page. Backcountry pages also ask avalanche.org directly. The site never works out a danger level, never shows an expired one as current, and keeps backcountry spots out of the best day and "most snow" picks.
+`avalanche.mjs` writes `data/avalanche.json` on every refresh. In the US it comes from avalanche.org: each zone's rating, dates, advice and link, unchanged, and which zone each US place is in. That is all avalanche.org's public service offers other sites, so elevation detail and avalanche problems are left to the centers' pages. `GUIDES` in `places.mjs` links a spot to the group that looks after it. `public/avalanche.js` reads the format, on the server and in the page. Backcountry pages also ask avalanche.org directly. The site never works out a danger level, never shows an expired one as current, and keeps backcountry spots out of the best day and "most snow" picks.
+
+In Europe, `europe.mjs` reads the official bulletins that avalanche.report collects, on the server only because some are several megabytes. `SERVICES` holds each service's terms, credit and link: a service without `rated` is a link only. `AREAS` holds the warning region of each ski area, from the EAWS outlines of 2026-12-27. After adding a ski area in Europe, or when the services redraw their regions, look its region up again. An unlisted ski area shows a link to the European services.
 
 ## Best day, changes and odds
 
