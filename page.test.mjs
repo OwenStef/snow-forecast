@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { europe } from './europe.mjs';
 import { REGIONS } from './engine.mjs';
 import { day, hours, index, measured, region } from './samples.mjs';
+import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
 const skip = playwright ? false : 'Playwright is not installed';
@@ -27,8 +28,8 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // data[id] = options for samples.mjs, or a status to fail with; wait[id] = delay in ms. Both can change while a test runs.
-async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'], timezoneId: 'America/Los_Angeles', serviceWorkers: 'block' }); // the made-up answers below do not reach a service worker
+async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock, at } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write', ...at ? ['geolocation'] : []], geolocation: at, timezoneId: 'America/Los_Angeles', serviceWorkers: 'block' }); // the made-up answers below do not reach a service worker
   if (prefs !== undefined) await context.addInitScript(p => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('snow-prefs', p); } }, typeof prefs === 'string' ? prefs : JSON.stringify(prefs));
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   await context.route(u => u.hostname !== '127.0.0.1', route => {
@@ -57,6 +58,7 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (o === 'spot') return route.fulfill({ json: measured('donner-pass', clock?.getTime()) }).catch(() => {});
     if (o === 'fell') return route.fulfill({ json: measured('kirkwood') }).catch(() => {});
     if (id === 'avalanche' && o) return route.fulfill({ json: o }).catch(() => {});
+    if (id === 'spots') return route.fulfill({ json: spotsFile(REGIONS) }).catch(() => {});
     if (/^(odds|scores|avalanche|push|alerts|fell)/.test(id)) return route.fulfill({ status: 404 });
     await route.fulfill({ json: id === 'regions' ? index(data.all) : region(id, o ?? data.all) }).catch(() => {});
   });
@@ -100,7 +102,7 @@ run('back goes where its label says, also after a reload', async open => {
 run('looking at a ski area elsewhere leaves your own region alone', async open => {
   const p = await open('#regions', { prefs: { region: 'tahoe' } });
   await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');
-  await p.click('nav a[href="#snowpack"]'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
+  await p.click('nav a[href="#outlook"]'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
 });
 run('links with capitals or a slash still work', async open => { const p = await open('#Kirkwood/'); await p.h1('Kirkwood'); });
 run('a forecast from days ago starts today and says that it is old', async open => {
@@ -152,7 +154,7 @@ run('the keyboard keeps its place', async open => {
 });
 run('no page scrolls sideways on a small phone', async open => {
   const p = await open('', { width: 320, prefs: { win: 15, fav: ['alta', 'crystal-mountain-mi'] } });
-  for (const h of ['tahoe', 'kirkwood', 'favorites', 'regions', 'new-england', 'snowpack', 'outlook', 'sources']) {
+  for (const h of ['tahoe', 'kirkwood', 'favorites', 'regions', 'new-england', 'snowpack', 'outlook', 'sources', 'backcountry', 'donner-pass', 'wolf-creek-pass-co', 'bc-colorado']) {
     await p.goto(base + '#' + h); await p.waitForTimeout(150);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320, h);
     const clash = await p.$$eval('.row', rows => rows.filter(r => { const s = r.querySelector('.star').getBoundingClientRect(), x = document.createRange(); x.selectNodeContents(r.querySelector('.n')); return x.getBoundingClientRect().left < s.right - 1; }).length);
@@ -251,12 +253,52 @@ run('the rain or snow line names the hours that are wet at the base', async open
   await p.locator('h2', { hasText: 'Rain or snow line' }).waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
   assert.match(await p.locator('.rlb').last().getAttribute('aria-label'), /Base: Dry from .* Snow from/);
 });
-run('the morning check puts avalanche danger first and opens from the touring spot', async open => {
-  const p = await open('#donner-pass', { data: { 'fell-bc-california': 'spot' }, clock: new Date(Date.parse(day(0) + 'T16:00Z')) }); await p.h1('Donner Pass');
-  await p.click('[data-go="donner-pass/morning"]'); await p.h1('Morning check'); await p.locator('h3', { hasText: 'Test Creek' }).waitFor();
-  assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 4).map(x => x.textContent)), ['Avalanche danger', 'Last night', 'Today', 'Sun']);
+const zoneOf = (level, until) => ({ made: new Date().toISOString(), places: { 'donner-pass': 1 }, zones: { 1: { name: 'Test Zone', center: 'Test Center', id: 'T', level, link: 'https://example.com/', advice: 'Dangerous conditions.', from: new Date(Date.now() - 36e5).toISOString(), until, notice: null } } });
+run('a touring spot shows danger, this morning, the road, then the forecast, and its old morning link still opens it', async open => {
+  const p = await open('#donner-pass/morning', { data: { 'fell-bc-california': 'spot' }, clock: new Date(Date.parse(day(0) + 'T16:00Z')) }); await p.h1('Donner Pass');
+  assert.equal(new URL(p.url()).hash, '#donner-pass'); await p.locator('h3', { hasText: 'Test Creek' }).waitFor(); await p.locator('summary', { hasText: 'Read more' }).waitFor();
+  assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 5).map(x => x.textContent)), ['Avalanche danger', 'This morning', 'Road and parking', 'Next days', 'Today']);
   assert.match(await p.textContent('#app'), /from the southwest/); assert.doesNotMatch(await p.textContent('#app'), /\b(safe to go|no-go|good to go)\b/i);
-  await p.click('[data-back]'); await p.h1('Donner Pass'); await p.goto(base + '#kirkwood/morning'); await p.h1('Kirkwood');
+  assert.match(await p.textContent('#app'), /Sno-Park permit needed/); assert.equal(await p.locator('.acts a', { hasText: 'Directions' }).count(), 0, 'no directions without a checked parking spot');
+  await p.goto(base + '#kirkwood/morning'); await p.h1('Kirkwood');
+  await p.goto(base + '#mount-ellis'); await p.h1('Mount Ellis'); assert.match(await p.getAttribute('.acts a:has-text("Directions")', 'href'), /45\.60699/);
+  assert.match(await p.getAttribute('.acts a:has-text("Slope map")', 'href'), /^https:\/\/caltopo\.com\/map\.html#ll=45\.592,-110\.939/);
+});
+run('a rating shows on its own spot only, and never after it expires', async open => {
+  const p = await open('#backcountry', { data: { avalanche: zoneOf(3, new Date(Date.now() + 36e5).toISOString()) } }), line = id => p.locator(`.lnw:has([data-go="${id}"])`);
+  await p.click('.st:has-text("California") summary'); await line('donner-pass').locator('.av.a3').waitFor(); assert.equal(await line('castle-peak').locator('.av').count(), 0); assert.match(await line('castle-peak').textContent(), /No avalanche center here/);
+  const q = await open('#donner-pass', { data: { avalanche: zoneOf(4, new Date(Date.now() - 6e4).toISOString()) } }); await q.locator('.av', { hasText: 'Expired' }).waitFor(); assert.doesNotMatch(await q.textContent('.avy'), /High\b|Dangerous/);
+  await q.goto(base + '#mores-creek-summit'); await q.locator('.avy', { hasText: 'No avalanche center forecasts this spot' }).waitFor(); assert.equal(await q.locator('.avy .av').count(), 0);
+});
+run('the Backcountry tab: states, search, stars, and back to the same state', async open => {
+  const p = await open('#backcountry', { prefs: { fav: ['kirkwood', 'tony-grove'], region: 'tahoe' } }); await p.h1('Find a touring spot');
+  await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st').count(), 17);
+  await p.click('.st:has-text("Montana") summary'); await p.click('.ln[data-go=mount-ellis]'); await p.h1('Mount Ellis'); assert.ok(await p.locator('nav a[href="#backcountry"][aria-current]').count());
+  await p.click('[data-back]'); await p.locator('.st[open]', { hasText: 'Montana' }).waitFor(); assert.ok(await p.locator('.ln[data-go=mount-ellis]').isVisible());
+  await p.fill('#find', 'MT'); assert.equal(await p.locator('#found .ln').count(), 12); await p.fill('#find', 'tuckerman'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'Tuckerman Ravine');
+  await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor(); await p.goto(base + '#bc-utah'); await p.locator('.pick', { hasText: 'Utah backcountry' }).waitFor(); assert.equal((await p.prefs()).region, 'tahoe');
+});
+run('Near me lists the closest spots, and says so when it is not allowed', async open => {
+  const p = await open('#backcountry', { at: { latitude: 45.68, longitude: -111.04 } }); await p.click('[data-near]'); await p.locator('h2', { hasText: 'Near you' }).waitFor(); await p.locator('#found > .lnw').first().waitFor();
+  assert.match(await p.locator('#found > .lnw').first().textContent(), /Mount Ellis.*miles away, Montana/); assert.equal(await p.evaluate(() => JSON.stringify(localStorage).includes('45.68')), false);
+  const q = await open('#backcountry'); await q.click('[data-near]'); await q.locator('text=not allowed to see your location').waitFor();
+});
+run('the map loads only when opened, groups close pins, and a pin opens its spot', async open => {
+  const p = await open('#backcountry'), asked = []; p.on('request', q => asked.push(q.url())); await p.h1('Find a touring spot'); assert.equal(await p.locator('script[src="leaflet.js"]').count(), 0);
+  await p.click('[data-go="backcountry/map"]'); await p.locator('.pin.many').first().waitFor(); await p.locator('text=background map could not be loaded').waitFor();
+  assert.ok(asked.some(u => u.includes('basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/')));
+  const single = p.locator('.pin:not(.many)'); for (let i = 0; i < 6 && !await single.count(); i++) { await p.locator('.pin.many').first().click(); await p.waitForTimeout(500); }
+  await single.first().click(); await p.click('.leaflet-popup-content a'); await p.locator('h2', { hasText: 'Road and parking' }).waitFor();
+  await p.click('[data-back]'); await p.locator('#topo .pin').first().waitFor(); await p.click('[data-back]'); await p.h1('Find a touring spot');
+});
+run('old Snowpack links open the outlook at the snow on the ground', async open => {
+  const p = await open('#snowpack'); await p.h1('Tahoe outlook'); await p.locator('#ground').waitFor(); assert.ok(await p.locator('nav a[href="#outlook"][aria-current]').count());
+  await p.goto(base + '#snowpack/utah'); await p.h1('Utah outlook');
+});
+run('Backcountry regions keep their own order and hiding, and ski regions keep theirs', async open => {
+  const p = await open('#regions', { prefs: { regions: { order: ['utah', 'bc-utah', 'tahoe'], off: ['bc-alaska', 'midwest'] } } }); await p.click('[data-edit="1"]'); assert.equal(await p.locator('li[data-id^="bc-"]').count(), 0); await p.click('[data-reset=regions]');
+  assert.deepEqual((await p.prefs()).regions, { order: ['bc-utah'], off: ['bc-alaska'] });
+  await p.goto(base + '#backcountry'); await p.locator('.st').first().waitFor(); assert.match(await p.locator('.st').first().textContent(), /^Utah/); assert.equal(await p.locator('.st:has-text("Alaska")').count(), 0);
 });
 run('a tap on the widget connects it, and later stars follow by themselves', async open => {
   const accounts = { users: {}, docs: {} }, code = 'k'.repeat(28), p = await open('#widget/' + code, { prefs: { fav: ['alta', 'kirkwood'] }, accounts });

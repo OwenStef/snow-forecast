@@ -4,8 +4,8 @@ Compares 11 free weather models, the US National Weather Service, SNOTEL snow st
 
 - **Run it live:** install Node 20 or newer, then `npm start`. It prints an address for this computer and one for a phone on the same Wi-Fi. Forecasts refresh when they are over 3 hours old.
 - **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`. With no regions named, the western US is always fetched, the rest of North America every 6 hours, and Japan and Europe at 3am and 3pm local time.
-- **Backcountry:** 118 touring spots in the West, Alaska, New England and New York have their own regions (area `Backcountry` in `places.mjs`) and refresh at 3am and 3pm.
-- **Add a ski area:** add one line to `places.mjs`. A test fails if the daily total gets too close to Open-Meteo's free limit.
+- **Backcountry:** 153 touring spots in the West, Alaska, New England and New York have their own regions (area `Backcountry` in `places.mjs`) and refresh at 3am and 3pm.
+- **Add a ski area:** add one line to `places.mjs`. A touring spot also needs an entry in `spots.mjs`. A test fails if the daily total gets too close to Open-Meteo's free limit.
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
 
 ## The average, and how it is graded
@@ -30,9 +30,11 @@ In Europe, `europe.mjs` reads the official bulletins that avalanche.report colle
 
 Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
 
-## Morning check
+## Backcountry tab and spot pages
 
-`#SPOT/morning`, such as `#donner-pass/morning`, gathers what to look at before a tour: the avalanche center's rating first, then last night's snow and wind at the nearest stations, today's weather and the sun times (`public/morning.js`). It states facts only and never says whether to go.
+`#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
+
+A spot's page starts with the avalanche center's rating, then last night's snow and wind at the nearest stations (`public/morning.js`), the road, and the forecast. It states facts only and never says whether to go. The old `#SPOT/morning` links open the same page. Parking, rules and links are in `spots.mjs`, which every fetch writes to `data/spots.json`. Directions show only for spots with a checked parking point (`start`). Check the links and rules each October.
 
 ## Without signal
 

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { avalanche } from './avalanche.mjs';
 import { build, shared, summary, REGIONS } from './engine.mjs';
+import { spotsFile } from './spots.mjs';
 const PORT = +process.env.PORT || 8080, MAX_AGE = 3 * 3600e3, cache = {};
 const list = () => JSON.stringify(REGIONS.map(g => summary(g, cache[g.id]?.data && JSON.parse(cache[g.id].data))));
 const fresh = region => {
@@ -25,10 +26,12 @@ createServer(async (q, s) => {
     const region = REGIONS.find(g => path === `/data/${g.id}.json`), hourly = REGIONS.find(g => path === `/data/hours-${g.id}.json`), json = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
     if (path === '/data/regions.json') s.writeHead(200, json).end(list());
     else if (path === '/data/avalanche.json') s.writeHead(200, json).end(await danger());
+    else if (path === '/data/spots.json') s.writeHead(200, json).end(JSON.stringify(spotsFile(REGIONS)));
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (hourly) { await fresh(hourly); s.writeHead(200, json).end(cache[hourly.id].hours); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
-    else if (['/extras.js', '/avalanche.js', '/hours.js', '/account.js', '/alerts.js', '/fell.js', '/morning.js', '/sw.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
+    else if (['/extras.js', '/avalanche.js', '/hours.js', '/account.js', '/alerts.js', '/fell.js', '/morning.js', '/widget-link.js', '/leaflet.js', '/sw.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
+    else if (path === '/leaflet.css') s.writeHead(200, { 'Content-Type': 'text/css' }).end(await readFile(new URL('./public/leaflet.css', import.meta.url)));
     else if (path === '/manifest.json') s.writeHead(200, { 'Content-Type': 'application/json' }).end(await readFile(new URL('./public/manifest.json', import.meta.url)));
     else if (path === '/icon.png') s.writeHead(200, { 'Content-Type': 'image/png' }).end(await readFile(new URL('./public/icon.png', import.meta.url)));
     else s.writeHead(404).end('Not found');

@@ -8,9 +8,11 @@ import { WEST } from './places.mjs';
 import { avalanche } from './avalanche.mjs';
 import { fell, keepEvening } from './fell.mjs';
 import { saveForecast } from './grade.mjs';
+import { spotsFile } from './spots.mjs';
 import './public/extras.js';
 const want = process.argv.slice(2), onlyNew = want[0] === 'new', common = shared(), dir = new URL('./public/data/', import.meta.url);
 await mkdir(dir, { recursive: true });
+await writeFile(new URL('spots.json', dir), JSON.stringify(spotsFile(REGIONS)));
 let failed = 0;
 const track = process.env.HISTORY ? [] : null, evenings = {};
 for (const g of REGIONS) {

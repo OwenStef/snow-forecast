@@ -357,7 +357,12 @@ Lassen Peak|40.480|-121.505|6700|10400
 Jakes Peak|38.975|-120.120|6300|9180
 Echo Peak|38.850|-120.070|7000|8900
 Virginia Lakes|38.045|-119.270|9300|12000
-Lamoille Canyon|40.600|-115.375|7400|10800`,
+Lamoille Canyon|40.600|-115.375|7400|10800
+Convict Lake|37.575|-118.856|7620|12241
+June Lake|37.758|-119.107|7545|10909
+Waterhouse Peak|38.782|-119.955|7740|9497
+Onion Valley|36.760|-118.351|9200|13589
+Mount Baldy|34.277|-117.639|6000|10064`,
   'bc-northwest|Oregon and Washington backcountry|America/Los_Angeles|Backcountry': `
 Artist Point|48.850|-121.692|4200|5500
 Washington Pass|48.525|-120.650|5000|7500
@@ -373,7 +378,14 @@ Crater Lake Rim|42.910|-122.145|7100|8000
 McCully Basin|45.255|-117.140|5600|9000
 Broken Top|44.080|-121.700|6300|9000
 Mount Bailey|43.155|-122.220|5300|8300
-Mount Adams South Climb|46.165|-121.497|5600|11500`,
+Mount Adams South Climb|46.165|-121.497|5600|11500
+Bullion Basin|46.935|-121.465|4400|6479
+Tilly Jane|45.407|-121.625|3819|5700
+Anthony Lakes Backcountry|44.953|-118.232|7100|8646
+Santiam Pass|44.434|-121.844|4817|7844
+Mount Thielsen|43.150|-122.096|5300|9182
+Chinook Pass|46.870|-121.512|5430|6452
+Alpental Valley|47.445|-121.423|3100|4400`,
   'bc-idaho|Idaho backcountry|America/Boise|Backcountry': `
 Mores Creek Summit|43.932|-115.666|6100|8100
 Banner Summit|44.305|-115.235|7050|8700
@@ -397,7 +409,8 @@ La Sal Mountains|38.455|-109.255|9600|12000
 Franklin Basin|41.940|-111.590|6700|9000
 Grizzly Gulch|40.598|-111.620|8700|10500
 Days Fork|40.620|-111.635|7400|10400
-Abajo Mountains|37.840|-109.465|8500|11300`,
+Abajo Mountains|37.840|-109.465|8500|11300
+Mill Creek Canyon|40.686|-111.698|6161|10246`,
   'bc-colorado|Colorado and Southwest backcountry|America/Denver|Backcountry': `
 Cameron Pass|40.520|-105.893|10280|12500
 Buffalo Pass|40.545|-106.685|8600|10500
@@ -420,7 +433,20 @@ Kebler Pass|38.850|-107.100|9000|11500
 Mayflower Gulch|39.425|-106.160|10950|12500
 Saint Marys Glacier|39.835|-105.645|10400|11700
 Molas Pass|37.740|-107.698|10900|12500
-San Francisco Peaks|35.335|-111.670|9300|12300`,
+San Francisco Peaks|35.335|-111.670|9300|12300
+Wolf Creek Pass (CO)|37.491|-106.810|10857|11820
+Monarch Pass|38.496|-106.322|11312|11898
+Bear Lake|40.311|-105.669|9450|12324
+East Portal|39.877|-105.667|9200|13294
+Quandary Peak|39.392|-106.084|10884|14271
+Santa Fe Baldy|35.814|-105.780|10350|12622
+Tennessee Pass|39.365|-106.363|10424|13209
+Buffalo Mountain|39.618|-106.127|9720|12781
+Ophir|37.857|-107.831|9725|12421
+Grand Mesa|39.069|-108.090|9497|10500
+Guanella Pass|39.596|-105.693|10867|14060
+Independence Pass|39.094|-106.571|12095|13198
+Snodgrass Mountain|38.929|-106.979|9491|11145`,
   'bc-rockies|Wyoming and Montana backcountry|America/Denver|Backcountry': `
 Teton Pass|43.497|-110.955|7700|10000
 Grand Teton National Park|43.690|-110.790|6700|10500
@@ -435,12 +461,18 @@ Marias Pass|48.300|-113.400|5200|7500
 Jewel Basin|48.160|-113.950|4500|7400
 Lolo Pass|46.635|-114.580|5200|6500
 Battle Pass|41.155|-106.975|9000|10500
-Powder River Pass|44.150|-107.080|9000|10400`,
+Powder River Pass|44.150|-107.080|9000|10400
+Ross Peak Meadows|45.852|-110.929|6244|9004
+Mount Ellis|45.592|-110.939|5480|8331
+Teton Canyon|43.751|-110.882|7000|11106
+Lost Trail Pass|45.706|-113.966|7014|8460
+Gash Point|46.424|-114.296|5796|8886`,
   'bc-alaska|Alaska backcountry|America/Anchorage|Backcountry': `
 Turnagain Pass|60.780|-149.210|1000|3500
 Hatcher Pass|61.775|-149.300|3000|4900
 Thompson Pass|61.135|-145.730|2600|5000
-Summit Lake (AK)|60.630|-149.500|1300|4000`,
+Summit Lake (AK)|60.630|-149.500|1300|4000
+Arctic Valley Backcountry|61.250|-149.525|2500|4101`,
   'bc-new-england|Northeast backcountry|America/New_York|Backcountry': `
 Tuckerman Ravine|44.262|-71.297|2030|5100
 Gulf of Slides|44.245|-71.285|2030|4900
@@ -464,7 +496,10 @@ Willoughby State Forest|44.713|-72.060|1300|2650
 Camels Hump|44.320|-72.886|1500|4080
 Thunderbolt Trail|42.638|-73.158|1200|3490
 Mount Marcy|44.113|-73.924|2180|5340
-Wright Peak|44.152|-73.980|2180|4580`,
+Wright Peak|44.152|-73.980|2180|4580
+Bolton Valley Backcountry|44.433|-72.855|2100|3690
+Mount Mansfield West Side|44.537|-72.824|2246|4393
+Ammonoosuc Ravine|44.263|-71.340|2492|5000`,
 };
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
@@ -483,7 +518,7 @@ export const GUIDES = {
 };
 // every = hours between refreshes. Open-Meteo's free limit is 10,000 calls a day, so the western US comes first:
 // one place costs 4.57 calls in the US and Canada and 3.77 abroad (CALLS). That is 113 places x 8 a day, 98 others in North
-// America x 4, and 100 abroad and 118 backcountry spots x 2: about 7,800, plus an estimated 1,400 for storm odds. Check this
+// America x 4, and 100 abroad and 153 backcountry spots x 2: about 8,080, plus an estimated 1,400 for storm odds. That leaves room for 2 more. Check this
 // sum before adding places or refreshing more often.
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');

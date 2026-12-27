@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { REGIONS } from './engine.mjs';
 import { hours, index, measured, region } from './samples.mjs';
+import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
 const skip = playwright ? false : 'Playwright is not installed';
@@ -19,7 +20,7 @@ before(async () => {
     if (mode === 'down') return q.socket.destroy();
     if (mode === 'hang') return; // connected, but nothing arrives
     const path = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'), id = path.match(/^\/data\/(.*)\.json$/)?.[1], say = x => s.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(x));
-    if (id === 'regions') return say(index()); if (id === 'avalanche') return say(danger());
+    if (id === 'regions') return say(index()); if (id === 'avalanche') return say(danger()); if (id === 'spots') return say(spotsFile(REGIONS));
     if (id?.startsWith('hours-')) return say(hours(id.slice(6))); if (id === 'fell-bc-california') return say(measured('donner-pass'));
     if (id && REGIONS.some(g => g.id === id)) return say(region(id, { made }));
     try { let body = await readFile(new URL('public' + path, import.meta.url)); if (path === '/index.html') body = String(body).replace('</title>', mark + '</title>'); s.writeHead(200, { 'Content-Type': TYPE[path.split('.').pop()] ?? 'text/plain' }).end(body); }
@@ -58,10 +59,10 @@ run('a connection that hangs does not keep you waiting', async p => {
   const t = Date.now(); await p.reload({ waitUntil: 'commit' }); await p.h1('Most at'); assert.ok(Date.now() - t < 9000, `took ${Date.now() - t} ms`); assert.equal(await p.locator('.sig').count(), 1);
 });
 run('an expired avalanche rating is gone without signal, also while the page stays open', async p => {
-  await p.goto(base + '#donner-pass/morning'); await p.h1('Morning check'); await p.locator('.av.a3').waitFor(); await p.kept('fell-bc-california'); mode = 'down';
+  await p.goto(base + '#donner-pass'); await p.h1('Donner Pass'); await p.locator('.av.a3').waitFor(); await p.kept('fell-bc-california'); mode = 'down';
   await p.clock.install({ time: new Date() }); await p.reload(); await p.locator('.av.a3').waitFor(); await p.locator('h3', { hasText: 'Test Creek' }).waitFor();
   await p.clock.fastForward(61 * 6e4); await p.locator('.av', { hasText: 'Expired' }).waitFor(); assert.equal(await p.locator('.a3').count(), 0); assert.doesNotMatch(await p.textContent('.avy'), /Considerable|Dangerous conditions/);
-  await p.reload(); await p.h1('Morning check'); assert.equal(await p.locator('.a3').count(), 0);
+  await p.reload(); await p.h1('Donner Pass'); assert.equal(await p.locator('.a3').count(), 0);
 });
 run('with signal a new version of the site shows at once', async p => {
   await p.goto(base); await p.h1('Most at'); await p.kept('hours-tahoe'); mark = ' NEW'; await p.reload();

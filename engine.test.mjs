@@ -1,6 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
 import { MODELS, WEIGHTS, CALLS, GUIDES } from './places.mjs';
+import { SPOTS, STATES } from './spots.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
 const hours = (n, p, c) => ({ time: Array.from({ length: n }, (_, i) => new Date(start + i * H).toISOString().slice(0, 16)), precipitation: Array(n).fill(p), temperature_2m: Array(n).fill(c) });
@@ -20,7 +21,7 @@ test('NWS amounts keep their total', () => {
 });
 test('average skips models with no value', () => { const a = Array(BLOCKS).fill(null), b = [...a]; a[0] = 2; b[0] = 4; a[1] = 3; assert.deepEqual(average([a, b]).slice(0, 3), [3, 3, null]); });
 test('resort ids are unique', () => { const ids = REGIONS.flatMap(g => [g.id, ...g.resorts.map(r => r.id)]); assert.equal(new Set(ids).size, ids.length); });
-test('places make sense', () => { for (const g of REGIONS) { assert.doesNotThrow(() => wall(now, g.tz)); for (const r of g.resorts) assert.ok(/^[a-z-]+$/.test(r.id) && Math.abs(r.lat) < 90 && Math.abs(r.lon) < 180 && r.base <= r.summit && r.summit < 14000, r.name); } });
+test('places make sense', () => { for (const g of REGIONS) { assert.doesNotThrow(() => wall(now, g.tz)); for (const r of g.resorts) assert.ok(/^[a-z-]+$/.test(r.id) && Math.abs(r.lat) < 90 && Math.abs(r.lon) < 180 && r.base <= r.summit && r.summit < 14500, r.name); } });
 test('daily forecast calls stay under the free limit', () => {
   const calls = REGIONS.reduce((n, g) => n + g.resorts.length * CALLS(g.abroad) * 24 / g.every, 0);
   assert.ok(calls + 1400 < 9500, `${Math.round(calls)} plus 1,400 for storm odds`);
@@ -75,4 +76,12 @@ test('every guide link belongs to a backcountry spot', () => { const ids = REGIO
 test('western model weights stay in the West', () => {
   for (const id of ['bc-alaska', 'bc-new-england', 'new-england', 'alaska']) assert.ok(!REGIONS.find(g => g.id === id).west, id);
   for (const id of ['bc-utah', 'tahoe']) assert.ok(REGIONS.find(g => g.id === id).west, id);
+});
+test('every touring spot has its details, and its parking is near it', () => {
+  const all = REGIONS.filter(g => g.touring).flatMap(g => g.resorts); assert.deepEqual(Object.keys(SPOTS).sort(), all.map(r => r.id).sort());
+  for (const r of all) {
+    const s = SPOTS[r.id], links = [s.road, s.land, s.classes, s.guide?.[0], s.report?.[0], s.group?.[1]].filter(Boolean);
+    assert.ok(STATES[s.state] && links.length && links.every(u => /^https:\/\/\S+$/.test(u)) && (s.facts ?? []).length <= 3, r.id);
+    if (s.start) assert.ok(Math.hypot(s.start[1] - r.lat, (s.start[2] - r.lon) * .75) * 69 < 5, `${r.id}: parking is far from the spot`);
+  }
 });
