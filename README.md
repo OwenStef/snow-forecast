@@ -42,6 +42,10 @@ Forecast and Outlook stay with the region of the ski area you just looked at (`f
 
 A total can count models that stop before its period ends. The table marks those with a star, and the range uses only models that reach at least 80% of the period.
 
+## How a page unfolds
+
+A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
+
 ## Backcountry tab and spot pages
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
