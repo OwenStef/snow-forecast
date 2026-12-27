@@ -5,15 +5,19 @@
 // Storm Sense: a Home Screen and Lock Screen widget for the free Scriptable app.
 // It shows the snow expected over the next 5 days, from https://owenstef.github.io/snow-forecast/
 
-// Your favorite ski areas, the main one first, with commas between them: "Palisades Tahoe, Kirkwood, Alta".
-// The widget shows these and nothing else. To show others in a second widget, type them as its Parameter.
+// The widget shows the ski areas you star on Storm Sense and nothing else. LINK is the long random code they are kept under.
+// While it is empty the widget makes one up, and a tap on the widget connects it.
+const LINK = "";
+// Or ski areas by name, the main one first, with commas between them: "Palisades Tahoe, Kirkwood, Alta".
+// To show others in a second widget, type them as its Parameter.
 const AREA = "";
 
 const SITE = "https://owenstef.github.io/snow-forecast/";
 const DAYS = 5, KEEP = 8; // days in a total, and days saved, so that a saved forecast still works for 3 more days
 const INK = new Color("#0C2036"), SOFT = new Color("#0C2036", 0.78);
 
-const area = (args.widgetParameter || AREA).trim();
+const STARS = "https://firestore.googleapis.com/v1/projects/storm-sense/databases/(default)/documents/widgets/";
+const typed = (args.widgetParameter || "").trim();
 const family = config.widgetFamily || "medium";
 const inches = /[_-]US\b/.test(Device.locale());
 
@@ -82,14 +86,38 @@ function compact(r) {
   };
 }
 
+function codeOf() {
+  if (LINK) return LINK;
+  const files = FileManager.local(), path = files.joinPath(files.documentsDirectory(), "storm-sense-code.txt");
+  if (!files.fileExists(path)) files.writeString(path, UUID.string().toLowerCase().replace(/-/g, ""));
+  return files.readString(path);
+}
+// The stars this widget is connected to, or null when it is not connected yet
+async function stars(code) {
+  const request = new Request(STARS + code);
+  request.timeoutInterval = 15;
+  const j = await request.loadJSON(), status = request.response.statusCode;
+  if (status === 404 || status === 403) return null;
+  if (status !== 200) throw new Error(`Favorites: ${status}`);
+  const list = JSON.parse(j.fields?.fav?.stringValue ?? "[]");
+  return Array.isArray(list) ? list : [];
+}
+
 async function forecast() {
-  if (!plain(area)) return { missing: true };
-  const files = FileManager.local();
+  const files = FileManager.local(), area = typed || AREA || "stars";
   const saved = files.joinPath(files.cacheDirectory(), `storm-${plain(area).replace(/ /g, "-").slice(0, 80)}.json`);
   try {
     // Backcountry spots stay out: the widget has no room for the avalanche danger that belongs beside them
-    const { hits, lost } = pick((await load("regions")).filter(g => !g.touring), area);
-    if (!hits.length) return { missing: true, lost };
+    const regions = (await load("regions")).filter(g => !g.touring), named = text => plain(text) ? pick(regions, text) : { hits: [], lost: [] };
+    let { hits, lost } = named(typed);
+    if (!hits.length && (LINK || !plain(AREA))) {
+      const code = codeOf(), list = await stars(code), all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id })));
+      hits = (list ?? []).map(id => all.find(r => r.id === id)).filter(Boolean).slice(0, 12);
+      lost = [];
+      if (!hits.length && (list || !plain(AREA))) return { missing: true, linked: !!list, code };
+    }
+    if (!hits.length) ({ hits, lost } = named(AREA));
+    if (!hits.length) return { missing: true, code: codeOf() };
     const loaded = Object.fromEntries(await Promise.all([...new Set(hits.map(h => h.region))].map(async id => [id, await load(id)])));
     const areas = hits.flatMap(h => {
       const d = loaded[h.region], r = d.resorts.find(x => x.id === h.id);
@@ -108,7 +136,7 @@ async function forecast() {
 function view(f) {
   if (!f) return { name: "No forecast yet", note: "Check your connection" };
   const lost = f.lost?.length ? `Not found: ${f.lost[0]}` : null;
-  if (f.missing) return { name: "Pick your favorites", ask: true, note: lost ?? "Storm Sense" };
+  if (f.missing) return { name: f.linked ? "No favorites yet" : "Show your favorites", ask: true, note: "Storm Sense", link: f.linked ? "#regions" : `#widget/${f.code}`, how: f.linked ? "Tap to star ski areas on Storm Sense" : "Tap to connect your stars from Storm Sense" };
   const gone = [];
   const areas = f.areas.map(a => {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -241,7 +269,7 @@ function homeScreen(v) {
   head.size = new Size(size.width - 40, floor - 18);
   text(head, v.name, Font.semiboldSystemFont(15));
   if (v.ask) {
-    const t = text(head, "Edit Widget, then type your ski areas", Font.systemFont(15), SOFT);
+    const t = text(head, v.how, Font.systemFont(15), SOFT);
     t.lineLimit = 3;
   } else if (inches || v.total == null) text(head, say(v.total), Font.boldSystemFont(34));
   else { // a small unit keeps the total clear of the stake
@@ -285,7 +313,7 @@ function homeScreen(v) {
 function lockScreen(v) {
   const w = new ListWidget();
   if (family === "accessoryInline") {
-    w.addText(v.total == null ? v.ask ? "Pick your favorites" : "Storm Sense" : `Snow ${say(v.total)} in 5 days`);
+    w.addText(v.total == null ? v.ask ? v.name : "Storm Sense" : `Snow ${say(v.total)} in 5 days`);
   } else if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     for (const [string, font] of [["Snow", Font.systemFont(12)], [say(v.total), Font.boldSystemFont(17)]]) {
@@ -309,8 +337,8 @@ function lockScreen(v) {
 
 const v = view(await forecast());
 const widget = family.startsWith("accessory") ? lockScreen(v) : homeScreen(v);
-widget.url = v.id ? `${SITE}#${v.id}` : v.ask ? `${SITE}widget/` : SITE;
-widget.refreshAfterDate = new Date(Date.now() + 36e5);
+widget.url = v.id ? `${SITE}#${v.id}` : SITE + (v.link ?? "");
+widget.refreshAfterDate = new Date(Date.now() + (v.ask ? 5 : 60) * 6e4);
 if (config.runsInWidget || config.runsInAccessoryWidget) Script.setWidget(widget);
 else await widget.presentMedium();
 Script.complete();

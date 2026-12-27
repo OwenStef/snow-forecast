@@ -26,6 +26,7 @@ function merge(base,mine,theirs){
 function first(mine,theirs){
  const out={...mine,...theirs};
  if(plain(mine.prefs)&&plain(theirs.prefs))out.prefs={...mine.prefs,...theirs.prefs,fav:[...new Set([...(theirs.prefs.fav||[]),...(mine.prefs.fav||[])])]};
+ if(names(mine.widgets)&&names(theirs.widgets))out.widgets=[...new Set([...theirs.widgets,...mine.widgets])];
  return out}
 const mineKeys=()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k.startsWith(PREFIX)&&!k.startsWith(OWN));
 const read=()=>{const o={};for(const k of mineKeys())try{o[k.slice(PREFIX.length)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
@@ -82,8 +83,8 @@ async function enter(what,email,password){
  keep({uid:j.localId,email:j.email,refresh:j.refreshToken});
  // Signed in already, so a failure here only delays saving: the next visit tries again.
  return sync().catch(()=>false)}
-// Signing out also stops storm alerts here and forgets the account's other phones, so they never reach the next person to sign in.
-const leave=()=>{const s=session(),{alerts,...options}=read();id=null;try{if(s)localStorage.setItem(LEFT,JSON.stringify({uid:s.uid,options}))}catch{}keep(null);localStorage.removeItem(PREFIX+'alerts');
+// Signing out also stops storm alerts here, stops passing favorites to widgets and forgets the account's other phones, so they never reach the next person to sign in.
+const leave=()=>{const s=session(),{alerts,widgets,...options}=read();id=null;try{if(s)localStorage.setItem(LEFT,JSON.stringify({uid:s.uid,options}))}catch{}keep(null);for(const k of['alerts','widgets'])localStorage.removeItem(PREFIX+k);
  globalThis.navigator?.serviceWorker?.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{})};
 async function remove(){
  await doc('DELETE');await auth('delete',{idToken:await token()});leave()}

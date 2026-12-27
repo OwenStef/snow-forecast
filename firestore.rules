@@ -9,5 +9,13 @@ service cloud.firestore {
         && request.resource.data.options is string
         && request.resource.data.options.size() < 20000;
     }
+    // The favorites a widget shows, found only with that widget's long random code. See public/widget-link.js.
+    match /widgets/{code} {
+      allow get: if true;
+      allow create, update: if code.matches('^[a-z0-9]{24,40}$')
+        && request.resource.data.keys().hasOnly(['fav'])
+        && request.resource.data.fav is string
+        && request.resource.data.fav.size() < 3000;
+    }
   }
 }

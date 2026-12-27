@@ -19,3 +19,7 @@ so a new option is synced as long as it is stored through the app's `LS` helper.
 - Setup: a Google Cloud service account in the `storm-sense` project with only the Cloud Datastore User role. Its JSON key is the repository secret `FIREBASE_KEY`. Without it, nothing runs and the site shows no alert links.
 - The first run makes the push signing keys, keeps them in Firestore at `server/push`, and publishes the public one in `data/alerts.json`. Do not delete `server/push`: every phone would have to subscribe again.
 - `alertState/{uid}` holds which days each person was already told about. `firestore.rules` needs no change: apps cannot read either collection.
+
+## Favorites in widgets
+
+A widget makes a long random code. Tapping it opens the site at `#widget/<code>`, and `public/widget-link.js` then keeps that person's favorites in Firestore at `widgets/{code}`, where the widget reads them. It works without an account; with one, stars from every device reach the widget. This needs the `widgets` part of `firestore.rules`.

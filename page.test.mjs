@@ -32,6 +32,11 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
   await context.route(u => u.hostname !== '127.0.0.1', route => {
     const q = route.request(), url = q.url(), say = (status, body) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(body) });
     if (!/identitytoolkit|securetoken|firestore/.test(url)) return route.abort();
+    if (url.includes('/widgets/')) {
+      if (q.method() === 'OPTIONS') return say(200, {});
+      if (accounts.closed) return say(403, {});
+      (accounts.widgets ??= {})[url.split('/').pop()] = JSON.parse(JSON.parse(q.postData()).fields.fav.stringValue); return say(200, {});
+    }
     if (q.method() === 'OPTIONS') return say(200, {});
     const d = JSON.parse(q.postData() || '{}'), uid = url.split('/users/')[1];
     if (url.includes('accounts:signUp')) accounts.users[d.email] = d.password;
@@ -158,7 +163,7 @@ run('an account takes two slow taps to delete, and signing out says what stays',
   await p.click('#leave'); await p.locator('text=Your favorites stay on this device').waitFor(); assert.deepEqual((await p.prefs()).fav, ['alta']);
 });
 run('the setup page copies what was picked and says what did not fit', async open => {
-  const p = await open('widget/', { prefs: { fav: ['whistler-blackcomb', 'palisades-tahoe', 'mammoth-mountain', 'mt-shasta-ski-park', 'crystal-mountain-mi', 'big-bear-mountain', 'taos-ski-valley'] } }), clip = () => p.evaluate(() => navigator.clipboard.readText());
+  const p = await open('widget/', { prefs: { fav: ['whistler-blackcomb', 'palisades-tahoe', 'mammoth-mountain', 'mt-shasta-ski-park', 'crystal-mountain-mi', 'big-bear-mountain', 'taos-ski-valley'] }, accounts: { users: {}, docs: {}, closed: true } }), clip = () => p.evaluate(() => navigator.clipboard.readText());
   await p.locator('option', { hasText: 'My favorites (7)' }).waitFor({ state: 'attached' }); await p.click('[data-copy="snow-forecast.js"]');
   await p.locator('text=Copied for My favorites (7)').waitFor(); assert.match(await clip(), /const AREA = "Whistler Blackcomb, .*Taos Ski Valley";/);
   await p.click('input[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=/your first \\d favorites/').waitFor();
@@ -249,4 +254,23 @@ run('the morning check puts avalanche danger first and opens from the touring sp
   assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 4).map(x => x.textContent)), ['Avalanche danger', 'Last night', 'Today', 'Sun']);
   assert.match(await p.textContent('#app'), /from the southwest/); assert.doesNotMatch(await p.textContent('#app'), /\b(safe to go|no-go|good to go)\b/i);
   await p.click('[data-back]'); await p.h1('Donner Pass'); await p.goto(base + '#kirkwood/morning'); await p.h1('Kirkwood');
+});
+run('a tap on the widget connects it, and later stars follow by themselves', async open => {
+  const accounts = { users: {}, docs: {} }, code = 'k'.repeat(28), p = await open('#widget/' + code, { prefs: { fav: ['alta', 'kirkwood'] }, accounts });
+  await p.locator('.toast', { hasText: 'Connected' }).waitFor(); assert.equal(await p.evaluate(() => location.hash), '#favorites'); assert.deepEqual(accounts.widgets[code], ['alta', 'kirkwood']);
+  await p.goto(base + '#vail'); await p.click('[data-fav=vail]'); await p.waitForTimeout(1400); assert.deepEqual(accounts.widgets[code], ['alta', 'kirkwood', 'vail']);
+  const q = await open('#widget/' + code, { accounts: { users: {}, docs: {}, closed: true } }); await q.locator('.toast', { hasText: 'could not be connected' }).waitFor(); await q.h1('No favorites yet');
+});
+run('a widget connected before signing in stays connected, and signing out lets go of it', async open => {
+  const accounts = { users: { 'a@example.com': 'secret1' }, docs: { 'a@example.com': { fields: { options: { stringValue: JSON.stringify({ widgets: ['b'.repeat(26)], prefs: { fav: ['vail'] } }) } } } } }, code = 'c'.repeat(26);
+  const p = await open('#widget/' + code, { accounts }); await p.locator('.toast', { hasText: 'Connected' }).waitFor();
+  await p.goto(base + 'account.html'); await p.fill('[name=username]', 'a@example.com'); await p.fill('[name=password]', 'secret1'); await p.click('form button'); await p.locator('.row [data-go=vail]').waitFor();
+  await p.waitForTimeout(300); assert.deepEqual(accounts.widgets[code], ['vail']); assert.deepEqual(accounts.widgets['b'.repeat(26)], ['vail']);
+  await p.goto(base + 'account.html'); await p.click('#leave'); await p.locator('text=Signed out').waitFor(); assert.equal(await p.evaluate(() => localStorage.getItem('snow-widgets')), null);
+});
+run('the setup page copies a widget that is already connected', async open => {
+  const accounts = { users: {}, docs: {} }, p = await open('widget/', { prefs: { fav: ['alta'] }, accounts }); await p.waitForTimeout(500);
+  const [code] = Object.keys(accounts.widgets); assert.deepEqual(accounts.widgets[code], ['alta']);
+  await p.click('[data-copy="snow-forecast.js"]'); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const LINK = "${code}";`));
+  await p.click('[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const CODE = "${code}"`));
 });

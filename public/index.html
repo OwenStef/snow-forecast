@@ -83,7 +83,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <div class="links"><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <nav aria-label="Sections"><a href="#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a></nav>
-<script src="extras.js?v=3"></script><script src="avalanche.js"></script><script src="hours.js"></script><script src="fell.js"></script><script src="morning.js"></script><script src="account.js?v=4"></script><script src="alerts.js"></script>
+<script src="extras.js?v=3"></script><script src="avalanche.js"></script><script src="hours.js"></script><script src="fell.js"></script><script src="morning.js"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -427,7 +427,7 @@ function favorites(){
  const head=top?`<h1>${v<.5?'Little or no snow':`Most at ${E(top.r.name)}`}, ${span()}</h1><div class="n big">${inch(v)}</div><div class="s">Updated ${ago(F.map(x=>x.d.made).sort()[0])}</div>`:`<h1>${waiting?'Loading your favorites':lost.length?'Your favorites could not be loaded':'No favorites yet'}</h1>`;
  const start=`<h2>Open the app to</h2>${seg('start',[['region','Region forecast'],['fav','Favorites']])}`;
  return(F.map(x=>old(x.d)).find(Boolean)||'')+hero(v,head,!top,F.length?tool:'')+`<div class="w">${F.length?`<div class="ctl">${wins()}${elevs()}</div>${best()}<h2>Your favorites</h2><div class="list">${F.map(({r,d})=>within(d,()=>row(r,d.name))).join('')}</div>${waiting?'<p class="s">Some favorites are still loading.</p>':''}${retry}<div class="al"><h2>Storm alerts</h2><p>Get a notification when a favorite is due a big snowfall.</p><a class="pill" href="alerts.html">Set up storm alerts</a></div>${start}${globalThis.SnowAccount?.CONFIG.apiKey&&!SnowAccount.session()?`<h2>Keep your favorites</h2><p>They are saved only in this browser, and Safari can clear them after a week without a visit. A free account keeps them safe and on every device.</p><button class="pill" data-account>Sign in or create an account</button>`:''}`
-  :waiting?'':lost.length?retry:`<p style="margin-top:28px">Tap the ☆ beside any ski area to add it here, from any region.</p><button class="pill" data-go="regions">Find ski areas</button>`}</div>`}
+  :waiting?'':lost.length?retry:`<p style="margin-top:28px">Tap the ☆ beside any ski area to add it here, from any region.</p><button class="pill" data-go="regions">Find ski areas</button>${globalThis.SnowAccount?.CONFIG.apiKey&&!SnowAccount.session()?`<p style="margin-top:28px">Have favorites in your account or in another browser? Sign in to bring them here.</p><button class="pill" data-account>Sign in</button>`:''}`}</div>`}
 // Regions in your order, without the ones you hid. Search still finds every ski area.
 const byOrder=()=>arrange(REG.map(g=>g.id),S.regions.order).map(id=>REG.find(g=>g.id===id));
 const shown=()=>byOrder().filter(g=>!S.regions.off.includes(g.id));
@@ -510,7 +510,10 @@ addEventListener('hashchange',()=>{const h=path(),n=history.state?.n;WAS[N]=SHOW
 // Tapping the tab you are on leaves Customize, or goes to the top.
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!D||sub()||a.hash!=='#'+(here()||'forecast')||WANT!==D.region)return;e.preventDefault();if(EDIT){EDIT=false;render()}scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const toast=document.getElementById('toast');let undo=null,hush,lately=0;
-function tell(text,f){undo=f;toast.innerHTML=`<span>${E(text)}</span>${f?'<button>Undo</button>':''}`;fade(f?8000:3000)}
+// A widget was tapped to connect it, see widget-link.js.
+const connected=()=>globalThis.StormWidget?.opened?.then(ok=>tell(!ok?'Your widget could not be connected. Check your connection and tap it again.':S.fav.length?'Connected. Tap ↻ on your widget to update it now.':'Connected. Your widget shows what you star here.',0,8000));
+addEventListener('storm-widget',connected);connected();
+function tell(text,f,ms){undo=f;toast.innerHTML=`<span>${E(text)}</span>${f?'<button>Undo</button>':''}`;fade(ms||(f?8000:3000))}
 // It waits while you are on it.
 const fade=ms=>{clearTimeout(hush);hush=setTimeout(()=>toast.matches(':hover,:focus-within')?fade(1500):toast.textContent='',ms)};
 toast.addEventListener('click',e=>{if(!e.target.closest('button'))return;undo?.();undo=null;toast.textContent=''});

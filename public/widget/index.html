@@ -57,7 +57,8 @@ button:disabled{opacity:.6}[hidden]{display:none!important}
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>Tap the widget to open your ski area on Storm Sense.</p>
-<p>To change your favorites, touch and hold the widget, tap Edit Widget, and type their names under Parameter with commas between them, the main one first. The small and medium sizes show the first one, and the large size lists them.</p>
+<p>Star or unstar ski areas on Storm Sense, and the widget follows within about an hour. The small and medium sizes show your first favorite, and the large size lists them.</p>
+<p>To show something else in one widget, touch and hold it, tap Edit Widget, and type ski areas under Parameter with commas between them.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Scriptable there.</p>
 </section>
 <section id="way-claude" hidden>
@@ -70,11 +71,13 @@ button:disabled{opacity:.6}[hidden]{display:none!important}
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>Tap the middle of the widget to open your ski area on Storm Sense. A tap at the edge, or on the Lock Screen, opens Claude instead.</p>
-<p>To change your favorites, touch and hold the widget, tap Edit Widget, and type their names under Location with commas between them, the main one first. The small and medium sizes show the first one, and the large size lists them.</p>
+<p>Star or unstar ski areas on Storm Sense, and the widget follows within about an hour. The small and medium sizes show your first favorite, and the large size lists them.</p>
+<p>To show something else in one widget, touch and hold it, tap Edit Widget, and type ski areas under Location with commas between them.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Claude's Widgets there.</p>
 </section>
 <p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">Storm Sense app</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
 </main>
+<script src="../widget-link.js"></script>
 <script>
 {
 const area=document.getElementById('area'),ways=[...document.querySelectorAll('[name=way]')],buttons=[...document.querySelectorAll('[data-copy]')];
@@ -99,8 +102,10 @@ get('../data/regions.json').then(r=>r.json()).then(all=>{
  if(from)area.value=from.name;
  area.addEventListener('change',()=>{const r=areas.find(r=>r.name===area.value);history.replaceState(null,'',(r?'?area='+r.id:location.pathname)+location.hash)});
  if(!mine.length)return;none.remove();
- const o=option(mine.length>1?`My favorites (${mine.length>12?`first 12 of ${mine.length}`:mine.length})`:mine[0].name,some.map(r=>r.name).join(', '),mine[0].region);
- if(mine.length>1)area.prepend(o);if(!from)area.selectedIndex=mine.length>1?0:[...area.options].findIndex(x=>x.value===mine[0].name);
+ const o=option(`My favorites (${mine.length>12?`first 12 of ${mine.length}`:mine.length})`,some.map(r=>r.name).join(', '),mine[0].region);
+ area.prepend(o);if(!from)area.selectedIndex=0;
+ // A copied widget is connected already, and follows your stars from then on. If that fails, it gets today's favorites by name.
+ StormWidget.own().then(code=>{if(code)o.dataset.code=code});
  const box=document.getElementById('starred'),said=box.querySelector('span');box.hidden=false;
  document.getElementById('names').addEventListener('click',async()=>{const text=fit(o.value);
   try{await navigator.clipboard.writeText(text);said.textContent='Copied. Touch and hold your widget, tap Edit Widget, and paste under Location (Claude) or Parameter (Scriptable).'}
@@ -111,8 +116,9 @@ get('../data/regions.json').then(r=>r.json()).then(all=>{
 const fit=list=>{const names=list.split(', ');while(names.join(', ').length>100)names.pop();return names.join(', ')};
 // Puts the chosen ski area into the copied text
 const fill={
- 'snow-forecast.js':(text,o)=>text.replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(o.value)};`),
+ 'snow-forecast.js':(text,o)=>(o.dataset.code?text.replace(/^const LINK = .*$/m,`const LINK = "${o.dataset.code}";`):text).replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(o.value)};`),
  'claude-request.txt':(text,o)=>{
+  if(o.dataset.code)return text.replace('const CODE = ""',`const CODE = "${o.dataset.code}"`);
   return text.replace(/(location: \{ title: "Location", type: "text", default: )""/,(_,a)=>a+JSON.stringify(fit(o.value)))},
 };
 buttons.forEach(b=>{
@@ -121,8 +127,8 @@ buttons.forEach(b=>{
  b.addEventListener('click',async()=>{
   clear();const o=area.selectedOptions[0];if(!o.value){said.textContent='Choose a ski area at the top first, or star your favorites on Storm Sense.';area.focus();return}
   const full=fill[name](text,o);
-  try{await navigator.clipboard.writeText(full);const claude=name==='claude-request.txt',n=o.value.split(', ').length,k=fit(o.value).split(', ').length,cut=claude&&o.text.startsWith('My favorites')&&k<n;
-   said.textContent=`Copied for ${cut?`your first ${k} favorites, which is as many as fit`:o.text}. Now open ${claude?'Claude':'Scriptable'}.`}
+  try{await navigator.clipboard.writeText(full);const claude=name==='claude-request.txt'&&!o.dataset.code,n=o.value.split(', ').length,k=fit(o.value).split(', ').length,cut=claude&&o.text.startsWith('My favorites')&&k<n;
+   said.textContent=`Copied for ${cut?`your first ${k} favorites, which is as many as fit`:o.text}. Now open ${name==='claude-request.txt'?'Claude':'Scriptable'}.`}
   catch{clear();const t=document.createElement('textarea');t.readOnly=true;t.value=full;t.setAttribute('aria-label','Text to copy');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
  });
 });

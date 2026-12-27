@@ -10,17 +10,18 @@ const REGIONS = EVERY.filter(g => !g.touring);
 const read = path => readFileSync(new URL('public/widget/' + path, import.meta.url), 'utf8');
 
 const answer = (url, options) => {
+  if (url.includes('firestore')) { const fav = options?.stars?.(url.split('/').pop()); return fav ? { fields: { fav: { stringValue: JSON.stringify(fav) } } } : null; }
   const id = url.split('/').pop().replace('.json', '');
   return id === 'regions' ? index() : region(id, options?.[id] ?? options?.all);
 };
 // Scriptable: any name works, keeps what is written to it and collects the text of the widget
-const script = new (Object.getPrototypeOf(async () => {}).constructor)('env', `with(env){${read('snow-forecast.js').replace(/\bconst (AREA|SITE|INK|area|family|inches)\b/g, 'var $1')}\n}`);
-async function scriptable(parameter, { family = 'medium', options, online = true, disk = {}, locale = 'en_US' } = {}) {
+const script = new (Object.getPrototypeOf(async () => {}).constructor)('env', `with(env){${read('snow-forecast.js').replace('const LINK = ""', 'const LINK = args.link ?? ""').replace('const AREA = ""', 'const AREA = args.area ?? ""').replace(/\bconst (AREA|SITE|INK|area|family|inches)\b/g, 'var $1')}\n}`);
+async function scriptable(parameter, { family = 'medium', options, online = true, disk = {}, locale = 'en_US', link, area } = {}) {
   const words = [], links = [];
   const thing = () => new Proxy(function () {}, { get: (t, k) => k in t && k !== 'name' ? t[k] : k === 'addText' ? s => (words.push(s), thing()) : k === Symbol.toPrimitive ? () => 1 : k === 'then' ? undefined : thing(), set: (t, k, v) => (k === 'url' && links.push(v), true), apply: thing, construct: thing });
-  const env = { console: { error() {} }, args: { widgetParameter: parameter }, config: { widgetFamily: family, runsInWidget: true }, Device: { locale: () => locale, screenSize: () => ({ width: 402, height: 874 }) }, Script: { setWidget() {}, complete() {} },
-    FileManager: { local: () => ({ joinPath: (a, b) => a + b, cacheDirectory: () => '', writeString: (p, s) => { disk[p] = s; }, fileExists: p => p in disk, readString: p => disk[p] }) },
-    Request: class { constructor(url) { this.url = url; } async loadJSON() { if (!online) throw Error('offline'); return answer(this.url, options); } } };
+  const env = { console: { error() {} }, UUID: { string: () => 'ABCDEF01-2345-6789-ABCD-EF0123456789' }, args: { widgetParameter: parameter, link, area }, config: { widgetFamily: family, runsInWidget: true }, Device: { locale: () => locale, screenSize: () => ({ width: 402, height: 874 }) }, Script: { setWidget() {}, complete() {} },
+    FileManager: { local: () => ({ joinPath: (a, b) => a + b, cacheDirectory: () => '', documentsDirectory: () => '', writeString: (p, s) => { disk[p] = s; }, fileExists: p => p in disk, readString: p => disk[p] }) },
+    Request: class { constructor(url) { this.url = url; } async loadJSON() { if (!online) throw Error('offline'); const a = answer(this.url, options); this.response = { statusCode: a ? 200 : 404 }; return a ?? {}; } } };
   for (const k of ['Color', 'Font', 'Point', 'Path', 'DrawContext', 'ListWidget', 'Rect']) env[k] = thing();
   env.Size = class { constructor(width, height) { Object.assign(this, { width, height }); } };
   await script(env);
@@ -30,7 +31,12 @@ async function scriptable(parameter, { family = 'medium', options, online = true
 const node = type => (...a) => ({ type, a });
 const claude = { Intl, console, widget: null, ...Object.fromEntries(['VStack', 'HStack', 'ZStack', 'Text', 'Icon', 'Rectangle', 'RoundedRectangle', 'Path', 'Button', 'Link', 'List', 'Header', 'Spacer'].map(k => [k, node(k)])) };
 let served;
-claude.fetch = async url => ({ ok: true, json: async () => answer(url, served) });
+const kept = {};
+claude.storage = { get: async (k, d) => kept[k] ?? d, set: async (k, v) => { kept[k] = v; } };
+claude.fetch = async (url, init) => {
+  if (url.endsWith(':batchGet')) { const d = answer('firestore/' + JSON.parse(init.body).documents[0].split('/').pop(), served); return { ok: true, status: 200, json: async () => [d ? { found: d } : { missing: 'x' }] }; }
+  return { ok: true, status: 200, json: async () => answer(url, served) };
+};
 const code = read('claude-request.txt').match(/```js\n([\s\S]*?)\n```/)[1];
 vm.runInNewContext(code, claude);
 const words = n => Array.isArray(n) ? n.flatMap(words) : n?.type ? n.a.flatMap(words) : typeof n === 'string' ? [n] : [];
@@ -57,7 +63,7 @@ test('names as people type them', async () => {
 });
 test('only favorites show, and with none there is a prompt', async () => {
   for (const family of ['small', 'medium', 'large']) for (const { text } of [await app('', { family }), await scriptable(null, { family })]) {
-    assert.match(text, /Pick your favorites/); for (const g of REGIONS) for (const r of g.resorts) assert.ok(!text.includes(r.name), r.name);
+    assert.match(text, /Show your favorites/); for (const g of REGIONS) for (const r of g.resorts) assert.ok(!text.includes(r.name), r.name);
   }
   for (const { text } of [await app('Alta', { family: 'large' }), await scriptable('Alta', { family: 'large' })]) assert.doesNotMatch(text, /Snowbird|Kirkwood/);
   for (const { text } of [await app('Alta, Vail, Utah', { family: 'large' }), await scriptable('Alta, Vail, Utah', { family: 'large' })]) {
@@ -73,8 +79,8 @@ test('favorites keep their order, however they are separated', async () => {
 test('a name that is not found is named', async () => {
   assert.match((await app('Alta, Kirkwod')).text, /Not found: Kirkwod/);
   assert.match((await scriptable('Alta, Kirkwod')).text, /Not found: Kirkwod/);
-  for (const typed of ['xyzzy', 'Colorado', 'Tahoe', 'Nevada']) for (const { text } of [await app(typed, { family: 'large' }), await scriptable(typed, { family: 'large' })]) {
-    assert.match(text, /Pick your favorites/, typed); assert.match(text, /Not found: /, typed); assert.doesNotMatch(text, /Kirkwood|Next 5 days/, typed);
+  for (const typed of ['xyzzy', 'Colorado', 'Ski areas']) for (const { text } of [await app(typed, { family: 'large' }), await scriptable(typed, { family: 'large' })]) {
+    assert.match(text, /Show your favorites/, typed); assert.doesNotMatch(text, /Kirkwood|Next 5 days/, typed);
   }
 });
 test('an old forecast moves on with the calendar and says that it is old', async () => {
@@ -95,4 +101,23 @@ test('no snow, no connection and centimetres', async () => {
   assert.match((await scriptable('Alta', { online: false })).text, /No forecast yet/);
   assert.match((await scriptable('Alta', { locale: 'fr_CA' })).text, /cm/);
   assert.match((await app('Alta', { system: 'metric' })).text, /cm/);
+});
+test('one tap connects a widget to the stars on the site, with nothing typed', async () => {
+  const link = w => JSON.stringify(claude.widget.render(w.ctx)).match(/#widget\/([a-z0-9]{24,40})"/)?.[1];
+  const first = await app(''), code = link(first), s = await scriptable(null);
+  assert.ok(code); assert.equal(link(await app('')), code, 'the code stays the same');
+  assert.match(s.link, /#widget\/[a-z0-9]{24,40}$/);
+  const options = { stars: c => c === code || s.link.endsWith(c) ? ['vail', 'gone-area', 'alta'] : null };
+  for (const typed of ['', 'Ski areas']) assert.deepEqual([...(await app(typed, { options })).f.areas.map(a => a[0])], ['vail', 'alta']);
+  const t = await scriptable(null, { options, disk: s.disk, family: 'large' });
+  assert.match(t.text, /Vail.*Alta/); assert.match((await scriptable(null, { disk: t.disk, online: false })).text, /Vail/);
+  // Names typed for one widget still win, and no stars yet is said so
+  assert.deepEqual([...(await app('Kirkwood', { options })).f.areas.map(a => a[0])], ['kirkwood']);
+  for (const { text } of [await app('', { options: { stars: () => [] } }), await scriptable(null, { options: { stars: () => [] } })]) assert.match(text, /No favorites yet/);
+});
+test('a copied Scriptable widget is connected, and has the names in case that fails', async () => {
+  const o = { link: 'a'.repeat(26), area: 'Alta, Vail' };
+  assert.match((await scriptable(null, { ...o, options: { stars: () => ['kirkwood'] } })).text, /Kirkwood/);
+  assert.match((await scriptable(null, o)).text, /Alta/);
+  assert.match((await scriptable(null, { area: 'Alta', options: { stars: () => ['kirkwood'] } })).text, /Alta/);
 });
