@@ -84,6 +84,7 @@ Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces 
 - It never says a road is open. R-0 always comes with "Confirm with Caltrans", because on December 27, 2026 Caltrans' [road page](https://roads.dot.ca.gov/) still required chains on US-50 and SR-267 while these files said R-0.
 - A status it does not know is never counted as R-0. Notices for trucks only are left out.
 - No status shows when the state's file is over 2 hours old, or when nothing in a district's file has changed for 45 days. That is so for China Peak, whose file has not changed since May 2020.
+- [QuickMap](https://quickmap.dot.ca.gov/) is the state's official live map. On December 27, 2026 its 133 other posted checkpoints matched these files exactly, and it was current for China Peak too. Its data cannot be read by a page on another site, so we link to it. X charges for reading posts, so its accounts are only linked.
 
 ## iPhone widget for friends
 

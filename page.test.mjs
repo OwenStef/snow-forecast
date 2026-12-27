@@ -515,7 +515,7 @@ run('chain controls have a row at California ski areas only, and say so when Cal
   await p.goto(base + '#alta'); await p.h1('Alta'); assert.equal(await p.locator('[data-row=roads]').count(), 0); assert.equal(chain.asked, 2);
   await p.goto(base + '#donner-pass'); await p.h1('Donner Pass'); assert.equal(await p.locator('[data-row=roads]').count(), 0);
   const q = await open('#northstar'); await q.locator('[data-row=roads] >> text=Could not be loaded. Check Caltrans').waitFor(); await unfold(q, 'roads');
-  assert.ok(await q.locator('#p-roads a[href^="https://roads.dot.ca.gov/"]').first().isVisible()); assert.doesNotMatch(await q.textContent('#p-roads'), /\bR-[123]\b|“/);
+  assert.ok(await q.locator('#p-roads a[href="https://quickmap.dot.ca.gov/"]').first().isVisible()); assert.doesNotMatch(await q.textContent('#p-roads'), /\bR-[123]\b|“/);
 });
 run('with the chain control row hidden, the storm section still says who knows the roads', async open => {
   const p = await open('#northstar', { prefs: { page: { order: [], off: ['roads'] } } }); await p.locator('[data-row=storm]').waitFor(); assert.equal(await p.locator('[data-row=roads]').count(), 0);

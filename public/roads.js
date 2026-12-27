@@ -1,14 +1,16 @@
 // California chain controls near a ski area, from Caltrans' free public files (cwwp2.dot.ca.gov). The state renews them every
 // minute and lets any page read them, so the phone asks the state itself: a copy from our own refresh could be 3 hours old.
 // Plain functions, shared by the page and the tests. The safety rules:
-//   - It never says a road is open. R-0 only means that this list has no chain controls there. On December 27, 2026 Caltrans' own
+//   - It never says a road is open. R-0 only means that this list has no chain controls there. On December 27, 2026 Caltrans' text
 //     road page still required chains on US-50 and SR-267 while this list had R-0, so R-0 always comes with "confirm".
+// QuickMap, the state's official map, had the same 133 posted checkpoints as these files that day. It was also current for district 6,
+// whose file here is not. It does not let other pages read it, so the page links to it.
 //   - The state's code, words and times are shown unchanged. What cannot be read is never counted as R-0.
 //   - A file that is old, that the state has stopped changing, or that did not load shows no status at all.
 (() => {
 const TZ = 'America/Los_Angeles', MIN = 6e4, DAY = 864e5;
 const RENEW = 5 * MIN, KEPT = 30 * MIN, OLD = 120 * MIN, STUCK = 45 * DAY; // ask again, drop our copy, drop their file, drop a list nobody changes
-const CALTRANS = 'https://roads.dot.ca.gov/', NEVADA = 'https://nvroads.com/';
+const QUICKMAP = 'https://quickmap.dot.ca.gov/', X3 = 'https://x.com/CaltransDist3', CALTRANS = 'https://roads.dot.ca.gov/', NEVADA = 'https://nvroads.com/';
 const address = d => `https://cwwp2.dot.ca.gov/data/d${d}/cc/ccStatusD${String(d).padStart(2, '0')}.json`;
 
 // The roads people drive to each ski area: Caltrans district, road, first and last mile of it, and those miles in words.
@@ -75,7 +77,7 @@ function look(r, got, now = Date.now()) {
     return out.worst ? out : { ...out, no: 'none' };
   });
 }
-const NO = { loading: 'loading', bad: 'could not be loaded', old: 'the state’s list is old', stuck: 'the state’s list is not being updated', none: 'nothing listed, check Caltrans' };
+const NO = { loading: 'loading', bad: 'could not be loaded', old: 'the state’s list is old', stuck: 'not in this list, check QuickMap', none: 'nothing listed, check Caltrans' };
 const SHORT = { none: 'R-0 in this list', other: 'another notice, check Caltrans' };
 // The one-line answer. A closure names its place, because it can be past the ski area.
 function answer(r, got, now = Date.now()) {
@@ -92,7 +94,7 @@ function point(x, now) {
 function panel(r, got, now = Date.now()) {
   const L = look(r, got, now), shown = L.filter(x => !x.no), at = Math.min(...shown.map(x => x.at)), made = shown.map(x => x.file.made), first = Math.min(...made);
   const why = x => ({ loading: 'Asking Caltrans.', bad: 'The state’s list could not be loaded, so no status is shown.', none: 'The state lists no checkpoint here now. That does not mean there are no controls.',
-    old: `The state’s list was last written ${say(x.file?.made, now)}. That is too old to show.`, stuck: `Nothing in the state’s list for this area has changed since ${x.file?.changed == null ? 'an unknown date' : say(x.file.changed, now)}, so it may not be kept up and is not shown.` })[x.no];
+    old: `The state’s list was last written ${say(x.file?.made, now)}. That is too old to show.`, stuck: `Nothing in the state’s list for this area has changed since ${x.file?.changed == null ? 'an unknown date' : say(x.file.changed, now)}, so it is not shown. ${go(QUICKMAP, 'See QuickMap')}, the state’s live map, for this road.` })[x.no];
   // Closures and what could not be read stand in the open. The rest folds away by code.
   const loud = p => ['closed', 'other'].includes(p.kind), fold = (x, k) => { const l = x.points.filter(p => p.kind === k); return l.length ? `<details><summary>${l.length} ${title(x)} checkpoint${l.length > 1 ? 's' : ''} at ${k === 'none' ? 'R-0' : k}</summary>${l.map(p => point(p, now)).join('')}</details>` : ''; };
   const body = x => {
@@ -101,8 +103,8 @@ function panel(r, got, now = Date.now()) {
     return `${on.length ? `<p>Posted at ${on.length} of ${x.points.length} checkpoints.</p>` : ''}${words.map(p => `<p><b>${E(p.code)}:</b> “${E(p.words)}”</p>`).join('')}${on.some(p => p.kind === 'other') ? '<p>“See Caltrans” means the state posted something else there, or its entry could not be read.</p>' : ''}${on.filter(loud).map(p => point(p, now)).join('')}${['R-3', 'R-2', 'R-1', 'none'].map(k => fold(x, k)).join('')}`;
   };
   return `<h2>Chain controls</h2>${shown.length ? `<p class="s">Checked at ${clock(wall(at))}. ${made.some(m => m == null) ? 'The state’s list gives no time of its own.' : `The state wrote its list at ${clock(first)}.`} California time.</p>` : ''}
- <p><b>This covers chain controls only.</b> It can miss crashes, slides and other closures, and R-0 does not mean a road is open or clear. ${go(CALTRANS, 'Check Caltrans')} or call <a href="tel:+18004277623">800-427-7623</a> before you drive.</p>
- <p>Caltrans’ road page and this list can differ for hours. When they do, go by the stricter one, and by the signs on the road.</p>
+ <p><b>This covers chain controls only.</b> It can miss crashes, slides and other closures, and R-0 does not mean a road is open or clear. Check ${go(QUICKMAP, 'QuickMap')}, the state’s official live map, or call <a href="tel:+18004277623">800-427-7623</a> before you drive.</p>
+ <p>This list comes from the state files behind QuickMap. Caltrans’ text road page can differ for hours. When they do, go by the stricter one, and by the signs on the road.${files(r.id).includes(3) ? ` The state’s Tahoe crews also post on ${go(X3, 'X')}.` : ''}</p>
  ${L.map(x => `<section class="item"><h3>${title(x)}<span class="s"> ${E(x.where)}</span></h3>${body(x)}<p class="lk">${x.road === 'I-40' ? go(CALTRANS, 'Caltrans road conditions') : go(`${CALTRANS}?roadnumber=${x.road.split('-')[1]}`, `${x.road} at Caltrans`)}</p></section>`).join('')}
  ${NV.includes(r.id) ? `<p>Roads in Nevada are not in this list. Check ${go(NEVADA, 'Nevada roads')}.</p>` : ''}<p class="s">Codes, quoted words and times are the state’s own, from Caltrans. Notices for trucks only are left out.</p>`;
 }

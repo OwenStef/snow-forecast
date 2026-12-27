@@ -48,7 +48,7 @@ test('a checkpoint without a mile counts when something is posted there', () => 
 test('an old file, a list nobody changes, and one that did not load show no status', () => {
   assert.match(say('northstar', [I80, N267], { made: now - 3 * 36e5 }), /^I-80: the state’s list is old/); assert.match(panel('northstar', [I80, N267], { made: now - 3 * 36e5 }), /last written Dec 27, 9:20 AM/);
   const still = [[...I80, { date: '2020-05-19' }], [...N267, { date: '2020-04-08' }]];
-  assert.match(say('northstar', still), /not being updated/); assert.match(panel('northstar', still), /has changed since May 19, 2020/); assert.doesNotMatch(panel('northstar', still), /No chain controls/);
+  assert.match(say('northstar', still), /not in this list, check QuickMap/); assert.match(panel('northstar', still), /has changed since May 19, 2020, so it is not shown\. <a href="https:\/\/quickmap\.dot\.ca\.gov\/">/); assert.doesNotMatch(panel('northstar', still), /No chain controls/);
   assert.equal(R.answer(at('northstar'), {}, now), 'Asking Caltrans'); assert.equal(R.answer(at('northstar'), { 3: { tried: now } }, now), 'Could not be loaded. Check Caltrans');
   assert.equal(R.answer(at('northstar'), got([I80, N267]), now + 31 * 6e4), 'Could not be loaded. Check Caltrans'); // our own copy got old
 });
