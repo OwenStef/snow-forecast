@@ -7,9 +7,9 @@ const during = (a, b, v = .5) => i => i >= a && i < b ? v : 0;
 test('hours add up to the 12-hour totals', () => {
   const series = (p, n) => ({ time: Array.from({ length: n }, (_, i) => new Date(start + (i + 1) * H).toISOString().slice(0, 16)), precipitation: Array.from({ length: n }, (_, i) => p * (1 + i % 5)), temperature_2m: Array.from({ length: n }, (_, i) => -4 + i % 7) });
   const h = { gfs_hrrr: series(.4, 48), icon_global: series(1.1, HOURS) }, list = Object.entries(h).map(([id, x]) => [id, x, toBlocks(x, R, start, start + 3 * H)]);
-  const by = byHour(list, R, start, start + 3 * H, true);
+  const by = byHour(list, R, start, start + 3 * H, 'west');
   assert.equal(by.snow.mid[2], null); assert.ok(by.snow.mid[3] > 0);
-  for (const e of ['base', 'mid', 'summit']) { const all = blend(Object.fromEntries(list.map(([id, , b]) => [id, b.snow[e]])), true); for (let b = 0; b < 14; b++) assert.ok(Math.abs(T.sum(by.snow[e], b * 12, b * 12 + 12) - all[b]) < .07, `${e} ${b}`); }
+  for (const e of ['base', 'mid', 'summit']) { const all = blend(Object.fromEntries(list.map(([id, , b]) => [id, b.snow[e]])), 'west'); for (let b = 0; b < 14; b++) assert.ok(Math.abs(T.sum(by.snow[e], b * 12, b * 12 + 12) - all[b]) < .07, `${e} ${b}`); }
 });
 test('a storm starts, peaks and stops; a short break does not split it', () => {
   const [s, ...more] = T.storms(area(i => i >= 20 && i < 25 ? .2 : i >= 29 && i < 32 ? 1 : i >= 60 && i < 70 ? .3 : 0), 'mid', 10);

@@ -10,7 +10,7 @@ Compares 11 free weather models, the US National Weather Service, SNOTEL snow st
 
 ## The average, and how it is graded
 
-In the western US the snow average counts some models more through day 4. The weights are `WEIGHTS` in `places.mjs`. Each region file carries the result as `resorts[].average`, which the page and widgets use.
+In the western US the snow average counts some models more through day 4, and in British Columbia and Alaska on day 1. The weights, and what they were tested on, are in `WEIGHTS` in `places.mjs`; a region's `weights` names its list. Everywhere else every model counts the same. Each region file carries the result as `resorts[].average`, which the page and widgets use.
 
 Every refresh saves the next 7 days at each western SNOTEL station to the `history` branch, and `grade.mjs` compares past days with what the stations measured. The page shows the result under Sources once 5 days are graded. The `history` branch holds only data: `forecasts/DAY.json` and `observed/DAY.json`.
 

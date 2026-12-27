@@ -507,6 +507,26 @@ export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'color
 // Arctic Valley and Eaglecrest from Sept 23 to Dec 24, 2026. Tested on weeks and areas left out of the fit, it cut the
 // miss on days 1 to 3 by 16% to 20%, but days when over an inch of water fell came out 2% to 13% worse.
 export const SCALE = { alaska: 0.7, 'bc-alaska': 0.7 };
+// How much each model counts toward the average, on day 1 and on days 2 to 4. From day 5, on days with no number here, and
+// in regions with no list here, every model counts the same.
+// west: fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. Checked since on two full winters of the models' first
+// hours (2024-25 and 2025-26): it missed by 5% less than an equal average, and by less in all 12 months.
+// canada-bc: fitted to about 120 gauges, on winter 2024-25 and fall 2026 before Nov 22. On winter 2025-26 and on the storms after
+// Nov 22 it missed by 13% to 15% less. At snow stations just south of the border it won in winter and tied in fall. Days 2 to 4
+// lost there, so they stay equal. alaska: the western day 1 numbers missed by 3% to 4% less there.
+const WESTERN = {
+  ecmwf_ifs025: [0.7, 0.5], ecmwf_aifs025_single: [1, 1.8], gfs_global: [0.8, 0.7], ncep_nbm_conus: [2.5, 2],
+  gfs_hrrr: [1.7, 1], icon_global: [1, 1.1], gem_global: [0.7, 0.8], ukmo_global_deterministic_10km: [1.7, 1.8],
+  meteofrance_arpege_world: [0.6, 0.5], jma_gsm: [0.4, 0.2], cma_grapes_global: [0.1, 0.4],
+};
+export const WEIGHTS = {
+  west: WESTERN,
+  'canada-bc': {
+    ecmwf_ifs025: [0.3], ecmwf_aifs025_single: [0.3], gfs_global: [0.7], ncep_nbm_conus: [3.6], gfs_hrrr: [2], icon_global: [0.5],
+    gem_global: [0.4], ukmo_global_deterministic_10km: [1], meteofrance_arpege_world: [1.3], jma_gsm: [0.4], cma_grapes_global: [0.5],
+  },
+  alaska: Object.fromEntries(Object.entries(WESTERN).map(([id, [first]]) => [id, [first]])),
+};
 // Who looks after a backcountry spot, for its parking and access rules. These are links only: their maps and words are their own.
 const GBA = 'Granite Backcountry Alliance', gba = 'https://granitebackcountryalliance.org/', CTA = 'Catamount Trail Association', cta = 'https://catamounttrail.org/bc-zones/bc-zones/';
 export const GUIDES = {
@@ -523,7 +543,9 @@ export const GUIDES = {
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');
   const abroad = area === 'Japan' || area === 'Europe', touring = area === 'Backcountry';
-  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west: WEST.includes(id) || (touring && !['bc-alaska', 'bc-new-england'].includes(id)), every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
+  const west = WEST.includes(id) || (touring && !['bc-alaska', 'bc-new-england'].includes(id));
+  // weights = which list in WEIGHTS its average uses, or null for an equal one.
+  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west, weights: west ? 'west' : id === 'bc-alaska' ? 'alaska' : WEIGHTS[id] ? id : null, every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };
@@ -544,14 +566,6 @@ export const ALSO = {
   austria: ['Germany', 'Tyrol', 'Innsbruck', 'Alps'], italy: ['Dolomites', 'Alps'], spain: ['Pyrenees', 'Barcelona'], scandinavia: ['Scandinavia'],
 };
 
-// How much each model counts toward the average in the western US, on day 1 and on days 2 to 4.
-// Fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. In weeks left out of the fit, this missed
-// by 1% to 4% less than an equal average. From day 5, and in other regions, every model counts the same.
-export const WEIGHTS = {
-  ecmwf_ifs025: [0.7, 0.5], ecmwf_aifs025_single: [1, 1.8], gfs_global: [0.8, 0.7], ncep_nbm_conus: [2.5, 2],
-  gfs_hrrr: [1.7, 1], icon_global: [1, 1.1], gem_global: [0.7, 0.8], ukmo_global_deterministic_10km: [1.7, 1.8],
-  meteofrance_arpege_world: [0.6, 0.5], jma_gsm: [0.4, 0.2], cma_grapes_global: [0.1, 0.4],
-};
 // Models that reach past 14 days. Open-Meteo charges variables x models / 10 for up to 14 days and more beyond, so only
 // these are asked for all 16. The others stop sooner anyway, and lose nothing.
 export const LONG = ['ecmwf_ifs025', 'ecmwf_aifs025_single', 'gfs_global'];
