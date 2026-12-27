@@ -26,13 +26,14 @@ test('daily forecast calls stay under the free limit', () => {
   assert.ok(calls + 1400 < 9500, `${Math.round(calls)} plus 1,400 for storm odds`);
 });
 test('the West refreshes every time, other regions once per slot, before the lifts open', () => {
-  const at = s => Date.parse(s), old = s => ({ made: s }), west = REGIONS.find(g => g.id === 'tahoe'), japan = REGIONS.find(g => g.id === 'hokkaido'), east = REGIONS.find(g => g.id === 'vermont');
-  assert.ok(due(west, old('2026-12-25T13:00:00Z'), at('2026-12-25T14:00:00Z'))); assert.ok(due(japan, null, now));
-  assert.ok(!due(japan, old('2026-12-25T07:00:00Z'), at('2026-12-25T17:59:00Z'))); // 4pm to 2:59am in Japan
-  assert.ok(due(japan, old('2026-12-25T07:00:00Z'), at('2026-12-25T18:01:00Z'))); // 3:01am
+  const at = s => Date.parse(s), old = (s, g = {}) => ({ made: s, resorts: g.resorts }), west = REGIONS.find(g => g.id === 'tahoe'), japan = REGIONS.find(g => g.id === 'hokkaido'), east = REGIONS.find(g => g.id === 'vermont');
+  assert.ok(due(west, old('2026-12-25T13:00:00Z', west), at('2026-12-25T14:00:00Z'))); assert.ok(due(japan, null, now));
+  assert.ok(!due(japan, old('2026-12-25T07:00:00Z', japan), at('2026-12-25T17:59:00Z'))); // 4pm to 2:59am in Japan
+  assert.ok(due(japan, old('2026-12-25T07:00:00Z', japan), at('2026-12-25T18:01:00Z'))); // 3:01am
+  assert.ok(due(japan, { made: '2026-12-25T07:00:00Z', resorts: japan.resorts.slice(1) }, at('2026-12-25T08:00:00Z'))); // a new ski area
   for (const g of [japan, east]) { // at most 24 / every fetches a day, however often it is asked
-    let n = 0, last = old('2026-12-20T00:00:00Z');
-    for (let t = at('2026-12-20T00:00:00Z'); t < at('2026-12-30T00:00:00Z'); t += H) if (due(g, last, t)) { n++; last = old(new Date(t).toISOString()); }
+    let n = 0, last = old('2026-12-20T00:00:00Z', g);
+    for (let t = at('2026-12-20T00:00:00Z'); t < at('2026-12-30T00:00:00Z'); t += H) if (due(g, last, t)) { n++; last = old(new Date(t).toISOString(), g); }
     assert.equal(n, 10 * 24 / g.every);
   }
 });

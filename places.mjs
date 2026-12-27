@@ -157,7 +157,8 @@ Bolton Valley|44.415|-72.850|2100|3150
 Burke Mountain|44.580|-71.905|1210|3267
 Pico|43.660|-72.835|2000|3967
 Bromley|43.220|-72.935|1950|3284
-Magic Mountain (VT)|43.195|-72.775|1350|2850`,
+Magic Mountain (VT)|43.195|-72.775|1350|2850
+Middlebury Snowbowl|43.940|-72.960|1720|2720`,
   'new-england|New Hampshire, Maine, Massachusetts|America/New_York|Midwest and East': `
 Bretton Woods|44.255|-71.450|1500|3100
 Cannon|44.165|-71.705|1900|4080
@@ -172,7 +173,8 @@ Gunstock|43.535|-71.375|920|2267
 Saddleback|44.945|-70.520|2120|4120
 Wachusett|42.495|-71.888|1006|2006
 Jiminy Peak|42.548|-73.285|1230|2380
-Berkshire East|42.620|-72.880|660|1840`,
+Berkshire East|42.620|-72.880|660|1840
+Dartmouth Skiway|43.787|-72.434|975|1943`,
   'new-york|New York|America/New_York|Midwest and East': `
 Whiteface|44.375|-73.885|1220|4650
 Gore Mountain|43.680|-74.020|998|3600
@@ -339,7 +341,7 @@ Narvik|68.430|17.460|427|3301`,
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
 // every = hours between refreshes. Open-Meteo's free limit is 10,000 calls a day, so the western US comes first:
-// 113 places x 5.03 calls x 8 a day, 96 others in North America x 5.03 x 4, and 100 abroad x 4.11 x 2. That is about
+// 113 places x 5.03 calls x 8 a day, 98 others in North America x 5.03 x 4, and 100 abroad x 4.11 x 2. That is about
 // 7,300, plus an estimated 1,400 for storm odds. Check this sum before adding places or refreshing more often.
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');

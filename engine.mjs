@@ -264,10 +264,11 @@ export async function build(region, common = shared(), log = () => {}, track = n
 
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due
 // once a new slot has begun since the last forecast. Slots start at 3am local time, `every` hours apart, so even a
-// refresh that runs a few hours late is there before the lifts open.
+// refresh that runs a few hours late is there before the lifts open. A region that lacks a newly added ski area is always due.
+export const lacks = (region, old) => !old?.resorts || region.resorts.some(r => !old.resorts.some(x => x.id === r.id));
 export function due(region, old, now = Date.now()) {
   const slot = ms => Math.floor((wall(ms, region.tz) - 3 * HOUR) / (region.every * HOUR));
-  return region.every <= 3 || !old || slot(now) > slot(Date.parse(old.made));
+  return region.every <= 3 || lacks(region, old) || slot(now) > slot(Date.parse(old.made));
 }
 
 // Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days.

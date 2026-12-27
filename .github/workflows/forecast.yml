@@ -44,14 +44,11 @@ jobs:
         env:
           HISTORY: history
         # A region that fails keeps its last forecast. Tahoe must exist for the page to open.
-        # A code change reuses the forecasts already online and fetches only regions that have none.
+        # A code change reuses the forecasts already online and fetches only regions with a new ski area.
         run: |
           want=""
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            want=none
-            for id in $(node -e "import('./places.mjs').then(m => console.log(m.REGIONS.map(g => g.id).join(' ')))"); do
-              [ -s "public/data/$id.json" ] || want="$want $id"
-            done
+            want=new
           fi
           node fetch.mjs $want || test -s public/data/tahoe.json
       - name: Storm odds, once a day
