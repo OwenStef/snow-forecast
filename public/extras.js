@@ -25,6 +25,18 @@ function slips(a, b) {
   for (let i = 1; i <= a.length; i++) row = row.reduce((out, up, j) => [...out, j ? Math.min(up + 1, out[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i], []);
   return row[b.length];
 }
+// Towns, passes and other names near a place, for the search.
+const CLOSE = {
+  'donner summit': ['sugar-bowl', 'boreal', 'donner-ski-ranch', 'soda-springs', 'donner-pass', 'castle-peak'], 'tahoe city': ['palisades-tahoe', 'alpine-meadows', 'homewood', 'jakes-peak'], 'olympic valley': ['palisades-tahoe'],
+  'echo summit': ['sierra-at-tahoe', 'echo-peak', 'waterhouse-peak'], 'incline village': ['diamond-peak', 'mt-rose', 'tamarack-peak'], stateline: ['heavenly'], 'mammoth lakes': ['mammoth-mountain', 'mammoth-lakes-basin'], 'mt shasta': ['mt-shasta-ski-park', 'mount-shasta-avalanche-gulch'],
+  'snoqualmie pass': ['snoqualmie', 'alpental', 'commonwealth-basin', 'alpental-valley'], leavenworth: ['stevens-pass', 'skyline-lake'], wenatchee: ['mission-ridge'], bellingham: ['mt-baker', 'artist-point'], 'government camp': ['timberline', 'mt-hood-skibowl', 'mt-hood-meadows', 'mount-hood-south-side'],
+  'mt hood': ['timberline', 'mt-hood-meadows', 'mt-hood-skibowl', 'mount-hood-south-side', 'tilly-jane'], 'crater lake': ['crater-lake-rim'],
+  'west yellowstone': ['lionhead', 'bacon-rind', 'big-sky'], 'island park': ['lionhead'], ketchum: ['sun-valley', 'galena-summit'], mccall: ['brundage', 'tamarack', 'lick-creek-summit'], sandpoint: ['schweitzer', 'roman-nose'], kellogg: ['silver-mountain'], stanley: ['banner-summit', 'redfish-lake'], 'idaho city': ['mores-creek-summit'],
+  driggs: ['grand-targhee', 'teton-canyon'], victor: ['teton-pass', 'grand-targhee'], jackson: ['jackson-hole', 'snow-king', 'teton-pass'], kalispell: ['whitefish', 'blacktail-mountain', 'jewel-basin'], missoula: ['montana-snowbowl', 'discovery', 'lolo-pass'],
+  'cottonwood canyon': ['alta', 'snowbird', 'brighton', 'solitude'], 'little cottonwood': ['alta', 'snowbird', 'white-pine-canyon', 'grizzly-gulch'], 'big cottonwood': ['brighton', 'solitude', 'butler-fork', 'days-fork'], ogden: ['snowbasin', 'powder-mountain', 'nordic-valley', 'ben-lomond'], logan: ['beaver-mountain', 'tony-grove', 'franklin-basin'], provo: ['sundance', 'timpanogos'],
+  frisco: ['copper-mountain', 'keystone', 'breckenridge'], silverthorne: ['keystone', 'copper-mountain', 'breckenridge', 'arapahoe-basin'], dillon: ['keystone', 'arapahoe-basin', 'breckenridge'], 'glenwood springs': ['sunlight'], durango: ['purgatory'], 'pagosa springs': ['wolf-creek', 'wolf-creek-pass-co'], gunnison: ['crested-butte', 'monarch'], salida: ['monarch'], 'grand junction': ['powderhorn'], leadville: ['ski-cooper', 'copper-mountain'],
+  hakuba: ['happo-one', 'hakuba-goryu-and', 'tsugaike-kogen', 'hakuba-cortina'],
+};
 // The ski areas a search finds. Another name of a region finds the region, and words count from their start first.
 const NICK = { squaw: 'palisades', 'squaw valley': 'palisades', whistler: 'whistler blackcomb', abasin: 'arapahoe basin', 'a basin': 'arapahoe basin' };
 function search(regions, text) {
@@ -35,7 +47,8 @@ function search(regions, text) {
   const exact = regions.filter(g => known(g).includes(q)), starts = r => norm(r.name).startsWith(q);
   const named = all.filter(r => (' ' + norm(r.name)).includes(' ' + q)).sort((a, b) => starts(b) - starts(a));
   const place = all.filter(r => exact.includes(r.g) || known(r.g).some(n => n.length > 2 && q.length > 2 && (' ' + n).includes(' ' + q)));
-  const hits = [...new Set([...named, ...place])];
+  const beside = q.length < 4 ? [] : Object.entries(CLOSE).filter(([n]) => n === q || n.startsWith(q) || q.startsWith(n + ' ')).flatMap(x => x[1]).flatMap(id => all.filter(r => r.id === id));
+  const hits = [...new Set([...beside.filter(r => q in CLOSE), ...named, ...beside, ...place])];
   if (hits.length) return hits;
   // Every word on its own, in the name or the place: "Vail CO", "Heavenly ski resort"
   const words = q.split(' ').filter(w => !['ski', 'resort', 'area', 'mountain', 'mtn', 'usa', 'us', 'the'].includes(w));
@@ -51,8 +64,9 @@ function search(regions, text) {
 
 // Ranks the next 6 days (not today: last night is already over). Fresh snow counts most: the night before in
 // full, the day itself half, the previous day a quarter. Wind, rain and warmth count against a day.
-// blend = 12-hour snow at the chosen height, wx = the area's weather, feet = that height, mid = mid-mountain.
-function skiDays(blend, wx, feet, mid) {
+// blend = 12-hour snow at the chosen height, wx = the area's weather, feet = that height, mid = mid-mountain, base = the bottom,
+// where rain is worth a word (`below`) but does not change the order. all = the day's own snow, 6am to 6am, as its page shows it.
+function skiDays(blend, wx, feet, mid, base) {
   const shift = (mid - feet) * 0.3048 * 0.0065 * 1.8, out = [];
   for (let i = 1; i <= 6; i++) {
     const night = blend[i * 2 - 1], day = blend[i * 2], gust = wx.gust[i * 2], hi = wx.hi[i * 2];
@@ -62,14 +76,15 @@ function skiDays(blend, wx, feet, mid) {
     let score = (1 + fresh) * (1 - 0.7 * Math.min(1, Math.max(0, ((gust || 0) - 30) / 30))) * (1 - 0.03 * i);
     if (rain) score *= 0.3;
     if (temp > 40) score *= 0.7; else if (temp < 5) score *= 0.85;
-    out.push({ i, score, night, day, fresh, gust, temp, rain });
+    const after = blend[i * 2 + 1], below = !rain && base != null && [i * 2 - 1, i * 2].some(b => wx.level[b] > base + 500 && wx.liquid[b] >= 0.1);
+    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, temp, rain, below });
   }
   return out.sort((a, b) => b.score - a.score);
 }
-const windWord = g => g == null ? '' : g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? `windy, gusts ${g} mph` : `very windy, gusts ${g} mph, lifts may close`;
-const amount = v => v < 1 ? v.toFixed(1) : String(Math.round(v));
-const reason = d => [d.night >= 0.5 ? `${amount(d.night)}″ overnight` : d.fresh >= 1 ? `${amount(d.day)}″ during the day` : 'no new snow',
-  windWord(d.gust), d.rain ? 'rain possible' : `high ${d.temp}°`].filter(Boolean).join(', ');
+const windWord = (g, u) => g == null ? '' : g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? `windy, gusts ${u.wind(g)}` : `very windy, gusts ${u.wind(g)}, lifts may close`;
+const US = { snow: v => (v < 1 ? v.toFixed(1) : String(Math.round(v))) + '″', wind: g => g + ' mph', temp: t => t + '°F' };
+const reason = (d, u = US) => [d.night >= 0.5 ? `${u.snow(d.night)} the night before${d.all >= 0.5 ? `, ${u.snow(d.all)} more that day and night` : ''}` : d.all >= 0.5 ? `${u.snow(d.all)} that day and night` : 'little or no new snow',
+  windWord(d.gust, u), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
 
 // Each refresh keeps what the last one said, so the page can show what changed. Kept: full-day snow for 10 days,
 // one copy at least every 5 hours, for up to 40 hours.
@@ -104,9 +119,9 @@ function change(data, id, elev, blend, from, to) {
   if (!days.length) return null;
   const sum = k => days.reduce((s, d) => s + d[k], 0), before = sum('was'), now = sum('now');
   const big = (a, b) => Math.abs(b - a) >= 2 && Math.abs(b - a) >= 0.25 * Math.max(a, b);
-  const day = days.filter(d => big(d.was, d.now)).sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was))[0];
+  const moves = days.filter(d => big(d.was, d.now)).sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was)), day = moves[0];
   const hours = Math.round((Date.parse(data.made) - Date.parse(p.made)) / HOUR);
-  return { before, now, moved: big(before, now) ? Math.sign(now - before) : 0, day, since: hours >= 18 && hours <= 30 ? 'since yesterday' : `in the last ${hours} hours` };
+  return { before, now, moved: big(before, now) ? Math.sign(now - before) : 0, day, moves, since: hours >= 18 && hours <= 30 ? 'since yesterday' : `in the last ${hours} hours` };
 }
 
 // Chance of at least each amount over days from..to. The ensemble runs give the spread; they are scaled so that
@@ -124,5 +139,5 @@ function chances(odds, start, id, elev, from, to, total, limits = [1, 6, 12]) {
 }
 const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : Math.round(p / 5) * 5 + '%';
 
-globalThis.Extras = { ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent };
+globalThis.Extras = { ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent, CLOSE };
 })();

@@ -25,10 +25,17 @@ test('a day knows that snow runs past either end', () => {
   const w = T.within(area(during(20, 60)), 'mid', 24, 48, 0); assert.ok(w.before && w.after && !w.now);
   assert.equal(T.within(area(during(60, 70)), 'mid', 24, 48, 0), null);
 });
-test('snow level: the drop, and when it reaches the base', () => {
-  const L = T.levels(area(during(0, 40), i => i < 10 ? 8000 : i < 20 ? 8000 - (i - 9) * 300 : 5000), 0, 40, 6000);
-  assert.deepEqual([L.drop.high, L.drop.low], [8000, 5000]); assert.ok(L.drop.by >= 16 && L.drop.by <= 18); assert.equal(L.base, 16);
-  assert.deepEqual(T.levels(area(during(0, 40), () => 5000), 0, 40, 6000), { drop: null, base: null });
+test('snow level: a single drop, a rise before a drop, and none', () => {
+  assert.deepEqual(T.turns(area(during(0, 40), i => i < 10 ? 8000 : i < 20 ? 8000 - (i - 9) * 300 : 5000), 0, 40).map(x => x.level), [8000, 5000]);
+  const up = T.turns(area(during(0, 40), i => i < 5 ? 5900 : i < 12 ? 4800 : i < 25 ? 6900 : 3800), 0, 40); assert.deepEqual(up.map(x => x.level), [5900, 4800, 6900, 3800]); assert.deepEqual(up.map(x => x.by), [0, 5, 12, 25]);
+  assert.deepEqual(T.turns(area(during(0, 40), () => 5000), 0, 40), []);
+  const saw = T.turns(area(during(0, 60), i => i % 10 < 5 ? 5000 : 6200), 0, 60); assert.ok(saw.length <= 4);
+});
+test('a storm covers rain at the base right before and after it, and nothing else', () => {
+  const by = f => Array.from({ length: HOURS }, (_, i) => f(i)), a = { ...area(during(20, 30)), water: by(i => i >= 16 && i < 33 || i === 5 ? .05 : 0), temp: by(i => i < 20 || i >= 30 ? 40 : 28) };
+  const [s] = T.storms(a, 'mid', 0), w = T.event(a, s, 0, 0); assert.deepEqual([w.from, w.to, w.step], [16, 33, 1]);
+  const cold = { ...a, temp: by(() => 25) }, x = T.event(cold, s, 0, 0); assert.deepEqual([x.from, x.to], [20, 30], 'light snow outside the storm does not move its times');
+  assert.deepEqual(T.blocks(a.snow.mid, 18, 25, 3), [.5, 1.5, .5]);
 });
 test('near times are clock times and far ones are parts of the day', () => {
   assert.equal(T.say(f, 10, 0), 'Fri 4 PM'); assert.equal(T.say(f, 58, 0), 'Sun afternoon'); assert.equal(T.say(f, 72, 0, true), 'early Mon');

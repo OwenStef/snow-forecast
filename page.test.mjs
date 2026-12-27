@@ -99,10 +99,13 @@ run('back goes where its label says, also after a reload', async open => {
   assert.match(await p.textContent('[data-back]'), /Favorites/); await p.click('[data-back]');
   await p.locator('h2', { hasText: /^Your favorites$/ }).waitFor(); assert.equal(new URL(p.url()).hash, '#favorites');
 });
-run('looking at a ski area elsewhere leaves your own region alone', async open => {
+run('Forecast and Outlook stay with the ski area you looked at, and your own region is kept', async open => {
   const p = await open('#regions', { prefs: { region: 'tahoe' } });
   await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');
-  await p.click('nav a[href="#outlook"]'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
+  await p.click('nav a[href="#outlook"]'); await p.h1('Colorado outlook'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor();
+  assert.equal((await p.prefs()).region, 'tahoe'); await p.reload(); await p.locator('.pick', { hasText: 'Colorado' }).waitFor(); await p.click('.pill:has-text("Your region is Tahoe")'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
+  await p.goto(base + '#vail'); await p.h1('Vail'); await p.click('nav a[href="#favorites"]'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
+  await p.goto(base + '#wolf-creek-pass-co'); await p.h1('Wolf Creek Pass'); await p.click('nav a[href="#outlook"]'); await p.h1('Colorado and Southwest backcountry outlook'); await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor();
 });
 run('links with capitals or a slash still work', async open => { const p = await open('#Kirkwood/'); await p.h1('Kirkwood'); });
 run('a forecast from days ago starts today and says that it is old', async open => {
@@ -251,7 +254,7 @@ run('what fell shows measured snow beside the forecast, and nothing without a st
 run('the rain or snow line names the hours that are wet at the base', async open => {
   const p = await open('#kirkwood', { data: { 'hours-tahoe': { from: 6, to: 40 } }, clock: new Date(Date.parse(day(0) + 'T18:00Z')) }); await p.h1('Kirkwood');
   await p.locator('h2', { hasText: 'Rain or snow line' }).waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
-  assert.match(await p.locator('.rlb').last().getAttribute('aria-label'), /Base: Dry from .* Snow from/);
+  assert.match(await p.locator('.rlb').last().getAttribute('aria-label'), /^Base: Snow from [^,]*$/);
 });
 const zoneOf = (level, until) => ({ made: new Date().toISOString(), places: { 'donner-pass': 1 }, zones: { 1: { name: 'Test Zone', center: 'Test Center', id: 'T', level, link: 'https://example.com/', advice: 'Dangerous conditions.', from: new Date(Date.now() - 36e5).toISOString(), until, notice: null } } });
 run('a touring spot shows danger, this morning, the road, then the forecast, and its old morning link still opens it', async open => {
@@ -321,10 +324,11 @@ run('a widget connected before signing in stays connected, and signing out lets 
   await p.goto(base + 'account.html'); await p.click('#leave'); await p.locator('text=Signed out').waitFor(); assert.equal(await p.evaluate(() => localStorage.getItem('snow-widgets')), null);
 });
 run('the setup page copies a widget that is already connected', async open => {
-  const accounts = { users: {}, docs: {} }, p = await open('widget/', { prefs: { fav: ['alta'] }, accounts }); await p.waitForTimeout(500);
-  const [code] = Object.keys(accounts.widgets); assert.deepEqual(accounts.widgets[code], ['alta']);
-  await p.click('[data-copy="snow-forecast.js"]'); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const LINK = "${code}";`));
-  await p.click('[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const CODE = "${code}"`));
+  const accounts = { users: {}, docs: {} }, p = await open('widget/', { prefs: { fav: ['alta'] }, accounts }); await p.locator('option', { hasText: 'My favorites' }).waitFor({ state: 'attached' }); await p.waitForTimeout(300);
+  assert.equal(accounts.widgets, undefined, 'looking at the page saves nothing'); assert.equal(await p.evaluate(() => localStorage.getItem('snow-widgets')), null);
+  await p.click('[data-copy="snow-forecast.js"]'); await p.locator('text=Copied for').waitFor(); const [code] = Object.keys(accounts.widgets); assert.deepEqual(accounts.widgets[code], ['alta']);
+  assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const LINK = "${code}";`));
+  await p.click('[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=Now open Claude').waitFor(); assert.equal(Object.keys(accounts.widgets).length, 1); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const CODE = "${code}"`));
 });
 run('European ski areas show their service\'s own rating with its credit, or only a link', async open => {
   const now = Date.now(), at = h => new Date(now + h * 36e5).toISOString(), one = (id, level, from, to) => ({ regions: [{ regionID: id }], publicationTime: at(from), validTime: { startTime: at(from), endTime: at(to) }, dangerRatings: [{ mainValue: level }] });
@@ -337,4 +341,25 @@ run('European ski areas show their service\'s own rating with its credit, or onl
   const expired = await box('#verbier', 'Verbier'); assert.match(expired, /Expired/); assert.doesNotMatch(expired, /High/);
   assert.match(await box('#zugspitze', 'Zugspitze'), /does not have permission/); assert.match(await box('#chamonix', 'Chamonix'), /could not be loaded/); assert.match(await box('#trysil', 'Trysil'), /No avalanche service forecasts/);
   assert.equal(await box('#niseko-united', 'Niseko'), ''); assert.equal(await box('#kirkwood', 'Kirkwood'), '');
+});
+run('Back closes Customize, and leads to the row that was tapped', async open => {
+  const p = await open('#idaho'); await p.locator('.row').first().waitFor(); await p.click('[data-edit="1"]'); await p.h1('Customize'); await p.goBack(); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
+  await p.click('[data-edit="1"]'); await p.click('[data-edit=""]'); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
+  await p.click('.row [data-go=brundage]'); await p.h1('Brundage'); await p.goBack(); await p.locator('.row').first().waitFor(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => document.activeElement.dataset.go), 'brundage');
+});
+run('units switch to metric everywhere, and stay out of the synced options', async open => {
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await p.click('[data-units]'); await p.locator('.when').waitFor(); const text = await p.textContent('#app');
+  assert.doesNotMatch(text, /″|\bmph\b|°F|\d ft\b/); assert.match(text, /km\/h/); await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('.when, .hr').first().waitFor(); assert.doesNotMatch(await p.textContent('#app'), /″|\bmph\b|°F|\d ft\b/);
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('snow-') && localStorage[k].includes('metric'))), false); await p.reload(); await p.locator('[data-units]', { hasText: 'Switch to inches' }).waitFor();
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390);
+});
+run('a shared comparison shows its ski areas without changing stars', async open => {
+  const p = await open('#compare/alta,vail,nothing', { prefs: { fav: ['kirkwood'] } }); await p.locator('.row [data-go=vail]').waitFor(); await p.locator('.row [data-go=alta]').waitFor(); assert.equal(await p.locator('.row').count(), 2); assert.deepEqual((await p.prefs()).fav, ['kirkwood']);
+  await p.click('.row [data-go=alta]'); await p.h1('Alta'); assert.match(await p.textContent('[data-back]'), /Comparison/); await p.click('[data-back]'); await p.locator('.row [data-go=vail]').waitFor();
+  const q = await open('#compare/nothing'); await q.h1('Nothing to compare');
+});
+run('Weekend shows Saturday and Sunday, and a day tile opens that day', async open => {
+  const p = await open(''); await p.click('[data-wknd]'); await p.locator('h1', { hasText: 'weekend' }).waitFor(); const n = new Date(day(0) + 'T12:00Z').getUTCDay();
+  assert.equal(await p.locator('.row').first().locator('.strip>span').count(), 2); assert.equal((await p.prefs())?.win ?? 5, 5);
+  await p.locator('.row .strip [data-i]').first().click(); await p.waitForTimeout(50); assert.match(await p.evaluate(() => location.hash), new RegExp('/' + day(n === 6 ? 0 : 6 - n) + '$'));
 });

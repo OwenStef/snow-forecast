@@ -285,12 +285,13 @@ export async function build(region, common = shared(), log = () => {}, track = n
       await pool(resorts, 4, async r => {
         try {
           const p = (await get(`https://api.weather.gov/points/${r.lat},${r.lon}`)).properties;
-          if (p.forecastZone) zones.add(p.forecastZone.split('/').pop());
+          r.zones = [p.forecastZone, p.county].filter(Boolean).map(u => u.split('/').pop());
+          if (p.forecastZone) zones.add(r.zones[0]);
           if (p.cwa) offices.add(p.cwa);
           const [g, f] = await Promise.all([get(p.forecastGridData), get(p.forecast)]);
           r.nws = {
             snow: nwsSnow(g.properties.snowfallAmount, start, now, tz), elevation: Math.round(g.properties.elevation.value / M),
-            periods: f.properties.periods.slice(0, 6).map(x => ({ name: x.name, temp: x.temperature, text: x.detailedForecast || x.shortForecast })),
+            periods: f.properties.periods.map(x => ({ name: x.name, ends: x.endTime, temp: x.temperature, text: x.detailedForecast || x.shortForecast })),
           };
           official[r.id] = nwsHours(g.properties, start, tz);
           good++;
@@ -301,7 +302,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     alerts = nws.then(() => attempt('alerts', 'Weather alerts', 'National Weather Service', 'https://www.weather.gov/', async () => {
       if (!zones.size) throw new Error('no zones');
       const j = await get('https://api.weather.gov/alerts/active?zone=' + [...zones].join());
-      return j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires }));
+      return j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires, zones: p.geocode?.UGC }));
     }));
     discussions = nws.then(() => attempt('afd', 'Forecast discussions', 'National Weather Service', 'https://www.weather.gov/', async () => {
       const out = (await pool([...offices], 3, async o => {

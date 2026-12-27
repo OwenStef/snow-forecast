@@ -28,7 +28,15 @@ In Europe, `europe.mjs` reads the official bulletins that avalanche.report colle
 
 ## Storm times and day pages
 
-Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
+Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The storm box, the rain or snow line and the day page take their hours from `event()` and their words from `falls()` in `index.html`, so that they cannot disagree. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
+
+## Units, regions and sharing
+
+Everything inside is in inches, feet, °F and mph; `index.html` converts on the screen only. The units and the order of Favorites are saved as `storm-units` and `storm-favorites-sort`, outside the `snow-` options that accounts carry. A phone set to another country starts in metric.
+
+Forecast and Outlook stay with the region of the ski area you just looked at (`follows()`), without changing your saved region. `#compare/alta,vail` shows the ski areas someone shared, without touching your stars. Red warnings are matched to a place by its Weather Service zone or county (`resorts[].zones`, `alerts[].zones`). Names of nearby towns and passes for the search are `CLOSE` in `public/extras.js`.
+
+A total can count models that stop before its period ends. The table marks those with a star, and the range uses only models that reach at least 80% of the period.
 
 ## Backcountry tab and spot pages
 

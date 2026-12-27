@@ -37,7 +37,9 @@ function lastNight(file, id, tz, now = Date.now()) {
     for (let i = a; i <= b; i++) if (s?.temp?.[i] != null || s?.depth?.[i] != null) end = i;
     if (a < 0 || end < a + Math.min(6, b - a)) return null; // less than half the night is not last night
     const snow = s.depth ? F.rise(s.depth, a, end) : null, wind = good(cut('wind')), gust = good(cut('gust'));
-    return { name: s.name, elevation: s.elevation, miles, at: zero + end * HOUR, snow, low: good(temp).length ? Math.min(...good(temp)) : null,
+    // Last night alone can hide a storm that ended at sunset, so the last day and three days come with it.
+    const before = h => s.depth && end >= h ? F.rise(s.depth, end - h, end) : null, blew = good((s.gust ?? []).slice(Math.max(0, end - 23), end + 1));
+    return { name: s.name, elevation: s.elevation, miles, at: zero + end * HOUR, snow, day: before(24), three: before(72), depth: s.depth?.[F.last(s.depth.slice(0, end + 1))] ?? null, gusts: blew.length ? Math.max(...blew) : null, low: good(temp).length ? Math.min(...good(temp)) : null,
       wind: wind.length ? wind.reduce((x, y) => x + y) / wind.length : null, gust: gust.length ? Math.max(...gust) : null, dir: heading(cut('dir'), cut('wind')) };
   }).filter(Boolean);
   const gusts = good((p.gust ?? []).slice(Math.max(0, a), b)), snow = b > a ? F.planned(p.snow, a, b) : null;

@@ -8,7 +8,7 @@ test('best day has the most fresh snow, unless wind or rain spoil it', () => {
   const b = list(0), w = wx(); b[3] = 9; b[7] = 12;
   assert.equal(X.skiDays(b, w, 8000, 8000)[0].i, 4);
   w.gust[8] = 70; assert.equal(X.skiDays(b, w, 8000, 8000)[0].i, 2);
-  assert.match(X.reason(X.skiDays(b, w, 8000, 8000)[0]), /^9″ overnight, light wind, high 25°$/);
+  assert.match(X.reason(X.skiDays(b, w, 8000, 8000)[0]), /^9″ the night before, light wind, high 25°F$/);
   w.level[3] = 9500; w.liquid[3] = 1; assert.ok(X.skiDays(b, w, 8000, 8000).find(d => d.i === 2).rain);
 });
 const region = (made, start, v) => ({ made, start, resorts: [{ id: 'a', average: { base: list(v), mid: list(v), summit: list(v) } }] });
@@ -51,6 +51,16 @@ test('search understands places, short names and accents', () => {
   assert.ok(names('Val d’Isere').length && names('québec').length);
   assert.ok(names('bird').includes('Snowbird'));
   assert.deepEqual(names('  '), []); assert.deepEqual(names('zzzz'), []);
+});
+test('the best day names its own snow and rain at the base', () => {
+  const b = list(0), w = wx(), pick = () => X.skiDays(b, w, 9000, 8000, 6000).find(d => d.i === 5); b[11] = 6;
+  assert.match(X.reason(pick()), /^6″ that day and night/, 'snow in the evening is not "no new snow"');
+  b[9] = 13; w.level[9] = 7500; w.liquid[9] = .5; const d = pick(); assert.ok(d.below && !d.rain); assert.match(X.reason(d), /^13″ the night before, 6″ more that day and night, .*rain at the base$/);
+});
+test('towns and passes find the places near them', () => {
+  const all = REGIONS.map(g => ({ ...g, also: ALSO[g.id] })), names = q => X.search(all, q).map(r => r.name);
+  assert.equal(names('Donner Summit')[0], 'Sugar Bowl'); assert.ok(names('hakuba').includes('Tsugaike Kogen')); assert.deepEqual(names('Island Park'), ['Lionhead']); assert.ok(names('snoqualmie pass').includes('Alpental')); assert.ok(names('tahoe ci').includes('Homewood'));
+  for (const [n, ids] of Object.entries(X.CLOSE)) { assert.equal(X.norm(n), n); for (const id of ids) assert.ok(all.some(g => g.resorts.some(r => r.id === id)), id); }
 });
 test('other names belong to regions that exist', () => {
   for (const id in ALSO) assert.ok(REGIONS.some(g => g.id === id), id);

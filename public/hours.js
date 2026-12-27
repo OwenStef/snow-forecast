@@ -23,19 +23,12 @@ const PARTS = [['early', 'overnight'], ['morning', 'in the morning'], ['afternoo
 const near = (i, now) => i - now <= EXACT;
 const quarter = (file, i, end) => PARTS[time(file, end ? i - 1 : i).getUTCHours() / 6 | 0];
 function say(file, i, now, end = false) {
-  if (near(i, now)) return `${weekday(file, i, 'short')} ${clock(file, i)}`;
+  if (near(i, now)) return `${weekday(file, end ? i - 1 : i, 'short')} ${clock(file, i)}`; // a storm that stops at midnight stops on the day before
   const d = weekday(file, end ? i - 1 : i, 'short'), q = quarter(file, i, end)[0];
   return q === 'early' ? `early ${d}` : `${d} ${q}`;
 }
 // The same within a day that is already named: "around 4 PM" or "in the afternoon".
 const sayIn = (file, i, now, end = false) => near(i, now) ? `around ${clock(file, i)}` : quarter(file, i, end)[1];
-// The fastest snowfall in a stretch: per hour when near, over 3 hours when far.
-function pace(snow, s, now) {
-  if (near(s.heavy[1], now)) return { inches: s.rate, hours: 1 };
-  let most = 0;
-  for (let i = s.from; i < s.to; i++) most = Math.max(most, sum(snow, i, Math.min(i + 3, s.to)));
-  return { inches: most, hours: 3 };
-}
 // The hours of one ski day, 6am to 6am, as [from, to). Null when the file does not reach that date.
 function dayHours(file, date) {
   const from = Math.round((Date.parse(date + 'T06:00Z') - first(file)) / HOUR);
@@ -70,21 +63,21 @@ function within(area, elev, from, to, now) {
   if (!hit.length) return null;
   return { ...describe(area.snow[elev], hit[0], hit.at(-1) + 1, now), before: hit[0] === from && from > now && snowy(area, elev, from - 1), after: hit.at(-1) === to - 1 && to < area.agree.length && snowy(area, elev, to) };
 }
-// The biggest fall in snow level, once it is at least 1,000 ft: from what height, to what, and the hour by which most of it is done.
-// Then when the snow level gets down to the bottom of the ski area, if it starts above it.
-function levels(area, from, to, base) {
-  const lv = area.level, out = { drop: null, base: null };
-  let high = from;
-  for (let i = from; i < to; i++) {
-    if (lv[i] == null) continue;
-    if (lv[high] == null || lv[i] > lv[high]) high = i;
-    const fall = lv[high] - lv[i];
-    if (fall >= 1000 && fall > (out.drop ? out.drop.high - out.drop.low : 0)) out.drop = { high: lv[high], low: lv[i], start: high, end: i };
+// Where the snow level turns while rain or snow falls: [{ level, by }], the start first. by = the hour when most of the way there
+// is done. Only moves of 1,000 ft or more count, and bigger ones when there would be more than three. Empty when it stays about level.
+function turns(area, from, to, least = 1000) {
+  const lv = area.level, at = falling(area, from, to), out = [];
+  let hi = at[0], lo = at[0], way = 0;
+  for (const i of at) {
+    if (way <= 0 && lv[i] < lv[lo]) lo = i;
+    if (way >= 0 && lv[i] > lv[hi]) hi = i;
+    if (way >= 0 && lv[hi] - lv[i] >= least) { out.push(hi); way = -1; lo = i; }
+    else if (way <= 0 && lv[i] - lv[lo] >= least) { out.push(lo); way = 1; hi = i; }
   }
-  const d = out.drop;
-  if (d) for (let i = d.start; i <= d.end; i++) if (lv[i] != null && lv[i] <= d.low + (d.high - d.low) * 0.2) { d.by = i; break; }
-  if (lv[from] > base) for (let i = from + 1; i < to; i++) if (lv[i] != null && lv[i] <= base && lv.slice(i, Math.min(to, i + 3)).every(v => v == null || v <= base)) { out.base = i; break; }
-  return out;
+  if (!out.length) return [];
+  out.push(way > 0 ? hi : lo);
+  if (out.length > 4) return turns(area, from, to, least + 500);
+  return out.map((i, k) => { const was = out[k - 1]; return { level: lv[i], by: k ? at.find(j => j > was && Math.abs(lv[j] - lv[i]) <= Math.abs(lv[was] - lv[i]) * 0.2) : i }; });
 }
 // Rain or snow, hour by hour, at one height. shift = degrees F between there and mid-mountain, where area.temp is.
 // The same rule as the snow totals (snowShare in engine.mjs): all snow at 0.5 C, all rain at 2.5 C.
@@ -96,7 +89,26 @@ function kind(area, i, shift) {
   const s = share(area.temp[i] + shift);
   return s >= 0.75 ? 'snow' : s > 0.25 ? 'mix' : 'rain';
 }
-// What to show: a day and a half by the hour from just before the next rain or snow, or two days in steps of 3 hours when
+// The hours with rain or snow in a stretch, or all of them when none has any.
+function falling(area, from, to) {
+  const all = Array.from({ length: Math.max(0, to - from) }, (_, k) => from + k).filter(i => area.level[i] != null), wet = all.filter(i => !area.water || area.water[i] >= WET);
+  return wet.length ? wet : all;
+}
+// The hours a storm covers in every part of the page. It starts and stops with the snow, as storms() found it, or with rain
+// at the base that comes right before or after. shift = degrees F between the base and mid-mountain. step = hours to a block.
+function event(area, s, now, shift) {
+  const rain = i => { const k = kind(area, i, shift); return k === 'rain' || k === 'mix'; };
+  let { from, to } = s;
+  for (let i = from - 1; i >= Math.max(0, now) && from - i <= GAP; i--) if (rain(i)) from = i;
+  for (let i = to; i < area.temp.length && i - to < GAP; i++) if (rain(i)) to = i + 1;
+  // An hour or two is within the error of the times, so the storm keeps the ones it was given.
+  if (s.from - from <= 2) from = s.from;
+  if (to - s.to <= 2) to = s.to;
+  return { from, to, step: to - now <= EXACT + 6 ? 1 : to - from <= 72 ? 3 : 6 };
+}
+// The amounts in blocks of `step` hours, as the chart draws them.
+const blocks = (snow, from, to, step) => Array.from({ length: Math.ceil((to - from) / step) }, (_, k) => sum(snow, from + k * step, Math.min(to, from + (k + 1) * step)));
+// What to show when no storm is coming: a day and a half by the hour from just before the next rain or snow, or two days in steps of 3 hours when
 // that reaches past the hours a clock time means something. Null when nothing falls.
 function wetSpell(area, now, end = area.temp.length) {
   const a = Math.max(0, now);
@@ -116,5 +128,5 @@ function kinds(area, from, to, step, shift) {
     return Object.entries(sum).sort((a, b) => b[1] - a[1])[0]?.[0] ?? any;
   });
 }
-globalThis.Hours = { share, kind, kinds, wetSpell, EXACT, near, say, sayIn, pace, current, time, clock, weekday, dayHours, storms, within, levels, sum };
+globalThis.Hours = { share, kind, kinds, wetSpell, event, falling, turns, blocks, EXACT, near, say, sayIn, current, time, clock, weekday, dayHours, storms, within, sum };
 })();

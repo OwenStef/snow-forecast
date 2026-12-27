@@ -36,6 +36,7 @@ button:disabled{opacity:.6}[hidden]{display:none!important}
 <main>
 <h1>Storm Sense on your iPhone</h1>
 <p>A widget with the snow expected at your favorite ski areas over the next 5 days. It shows your favorites and nothing else.</p>
+<p>You copy one block of text here and paste it into an app. You don't have to read or change it, and it takes about 5 minutes.</p>
 <svg class="demo" viewBox="0 0 342 162" role="img" aria-label="Example of the medium widget: a 5-day snow total, a snow stake and the snow for each day">
 <rect width="342" height="162" fill="#8cc4f5"/><rect x="141" y="48" width="12" height="70" rx="3" fill="#c92a1e"/><path d="M141 57h12M141 66h12M141 75h12" stroke="#fff" stroke-width="2"/>
 <path d="M0 118H103C127 118 123 81 140 81H154C164 81 162 118 175 118H181V110q0-6 6-6h9q6 0 6 6V118H210V77q0-6 6-6h9q6 0 6 6V118H268V106q0-6 6-6h9q6 0 6 6V118H297V89q0-6 6-6h9q6 0 6 6V118H342V162H0Z" fill="#e4f1fd"/>
@@ -75,6 +76,7 @@ button:disabled{opacity:.6}[hidden]{display:none!important}
 <p>To show something else in one widget, touch and hold it, tap Edit Widget, and type ski areas under Location with commas between them.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Claude's Widgets there.</p>
 </section>
+<p>Want a notification before a big storm instead? <a href="../alerts.html">Set up storm alerts</a>.</p>
 <p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">Storm Sense app</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
 </main>
 <script src="../widget-link.js"></script>
@@ -86,7 +88,7 @@ const show=way=>ways.forEach(w=>{w.checked=w.value===way;document.getElementById
 const clear=()=>{document.querySelectorAll('textarea').forEach(t=>t.remove());buttons.forEach(b=>b.nextElementSibling.textContent='')};
 if(location.hash==='#claude')show('claude');
 ways.forEach(w=>w.addEventListener('change',()=>{clear();show(w.value);history.replaceState(null,'','#'+w.value)}));
-area.addEventListener('change',clear);
+area.addEventListener('change',()=>{clear();document.getElementById('trouble').textContent=''});
 get('../data/regions.json').then(r=>r.json()).then(all=>{
  const regions=all.filter(g=>!g.touring);
  const option=(text,value,region)=>{const o=new Option(text,value);o.dataset.region=region;return o};
@@ -104,8 +106,7 @@ get('../data/regions.json').then(r=>r.json()).then(all=>{
  if(!mine.length)return;none.remove();
  const o=option(`My favorites (${mine.length>12?`first 12 of ${mine.length}`:mine.length})`,some.map(r=>r.name).join(', '),mine[0].region);
  area.prepend(o);if(!from)area.selectedIndex=0;
- // A copied widget is connected already, and follows your stars from then on. If that fails, it gets today's favorites by name.
- StormWidget.own().then(code=>{if(code)o.dataset.code=code});
+ o.dataset.mine=1;
  const box=document.getElementById('starred'),said=box.querySelector('span');box.hidden=false;
  document.getElementById('names').addEventListener('click',async()=>{const text=fit(o.value);
   try{await navigator.clipboard.writeText(text);said.textContent='Copied. Touch and hold your widget, tap Edit Widget, and paste under Location (Claude) or Parameter (Scriptable).'}
@@ -125,11 +126,16 @@ buttons.forEach(b=>{
  const name=b.dataset.copy,said=b.nextElementSibling;let text='';
  get(name).then(r=>r.text()).then(t=>{text=t;b.disabled=false;b.textContent=b.dataset.label}).catch(()=>{b.textContent='Could not load. Reload the page.'});
  b.addEventListener('click',async()=>{
-  clear();const o=area.selectedOptions[0];if(!o.value){said.textContent='Choose a ski area at the top first, or star your favorites on Storm Sense.';area.focus();return}
-  const full=fill[name](text,o);
-  try{await navigator.clipboard.writeText(full);const claude=name==='claude-request.txt'&&!o.dataset.code,n=o.value.split(', ').length,k=fit(o.value).split(', ').length,cut=claude&&o.text.startsWith('My favorites')&&k<n;
+  clear();const o=area.selectedOptions[0];if(!o.value){const t=document.getElementById('trouble');t.textContent='Choose a ski area here first. Then tap Copy again.';area.focus();area.scrollIntoView({block:'center'});return}
+  // Tapping Copy is what saves your stars for the widget, so that it follows them from then on. Looking at this page saves nothing.
+  // If saving fails or takes too long, the widget gets today's favorites by name. The clipboard takes a promise, because an iPhone
+  // allows copying only straight after a tap.
+  let full='';const ready=(o.dataset.mine&&!o.dataset.code?Promise.race([StormWidget.own(),new Promise(ok=>setTimeout(ok,5000))]).catch(()=>null):Promise.resolve()).then(code=>{if(code)o.dataset.code=code;return full=fill[name](text,o)});
+  b.disabled=true;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/plain':ready.then(t=>new Blob([t],{type:'text/plain'}))})]);const claude=name==='claude-request.txt'&&!o.dataset.code,n=o.value.split(', ').length,k=fit(o.value).split(', ').length,cut=claude&&o.text.startsWith('My favorites')&&k<n;
    said.textContent=`Copied for ${cut?`your first ${k} favorites, which is as many as fit`:o.text}. Now open ${name==='claude-request.txt'?'Claude':'Scriptable'}.`}
-  catch{clear();const t=document.createElement('textarea');t.readOnly=true;t.value=full;t.setAttribute('aria-label','Text to copy');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
+  catch{await ready;clear();const t=document.createElement('textarea');t.readOnly=true;t.value=full;t.setAttribute('aria-label','Text to copy');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
+  b.disabled=false;
  });
 });
 }
