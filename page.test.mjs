@@ -8,7 +8,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { europe } from './europe.mjs';
 import { REGIONS } from './engine.mjs';
-import { chains, day, hours, index, measured, region } from './samples.mjs';
+import { chains, day, hours, index, measured, region, season } from './samples.mjs';
 import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
@@ -58,6 +58,7 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (typeof o === 'number') return route.fulfill({ status: o }).catch(() => {});
     if (id.startsWith('hours-')) return route.fulfill(o === null ? { status: 404 } : { json: hours(id.slice(6), o) }).catch(() => {});
     if (o === 'spot') return route.fulfill({ json: measured('donner-pass', clock?.getTime()) }).catch(() => {});
+    if (id.startsWith('season-')) return route.fulfill(o ? { json: o } : { status: 404 }).catch(() => {});
     if (o === 'fell') return route.fulfill({ json: measured('kirkwood') }).catch(() => {});
     if (id === 'avalanche' && o) return route.fulfill({ json: o }).catch(() => {});
     if (id === 'spots') return route.fulfill({ json: spotsFile(REGIONS) }).catch(() => {});
@@ -259,6 +260,16 @@ run('what fell shows measured snow beside the forecast, and nothing without a st
   assert.match(await rows.nth(2).textContent(), /1 day12″24″1\.2″2\.4″/); assert.match(await rows.nth(5).textContent(), /7 days84″–/);
   await p.goto(base + '#homewood'); await p.h1('Homewood'); assert.equal(await p.locator('.fell').count(), 0);
 });
+run('this winter is drawn beside last winter and normal, and a day can be read', async open => {
+  const station = { name: 'Test <Creek>', elevation: 8000, depth: [['2026-12-26', 80]], water: 21.8, normal: 112 };
+  const p = await open('#kirkwood', { data: { tahoe: { station: 's', stations: { s: station } }, 'season-tahoe': season('kirkwood') } }); await p.h1('Kirkwood'); await unfold(p, 'ground');
+  const box = p.locator('.sea'); await box.waitFor(); assert.equal(await p.locator('.sea path').count(), 3);
+  assert.match(await box.textContent(), /Dec 27.*This winter21\.8″Last winter17\.4″Normal19\.3″/s); assert.match(await p.locator('#p-ground').textContent(), /Test <Creek>, a government station at 8,000 ft, 3 miles away\. It is not the resort's own report/);
+  await p.locator('.sea').scrollIntoViewIfNeeded(); const b = await p.locator('.sea .in').boundingBox(); await p.mouse.move(b.x, b.y + 50); assert.match(await box.textContent(), /Oct 1.*This winter0\.0″/s);
+  await p.mouse.move(b.x + b.width - 1, b.y + 50); assert.match(await box.textContent(), /Jun (29|30).*This winter–Last winter54\.\d″/s);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  await p.goto(base + '#homewood'); await p.h1('Homewood'); assert.equal(await p.locator('.sea').count(), 0);
+});
 run('the rain or snow line names the hours that are wet at the base', async open => {
   const p = await open('#kirkwood', { data: { 'hours-tahoe': { from: 6, to: 40 } }, clock: new Date(Date.parse(day(0) + 'T18:00Z')) }); await p.h1('Kirkwood'); await unfold(p, 'line');
   await p.locator('.rlb').first().waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
@@ -318,7 +329,7 @@ run('a hidden region stays hidden with a pass, and an unknown saved pass shows e
   await p.evaluate(() => localStorage.setItem('storm-pass', 'constructor')); await p.reload(); await p.locator('[data-pass=""][aria-pressed=true]').waitFor(); await p.locator('details.st').first().waitFor();
 });
 run('the pass buttons fit one line on a small phone', async open => {
-  const p = await open('#regions', { width: 320 }), top = await p.locator('[data-pass]').evaluateAll(b => b.map(x => [x.offsetTop, x.scrollWidth <= x.clientWidth])); assert.equal(new Set(top.map(x => x[0])).size, 1); assert.ok(top.every(x => x[1]));
+  const p = await open('#regions', { width: 320 }); await p.locator('[data-pass]').first().waitFor(); const top = await p.locator('[data-pass]').evaluateAll(b => b.map(x => [x.offsetTop, x.scrollWidth <= x.clientWidth])); assert.equal(new Set(top.map(x => x[0])).size, 1); assert.ok(top.every(x => x[1]));
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
 });
 run('Near me on Regions lists the closest ski areas, and only those on the pass that is picked', async open => {
@@ -501,6 +512,11 @@ run('a place\'s own alerts come first, an alert is said once, and the best day t
 run('the map tab opens on your ski areas, with the whole West one tap away', async open => {
   const p = await open('#vermont', { prefs: { region: 'vermont' } }); await services(p); await p.locator('.row').first().waitFor(); await p.click('nav a[href="#map"]'); await p.click('[data-layer=snow]'); await p.locator('.mtop button').first().waitFor();
   const names = () => p.textContent('.mtop'), here = await names(); await p.click('[data-west]'); await p.waitForFunction(x => document.querySelector('.mtop').textContent !== x, here); assert.doesNotMatch(here, /Palisades|Alta/);
+});
+run('a much stronger Weather Service gust shows beside the average, and says which was closer', async open => {
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); const f = await p.evaluate(() => fetch('data/hours-tahoe.json').then(r => r.json())), w = f.areas.kirkwood; w.nws = { ...w.nws, gust: Array.from({ length: f.hours }, () => 150) };
+  await p.context().route('**/data/hours-tahoe.json', r => r.fulfill({ json: f })); await p.reload(); await p.locator('[data-row=weather]', { hasText: 'Weather Service 150' }).waitFor();
+  await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
 });
 run('back is named after the region it returns to', async open => {
   const p = await open('#regions', { prefs: { region: 'tahoe' } }); await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');

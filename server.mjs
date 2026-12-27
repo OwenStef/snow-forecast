@@ -32,7 +32,7 @@ createServer(async (q, s) => {
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (hourly) { await fresh(hourly); s.writeHead(200, json).end(cache[hourly.id].hours); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
-    else if (['/extras.js', '/passes.js', '/avalanche.js', '/hours.js', '/account.js', '/alerts.js', '/fell.js', '/roads.js', '/morning.js', '/widget-link.js', '/leaflet.js', '/maps.js', '/sw.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
+    else if (['/extras.js', '/passes.js', '/avalanche.js', '/hours.js', '/account.js', '/alerts.js', '/fell.js', '/season.js', '/roads.js', '/morning.js', '/widget-link.js', '/leaflet.js', '/maps.js', '/sw.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
     else if (path === '/leaflet.css' || path === '/maps.css') s.writeHead(200, { 'Content-Type': 'text/css' }).end(await readFile(new URL('./public' + path, import.meta.url)));
     else if (path === '/map-lines.json') s.writeHead(200, { 'Content-Type': 'application/json' }).end(await readFile(new URL('./public/map-lines.json', import.meta.url)));
     else if (path === '/manifest.json') s.writeHead(200, { 'Content-Type': 'application/json' }).end(await readFile(new URL('./public/manifest.json', import.meta.url)));
