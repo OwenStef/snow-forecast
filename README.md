@@ -72,6 +72,10 @@ A spot's page starts with the avalanche center's rating, then last night's snow 
 
 `fell.mjs` writes `data/fell-REGION.json` on every refresh: hourly depth, water, temperature and wind for the last week at the SNOTEL stations near each place, beside the forecast for the same hours. That forecast is the last one made before each station day began, kept in `hourly/DAY.json` on the `history` branch at the station's height. `public/fell.js` does the sums, for the refresh and the page. Opening a place also asks its stations directly for newer hours. None of this uses Open-Meteo's limit.
 
+## This winter beside last winter
+
+`season.mjs` writes `data/season-REGION.json` for ski areas with a SNOTEL station nearby: inches of water in the snow for each day from October 1 to June 30, this winter and last, and the station's median, which the page calls normal. `public/season.js` draws it inside "Snow on the ground". The stations are asked about twice a day, in three requests. In between, a refresh takes back the files already online by itself, so the workflow does not list them. Newer stations have no median, and the page says so.
+
 ## iPhone widget for friends
 
 `public/widget/` holds a setup page and a script for the free [Scriptable](https://scriptable.app) app. The page is served at `/widget/`. The script reads the published `data/` files, so changes to their fields need a matching change in `public/widget/snow-forecast.js`.

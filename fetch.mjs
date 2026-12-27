@@ -10,6 +10,7 @@ import { GAUGES } from './gauges.mjs';
 import { avalanche } from './avalanche.mjs';
 import { fell, keepEvening } from './fell.mjs';
 import { saveForecast } from './grade.mjs';
+import { saveSeason } from './season.mjs';
 import { spotsFile } from './spots.mjs';
 import './public/extras.js';
 const want = process.argv.slice(2), onlyNew = want[0] === 'new', common = shared(), dir = new URL('./public/data/', import.meta.url);
@@ -43,6 +44,7 @@ for (const [folder, list] of [[process.env.HISTORY, track], [`${process.env.HIST
 // What the snow stations measured, beside the forecast made the evening before. It costs none of Open-Meteo's limit.
 if (process.env.HISTORY) await keepEvening(process.env.HISTORY, evenings).catch(e => console.error(`Saving tomorrow's forecast: ${e.message}`));
 await fell(REGIONS, common, process.env.HISTORY).then(all => Promise.all(Object.entries(all).map(([id, x]) => writeFile(new URL(`fell-${id}.json`, dir), JSON.stringify(x))))).catch(e => console.error(`Measured snow kept from last time: ${e.message}`));
+await saveSeason(REGIONS, common, dir).then(l => console.log(`Season snowpack: ${l.length ? 'asked the stations for ' + l.join(', ') : 'still fresh'}`)).catch(e => console.error(`Season snowpack: ${e.message}`));
 const index = await Promise.all(REGIONS.map(async g => summary(g, await readFile(new URL(g.id + '.json', dir), 'utf8').then(JSON.parse).catch(() => null))));
 await writeFile(new URL('regions.json', dir), JSON.stringify(index));
 await writeFile(new URL('names.json', dir), JSON.stringify(globalThis.Extras.NAMES)); // for names typed in the widgets
