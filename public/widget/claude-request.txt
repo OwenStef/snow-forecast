@@ -100,14 +100,15 @@ const compact = r => {
 const view = ctx => {
   const f = ctx.state.f, cm = ctx.units.system !== "us", s = settingsOf(ctx);
   const amount = v => { const x = cm ? v * 2.54 : v; return x < 0.05 ? "0" : x < 1 ? x.toFixed(1) : String(Math.round(x)); }, unit = cm ? " cm" : "″";
-  const off = f ? Math.max(0, dayOf(ctx.now, f.tz) - f.day) : 0;
+  const past = (tz, day) => Math.max(0, dayOf(ctx.now, tz) - day), off = f ? past(f.tz, f.day) : 0;
   if (!f || off > KEEP - SPAN) return { cm, amount, unit, areas: [], region: f ? nameOf(f.region) : s.option, name: !f ? "Storm Sense" : "Forecast too old", days: [], total: null };
-  const areas = f.areas.map(([id, name, snow, range, hi, lo, gust]) => {
-    const days = Array.from({ length: SPAN }, (_, i) => ({ day: f.day + off + i, snow: snow[off + i], hi: hi[off + i], lo: lo[off + i], gust: gust[off + i] }));
-    return { id, name, days, total: sum(days.map(d => d.snow)), range: range[off] ? amount(range[off][0]) + " to " + amount(range[off][1]) + unit : "" };
-  }).sort((a, b) => b.total - a.total);
+  const areas = f.areas.map(([id, name, snow, range, hi, lo, gust, region = f.region, tz = f.tz, first = f.day]) => {
+    const off = Math.min(past(tz, first), KEEP - SPAN), days = Array.from({ length: SPAN }, (_, i) => ({ day: first + off + i, snow: snow[off + i], hi: hi[off + i], lo: lo[off + i], gust: gust[off + i] }));
+    return { id, name, home: nameOf(region), days, total: sum(days.map(d => d.snow)), range: range[off] ? amount(range[off][0]) + " to " + amount(range[off][1]) + unit : "" };
+  });
+  if (!f.favorites) areas.sort((a, b) => b.total - a.total);   // favorites keep the order in which they were typed
   const hero = f.miss ? null : areas.find(a => a.id === f.pick) ?? areas[0];
-  return { cm, amount, unit, areas, region: nameOf(f.region), top: !f.pick, old: ctx.now - f.at > 12 * 3600000 ? f.at : null, ...(hero ?? { name: "Area not found", days: [], total: null }) };
+  return { cm, amount, unit, areas, region: f.favorites ? "Favorites" : nameOf(f.region), top: !f.pick, old: ctx.now - f.at > 12 * 3600000 ? f.at : null, ...(hero ?? { name: "Area not found", days: [], total: null }) };
 };
 const say = (v, x) => (x == null ? "–" : v.amount(x) + v.unit);
 const peakOf = v => v.days.reduce((a, d) => (d.snow > a.snow ? d : a), v.days[0]);
@@ -141,7 +142,7 @@ const heroOf = (v, nameWidth) => VStack({ align: "leading", spacing: 2 }, t(v.na
   t(say(v, v.total), 34, "bold", { contentTransition: "numericText", accentable: true }), Text("Next 5 days", { font: 15, color: GRAY, lineLimit: 1 }));
 // A place that opens the ski area on the Storm Sense site. It lies over the picture, and a tap outside such a place opens Claude.
 const opens = (v, x, y, w, h) => at(x, y, w, h, "topLeading", Link(SITE + (v.id ? "#" + v.id : ""), Rectangle({ fill: "clear", width: w, height: h, label: "Open Storm Sense" })));
-const spreadOf = v => (v.old ? HStack({ spacing: 4 }, Text("Made", { font: 13, color: GRAY }), Text({ date: v.old, style: "relative", font: 13, color: GRAY, lineLimit: 1 })) : soft(v.range ? "Models say " + v.range : v.name === "Area not found" ? "Try another name" : v.total == null && v.name === "Forecast too old" ? "No new one yet" : v.region));
+const spreadOf = v => (v.old ? HStack({ spacing: 4 }, Text("Made", { font: 13, color: GRAY }), Text({ date: v.old, style: "relative", font: 13, color: GRAY, lineLimit: 1 })) : soft(v.range ? "Models say " + v.range : v.name === "Area not found" ? "Try another name" : v.total == null && v.name === "Forecast too old" ? "No new one yet" : v.home ?? v.region));
 const refresh = (x, y) => ZStack({ align: "topLeading", offset: { x, y }, width: 32, height: 32 }, Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32 })));
 // The weather of the 5 days, in the columns of the piles
 const weather = (ctx, v, x, y, bx, bw) => {
@@ -157,23 +158,27 @@ const list = (v, rowH, corner) => (v.areas.length ? List({ id: "areas", spacing:
 widget = {
   layout: 2,
   settings: {
-    location: { title: "Location", type: "text", default: "", reload: true },   // a ski area. Empty: the snowiest one of the region
+    location: { title: "Location", type: "text", default: "", reload: true },   // a ski area, or favorites with commas between them, the main one first. Empty: the snowiest one of the region
     option: { title: "Region", type: "list", choices: Object.keys(REGIONS), default: "Tahoe", reload: true },
   },
   perSettings: ["f"],
   initialState: { f: null },
   refreshMinutes: 60,
   async load(ctx) {
-    const s = settingsOf(ctx), q = plain(s.location ?? "");
-    let region = REGIONS[s.option]?.[0] ?? "tahoe", pick = null, miss = false;
-    if (q) {
+    const s = settingsOf(ctx), typed = (s.location ?? "").split(",").map(plain).filter(Boolean).slice(0, 12);
+    const region = REGIONS[s.option]?.[0] ?? "tahoe";
+    let hits = [];
+    if (typed.length) {
       const all = (await get("regions", "the list of areas")).flatMap(g => g.resorts.map(r => ({ id: r.id, region: g.id, name: plain(r.name) }))).sort((a, b) => (b.region === region) - (a.region === region));
-      const hit = all.find(r => r.name === q) ?? all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q)) ?? all.find(r => q.includes(r.name));
-      if (hit) { region = hit.region; pick = hit.id; } else miss = true;
+      const find = q => all.find(r => r.name === q) ?? all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q)) ?? all.find(r => q.includes(r.name));
+      hits = typed.map(find).filter((r, i, a) => r && a.indexOf(r) === i);
     }
-    const d = await get(region, "the forecast");
-    if (!d.resorts?.length || !d.start) throw new Error("No ski areas in the forecast");
-    ctx.state.f = { region, pick, miss, tz: d.tz, day: dayOf(d.start, d.tz), at: Date.parse(d.made), areas: d.resorts.map(compact).sort((a, b) => (b[0] === pick) - (a[0] === pick) || sum(b[2]) - sum(a[2])).slice(0, 40) };
+    const files = await Promise.all([...new Set(hits.length ? hits.map(r => r.region) : [region])].map(async id => ({ id, d: await get(id, "the forecast") })));
+    if (files.some(({ d }) => !d.resorts?.length || !d.start)) throw new Error("No ski areas in the forecast");
+    const favorites = hits.length > 1, { id, d } = files[0], pick = hits[0]?.id ?? null, miss = typed.length > 0 && !hits.length;
+    const areas = favorites ? hits.flatMap(h => { const { d } = files.find(x => x.id === h.region), r = d.resorts.find(r => r.id === h.id); return r ? [[...compact(r), h.region, d.tz, dayOf(d.start, d.tz)]] : []; })
+      : d.resorts.map(compact).sort((a, b) => (b[0] === pick) - (a[0] === pick) || sum(b[2]) - sum(a[2])).slice(0, 40);
+    ctx.state.f = { region: id, pick, miss, favorites, tz: d.tz, day: dayOf(d.start, d.tz), at: Math.min(...files.map(x => Date.parse(x.d.made))), areas };
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   leftOut: { small: ["refresh"] },
@@ -186,7 +191,7 @@ widget = {
     const v = view(ctx), W = ctx.width, H = ctx.height, f = ctx.family;
     const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [SKY, SKY] }, tint: INK, color: INK, fullBleed: true, padding: 0, ...FULL, frameAlign: "topLeading" }, kids);
     if (f === "small") return root(scene(ctx, v, { y: 118, top: 46, sx: W - 34, slope: 26 }), at(20, 20, W - 40, 90, "topLeading", heroOf(v, W - 40)),
-      at(20, 126, W - 40, 17, "leading", soft(v.total == null ? shortOf(v.region) : (v.top ? "Most in " : "In ") + shortOf(v.region), 13, { minScale: 0.9 })), opens(v, 39, 39, 84, 84));
+      at(20, 126, W - 40, 17, "leading", soft(v.total == null ? shortOf(v.region) : (v.top ? "Most in " : "In ") + shortOf(v.home), 13, { minScale: 0.9 })), opens(v, 39, 39, 84, 84));
     const wide = f === "extraWide", cw = wide ? (W - 72) / 2 : W - 40, bw = wide ? 34 : 29, bx = 20 + cw - 5 * bw, y = f === "medium" ? 118 : wide ? 216 : 126, sx = bx - 30;
     const head = [scene(ctx, v, { y, top: f === "medium" ? 48 : wide ? 54 : 50, sx, bx, bw, end: wide ? cw + 44 : null }), at(20, 20, cw - 40, 90, "topLeading", heroOf(v, cw - 40)), at(20, y + 6, bx - 24, 17, "leading", spreadOf(v))], again = refresh(W - 48, wide ? 20 : 16);
     // Two places round Refresh, down to `end`

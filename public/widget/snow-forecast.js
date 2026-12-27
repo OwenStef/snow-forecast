@@ -6,7 +6,8 @@
 // It shows the snow expected over the next 5 days, from https://owenstef.github.io/snow-forecast/
 
 // Your ski area, such as "Palisades Tahoe", or a region, such as "Colorado" for its snowiest ski area.
-// To show another one in a second widget, type it as that widget's Parameter.
+// For favorites, put commas between them, the main one first: "Palisades Tahoe, Kirkwood, Alta".
+// To show something else in a second widget, type it as that widget's Parameter.
 const AREA = "Tahoe";
 
 const SITE = "https://owenstef.github.io/snow-forecast/";
@@ -27,15 +28,21 @@ const load = async name => {
   return request.loadJSON();
 };
 
-// Which region file to read, and which ski area in it. No id means the snowiest one.
+// Which region file to read, and which ski area in it, for each name typed. No id means the snowiest one.
 async function find(text) {
-  const q = plain(text);
-  if (!q || q === "tahoe") return { region: "tahoe" };
+  const names = text.split(",").map(plain).filter(Boolean).slice(0, 12);
+  if (!names.length || (names.length === 1 && names[0] === "tahoe")) return [{ region: "tahoe" }];
   const regions = await load("regions");
+  const hits = names.map(q => match(regions, q)).filter(Boolean);
+  const areas = hits.filter((h, i) => h.id && hits.findIndex(x => x.id === h.id) === i);
+  return areas.length ? areas : hits.slice(0, 1);
+}
+
+function match(regions, q) {
   const all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id, name: plain(r.name) })));
   const region = regions.find(g => plain(g.name) === q || g.id === q);
   return all.find(r => r.name === q) ?? (region && { region: region.id }) ??
-    all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q)) ?? { missing: true };
+    all.find(r => r.name.startsWith(q)) ?? all.find(r => r.name.includes(q));
 }
 
 // One ski area at mid-mountain, averaged over the models as on the website. Each day is 2 halves.
@@ -61,10 +68,13 @@ async function forecast() {
   const files = FileManager.local();
   const saved = files.joinPath(files.cacheDirectory(), `snow-${plain(area).replace(/ /g, "-") || "tahoe"}.json`);
   try {
-    const hit = await find(area);
-    if (hit.missing) return { missing: true };
-    const d = await load(hit.region);
-    const f = { region: d.name, id: hit.id, tz: d.tz, start: d.start, made: d.made, areas: d.resorts.map(compact) };
+    const hits = await find(area);
+    if (!hits.length) return { missing: true };
+    const ids = [...new Set(hits.map(h => h.region))], loaded = await Promise.all(ids.map(load));
+    const all = loaded.map(d => d.resorts.map(r => ({ ...compact(r), region: d.name, tz: d.tz, start: d.start })));
+    const favorites = hits.length > 1;
+    const areas = favorites ? hits.map(h => all[ids.indexOf(h.region)].find(a => a.id === h.id)).filter(Boolean) : all[0];
+    const f = { id: hits[0].id, favorites, made: loaded.map(d => d.made).sort()[0], areas };
     files.writeString(saved, JSON.stringify(f));
     return f;
   } catch (e) {
@@ -77,21 +87,23 @@ async function forecast() {
 function view(f) {
   if (!f) return { name: "No forecast yet", note: "Check your connection" };
   if (f.missing) return { name: "Area not found", note: "Check the spelling" };
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: f.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const first = Date.parse(f.start + "T12:00Z");
-  const off = Math.max(0, Math.round((Date.parse(today + "T12:00Z") - first) / 864e5));
-  if (off > KEEP - DAYS) return { name: "Forecast too old", note: "No new one yet" };
   const areas = f.areas.map(a => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: a.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const first = Date.parse(a.start + "T12:00Z");
+    const off = Math.max(0, Math.round((Date.parse(today + "T12:00Z") - first) / 864e5));
+    if (off > KEEP - DAYS) return null;
     const days = a.snow.slice(off, off + DAYS).map((snow, i) => ({
       snow, name: new Date(first + (off + i) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" }),
     }));
     const r = a.ranges[off];
-    return { id: a.id, name: a.name, days, total: sum(days.map(d => d.snow)), range: r && `${amount(r[0])} to ${say(r[1])}` };
-  }).sort((a, b) => b.total - a.total);
+    return { id: a.id, name: a.name, region: a.region, days, total: sum(days.map(d => d.snow)), range: r && `${amount(r[0])} to ${say(r[1])}` };
+  }).filter(Boolean);
+  if (!areas.length) return { name: "Forecast too old", note: "No new one yet" };
+  if (!f.favorites) areas.sort((a, b) => b.total - a.total); // favorites keep the order they were typed in
   const hours = Math.floor((Date.now() - Date.parse(f.made)) / 36e5);
   const hero = areas.find(a => a.id === f.id) ?? areas[0];
   return {
-    ...hero, areas, region: f.region, place: (f.id ? "In " : "Most in ") + f.region.replace(/^Rest/, "rest"),
+    ...hero, areas, title: f.favorites ? "Favorites" : hero.region, place: (f.id ? "In " : "Most in ") + hero.region.replace(/^Rest/, "rest"),
     note: hours > 12 ? `Forecast is ${hours < 48 ? hours + " hours" : Math.floor(hours / 24) + " days"} old` : hero.range ? `Models say ${hero.range}` : "Average of the models",
   };
 }
@@ -214,7 +226,7 @@ function homeScreen(v) {
 
   if (large && v.areas) {
     all.addSpacer(10);
-    text(all, `${v.region}, next 5 days`, Font.semiboldSystemFont(15));
+    text(all, `${v.title}, next 5 days`, Font.semiboldSystemFont(15));
     all.addSpacer(4);
     const room = size.height - floor - 28 - 18 - 14 - 18, n = Math.min(v.areas.length, Math.floor(room / 32));
     for (const a of v.areas.slice(0, n)) {

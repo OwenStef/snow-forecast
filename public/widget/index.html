@@ -28,6 +28,7 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
 .way{display:grid;grid-template-columns:22px 1fr;gap:0 12px;align-items:start;margin:0 0 8px;padding:14px;border:1px solid var(--line);border-radius:14px;font-size:17px;cursor:pointer}
 .way input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--blue)}.way .s{display:block;font-weight:400;font-size:15px}.way:has(:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#starred{margin-top:10px}#names{display:inline;width:auto;min-height:32px;margin:0;padding:0;background:none;color:var(--blue);text-decoration:underline}#starred span{display:block}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -42,6 +43,7 @@ fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:
 <g text-anchor="middle" font-weight="600"><text x="191" y="99">5</text><text x="220" y="66">16</text><text x="249" y="113">0</text><text x="278" y="95">6</text><text x="307" y="78">11</text></g>
 <g text-anchor="middle" opacity=".8"><text x="191" y="138">Fri</text><text x="220" y="138">Sat</text><text x="249" y="138">Sun</text><text x="278" y="138">Mon</text><text x="307" y="138">Tue</text></g></g></svg>
 <label for="area">Ski area</label><select id="area"><option value="Tahoe" data-region="tahoe">Snowiest in Tahoe</option></select>
+<p class="s" id="starred" hidden>Already have the widget? <button type="button" id="names">Copy my favorites</button><span role="status"></span></p>
 <fieldset><legend>Set it up with</legend>
 <label class="way"><input type="radio" name="way" value="scriptable" checked><span>Scriptable<span class="s">Free, with no account. Needs iOS 17 or newer.</span></span></label>
 <label class="way"><input type="radio" name="way" value="claude"><span>Claude<span class="s">For Claude Pro, Max or Ultra. No extra app, and more to see in the large size. Needs iOS 26.4 or newer.</span></span></label></fieldset>
@@ -55,7 +57,8 @@ fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>Tap the widget to open your ski area on Storm Sense.</p>
-<p>For a second ski area, add another widget and type the area's name under Parameter in Edit Widget. A region, such as Colorado, shows its snowiest ski area.</p>
+<p>For favorites, type their names under Parameter in Edit Widget with commas between them, the main one first.</p>
+<p>For a second widget with another ski area, type that area's name under its Parameter. A region, such as Colorado, shows its snowiest ski area.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Scriptable there.</p>
 </section>
 <section id="claude" hidden>
@@ -68,7 +71,7 @@ fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>Tap the middle of the widget to open your ski area on Storm Sense. A tap at the edge, or on the Lock Screen, opens Claude instead.</p>
-<p>To change the ski area, touch and hold the widget, tap Edit Widget, and type its name under Location. Leave it empty for the snowiest ski area in the Region you pick.</p>
+<p>To change the ski area, touch and hold the widget, tap Edit Widget, and type its name under Location. For favorites, put commas between the names, the main one first. Leave it empty for the snowiest ski area in the Region you pick.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Claude's Widgets there.</p>
 </section>
 <p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">Storm Sense app</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
@@ -86,12 +89,26 @@ get('../data/regions.json').then(r=>r.json()).then(regions=>{
  const option=(text,value,region)=>{const o=new Option(text,value);o.dataset.region=region;return o};
  area.replaceChildren(...regions.map(g=>{const o=document.createElement('optgroup');o.label=g.name;
   o.append(option('Snowiest in '+g.name.replace(/^Rest/,'rest'),g.name,g.id),...g.resorts.map(r=>option(r.name,r.name,g.id)));return o}));
+
+ // The ski areas starred on the site in this browser, in the visitor's own order
+ let fav=[];try{fav=JSON.parse(localStorage.getItem('snow-prefs')).fav||[]}catch{}
+ const all=regions.flatMap(g=>g.resorts.map(r=>({...r,region:g.id}))),mine=fav.map(id=>all.find(r=>r.id===id)).filter(Boolean).slice(0,12);
+ if(!mine.length)return;
+ const o=option(mine.length>1?`My favorites (${mine.length})`:mine[0].name,mine.map(r=>r.name).join(', '),mine[0].region);
+ if(mine.length>1){area.prepend(o);area.selectedIndex=0}else area.value=mine[0].name;
+ const box=document.getElementById('starred'),said=box.querySelector('span');box.hidden=false;
+ document.getElementById('names').addEventListener('click',async()=>{const text=fit(o.value);
+  try{await navigator.clipboard.writeText(text);said.textContent='Copied. Touch and hold your widget, tap Edit Widget, and paste under Location (Claude) or Parameter (Scriptable).'}
+  catch{said.textContent='Copy this text: '+text}
+  if(text!==o.value)said.textContent+=' Only the first '+text.split(', ').length+' fit.'});
 }).catch(()=>{});
+// Edit Widget takes 100 characters, so later favorites are left out
+const fit=list=>{const names=list.split(', ');while(names.join(', ').length>100)names.pop();return names.join(', ')};
 // Puts the chosen ski area into the copied text
 const fill={
  'snow-forecast.js':(text,o)=>text.replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(o.value)};`),
  'claude-request.txt':(text,o)=>{
-  const region=[...text.matchAll(/"([^"]+)": \["([a-z-]+)"/g)].find(m=>m[2]===o.dataset.region)?.[1]??'Tahoe',place=o.text.startsWith('Snowiest in ')?'':o.value;
+  const region=[...text.matchAll(/"([^"]+)": \["([a-z-]+)"/g)].find(m=>m[2]===o.dataset.region)?.[1]??'Tahoe',place=o.text.startsWith('Snowiest in ')?'':fit(o.value);
   return text.replace(/(location: \{ title: "Location", type: "text", default: )""/,(_,a)=>a+JSON.stringify(place)).replace(/(choices: Object\.keys\(REGIONS\), default: )"Tahoe"/,(_,a)=>a+JSON.stringify(region))},
 };
 buttons.forEach(b=>{
