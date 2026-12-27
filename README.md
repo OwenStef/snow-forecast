@@ -60,4 +60,4 @@ A spot's page starts with the avalanche center's rating, then last night's snow 
 
 `public/widget/` holds a setup page and a script for the free [Scriptable](https://scriptable.app) app. The page is served at `/widget/`. The script reads the published `data/` files, so changes to their fields need a matching change in `public/widget/snow-forecast.js`.
 
-The setup page also has a route for people with a paid Claude plan. They copy `claude-request.txt`, which holds a request to Claude and the whole code of the Claude widget. When that widget's code changes, replace the code in this file too.
+The setup page also has a route for people with a paid Claude plan. They copy `claude-request.txt`, which holds a request to Claude and the whole code of the Claude widget. When that widget's code changes, replace the code in this file too. For favorites, the setup page takes the `clock` row out of `updates` in the copied text, because Claude's own check cannot read the stars and refuses the row.

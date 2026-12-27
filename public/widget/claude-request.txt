@@ -1,8 +1,8 @@
-Please make me an iPhone Home Screen widget called Storm Sense. It shows the snow expected at my favorite ski areas over the next 5 days.
+Please make me an iPhone Home Screen widget called Storm Sense. It shows the snow expected at my ski areas over the next 5 days.
 
 I already have finished, tested code for it from https://owenstef.github.io/snow-forecast/widget/. Follow your usual steps for making a new iPhone widget, but use the two files below as they are, instead of choosing a new look or writing new code. Change them only if your own check reports a fault.
 
-The widget reads public forecast files from owenstef.github.io, and the list of ski areas I starred there from firestore.googleapis.com, with no key or account. For testing, these are the three kinds of address. If you can't reach them, write sample replies in the same shape:
+The widget reads public forecast files from owenstef.github.io, with no key or account. If its Location setting names ski areas, it shows those. If not, it reads the list I starred on the site from firestore.googleapis.com. If CODE in widget.js has a long code, anyone who has that code can read and change my starred list. So leave it out of your reply, and tell me not to share this chat or the widget. For testing, these are the three kinds of address. If you can't reach them, write sample replies in the same shape:
 
 - https://owenstef.github.io/snow-forecast/data/regions.json
 [{"id": "tahoe", "name": "Tahoe", "resorts": [{"id": "palisades-tahoe", "name": "Palisades Tahoe"}]}]
@@ -70,7 +70,7 @@ const dayOf = (when, zone) => {   // NaN when there is no date: null, "", a text
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));   // the weekday and the date from 1 number: "Sat, Nov 14"
 
 const SITE = "https://owenstef.github.io/snow-forecast/";
-// Your stars on the site, kept under a long random code that only this widget and your browser have. "" makes one up, and a tap connects it.
+// Your stars on the site, kept under a long random code that is in this widget, in your browser and in the text you copied to make it. Anyone who has it can read and change the list, so don't share it. "" makes one up, and a tap connects it.
 const CODE = "", STARS = "https://firestore.googleapis.com/v1/projects/storm-sense/databases/(default)/";
 const C = (light, dark) => ({ light, dark });
 const SKY = C("#8CC4F5", "#0B2140"), SNOW = C("#FFFFFFC4", "#FFFFFF2B"), INK = C("#0C2036", "#EEF5FC"), GRAY = C("#0C2036CC", "#EEF5FCC0"), STAKE = C("#C92A1E", "#FF7A6E"), TICK = C("#FFFFFF", "#0B2140");

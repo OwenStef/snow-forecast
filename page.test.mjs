@@ -170,6 +170,8 @@ run('an account takes two slow taps to delete, and signing out says what stays',
   await p.dblclick('#delete'); await p.waitForTimeout(100); assert.ok(!accounts.deleted);
   await p.click('#leave'); await p.locator('text=Your favorites stay on this device').waitFor(); assert.deepEqual((await p.prefs()).fav, ['alta']);
 });
+// How the widget in a copied Claude request says that it stays up to date
+const updates = text => JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)[1]).updates.map(u => u.kind);
 run('the setup page copies what was picked and says what did not fit', async open => {
   const p = await open('widget/', { prefs: { fav: ['whistler-blackcomb', 'palisades-tahoe', 'mammoth-mountain', 'mt-shasta-ski-park', 'crystal-mountain-mi', 'big-bear-mountain', 'taos-ski-valley'] }, accounts: { users: {}, docs: {}, closed: true } }), clip = () => p.evaluate(() => navigator.clipboard.readText());
   await p.locator('option', { hasText: 'My favorites (7)' }).waitFor({ state: 'attached' }); await p.click('[data-copy="snow-forecast.js"]');
@@ -177,6 +179,7 @@ run('the setup page copies what was picked and says what did not fit', async ope
   await p.click('input[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=/your first \\d favorites/').waitFor();
   await p.goto(base + 'widget/?area=alta#claude'); await p.waitForTimeout(300); assert.equal(await p.inputValue('#area'), 'Alta'); assert.equal(await p.evaluate(() => scrollY), 0);
   await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=Copied for Alta').waitFor(); assert.match(await clip(), /title: "Location", type: "text", default: "Alta"/);
+  assert.deepEqual(updates(await clip()), ['clock', 'poll'], 'the days of a named ski area move on by the clock');
 });
 run('the setup page says when the list of ski areas is missing', async open => { const p = await open('widget/', { data: { regions: 500 } }); await p.locator('text=could not be loaded').waitFor(); });
 run('one favorite region that fails does not hold back the others', async open => {
@@ -330,7 +333,8 @@ run('the setup page copies a widget that is already connected', async open => {
   assert.equal(accounts.widgets, undefined, 'looking at the page saves nothing'); assert.equal(await p.evaluate(() => localStorage.getItem('snow-widgets')), null);
   await p.click('[data-copy="snow-forecast.js"]'); await p.locator('text=Copied for').waitFor(); const [code] = Object.keys(accounts.widgets); assert.deepEqual(accounts.widgets[code], ['alta']);
   assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const LINK = "${code}";`));
-  await p.click('[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=Now open Claude').waitFor(); assert.equal(Object.keys(accounts.widgets).length, 1); assert.ok((await p.evaluate(() => navigator.clipboard.readText())).includes(`const CODE = "${code}"`));
+  await p.click('[value=claude]'); await p.click('[data-copy="claude-request.txt"]'); await p.locator('text=Now open Claude').waitFor(); assert.equal(Object.keys(accounts.widgets).length, 1); const request = await p.evaluate(() => navigator.clipboard.readText()); assert.ok(request.includes(`const CODE = "${code}"`));
+  assert.deepEqual(updates(request), ['poll'], 'Claude\'s check refuses a clock row for a widget that asks for stars');
 });
 run('European ski areas show their service\'s own rating with its credit, or only a link', async open => {
   const now = Date.now(), at = h => new Date(now + h * 36e5).toISOString(), one = (id, level, from, to) => ({ regions: [{ regionID: id }], publicationTime: at(from), validTime: { startTime: at(from), endTime: at(to) }, dangerRatings: [{ mainValue: level }] });
