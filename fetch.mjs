@@ -12,6 +12,7 @@ import { fell, keepEvening } from './fell.mjs';
 import { saveForecast } from './grade.mjs';
 import { saveSeason } from './season.mjs';
 import { spotsFile } from './spots.mjs';
+import { worldWarnings } from './world-warnings.mjs';
 import './public/extras.js';
 const want = process.argv.slice(2), onlyNew = want[0] === 'new', common = shared(), dir = new URL('./public/data/', import.meta.url);
 await mkdir(dir, { recursive: true });
@@ -50,6 +51,7 @@ for (const g of REGIONS.filter(g => !g.abroad && !g.id.startsWith('canada'))) {
   const zones = Extras.alertZones(d.resorts); if (!zones.length) continue;
   await get(Extras.alertsUrl(zones)).then(j => writeFile(file, JSON.stringify({ ...d, alerts: Extras.readAlerts(j), alertsAt: new Date().toISOString() }))).catch(e => console.error(`${g.name}: alerts kept from last time: ${e.message}`));
 }
+await worldWarnings(get).then(w => writeFile(new URL('warnings.json', dir), JSON.stringify(w))).catch(e => console.error(`World warnings kept from last time: ${e.message}`));
 const lastDanger = await readFile(new URL('avalanche.json', dir), 'utf8').then(JSON.parse).catch(() => null);
 await avalanche(REGIONS, common, lastDanger).then(a => writeFile(new URL('avalanche.json', dir), JSON.stringify(a))).catch(e => console.error(`Avalanche forecasts kept from last time: ${e.message}`));
 for (const [folder, list] of [[process.env.HISTORY, track], [`${process.env.HISTORY}/gauges`, others]]) if (list?.length) await saveForecast(folder, list).catch(e => console.error(`Saving for grading: ${e.message}`));

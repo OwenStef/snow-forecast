@@ -46,6 +46,7 @@ jobs:
           curl -fsS --retry 5 --max-time 30 -o public/data/scores.json "$SITE/data/scores.json" || rm -f public/data/scores.json
           curl -fsS --retry 5 --max-time 30 -o public/data/alerts.json "$SITE/data/alerts.json" || rm -f public/data/alerts.json
           curl -fsS --retry 5 --max-time 30 -o public/data/avalanche.json "$SITE/data/avalanche.json" || rm -f public/data/avalanche.json
+          curl -fsS --retry 5 --max-time 30 -o public/data/warnings.json "$SITE/data/warnings.json" || rm -f public/data/warnings.json
           for id in $(node -e "import('./places.mjs').then(m => console.log(m.WEST.join(' ')))"); do
             curl -fsS --retry 5 --max-time 30 -o "public/data/odds-$id.json" "$SITE/data/odds-$id.json" || rm -f "public/data/odds-$id.json"
           done
