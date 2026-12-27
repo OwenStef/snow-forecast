@@ -353,6 +353,10 @@ run('the map never calls missing data no snow, or places without radar clear', a
   for (const [l, say] of [['radar', 'No radar here'], ['depth', 'No snow depth here'], ['warn', 'No warnings here'], ['odds', 'No storm chances here']]) { await q.click(`[data-layer=${l}]`); await q.locator('.mtell', { hasText: say }).waitFor(); }
   const d = await open('#map/alta'); await services(d); await d.click('[data-layer=depth]'); await d.locator('.mimg').waitFor(); await d.locator('.mpin.here i').click(); await d.locator('.leaflet-popup-content', { hasText: 'Snow on the ground' }).waitFor(); assert.doesNotMatch(await d.textContent('.leaflet-popup-content'), /5 days/);
 });
+run('the map asks again when a radar request stalls or fails', async open => {
+  const p = await open('#regions'); let stalled = 0; await services(p); await p.context().route(/GetCapabilities/, x => { if (stalled++) return x.fallback(); }); await p.evaluate(() => { location.hash = 'map'; }); await p.waitForTimeout(3500); await p.locator('.mimg').waitFor(); assert.equal(stalled, 2);
+  const q = await open('#regions'); let failed = 0; await services(q); await q.context().route(/GetCapabilities/, x => failed++ ? x.fallback() : x.abort()); await q.evaluate(() => { location.hash = 'map'; }); await q.locator('.mimg').waitFor(); assert.equal(failed, 2);
+});
 run('the map waits out an empty list of warnings, and says none only when the list is really there', async open => {
   const p = await open('#map'); await services(p); const answer = (x, body) => x.fulfill({ body: JSON.stringify(body), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); let blank = 2, all = 0, asked = 0;
   await p.context().route(/watch_warn_adv/, x => /returnCountOnly/.test(x.request().url()) ? answer(x, { count: all }) : (asked++, blank-- > 0 ? answer(x, { type: 'FeatureCollection', features: [] }) : x.fallback()));

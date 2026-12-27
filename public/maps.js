@@ -6,7 +6,13 @@
   const RAD = 6378137, HOUR = 36e5, E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
   const GEOMET = 'https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&layers=Radar_1km_SfcPrecipType';
   const IEM = 'https://mesonet.agron.iastate.edu', NOAA = 'https://mapservices.weather.noaa.gov', USGS = 'https://basemap.nationalmap.gov/arcgis/rest/services';
-  const get = (u, as = 'json') => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r[as](); });
+  const once = (u, as) => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r[as](); });
+  // A request that stalls for 4 seconds or fails is asked again, up to 3 times in all. The first answer wins.
+  const get = (u, as = 'json') => new Promise((ok, no) => {
+    let asked = 0, failed = 0, t;
+    const ask = () => { clearTimeout(t); if (++asked < 3) t = setTimeout(ask, 4000); once(u, as).then(x => { clearTimeout(t); ok(x); }, e => { if (++failed === 3) no(e); else if (asked === failed) ask(); }); };
+    ask();
+  });
 
   // Snow, rain, mix and ice stay apart for color-blind readers, on a light and on a dark map. Each has a light, a steady and a heavy step.
   const KIND = {
@@ -119,7 +125,8 @@
       gap = far && ['radar', 'depth', 'odds', 'warn'].includes(layer) ? `No ${{ radar: 'radar', depth: 'snow depth', odds: 'storm chances', warn: 'warnings' }[layer]} here. ${layer === 'radar' ? 'It covers' : 'This layer covers'} ${{ radar: 'the US and Canada', depth: 'the lower 48 states and southern Canada', odds: 'the lower 48 states', warn: 'the US' }[layer]}.` : a === 'Canada' && layer === 'warn' ? 'No warnings here. This layer covers the US.' : a === 'Canada' && layer === 'radar' && ahead ? 'The next hours cover the US only.' : '';
       msg.textContent = gap;
     };
-    const wait = (p, still) => {
+    const wait = (p, now) => {
+      const on = asked, still = () => on === asked && now();
       const t = setTimeout(() => { if (still()) msg.textContent = 'Loading…'; }, 600), end = say => () => { clearTimeout(t); if (still()) msg.textContent = say; };
       p.then(() => end(gap)(), end('This picture could not be loaded. Move the map to try again.')); return p;
     };
@@ -246,8 +253,8 @@
       // --- Winter warnings, from the Weather Service
       async warn(live) {
         cite('Warnings: <a href="https://www.weather.gov/">National Weather Service</a>');
-        const LOOK = { W: ['Warning', '#cb2f22', .5], A: ['Watch', '#e09a1f', .42], Y: ['Advisory', '#7a5bc0', .38] };
-        card.innerHTML = '<p>Loading the warnings.</p>'; let group;
+        const LOOK = { W: ['Warning', '#cb2f22'], A: ['Watch', '#e09a1f'], Y: ['Advisory', '#7a5bc0'] };
+        card.innerHTML = '<p>Loading the warnings.</p>'; let group, sheet;
         const from = `${NOAA}/eventdriven/rest/services/WWA/watch_warn_adv/MapServer/1/query?`, q = new URLSearchParams({ where: "phenom IN ('WS','WW','BZ','LE','IS','SQ','ZR','WC','EC')", outFields: 'prod_type,sig,url,onset,ends,wfo', maxAllowableOffset: .01, geometryPrecision: 3, f: 'geojson' });
         try {
           // NOAA empties this list for about 15 seconds every few minutes while it updates. So an empty answer counts
@@ -262,13 +269,14 @@
           }
           const when = t => t ? `${dayName(t)} ${clock(t)}` : '', n = {};
           d.features.forEach(f => { n[f.properties.sig] = (n[f.properties.sig] || 0) + 1; });
+          sheet = L.svg({ pane: 'data', padding: .3 }).addTo(m); sheet._container.style.opacity = .5; // see-through as one sheet, so overlapping colors never mix into one the key lacks
           group = L.geoJSON(d.features.sort((a, b) => 'YAW'.indexOf(a.properties.sig) - 'YAW'.indexOf(b.properties.sig)), {
-            pane: 'data', renderer: L.svg({ pane: 'data', padding: .3 }), style: f => { const [, c, a] = LOOK[f.properties.sig] || LOOK.Y; return { color: c, weight: 1, fillColor: c, fillOpacity: a }; },
+            pane: 'data', renderer: sheet, style: f => { const [, c] = LOOK[f.properties.sig] || LOOK.Y; return { color: c, weight: 1, fillColor: c, fillOpacity: 1 }; },
           }).addTo(m); m.getPane('data').style.pointerEvents = 'auto';
           group.eachLayer(x => { const p = x.feature.properties; x.bindPopup(`<b>${E(p.prod_type)}</b><br>${when(p.onset)} to ${when(p.ends)}${/^https:\/\/api\.weather\.gov\//.test(p.url) ? `<a href="https://forecast.weather.gov/wwamap/wwatxtget.php?cwa=${E(String(p.wfo).slice(-3).toLowerCase())}&wwa=${encodeURIComponent(p.prod_type.toLowerCase())}">Read it at weather.gov ›</a>` : ''}`, UNDER); });
           card.innerHTML = key(Object.entries(LOOK).map(([k, [t, c]]) => [c, `${t}${n[k] ? '' : ' (none now)'}`])) + '<p class="ms">Winter storms, snow, ice and extreme cold. Tap an area to read it.</p>' + offUS;
         } catch { if (live()) fail('The warnings could not be loaded.'); }
-        return { stop() { group?.remove(); m.getPane('data').style.pointerEvents = 'none'; } };
+        return { stop() { group?.remove(); sheet?.remove(); m.getPane('data').style.pointerEvents = 'none'; } };
       },
 
       // --- The Weather Prediction Center's chances of a big storm
