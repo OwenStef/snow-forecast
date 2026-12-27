@@ -78,13 +78,15 @@ function look(r, got, now = Date.now()) {
   });
 }
 const NO = { loading: 'loading', bad: 'could not be loaded', old: 'the state’s list is old', stuck: 'not in this list, check QuickMap', none: 'nothing listed, check Caltrans' };
-const SHORT = { none: 'R-0 in this list', other: 'another notice, check Caltrans' };
+// What a code asks for, in the short words of Caltrans' road page. The full definition is always one tap away, in the state's words.
+const PLAIN = { 'R-0': 'no controls listed', 'R-1': 'chains or snow tires', 'R-2': 'chains, or 4WD with snow tires', 'R-3': 'chains on every vehicle' };
+const SHORT = { none: `${PLAIN['R-0']} (R-0)`, other: 'another notice, check Caltrans' };
 // The one-line answer. A closure names its place, because it can be past the ski area.
 function answer(r, got, now = Date.now()) {
   const L = look(r, got, now), all = k => L.every(x => x.no === k);
   if (all('loading')) return 'Asking Caltrans';
   if (all('bad')) return 'Could not be loaded. Check Caltrans';
-  return L.map(x => `${title(x)}: ${x.no ? NO[x.no] : x.worst.kind === 'closed' ? `closed at ${x.worst.name}` : SHORT[x.worst.kind] ?? `chain controls (${x.worst.code})`}`).join('. ') + (L.some(x => x.worst?.kind === 'none') ? '. Confirm with Caltrans' : '');
+  return L.map(x => `${title(x)}: ${x.no ? NO[x.no] : x.worst.kind === 'closed' ? `closed at ${x.worst.name}` : SHORT[x.worst.kind] ?? `${PLAIN[x.worst.kind]} (${x.worst.code})`}`).join('. ') + (L.some(x => x.worst?.kind === 'none') ? '. Confirm with Caltrans' : '');
 }
 const title = x => x.road === 'I-40' ? 'Donner Pass Road' : x.road;
 const go = (u, t) => `<a href="${u}">${t}</a>`;
@@ -96,11 +98,11 @@ function panel(r, got, now = Date.now()) {
   const why = x => ({ loading: 'Asking Caltrans.', bad: 'The state’s list could not be loaded, so no status is shown.', none: 'The state lists no checkpoint here now. That does not mean there are no controls.',
     old: `The state’s list was last written ${say(x.file?.made, now)}. That is too old to show.`, stuck: `Nothing in the state’s list for this area has changed since ${x.file?.changed == null ? 'an unknown date' : say(x.file.changed, now)}, so it is not shown. ${go(QUICKMAP, 'See QuickMap')}, the state’s live map, for this road.` })[x.no];
   // Closures and what could not be read stand in the open. The rest folds away by code.
-  const loud = p => ['closed', 'other'].includes(p.kind), fold = (x, k) => { const l = x.points.filter(p => p.kind === k); return l.length ? `<details><summary>${l.length} ${title(x)} checkpoint${l.length > 1 ? 's' : ''} at ${k === 'none' ? 'R-0' : k}</summary>${l.map(p => point(p, now)).join('')}</details>` : ''; };
+  const loud = p => ['closed', 'other'].includes(p.kind), fold = (x, k) => { const l = x.points.filter(p => p.kind === k); return l.length ? `<details><summary>${l.length} ${title(x)} checkpoint${l.length > 1 ? 's' : ''} at ${k === 'none' ? 'R-0' : k}<span class="s">: ${PLAIN[k === 'none' ? 'R-0' : k]}</span></summary>${l.map(p => point(p, now)).join('')}</details>` : ''; };
   const body = x => {
     if (x.no) return `<p>${why(x)}</p>`;
     const on = x.points.filter(p => p.kind !== 'none'), off = x.points.filter(p => p.kind === 'none'), words = [...new Map([...on, ...off].filter(p => p.kind !== 'other' && p.words).map(p => [p.code + p.words, p])).values()].filter(p => p.kind !== 'none' || !on.length);
-    return `${on.length ? `<p>Posted at ${on.length} of ${x.points.length} checkpoints.</p>` : ''}${words.map(p => `<p><b>${E(p.code)}:</b> “${E(p.words)}”</p>`).join('')}${on.some(p => p.kind === 'other') ? '<p>“See Caltrans” means the state posted something else there, or its entry could not be read.</p>' : ''}${on.filter(loud).map(p => point(p, now)).join('')}${['R-3', 'R-2', 'R-1', 'none'].map(k => fold(x, k)).join('')}`;
+    return `${on.length ? `<p>Posted at ${on.length} of ${x.points.length} checkpoints.</p>` : ''}${words.map(p => `<p><b>${E(p.code)}${PLAIN[p.code] ? `, ${PLAIN[p.code]}` : ''}.</b> The state says: “${E(p.words)}”</p>`).join('')}${on.some(p => p.kind === 'other') ? '<p>“See Caltrans” means the state posted something else there, or its entry could not be read.</p>' : ''}${on.filter(loud).map(p => point(p, now)).join('')}${['R-3', 'R-2', 'R-1', 'none'].map(k => fold(x, k)).join('')}`;
   };
   return `<h2>Chain controls</h2>${shown.length ? `<p class="s">Checked at ${clock(wall(at))}. ${made.some(m => m == null) ? 'The state’s list gives no time of its own.' : `The state wrote its list at ${clock(first)}.`} California time.</p>` : ''}
  <p><b>This covers chain controls only.</b> It can miss crashes, slides and other closures, and R-0 does not mean a road is open or clear. Check ${go(QUICKMAP, 'QuickMap')}, the state’s official live map, or call <a href="tel:+18004277623">800-427-7623</a> before you drive.</p>
