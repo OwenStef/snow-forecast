@@ -64,16 +64,13 @@ const falling = (temp, { water = .015, snow = 1, sky } = {}) => { const by = g =
 const UTAH = { ...R, lat: 40.6, lon: -111.6 }, TAHOE = { ...R, lat: 39.2, lon: -120.2 }, see = (a, p = UTAH, e = 'mid', from = 0, to = 48, now = 0) => T.snowType(a, p, e, from, to, now), kindOf = (...a) => see(...a)?.text ?? null;
 test('snow gets lighter as it gets colder, and heavier in a wet storm', () => {
   assert.deepEqual([33, 28, 24, 18].map(t => kindOf(falling(t))), ['Wet, heavy snow', 'Dense powder', 'Soft powder', 'Light, dry powder']);
-  assert.deepEqual([.005, .015, .05].map(water => kindOf(falling(18, { water }))), ['Light, dry powder, maybe blower', 'Light, dry powder', 'Soft powder']);
+  assert.deepEqual([.005, .015, .05].map(water => kindOf(falling(18, { water }))), ['Light, dry powder', 'Light, dry powder', 'Soft powder']);
   assert.equal(kindOf(falling(i => i >= 10 && i < 30 ? 18 : 45)), 'Light, dry powder', 'dry hours do not count');
   assert.equal(kindOf(falling(29), UTAH, 'base'), 'Wet, heavy snow'); assert.equal(kindOf(falling(29), UTAH, 'summit'), 'Soft powder');
 });
-test('the scale keeps its order, stays within what was measured, and calls blower only a chance', () => {
+test('the scale keeps its order, and stays within what was measured', () => {
   for (let c = -30; c <= 5; c += .5) for (const w of [0, .05, .3, 1, 9]) { const d = T.density(c, w); assert.ok(3 < d.low && d.low < d.mid && d.mid < d.high && d.high < 30, `${c} ${w}`); }
   assert.deepEqual(T.density(-30, 9), T.density(-16, 1.2));
-  const s = see(falling(18, { water: .005 })); assert.ok(s.blower && s.mid >= 16); assert.equal(s.short, 'Maybe blower powder'); assert.equal(see(falling(18)).blower, false);
-  const later = falling(18, { water: .005 }), move = v => (_, i) => i >= 80 && i < 100 ? v : 0; later.snow.mid = later.snow.mid.map(move(1)); later.water = later.water.map(move(.005));
-  assert.deepEqual([0, 20].map(now => see(later, UTAH, 'mid', 0, HOURS, now).blower), [false, true], 'only within 3 days');
 });
 test('Sierra cement is only said in the Sierra Nevada, and only for wet snow', () => {
   assert.equal(kindOf(falling(33), TAHOE), 'Sierra cement'); assert.equal(see(falling(33), TAHOE).plain, 'wet, heavy snow'); assert.equal(kindOf(falling(18), TAHOE), 'Light, dry powder');

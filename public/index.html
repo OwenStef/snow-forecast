@@ -531,8 +531,8 @@ const TIMING='<p class="s">Times come from the average of the models, which only
 const typed=(a,r,from,to,now)=>D.abroad||CANADA()||/alaska/.test(D.region)?null:T.snowType(a,r,S.elev,from,to,now);
 const typeLine=t=>t.text+(t.word==='Sierra cement'&&!t.then?` (${t.plain})`:'');
 // A scale from heavy to light, by the inches of snow that an inch of water makes. The band is where half of past snowfalls like it came out.
-const typeScale=t=>{const x=v=>Math.min(100,Math.max(0,(v-4)/20*100)),n=Math.round;return`<div class="ts" role="img" aria-label="From wet and heavy to blower powder: ${E(t.text)}"><i style="left:${x(t.low)}%;right:${100-x(t.high)}%"></i><b style="left:${x(t.mid)}%"></b></div><div class="tsl"><span>Wet and heavy</span><span>Typical</span><span>Blower</span></div>
- <p>${t.feel} In about half of past snowfalls like this, ${CM?'a centimeter':'an inch'} of water made ${n(t.low)} to ${n(t.high)}${unit()} of snow.${t.blower?` About 1 in 3 were true blower powder, 20${unit()} or more, so light that it flies up around you.`:''}${t.then?' The snow changes along the way, so this is the average.':''}</p>`};
+const typeScale=t=>{const x=v=>Math.min(100,Math.max(0,(v-4)/20*100)),n=Math.round;return`<div class="ts" role="img" aria-label="On a scale from wet and heavy to blower: ${E(t.text)}"><i style="left:${x(t.low)}%;right:${100-x(t.high)}%"></i><b style="left:${x(t.mid)}%"></b></div><div class="tsl"><span>Wet and heavy</span><span>Typical</span><span>Blower</span></div>
+ <p>${t.feel} In about half of past snowfalls like this, ${CM?'a centimeter':'an inch'} of water made ${n(t.low)} to ${n(t.high)}${unit()} of snow.${t.then?' The snow changes along the way, so this is the average.':''}</p>`};
 function storm(r){const f=H[D.region],a=f?.areas[r.id];if(!a)return'';
  const now=T.current(f,D.tz),L=T.storms(a,S.elev,now),s=L[0];if(now>=f.hours-24)return'';
  if(!s)return`<h2>Next storm</h2><p>No storm of an inch or more that most models agree on through ${T.weekday(f,f.hours-1)}.</p>`;
