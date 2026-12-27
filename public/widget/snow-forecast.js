@@ -35,11 +35,13 @@ const load = async name => {
 
 // Finds the ski area for a name, or says that it is only a place ("Utah"), which is no ski area and shows nothing.
 const NOISE = ["ski", "resort", "area", "mountain", "mtn", "usa", "us", "the"];
-function match(regions, q) {
-  const all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id, name: plain(r.name), places: [g.name, g.area, ...g.also ?? []].map(plain) })));
+function match(regions, q, names = {}) {
+  const all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id, name: plain(r.name), others: (names[r.id] ?? []).map(plain), places: [g.name, g.area, ...g.also ?? []].map(plain) })));
   const place = test => all.some(r => r.places.some(test)), exact = all.find(r => r.name === q);
   if (exact) return exact;
   if (NOISE.includes(q) || place(p => p === q)) return "place";
+  const other = all.find(r => r.others.includes(q)); // a town, an old name: "Girdwood" is Alyeska
+  if (other) return other;
   const start = q.length > 2 && all.find(r => r.name.startsWith(q));
   if (start) return start;
   if (place(p => ` ${p} `.includes(` ${q} `))) return "place";
@@ -49,10 +51,10 @@ function match(regions, q) {
   return all.find(r => words.some(w => w.length > 2 && starts(r.name, w)) && words.every(w => starts(r.name, w) || r.places.some(p => ` ${p} `.includes(` ${w} `)))) ?? null;
 }
 // The ski areas typed, in order, and the names that match none
-function pick(regions, text) {
-  const hits = [], lost = [], whole = match(regions, plain(text));
+function pick(regions, text, names) {
+  const hits = [], lost = [], whole = match(regions, plain(text), names);
   const add = name => {
-    const hit = match(regions, plain(name));
+    const hit = match(regions, plain(name), names);
     if (hit?.id && !hits.some(h => h.id === hit.id)) hits.push(hit);
     return hit;
   };
@@ -108,7 +110,10 @@ async function forecast() {
   const saved = files.joinPath(files.cacheDirectory(), `storm-${plain(area).replace(/ /g, "-").slice(0, 80)}.json`);
   try {
     // Backcountry spots stay out: the widget has no room for the avalanche danger that belongs beside them
-    const regions = (await load("regions")).filter(g => !g.touring), named = text => plain(text) ? pick(regions, text) : { hits: [], lost: [] };
+    const regions = (await load("regions")).filter(g => !g.touring);
+    // Other names of ski areas matter only for typed ones, and the widget works without them
+    const names = plain(typed) || plain(AREA) ? await load("names").catch(() => ({})) : {};
+    const named = text => plain(text) ? pick(regions, text, names) : { hits: [], lost: [] };
     let { hits, lost } = named(typed);
     if (!hits.length && (LINK || !plain(AREA))) {
       const code = codeOf(), list = await stars(code), all = regions.flatMap(g => g.resorts.map(r => ({ region: g.id, id: r.id })));
