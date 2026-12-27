@@ -262,7 +262,9 @@ run('a touring spot shows danger, this morning, the road, then the forecast, and
   assert.equal(new URL(p.url()).hash, '#donner-pass'); await p.locator('h3', { hasText: 'Test Creek' }).waitFor(); await p.locator('summary', { hasText: 'Read more' }).waitFor();
   assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 5).map(x => x.textContent)), ['Avalanche danger', 'This morning', 'Road and parking', 'Next days', 'Today']);
   assert.match(await p.textContent('#app'), /from the southwest/); assert.doesNotMatch(await p.textContent('#app'), /\b(safe to go|no-go|good to go)\b/i);
-  assert.match(await p.textContent('#app'), /Sno-Park permit needed/); assert.equal(await p.locator('.acts a', { hasText: 'Directions' }).count(), 0, 'no directions without a checked parking spot');
+  assert.match(await p.getAttribute('.acts a:has-text("Directions")', 'href'), /39\.31637%2C-120\.32609/); assert.match(await p.textContent('#app'), /Plowed: not stated\..*OpenStreetMap contributors/s);
+  await p.goto(base + '#ebbetts-pass'); await p.h1('Ebbetts Pass'); assert.match(await p.textContent('#app'), /12 miles in a straight line from the point this forecast is for.*Permit or fee: Sno-Park permit/s);
+  await p.goto(base + '#tioga-pass'); await p.h1('Tioga Pass'); assert.match(await p.textContent('#app'), /No checked winter lot.*Parking source/s); assert.equal(await p.locator('.acts a', { hasText: 'Directions' }).count(), 0, 'no directions without a checked parking spot');
   await p.goto(base + '#kirkwood/morning'); await p.h1('Kirkwood');
   await p.goto(base + '#mount-ellis'); await p.h1('Mount Ellis'); assert.match(await p.getAttribute('.acts a:has-text("Directions")', 'href'), /45\.60699/);
   assert.match(await p.getAttribute('.acts a:has-text("Slope map")', 'href'), /^https:\/\/caltopo\.com\/map\.html#ll=45\.592,-110\.939/);

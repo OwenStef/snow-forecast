@@ -82,6 +82,10 @@ test('every touring spot has its details, and its parking is near it', () => {
   for (const r of all) {
     const s = SPOTS[r.id], links = [s.road, s.land, s.classes, s.guide?.[0], s.report?.[0], s.group?.[1]].filter(Boolean);
     assert.ok(STATES[s.state] && links.length && links.every(u => /^https:\/\/\S+$/.test(u)) && (s.facts ?? []).length <= 3, r.id);
-    if (s.start) assert.ok(Math.hypot(s.start[1] - r.lat, (s.start[2] - r.lon) * .75) * 69 < 5, `${r.id}: parking is far from the spot`);
+    assert.ok(!s.source || /^https:\/\/\S+$/.test(s.source), r.id);
+    // Winter driving ends far from these; the page says how far. Any other lot this far away is probably a wrong point.
+    const far = ['ebbetts-pass', 'trial-lake', 'katahdin-chimney-pond', 'washington-pass', 'broken-top', 'buffalo-pass', 'wolf-creek-pass-ut', 'mount-marcy'];
+    if (s.start) { const miles = Math.hypot(s.start[1] - r.lat, (s.start[2] - r.lon) * Math.cos(r.lat * Math.PI / 180)) * 69; assert.ok(miles < (far.includes(r.id) ? 12.5 : 5), `${r.id}: parking is ${miles.toFixed(1)} miles from the spot`); }
+    for (const k of ['park', 'plowed', 'permit']) assert.ok(!/\.$/.test(s[k] ?? ''), `${r.id}: the page adds the final period to ${k}`);
   }
 });

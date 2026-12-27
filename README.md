@@ -42,7 +42,7 @@ A total can count models that stop before its period ends. The table marks those
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
 
-A spot's page starts with the avalanche center's rating, then last night's snow and wind at the nearest stations (`public/morning.js`), the road, and the forecast. It states facts only and never says whether to go. The old `#SPOT/morning` links open the same page. Parking, rules and links are in `spots.mjs`, which every fetch writes to `data/spots.json`. Directions show only for spots with a checked parking point (`start`). Check the links and rules each October.
+A spot's page starts with the avalanche center's rating, then last night's snow and wind at the nearest stations (`public/morning.js`), the road, and the forecast. It states facts only and never says whether to go. The old `#SPOT/morning` links open the same page. Parking, rules and links are in `spots.mjs`, which every fetch writes to `data/spots.json`. Directions show only for spots with a checked parking point (`start`) or a street address (`address`). The lot can be miles from the spot's own point in `places.mjs`, which the forecast uses, and the page says how far. It says "not stated" when no source says whether a lot is plowed. Many of the points come from OpenStreetMap and Overture map data, so keep the credit at the bottom of the page. Check the links and rules each October.
 
 ## Without signal
 
