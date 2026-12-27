@@ -1,8 +1,8 @@
 // Writes fresh forecasts to public/data/. A region whose models all fail keeps its old file.
 // Regions outside the western US refresh less often (`every` in places.mjs) to stay inside the free limit.
 // Usage: node fetch.mjs [region ...]. Naming regions fetches them whatever their age,
-// and `new` fetches only regions with no forecast yet for one of their ski areas. With HISTORY=folder it also saves the western station forecasts for grading.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// and `new` fetches only regions with no forecast yet for one of their ski areas, or without their hourly file. With HISTORY=folder it also saves the western station forecasts for grading.
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { build, due, lacks, shared, summary, REGIONS } from './engine.mjs';
 import { WEST } from './places.mjs';
 import { avalanche } from './avalanche.mjs';
@@ -16,8 +16,9 @@ const track = process.env.HISTORY ? [] : null, evenings = {};
 for (const g of REGIONS) {
   if (want.length && !onlyNew && !want.includes(g.id)) continue;
   const file = new URL(g.id + '.json', dir), old = await readFile(file, 'utf8').then(JSON.parse).catch(() => null);
-  if (onlyNew && !lacks(g, old)) continue;
-  if (!want.length && !due(g, old)) { console.log(`${g.name}: still fresh`); continue; }
+  const lost = !await access(new URL(`hours-${g.id}.json`, dir)).then(() => true, () => false); // its hourly file went missing
+  if (onlyNew && !lacks(g, old) && !lost) continue;
+  if (!want.length && !due(g, old) && !lost) { console.log(`${g.name}: still fresh`); continue; }
   try {
     const { hours, evening, ...d } = await build(g, common, m => console.error(m), WEST.includes(g.id) ? track : null);
     Object.assign(evenings, evening);
