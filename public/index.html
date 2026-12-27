@@ -60,14 +60,14 @@ footer{padding-block:8px 28px}footer ol{margin:0 0 18px;padding-left:22px;max-wi
 <footer class="w"><h2>Put it on your iPhone</h2><p>A free widget shows the next 5 days of snow for your ski area on your Home Screen. It takes about 3 minutes and needs iOS 17 or newer.</p>
 <ol><li>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a>.</li><li>On the <a href="widget/">widget page</a>, pick your ski area and tap Copy the widget.</li><li>In Scriptable, tap +, paste, name it Storm Sense and tap Done.</li><li>Touch and hold your Home Screen, tap Edit, then Add Widget, and choose Scriptable.</li><li>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</li></ol>
 <a class="get" href="widget/">Get the widget</a></footer>
-<nav aria-label="Sections"><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a><a href="#sources"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Sources</a></nav>
+<nav aria-label="Sections"><a href="#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a><a href="#sources"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Sources</a></nav>
 <script src="extras.js"></script><script src="account.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const link=u=>/^https:\/\//.test(u)?E(u):'#sources';
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('snow-'+k));localStorage.setItem('snow-'+k,JSON.stringify(v))}catch{return null}};
-const S=Object.assign({win:5,elev:'mid',sort:'snow',fav:[],region:'tahoe',home:{order:[],off:[]},page:{order:[],off:[]},mine:{}},LS('prefs'));
+const S=Object.assign({win:5,elev:'mid',sort:'snow',fav:[],region:'tahoe',home:{order:[],off:[]},page:{order:[],off:[]},mine:{},regions:{order:[],off:[]},start:'region'},LS('prefs'));
 // Layout: the order and hidden sections of the two main pages, and your own order of ski areas in each region.
 const PARTS={home:{best:'Best day to ski',areas:'Ski areas',map:'Map of the lake'},
  page:{best:'Best day to ski here',changes:'What changed',chances:'Chances of snow',daynight:'Snow, day and night',agree:'How much the models agree',weather:'Weather',compare:'Every forecast compared',ground:'Snow on the ground',nws:'Weather Service forecast'}};
@@ -144,27 +144,33 @@ function bestHere(r){const t=X.skiDays(blend(r),r.wx,r[S.elev],r.mid)[0];return 
 const ordered=()=>{const by=[...D.resorts].sort((a,b)=>total(b,0,S.win)-total(a,0,S.win)),own=S.mine[D.region];
  if(S.sort==='mine'&&own)return arrange(by.map(r=>r.id),own).map(id=>by.find(r=>r.id===id));
  return by.sort((a,b)=>(S.fav.includes(b.id)-S.fav.includes(a.id))||(S.sort==='name'?a.name.localeCompare(b.name):0))};
-const item=(id,name,off,hide)=>`<li data-id="${E(id)}"${off?' class="off"':''}><b class="grip" role="button" tabindex="0" aria-label="Move ${E(name)}. Drag, or use the up and down arrow keys">≡</b><span>${E(name)}</span>${hide?`<button data-hide="${E(id)}" aria-label="${off?'Show':'Hide'} ${E(name)}">${off?'Show':'Hide'}</button>`:''}</li>`;
+const grip=name=>`<b class="grip" role="button" tabindex="0" aria-label="Move ${E(name)}. Drag, or use the up and down arrow keys">≡</b>`;
+const item=(id,name,off,hide)=>`<li data-id="${E(id)}"${off?' class="off"':''}>${grip(name)}<span>${E(name)}</span>${hide?`<button data-hide="${E(id)}" aria-label="${off?'Show':'Hide'} ${E(name)}">${off?'Show':'Hide'}</button>`:''}</li>`;
 const list=(k,rows,label)=>`<ul class="drag" data-list="${k}" aria-label="${label}">${rows}</ul>`;
 const tool=()=>`<div class="tools"><button class="pill" data-edit="1">Customize</button></div>`;
 // The sections of a page, in your order, without the ones you hid.
 const layout=(page,parts)=>arrange(Object.keys(PARTS[page]),S[page].order).filter(k=>!S[page].off.includes(k)).map(k=>parts[k]||'').join('');
 // Shown once accounts are set up, see account.js.
 const account=()=>{const A=globalThis.SnowAccount;if(!A?.CONFIG.apiKey)return'';const u=A.session();return`<h2>Account</h2><p class="s">${u?`Signed in as ${E(u.email)}. These are saved to your account.`:'Sign in to have these follow you to your other devices.'}</p><button class="pill" data-account>${u?'Manage account':'Sign in or create an account'}</button>`};
+const saved=()=>globalThis.SnowAccount?.session()?'This is saved to your account.':'This is saved on this device.';
+const sheet=(title,body)=>`<div class="w" style="padding-top:calc(14px + env(safe-area-inset-top))"><div class="bar" style="margin-top:8px"><h1>Customize</h1><button class="pill" data-edit="">Done</button></div><p class="s">Hold ≡ and drag to arrange. ${E(title)}</p>
+ ${body}${account()}</div>`;
+const reset=k=>`<button class="pill" data-reset="${k}" style="margin-top:16px">Reset to the original layout</button>`;
 function editor(page,parts,title){const L=S[page],keys=arrange(Object.keys(PARTS[page]),L.order).filter(k=>parts[k]);
- return`<div class="w" style="padding-top:calc(14px + env(safe-area-inset-top))"><div class="bar" style="margin-top:8px"><h1>Customize</h1><button class="pill" data-edit="">Done</button></div><p class="s">Hold ≡ and drag to arrange. ${E(title)}</p>
- <h2>Sections</h2>${list(page,keys.map(k=>item(k,PARTS[page][k],L.off.includes(k),1)).join(''),'Sections')}
+ return sheet(title,`<h2>Sections</h2>${list(page,keys.map(k=>item(k,PARTS[page][k],L.off.includes(k),1)).join(''),'Sections')}
  ${page==='home'?`<h2>Ski areas in ${E(D.name)}</h2>${list('areas',ordered().map(r=>item(r.id,r.name)).join(''),'Ski areas')}`:''}
- <button class="pill" data-reset="${page}" style="margin-top:16px">Reset to the original layout</button>${account()}</div>`}
+ ${reset(page)}`)}
+const row=(r,from)=>`<div class="row"><button class="go" data-go="${E(r.id)}"><span><h3>${E(r.name)}</h3><span class="s">${from?E(from)+', ':''}${r[S.elev].toLocaleString()} ft</span></span><span class="r"><span class="n">${inch(total(r,0,S.win))}</span><br><span class="s">${range(r,0,S.win)}</span></span>${strip(r,S.win)}${extra(r)}</button><button class="star" data-fav="${E(r.id)}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favorite ${E(r.name)}">${S.fav.includes(r.id)?'★':'☆'}</button></div>`;
+const wins=()=>seg('win',[[1,'Today'],[3,'3 days'],[5,'5 days'],[10,'10 days'],[15,'15 days']]);
 function home(){
  const by=[...D.resorts].sort((a,b)=>total(b,0,S.win)-total(a,0,S.win)),top=by[0],v=total(top,0,S.win),R=ordered();
  const parts={best:best(),areas:`<div class="bar"><h2>Ski areas</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">Most snow</option><option value="name"${S.sort==='name'?' selected':''}>Name</option><option value="mine"${S.sort==='mine'?' selected':''}>My order</option></select></div>
- <div class="list">${R.map(r=>`<div class="row"><button class="go" data-go="${E(r.id)}"><span><h3>${E(r.name)}</h3><span class="s">${r[S.elev].toLocaleString()} ft</span></span><span class="r"><span class="n">${inch(total(r,0,S.win))}</span><br><span class="s">${range(r,0,S.win)}</span></span>${strip(r,S.win)}${extra(r)}</button><button class="star" data-fav="${E(r.id)}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favorite ${E(r.name)}">${S.fav.includes(r.id)?'★':'☆'}</button></div>`).join('')}</div>
+ <div class="list">${R.map(r=>row(r)).join('')}</div>
  <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models, in inches.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.</p>`,
  map:D.region==='tahoe'?`<h2>Around the lake, ${span()}</h2><div id="map"></div>`:''};
- if(EDIT)return editor('home',parts,globalThis.SnowAccount?.session()?'This is saved to your account.':'This is saved on this device.');
+ if(EDIT)return editor('home',parts,saved());
  return alertBar()+hero(v,`<button class="pick" data-go="regions">${E(D.name)} <span aria-hidden="true">▾</span></button><h1>${v<.5?'Little or no snow':`Most at ${E(top.name)}`}, ${span()}</h1><div class="n big">${inch(v)}</div><div class="s">${range(top,0,S.win)?`Models say ${range(top,0,S.win)}`:`Average of ${D.models.length} models`}. Updated ${when(D.made)}</div>`)+
- `<div class="w"><div class="ctl">${seg('win',[[1,'Today'],[3,'3 days'],[5,'5 days'],[10,'10 days'],[15,'15 days']])}${elevs()}</div>${tool()}
+ `<div class="w"><div class="ctl">${wins()}${elevs()}</div>${tool()}
  ${layout('home',parts)}</div>`}
 
 function depthOf(r){const s=D.stations[r.station];if(!s?.depth?.length)return null;const d=s.depth,l=d.at(-1),ch=n=>{const t=new Date(Date.parse(l[0])-n*864e5).toISOString().slice(0,10),p=d.find(x=>x[0].slice(0,10)===t);return p?l[1]-p[1]:null};return{s,now:l[1],d1:ch(1),d7:ch(7)}}
@@ -193,13 +199,34 @@ function resort(r){
  <div class="tot3">${[[0,5,'Days 1 to 5'],[5,10,'Days 6 to 10'],[10,15,'Days 11 to 15']].map(([p,q,l])=>`<div><div class="s">${l}</div><div class="n">${inch(total(r,p,q))}</div><div class="s">${range(r,p,q)}</div></div>`).join('')}</div>`)+
  `<div class="w"><div class="ctl">${elevs()}</div>${tool()}${layout('page',parts)}</div>`}
 
+// Favorites from any region, in the order they are starred or dragged into. Each row is drawn with its own
+// region's dates and models.
+const within=(d,f)=>{const was=D;D=d;try{return f()}finally{D=was}};
+function favorites(){
+ const F=S.fav.map(id=>FAV[id]).filter(Boolean),waiting=every().filter(r=>S.fav.includes(r.id)&&!FAV[r.id]).length;
+ if(EDIT)return sheet(saved(),`<h2>Favorites</h2>${list('fav',F.map(({r,d})=>`<li data-id="${E(r.id)}">${grip(r.name)}<span>${E(r.name)}<br><span class="s">${E(d.name)}</span></span><button data-fav="${E(r.id)}" aria-label="Remove ${E(r.name)}">Remove</button></li>`).join(''),'Favorites')}`);
+ const top=[...F].sort((a,b)=>total(b.r,0,S.win)-total(a.r,0,S.win))[0],v=top?total(top.r,0,S.win):0;
+ const head=top?`<h1>${v<.5?'Little or no snow':`Most at ${E(top.r.name)}`}, ${span()}</h1><div class="n big">${inch(v)}</div>`:`<h1>${waiting?'Loading your favorites':'No favorites yet'}</h1>`;
+ const start=`<h2>Open the app to</h2>${seg('start',[['region','Region forecast'],['fav','Favorites']])}`;
+ return hero(v,head,!top)+`<div class="w">${F.length?`<div class="ctl">${wins()}${elevs()}</div>${tool()}${best()}<h2>Your favorites</h2><div class="list">${F.map(({r,d})=>within(d,()=>row(r,d.name))).join('')}</div>${waiting?'<p class="s">Some favorites are still loading.</p>':''}${start}`
+  :waiting?'':`<p style="margin-top:28px">Tap the ☆ beside any ski area to add it here, from any region.</p><button class="pill" data-go="regions">Find ski areas</button>`}</div>`}
+// Regions in your order, without the ones you hid. Search still finds every ski area.
+const byOrder=()=>arrange(REG.map(g=>g.id),S.regions.order).map(id=>REG.find(g=>g.id===id));
+const shown=()=>byOrder().filter(g=>!S.regions.off.includes(g.id));
+const regionLine=g=>{const b=[...g.resorts].sort((x,y)=>(y.snow||0)-(x.snow||0))[0];return line(g.id,g.name,`${g.resorts.length} ski areas`+(b.snow>=.5?`, most at ${b.name}`:''),b.snow)};
+// Grouped by part of the continent until you make your own order.
+function regionList(){const L=shown();
+ if(!L.length)return'<p style="margin-top:28px">Every region is hidden. Tap Customize to show them again.</p>';
+ if(S.regions.order.length)return`<h2>Regions</h2><div class="list">${L.map(regionLine).join('')}</div>`;
+ return`<div class="two">${[...new Set(L.map(g=>g.area))].map(a=>`<section><h2>${E(a)}</h2>${L.filter(g=>g.area===a).map(regionLine).join('')}</section>`).join('')}</div>`}
 const line=(id,name,sub,v)=>`<button class="ln" data-go="${E(id)}"><span><b>${E(name)}</b><span class="s">${E(sub)}</span></span><span class="n ${v==null?'':heat(v,2)}">${v==null?'›':inch(v)}</span></button>`;
 const every=()=>REG.flatMap(g=>g.resorts.map(r=>({...r,g})));
 function found(q){const n=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'');q=n(q).trim();
  if(q){const m=every().filter(r=>n(r.name).includes(q)||n(r.g.name).includes(q));return m.length?`<h2>${m.length} ski area${m.length>1?'s':''}</h2>`+m.map(r=>line(r.id,r.name,r.g.name,r.snow)).join(''):'<p style="margin-top:28px">No ski area matches. Try part of the name, or a state or province.</p>'}
- const f=every().filter(r=>S.fav.includes(r.id)),t=every().filter(r=>r.snow>=1).sort((a,b)=>b.snow-a.snow).slice(0,5);
- return`${f.length?`<h2>Your favorites</h2>${f.map(r=>line(r.id,r.name,r.g.name,r.snow)).join('')}`:''}<div class="two">${[...new Set(REG.map(g=>g.area))].map(a=>`<section><h2>${E(a)}</h2>${REG.filter(g=>g.area===a).map(g=>{const b=[...g.resorts].sort((x,y)=>(y.snow||0)-(x.snow||0))[0];return line(g.id,g.name,`${g.resorts.length} ski areas`+(b.snow>=.5?`, most at ${b.name}`:''),b.snow)}).join('')}</section>`).join('')}</div>${t.length?`<h2>Most snow anywhere</h2>${t.map(r=>line(r.id,r.name,r.g.name,r.snow)).join('')}`:''}<p class="s" style="margin-top:12px">Snow is the average for the next 5 days at mid-mountain.</p>`}
-function regions(){return hero(5,`<h1>Find a ski area</h1><input class="find" id="find" type="search" placeholder="Search ${every().length} ski areas" aria-label="Search ski areas" autocomplete="off">`,1)+`<div class="w" id="found">${found('')}</div>`}
+ const all=every(),f=S.fav.map(id=>all.find(r=>r.id===id)).filter(Boolean),t=all.filter(r=>r.snow>=1&&!S.regions.off.includes(r.g.id)).sort((a,b)=>b.snow-a.snow).slice(0,5);
+ return`${tool()}${f.length?`<h2>Your favorites</h2>${f.map(r=>line(r.id,r.name,r.g.name,r.snow)).join('')}`:''}${regionList()}${t.length?`<h2>Most snow anywhere</h2>${t.map(r=>line(r.id,r.name,r.g.name,r.snow)).join('')}`:''}<p class="s" style="margin-top:12px">Snow is the average for the next 5 days at mid-mountain.</p>`}
+function regions(){if(EDIT)return sheet(saved(),`<h2>Regions</h2>${list('regions',byOrder().map(g=>item(g.id,g.name,S.regions.off.includes(g.id),1)).join(''),'Regions')}${reset('regions')}`);
+ return hero(5,`<h1>Find a ski area</h1><input class="find" id="find" type="search" placeholder="Search ${every().length} ski areas" aria-label="Search ski areas" autocomplete="off">`,1)+`<div class="w" id="found">${found('')}</div>`}
 function snowpack(){const L=Object.values(D.stations).filter(s=>s.depth.length).sort((a,b)=>b.depth.at(-1)[1]-a.depth.at(-1)[1]),mx=Math.max(1,...L.map(s=>s.depth.at(-1)[1]));
  return hero(0,L.length?`<h1>Deepest at ${E(L[0].name)}</h1><div class="n big">${L[0].depth.at(-1)[1]}″</div><div class="s">Snow on the ground at government stations, ${E(D.name)}</div>`:`<h1>No snow stations here</h1><div class="s" style="margin-top:6px">SNOTEL stations cover the western US, not ${E(D.name)}</div>`)+`<div class="w"><div class="list">${L.map(s=>{const d=s.depth.at(-1)[1],w=s.depth[0][1];return`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:34px">${d}″</span></div><div class="meter"><div style="width:${d/mx*100}%"></div></div><div class="s">${E(s.elevation)} ft. ${sign(d-w)} since ${md(s.depth[0][0])}. ${s.water==null?'':E(s.water)+'″ of water'}${s.normal==null?'':`, ${s.normal}% of the median for the date`}</div></div>`}).join('')}</div></div>`}
 function outlook(){return hero(D.alerts?.length?14:2,`<h1>${E(D.name)} outlook</h1><p class="s" style="margin:6px 0 0">Alerts, avalanche danger and the forecasters' own notes</p>`,1)+`<div class="w">
@@ -212,8 +239,8 @@ function report(){const a=SCORE?.recent?.app?.[0],e=SCORE?.recent?.equal?.[0];if
 function sources(){const ok=D.sources.filter(s=>s.ok).length;return hero(0,`<h1>${ok} of ${D.sources.length} sources answered</h1><p class="s" style="margin:6px 0 0">Checked ${when(D.made)}</p>`,1)+`<div class="w"><div class="two">${D.sources.map(s=>`<div class="item"><h3>${E(s.name)}</h3><div class="s">${E(s.by)}</div><a href="${link(s.url)}">${s.ok?'Working':E(s.error)}</a></div>`).join('')}</div>
  <h2>How the snow numbers are made</h2><p>Each model gives hourly precipitation and temperature. Temperature is adjusted to the base, middle and summit of each ski area, then used to decide how much falls as snow and how fluffy it is, from about 8 to 18 inches per inch of water. The same rule is used for every model, so they can be compared fairly.</p><p>In the western US, the average counts some models more through day 4, because they came closest to SNOTEL stations in fall 2026. NBM counts the most, then UK Met, ECMWF AI and HRRR. After day 4, and in other regions, every model counts the same.</p><p>The best day to ski weighs new snow the night before most, then marks a day down for strong wind, rain or warmth. It does not know about lift openings or crowds. What changed compares this forecast with the one saved about a day earlier.</p>${report()}<p>Paid forecasts such as OpenSnow, and the resorts' own snow reports, are not included. Weather model data is from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). This is not an official forecast, so check conditions before you travel or go into the backcountry.</p></div>`}
 
-function render(){if(drag){drag.redraw=true;return}ro.disconnect();const h=location.hash.slice(1),r=D.resorts.find(x=>x.id===h),tab=r?'forecast':['regions','snowpack','outlook','sources'].includes(h)?h:'forecast';
- app.innerHTML=r?resort(r):{forecast:home,regions,snowpack,outlook,sources}[tab]();
+function render(){if(drag){drag.redraw=true;return}ro.disconnect();const h=location.hash.slice(1),r=D.resorts.find(x=>x.id===h),tab=r?'forecast':['favorites','regions','snowpack','outlook','sources'].includes(h)?h:'forecast';
+ app.innerHTML=r?resort(r):{forecast:home,favorites,regions,snowpack,outlook,sources}[tab]();
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}}
 const save=()=>LS('prefs',S);
@@ -231,6 +258,8 @@ app.addEventListener('change',e=>{if(e.target.id==='sort'){S.sort=e.target.value
 // keeps the held row in place in the page so the touch is not lost.
 function dropped(ul){const k=ul.dataset.list,ids=[...ul.children].map(x=>x.dataset.id);
  if(k==='areas'){S.mine[D.region]=ids;S.sort='mine'}
+ else if(k==='fav')S.fav=[...ids,...S.fav.filter(x=>!ids.includes(x))];
+ else if(k==='regions')S.regions.order=ids;
  else{let i=0;S[k].order=arrange(Object.keys(PARTS[k]),S[k].order).map(x=>ids.includes(x)?ids[i++]:x)}
  save()}
 function follow(){const{li,ul}=drag,at=()=>drag.y+scrollY-drag.from-(li.offsetTop-drag.top);
@@ -258,6 +287,8 @@ async function more(id,d){const want=[];
  for(const g of REG)if(g.resorts.some(r=>S.fav.includes(r.id)&&!FAV[r.id]))want.push((cache[g.id]??=J(`data/${g.id}.json`)).then(x=>{if(!x.resorts[0].blend)prep(x);for(const r of x.resorts)FAV[r.id]={r,d:x}}).catch(()=>{delete cache[g.id]}));
  if(!want.length)return;await Promise.all(want);if(D===d&&location.hash!=='#regions'){const y=scrollY;render();scrollTo(0,y)}}
 J('data/scores.json').then(s=>{SCORE=s;if(D&&location.hash==='#sources')render()}).catch(()=>{});
+// Opens on the favorites list when you asked for that and the address does not name a page.
+if(!location.hash&&S.start==='fav'&&S.fav.length)history.replaceState(null,'','#favorites');
 J('data/regions.json').then(r=>{REG=r;return go()}).catch(()=>{app.querySelector('.s').textContent='The forecasts could not be loaded. Reload the page to try again.'});
 }
 </script></body></html>
