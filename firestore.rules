@@ -1,0 +1,13 @@
+rules_version = '2';
+// Each signed-in person can read and write their own options and nothing else.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['options'])
+        && request.resource.data.options is string
+        && request.resource.data.options.size() < 20000;
+    }
+  }
+}
