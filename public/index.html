@@ -86,7 +86,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 #topo{height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:320px;border-radius:18px;overflow:hidden;background:light-dark(#e6eef4,#12263a);position:relative;z-index:0;font:15px/1.4 Barlow,system-ui,sans-serif}#topo .pin{display:grid;place-items:center;background:none;border:0}#topo .pin i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1a66c2;border:3px solid #fff;box-shadow:0 1px 6px rgb(0 0 0/.45);font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;color:#fff}#topo .pin.many i{width:36px;height:36px;background:#0c2036}#topo .pin.you i{background:#cb2f22}#topo .leaflet-popup-content{margin:12px 16px;font-size:15px}#topo .leaflet-popup-content b{font-size:17px}#topo .leaflet-popup-content a{display:flex;align-items:center;min-height:44px;font-weight:600;color:#1a66c2}
 [hidden]{display:none!important}.rows{margin-top:14px;border-top:1px solid var(--line)}.rh{margin:0;font:inherit;border-bottom:1px solid var(--line)}.rh button{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:0 12px;align-items:center;width:100%;min-height:62px;padding:10px 0;text-align:start}.rh b{display:block;font:600 19px/1.15 'Barlow Condensed','Barlow',system-ui,sans-serif}.rh .s{display:block;line-height:1.35}.rh button::after{content:'›';color:var(--soft);font-size:22px;transform:rotate(90deg);justify-self:center}.rh [aria-expanded=true]::after{transform:rotate(-90deg)}
 .rh:has([aria-expanded=true]){border-bottom:0}.pan{padding:4px 0 22px;border-bottom:1px solid var(--line)}.pan h2{margin-top:28px}.rows>.best{margin:14px 0}
-@media(max-width:899px){.pan>h2:first-child,.pan>section>h2:first-child{display:none}}
+@media(max-width:899px){.pan:not(.many)>h2:first-child,.pan>section>h2:first-child{display:none}}
 @media(min-width:900px){html{--nav:56px}body{padding:var(--nav) 0 0}.w{max-width:1160px}nav{inset:0 0 auto;height:var(--nav);box-shadow:0 1px 0 var(--line);padding:0;gap:8px}nav a{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:0 18px;font-size:15px}nav svg{margin:0;width:20px;height:20px}.toast{bottom:24px}
 .rows{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:48px;align-items:start}.rows>.rh,.rows>.best{grid-column:1}.rows>.pan{grid-column:2;grid-row:1/span 40;border:0;padding:0 0 24px}.rows .pan>h2:first-child,.rows .pan>section>h2:first-child{margin-top:20px}.rh:has([aria-expanded=true]){border-bottom:1px solid var(--line)}.rh button{padding-inline:14px 8px}.rh [aria-expanded=true]{background:var(--fill);border-radius:12px}.rh button::after,.rh [aria-expanded=true]::after{transform:none}}
 </style></head><body>
@@ -329,7 +329,7 @@ function home(){
  const near=REG.find(g=>g.id===NEARBY[D.region]);
  const parts={best:D.touring?'':best(),areas:`<div class="bar"><h2>${D.touring?'Touring spots':'Ski areas'}</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">${PIN.some(id=>D.resorts.some(r=>r.id===id))?'Favorites, then snow':'Most snow'}</option><option value="name"${S.sort==='name'?' selected':''}>Name</option><option value="mine"${S.sort==='mine'&&S.mine[D.region]?' selected':''}>My order</option></select></div>
  <div class="list">${(short?R.slice(0,first):R).map(r=>row(r)).join('')}</div>${short?`<button class="pill" data-all style="margin-top:16px">Show all ${R.length} ${D.touring?'touring spots':'ski areas'}</button>`:''}
- <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models${CM?'':', in inches'}.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.${D.abroad?' Forecasts here refresh about twice a day and have not been checked against measured snow.':''}${D.touring?` Forecasts here refresh about twice a day${D.region==='bc-alaska'?', and Alaska forecasts have run high':''}. Avalanche ratings come from the avalanche centers and refresh more often.`:''}</p>${near?`<button class="pill" data-go="${near.id}" style="margin-top:8px">${E(near.name)} ›</button>`:''}${D.touring?`<button class="pill" data-go="outlook/${E(D.region)}" style="margin-top:8px">Alerts and avalanche zones here ›</button>`:''}`,
+ <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models${CM?'':', in inches'}.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.${D.abroad?' Forecasts here refresh about twice a day and have not been checked against measured snow.':''}${D.touring?` Forecasts here refresh about twice a day${D.region==='bc-alaska'?', and Alaska forecasts have run high':''}. Avalanche ratings come from the avalanche centers and refresh more often.`:''}</p>${near?`<button class="pill" data-go="${near.id}" style="margin-top:8px">${E(near.name)} ›</button>`:''}${D.touring||!D.abroad&&!CANADA()?`<button class="pill" data-go="outlook/${E(D.region)}" style="margin-top:8px">${D.touring?'Alerts and avalanche zones here':'Alerts, avalanche danger and forecasters’ notes'} ›</button>`:''}`,
  map:D.region==='tahoe'?`<h2>Around the lake, ${span()}</h2><div id="map"></div>`:''};
  if(EDIT)return editor('home',parts,saved());
  return alertBar()+hero(v,`<div class="top"><button class="pick" data-go="${D.touring?'backcountry':'regions'}"><span>${E(D.name)}</span> <b aria-hidden="true">›</b></button>${tool}</div><h1>${v==null?'No forecast':v<.5?'Little or no snow':`Most at ${E(top.name)}`}, ${span()}</h1><div class="n big">${big(inch(v))}</div><div class="s">${range(top,A(),B())?`Models say ${range(top,A(),B())}`:`Average of ${D.models.length} models`}. Updated ${ago(D.made)}</div>`)+
@@ -339,8 +339,12 @@ function home(){
 function depthOf(r){const s=D.stations[r.station];if(!s?.depth?.length)return null;const d=s.depth,l=d.at(-1),ch=n=>{const t=new Date(Date.parse(l[0])-n*864e5).toISOString().slice(0,10),p=d.find(x=>x[0].slice(0,10)===t);return p?l[1]-p[1]:null};return{s,now:l[1],d1:ch(1),d7:ch(7)}}
 const sign=v=>v==null?'–':(v>0?'+':'')+deep(v),deep=v=>v==null?'–':Math.round(CM?v*2.54:v)+unit();
 
-function agree(r){const v=D.models.map(m=>[m.name,mtot(r.models[m.id]?.[S.elev]||[null],0,5)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(v.length<3)return'';
- const lo=v[0],hi=v.at(-1),mx=Math.max(1,hi[1]),x=n=>n/mx*100,avg=Math.min(mx,total(r,0,5)),gap=hi[1]-lo[1],word=hi[1]<1?'The models agree on little or no snow':gap<Math.max(3,avg*.6)?'The models mostly agree':gap<avg*1.3?'The models differ on how much':'The models are far apart';
+// Every model's total for days 1 to 5, lowest first, and in words how far apart they are.
+function views(r){const v=D.models.map(m=>[m.name,mtot(r.models[m.id]?.[S.elev]||[null],0,5)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(v.length<3)return null;
+ const lo=v[0],hi=v.at(-1),avg=Math.min(Math.max(1,hi[1]),total(r,0,5)),gap=hi[1]-lo[1];
+ return{v,lo,hi,avg,word:hi[1]<1?'The models agree on little or no snow':gap<Math.max(3,avg*.6)?'The models mostly agree':gap<avg*1.3?'The models differ on how much':'The models are far apart'}}
+const sureness=r=>{const w=views(r);return w?w.word+(w.hi[1]<1?'':`, from ${bare(w.lo[1])} to ${inch(w.hi[1])}`):spread(r,0,5)};
+function agree(r){const w=views(r);if(!w)return'';const{v,lo,hi,avg,word}=w,mx=Math.max(1,hi[1]),x=n=>n/mx*100;
  return`<h2>${word}</h2><div class="spread"><i style="left:${x(lo[1])}%;right:0"></i>${v.map(a=>`<u style="left:${x(a[1])}%" title="${E(a[0])} ${inch(a[1])}"></u>`).join('')}<b style="left:${Math.min(88,Math.max(12,x(avg)))}%">Average ${inch(avg)}</b></div><p>Days 1 to 5. ${E(lo[0])} is lowest at ${inch(lo[1])} and ${E(hi[0])} is highest at ${inch(hi[1])}. Each dot is one model that forecasts all five days.</p>`}
 // Water that would make up more than 60% of the depth is a broken sensor: even wet spring snow holds less.
 const soaked=s=>s.water!=null&&(!s.depth?.length||+s.water<=.6*Math.max(s.depth.at(-1)[1],5));
@@ -497,7 +501,7 @@ function answers(r){
  return{storm:s?`${inch(s.total)}, ${s.now?'snowing now':'from '+T.say(f,s.from,now)}${open?'':` ${s.now?'until':'to'} ${T.say(f,s.to,now,true)}`}`:near?'No storm in the hourly forecast':'',
   line:w?falls(f,a,r,w,now).text.split('. ')[0].replace(/\.$/,''):near?'No rain or snow expected':'',
   weather:lo.length?`${dow(0)} ${deg(Math.min(...lo)+shift)} to ${degs(Math.max(...hi)+shift)}${g.length?`, gusts to ${mph(Math.max(...g))}`:''}`:'',
-  daynight:top[1]<.05?'No snow in the next 10 days':`Most on ${dn(top[0],{weekday:'long'})}, ${inch(top[1])}`,
+  daynight:top[1]<.05?'No snow in the next 10 days':`Most ${top[0]?`on ${dn(top[0],top[0]>5?{weekday:'long',month:'short',day:'numeric'}:{weekday:'long'})}`:'today'}, ${inch(top[1])}`,
   ground:snow?`${deep(snow.now)} deep${snow.s.normal==null?'':`, ${snow.s.normal}% of the median`}`:D.touring?'Depth at the nearest stations':'No station reading here',
   fell:c?c.snow!=null?`${amount(c.snow)} measured in the last day`:`${wet(c.water)} of water in the last day`:'',
   nws:nws?`${nws.name}: ${(nws.short||nws.text).split('. ')[0].replace(/\.$/,'')}`:'',
@@ -508,9 +512,13 @@ function answers(r){
 // OPENED is what you opened, newest last, kept from one ski area to the next.
 const WIDE=matchMedia('(min-width:900px)');let OPENED=[];
 WIDE.addEventListener('change',()=>{if(D&&!EDIT)redraw()});
-function answerRows(r,parts,keys){const A=answers(r),ks=keys.filter(k=>parts[k]),can=ks.filter(k=>k!=='best'),wide=WIDE.matches,last=OPENED.filter(k=>can.includes(k)).at(-1)||can[0];
+function answerRows(r,parts,keys){let A=answers(r),ks=keys.filter(k=>parts[k]),NAME=PARTS.page;
+ // The sections on the models share one row, unless you moved them up among the others.
+ let cut=ks.length;while(cut&&DETAIL.includes(ks[cut-1]))cut--;
+ if(cut<ks.length){const d=ks.slice(cut);parts={...parts,sure:d.map(k=>parts[k]).join('')};A={...A,sure:sureness(r)};NAME={...NAME,sure:'How sure is this forecast?'};ks=[...ks.slice(0,cut),'sure']}
+ const can=ks.filter(k=>k!=='best'),wide=WIDE.matches,last=OPENED.filter(k=>can.includes(k)).at(-1)||can[0];
  return ks.length?`<div class="rows">${ks.map(k=>{if(k==='best')return parts[k];const on=wide?k===last:OPENED.includes(k);
-  return`<h2 class="rh"><button data-row="${k}" aria-expanded="${on}" aria-controls="p-${k}"><span><b>${PARTS.page[k]}</b><span class="s">${E(A[k])}</span></span></button></h2><div class="pan" id="p-${k}"${on?'':' hidden'}>${parts[k]}</div>`}).join('')}</div>`:''}
+  return`<h2 class="rh"><button data-row="${k}" aria-expanded="${on}" aria-controls="p-${k}"><span><b>${NAME[k]}</b><span class="s">${E(A[k])}</span></span></button></h2><div class="pan${k==='sure'?' many':''}" id="p-${k}"${on?'':' hidden'}>${parts[k]}</div>`}).join('')}</div>`:''}
 function openRow(k){const wide=WIDE.matches,on=!wide&&OPENED.includes(k);OPENED=OPENED.filter(x=>x!==k);if(!on)OPENED.push(k);
  for(const b of app.querySelectorAll('[data-row]')){const me=b.dataset.row===k,is=wide?me:me?!on:b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',is);document.getElementById('p-'+b.dataset.row).hidden=!is}
  // Beside the rows, what opened starts at its top even when its row is far down.

@@ -372,14 +372,14 @@ run('a ski area opens as short answers, and what you unfold stays unfolded', asy
   const p = await open('#kirkwood'), shut = () => p.locator('.pan:visible').count(); await p.locator('[data-row=storm]').waitFor(); assert.equal(await shut(), 0);
   assert.equal(await p.locator('.w > .dts button').count(), 10); assert.match(await p.textContent('[data-row=weather]'), /Today .*°.* to .*°F/);
   assert.doesNotMatch((await p.$$eval('[data-row]', a => a.map(x => x.textContent))).join(), /undefined|NaN|null/);
-  await unfold(p, 'weather'); await unfold(p, 'compare'); assert.equal(await shut(), 2); assert.equal(await p.getAttribute('[data-row=weather]', 'aria-expanded'), 'true');
+  await unfold(p, 'weather'); await unfold(p, 'sure'); assert.equal(await shut(), 2); assert.ok(await p.locator('h2', { hasText: 'Every forecast compared' }).isVisible()); assert.equal(await p.getAttribute('[data-row=weather]', 'aria-expanded'), 'true');
   await p.goto(base + '#heavenly'); await p.h1('Heavenly'); assert.ok(await p.locator('.wx').first().isVisible());
   await unfold(p, 'weather'); assert.equal(await shut(), 1); assert.equal(await p.evaluate(() => document.activeElement.dataset.row), 'weather');
 });
 run('on a wide screen one section is open beside the rows, and starts at its top', async open => {
   const p = await open('#kirkwood', { width: 1280 }), shown = () => p.$$eval('.pan', a => a.filter(x => x.offsetHeight).map(x => x.id).join()); await p.locator('#p-storm [data-chart]').waitFor(); assert.equal(await shown(), 'p-storm');
-  await unfold(p, 'compare'); assert.equal(await shown(), 'p-compare'); await unfold(p, 'compare'); assert.equal(await shown(), 'p-compare');
-  assert.ok(await p.evaluate(() => { const y = document.getElementById('p-compare').getBoundingClientRect().top; return y >= 0 && y < innerHeight; }));
+  await unfold(p, 'sure'); assert.equal(await shown(), 'p-sure'); await unfold(p, 'sure'); assert.equal(await shown(), 'p-sure');
+  assert.ok(await p.evaluate(() => { const y = document.getElementById('p-sure').getBoundingClientRect().top; return y >= 0 && y < innerHeight; }));
   assert.ok(await p.evaluate(() => document.querySelector('nav').getBoundingClientRect().top === 0 && document.documentElement.scrollWidth <= innerWidth));
 });
 run('long lists start short but never leave out a favorite', async open => {
