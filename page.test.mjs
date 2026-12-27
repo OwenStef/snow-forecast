@@ -581,7 +581,7 @@ run('a ski area links to the people who write its forecast, and has no row where
 });
 run('chain controls have a row at California ski areas only, and say so when Caltrans does not answer', async open => {
   const chain = { rows: [['I-80', 180, 'Donner Lake', 'R-0'], ['SR-267', 5, 'Northstar Rd', 'R-2'], ['SR-267', 2, 'Truckee Airport Rd', 'R-0']] }, p = await open('#northstar', { chain }), row = p.locator('[data-row=roads]');
-  await row.locator('text=SR-267: chain controls (R-2)').waitFor(); assert.match(await row.textContent(), /Confirm with Caltrans$/);
+  await row.locator('text=SR-267: chains, or 4WD with snow tires (R-2)').waitFor(); assert.match(await row.textContent(), /Confirm with Caltrans$/);
   await unfold(p, 'storm'); await p.locator('.when').waitFor(); assert.doesNotMatch(await p.textContent('#p-storm'), /does not cover roads/);
   await unfold(p, 'roads'); await p.click('#p-roads summary >> text=SR-267 checkpoint at R-0'); assert.ok(await p.locator('#p-roads >> text=Truckee Airport Rd').isVisible());
   // A newer answer is drawn in place, and what was open stays open.

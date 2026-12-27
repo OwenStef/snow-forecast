@@ -17,9 +17,9 @@ test('every ski area with chain controls is a real one, in California or beside 
 });
 test('the state’s codes, words and times are shown as they are', () => {
   const rows = [I80, ['SR-267', 5, 'Northstar Rd', 'R-2', { date: '2026-12-26', time: '08:30:00' }]];
-  assert.equal(say('northstar', rows), 'I-80: R-0 in this list. SR-267: chain controls (R-2). Confirm with Caltrans');
+  assert.equal(say('northstar', rows), 'I-80: no controls listed (R-0). SR-267: chains, or 4WD with snow tires (R-2). Confirm with Caltrans');
   const p = panel('northstar', rows);
-  assert.match(p, /R-2:<\/b> “Chains or traction devices are required on all vehicles except/); assert.match(p, /since Dec 26, 8:30 AM/);
+  assert.match(p, /R-2, chains, or 4WD with snow tires\.<\/b> The state says: “Chains or traction devices are required on all vehicles except/); assert.match(p, /since Dec 26, 8:30 AM/);
   assert.match(p, /Checked at 12:20 PM\. The state wrote its list at 12:18 PM/); assert.match(p, /href="https:\/\/roads\.dot\.ca\.gov\/\?roadnumber=267"/);
 });
 test('R-0 is never called open, and always comes with a word to confirm', () => {
@@ -28,14 +28,14 @@ test('R-0 is never called open, and always comes with a word to confirm', () => 
   assert.doesNotMatch((say('northstar', rows) + p).replace('R-0 does not mean a road is open or clear', ''), /\bopen\b|\bclear\b/i);
 });
 test('a closure and the strictest sign at a checkpoint win', () => {
-  assert.equal(say('northstar', [I80, [...I80.slice(0, 3), 'R-3'], N267]).split('.')[0], 'I-80: chain controls (R-3)');
+  assert.equal(say('northstar', [I80, [...I80.slice(0, 3), 'R-3'], N267]).split('.')[0], 'I-80: chains on every vehicle (R-3)');
   for (const c of ['RC', 'ROAD CLOSED', 'Road Closed']) assert.match(say('northstar', [[...I80.slice(0, 3), c], ['I-80', 170, 'Kingvale', 'R-2'], N267]), /^I-80: closed at Donner Lake/);
 });
 test('anything else is never counted as R-0, and notices for trucks are left out', () => {
   for (const c of ['-118.1307759', 'HT', 'ESC', 'Not Reported', '', 'R-9', undefined]) assert.match(say('northstar', [[...I80.slice(0, 3), c], ['I-80', 170, 'Kingvale', 'R-0'], N267]), /^I-80: another notice, check Caltrans/, String(c));
   assert.match(say('northstar', [[...I80, { on: 'false' }], N267]), /^I-80: another notice/);
   assert.match(say('northstar', [[...I80, { words: 'Closed to traffic.' }], N267]), /^I-80: another notice/);
-  assert.match(say('northstar', [I80, [...I80.slice(0, 3), 'TS'], N267]), /^I-80: R-0/);
+  assert.match(say('northstar', [I80, [...I80.slice(0, 3), 'TS'], N267]), /^I-80: no controls listed \(R-0\)/);
   assert.match(say('northstar', [[...I80.slice(0, 3), 'TS'], N267]), /^I-80: nothing listed, check Caltrans/);
 });
 test('a road the state does not list has no status', () => {
@@ -43,7 +43,7 @@ test('a road the state does not list has no status', () => {
   assert.match(say('northstar', [I80, ['SR-267', 50, 'Elsewhere', 'R-3']]), /SR-267: nothing listed/);
 });
 test('a checkpoint without a mile counts when something is posted there', () => {
-  assert.match(say('northstar', [['I-80', 'Not Reported', 'Summit', 'R-3'], I80, N267]), /^I-80: chain controls \(R-3\)/);
+  assert.match(say('northstar', [['I-80', 'Not Reported', 'Summit', 'R-3'], I80, N267]), /^I-80: chains on every vehicle \(R-3\)/);
 });
 test('an old file, a list nobody changes, and one that did not load show no status', () => {
   assert.match(say('northstar', [I80, N267], { made: now - 3 * 36e5 }), /^I-80: the state’s list is old/); assert.match(panel('northstar', [I80, N267], { made: now - 3 * 36e5 }), /last written Dec 27, 9:20 AM/);
