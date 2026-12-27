@@ -47,6 +47,7 @@ table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeri
 .fell{table-layout:fixed}.fell th,.fell td{padding:8px 2px;white-space:normal}.fell th{font-size:13px;color:var(--soft)}.fell .name{width:76px;font-size:15px;color:var(--ink)}.fell td{font-size:17px}
 .rl{margin:0 0 8px}.rlr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:6px}.rlr b,.rlr .s{display:block;line-height:1.25}.rlb{display:flex;gap:1px;height:36px;border-radius:9px;overflow:hidden}.rlb i{flex:1}.rlx{position:relative;height:20px}.rlx span{position:absolute;font-size:13px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}.rlx .l{transform:none}
 .k-snow{background:var(--h4);color:light-dark(#fff,#0a1a2e)}.k-mix{background:light-dark(#b9a3e3,#8f78c4);color:light-dark(#0c2036,#fff)}.k-rain{background:light-dark(#3f9c7c,#4fb592);color:light-dark(#fff,#0a1a2e)}.k-dry{background:var(--fill)}.k-none{background:none}.rlk{display:flex;gap:16px;font-size:14px;color:var(--soft);margin-bottom:14px}.rlk span{display:flex;align-items:center;gap:6px}.rlk i{width:14px;height:14px;border-radius:4px}
+.am th,.am td{padding:8px 2px;font-size:15px;line-height:1.2}.am td:nth-child(2){white-space:normal}.am th{font-size:13px;color:var(--soft)}.am .name{width:58px;font-size:15px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px}.item{padding:14px 0;border-bottom:1px solid var(--line)}
 .find{font:inherit;font-size:17px;width:100%;max-width:520px;min-height:50px;border:0;border-radius:16px;padding:0 18px;margin:16px 0 0;background:#fff;color:#0c2036}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:12px;align-items:center;width:100%;text-align:start;border-bottom:1px solid var(--line);padding:11px 0}.ln .n{font-size:22px;border-radius:11px;text-align:center;padding:8px 0}.ln b{font-weight:600;font-size:17px}.ln .s{display:block}
@@ -82,7 +83,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <div class="links"><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <nav aria-label="Sections"><a href="#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a></nav>
-<script src="extras.js?v=3"></script><script src="avalanche.js"></script><script src="hours.js"></script><script src="fell.js"></script><script src="account.js?v=4"></script><script src="alerts.js"></script>
+<script src="extras.js?v=3"></script><script src="avalanche.js"></script><script src="hours.js"></script><script src="fell.js"></script><script src="morning.js"></script><script src="account.js?v=4"></script><script src="alerts.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -107,8 +108,8 @@ let EDIT=false,drag=null;
 const parts=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch{}return h.toLowerCase().trim().split('/')},here=()=>parts()[0];
 // A warning on a far-off ski area links to the outlook there: #outlook/tahoe
 const sub=()=>parts()[1]||'';
-// One day of a ski area has an address of its own: #kirkwood/2026-12-29. path() is the page with its day.
-const DATE=/^\d{4}-\d\d-\d\d$/,path=()=>here()+(DATE.test(sub())?'/'+sub():'');
+// One day of a ski area has an address of its own: #kirkwood/2026-12-29. So does a touring spot's morning check: #donner-pass/morning. path() is the page with its day.
+const DATE=/^\d{4}-\d\d-\d\d$/,path=()=>here()+(DATE.test(sub())||sub()==='morning'?'/'+sub():'');
 // The page a ski area was opened from, past any of its own days.
 const origin=id=>TRAIL.slice(0,N).reverse().find(h=>h.split('/')[0]!==id);
 // The pages opened in this tab, one for each step of the browser's own history: TRAIL holds their names, AT how far
@@ -355,6 +356,26 @@ function storm(r){const f=H[D.region],a=f?.areas[r.id];if(!a)return'';
  ${L.length>1?`<p>After that: ${L.slice(1).map(x=>`${inch(x.total)} from ${T.say(f,x.from,now)} to ${T.say(f,x.to,now,true)}`).join(', then ')}.</p>`:''}${TIMING}`}
 const dateChip=(r,d,k,on)=>{const i=X.gap(D.start,d);return`<button ${k}="${E(r.id)}/${d}"${k==='data-day'?` aria-pressed="${on}"`:''}>${dow(i)}<b>${inch(total(r,i,i+1))}</b></button>`};
 // One day of a ski area, 6am to 6am, with an address of its own.
+// What to look at before leaving for a touring spot: avalanche danger first, then last night, today and the sun. Facts only.
+const K=Morning,oclock=t=>t==null?'–':new Date(t).toLocaleTimeString('en-US',{timeZone:D.tz,hour:'numeric',minute:'2-digit'});
+const windy=(w,g,d)=>w==null?'':`Wind averaged ${Math.round(w)} mph${d==null?'':` from the ${K.compass(d)}`}${g==null?'':`, strongest gust ${Math.round(g)} mph`}.`;
+function lastNight(r){const n=K.night(D.tz),span=`${new Date(n.from).toLocaleDateString('en-US',{timeZone:D.tz,weekday:'long'})} 6 PM to ${n.to-n.from<432e5?'now':new Date(n.to).toLocaleDateString('en-US',{timeZone:D.tz,weekday:'long'})+' 6 AM'}`;
+ if(D.region==='bc-new-england')return nearStations(r);
+ const f=FELL[D.region],x=f&&K.lastNight(f,r.id,D.tz),p=x?.plan;
+ return`<section><h2>Last night</h2><p class="s">${span}</p>${f===undefined?'<p>Loading the station readings.</p>':x?.stations.length?x.stations.map(s=>`<div class="item"><div class="bar" style="margin:0"><h3>${E(s.name)}</h3><span class="n" style="font-size:34px">${amount(s.snow)}</span></div><div class="s">${(+s.elevation).toLocaleString()} ft, ${s.miles<1?'at this spot':`${s.miles} mile${s.miles>1?'s':''} away`}. Read ${when(s.at)}</div><div>${[s.snow==null?'No depth reading.':'New snow, from the rise in depth.',s.low==null?'':`Low ${Math.round(s.low)}°.`,windy(s.wind,s.gust,s.dir)].filter(Boolean).join(' ')}</div></div>`).join(''):'<p>No station near this spot has reported enough of last night.</p>'}
+ ${p?`<p style="margin-top:14px">Our forecast the evening before was ${inch(p.snow)} of new snow${p.elevation?` at ${(+p.elevation).toLocaleString()} ft`:''}${p.gust==null?'':`, with gusts to ${p.gust} mph`}.</p>`:''}<p class="s">${x?.stations.some(s=>s.wind!=null)?'Stations often sit in sheltered spots, so expect more wind on ridges.':x?.stations.length?'These stations do not measure wind.':''}</p></section>`}
+function morning(r){
+ const f=H[D.region],a=f?.areas[r.id],late=K.hourAt(Date.now(),D.tz)>=18,d=late?X.plus(today(),1):today(),name=new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'}),full=new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}),own=prev()===r.id,sun=K.sun(d,r.lat,r.lon),shift=(r.mid-r[S.elev])*.3048*.0065*1.8;
+ let day;const span=a&&T.dayHours(f,d);
+ if(f===undefined)day='<p>Loading the hourly forecast.</p>';
+ else if(!span)day='<p>The hourly forecast is not available here on this refresh.</p>';
+ else{const now=T.current(f,D.tz),W=a.nws,rows=[0,3,6,9].map(k=>span[0]+k).filter(k=>k+3>now&&a.temp[k+2]!=null),sky=v=>v==null?'–':v<25?'Clear':v<50?'Some cloud':v<85?'Cloudy':'Overcast',most=(z,k)=>{const v=(z||[]).slice(k,k+3).filter(y=>y!=null);return v.length?Math.max(...v):null};
+  const lv=rows.flatMap(k=>a.level.slice(k,k+3)).filter(v=>v!=null),falls=rows.length&&T.sum(a.water,rows[0],rows.at(-1)+3)>=.02;
+  day=!rows.length?`<p>The day is nearly over. Tomorrow's check opens here at 6 PM.</p>`:`<div class="ctl" style="margin-bottom:10px">${elevs()}</div><table class="am"><tr><th class="name">From</th>${W?.sky?'<th>Sky</th>':''}<th>Snow</th><th>Temp</th>${W?.wind?'<th>Wind</th>':''}<th>Gusts</th></tr>${rows.map(k=>{const m=Math.min(k+1,k+2),z=T.sum(a.snow[S.elev],k,k+3),g=most(W?.gust,k)??most(a.gust,k);return`<tr><td class="name">${T.clock(f,k)}</td>${W?.sky?`<td>${sky(W.sky[m])}</td>`:''}<td class="${heat(z*4)}">${z<.05?'0':z.toFixed(1)}″</td><td>${Math.round((a.temp[m]??a.temp[k+2])+shift)}°</td>${W?.wind?`<td>${W.wind[m]==null?'–':`${W.wind[m]}${W.dir?.[m]==null?'':' '+['N','NE','E','SE','S','SW','W','NW'][Math.round(W.dir[m]/45)%8]}`}</td>`:''}<td>${g??'–'}</td></tr>`}).join('')}</table>
+  <p class="s" style="margin-top:10px">Snow and temperature are the average of the models at ${ft(r[S.elev])}. ${W?.wind?`Wind is in mph, with the direction it blows from, from the Weather Service${r.nws?` for its grid square at ${ft(r.nws.elevation)}`:''}. Ridges can be windier.`:'Gusts are in mph.'}</p>${falls&&lv.length?`<p>The rain or snow line is ${Math.max(...lv)-Math.min(...lv)<300?`near ${ft(Math.max(...lv))}`:`between ${ft(Math.min(...lv))} and ${ft(Math.max(...lv))}`}. This spot runs from ${ft(r.base)} to ${ft(r.summit)}.</p>`:''}`}
+ return alertBar()+hero(0,`<div class="top"><button class="pick" ${own?'data-back':`data-go="${E(r.id)}"`}><span>‹ ${E(r.name)}</span></button></div><h1>Morning check</h1><div class="s" style="margin-top:6px">${E(r.name)}, ${full}</div>`,1)+
+ `<div class="w">${avySection(r)}${lastNight(r)}<section><h2>${late?name:'Today'}</h2>${day}</section><section><h2>Sun</h2><div class="when"><div><div class="s">First light</div><div class="n">${oclock(sun.light)}</div></div><div><div class="s">Sunrise</div><div class="n">${oclock(sun.rise)}</div></div><div><div class="s">Sunset</div><div class="n">${oclock(sun.set)}</div></div></div><p>Last light is at ${oclock(sun.dark)}. Mountains around you can hide the sun earlier.</p></section>
+ ${guide(r)}<p class="s">Forecast updated ${ago(D.made)}. This page gathers facts for your own planning. It does not know about roads, slopes or your group.</p><button class="pill" ${own?'data-back':`data-go="${E(r.id)}"`}>Full forecast for ${E(r.name)}</button></div>`}
 const SHOW=10;
 function day(r,i){
  const d=X.plus(D.start,i),b=blend(r),x=r.wx,v=total(r,i,i+1),shift=(r.mid-r[S.elev])*.3048*.0065*1.8,f=H[D.region],a=f?.areas[r.id],span=a&&T.dayHours(f,d),now=a?T.current(f,D.tz):0,name=dn(i,{weekday:'long'}),full=dn(i,{weekday:'long',month:'long',day:'numeric'});
@@ -392,7 +413,7 @@ function resort(r){
  if(EDIT)return editor('page',parts,'This layout applies to every ski area page. '+saved());
  return alertBar()+hero(five,`<div class="top"><button class="pick" ${back?'data-back':`data-go="${E(D.region)}"`}><span>‹ ${E(to)}</span></button>${tool}</div><div class="name1"><h1>${E(r.name)}</h1>${star(r.id,r.name)}</div><div class="s">Snow expected at ${r[S.elev].toLocaleString()} ft. Updated ${ago(D.made)}</div>
  <div class="tot3">${[[0,5],[5,10],[10,15]].map(([p,q])=>`<div><div class="s">Days ${part(p,q)}</div><div class="n">${inch(total(r,p,q))}</div><div class="s">${range(r,p,q)}</div></div>`).join('')}</div><div class="s" style="margin-top:8px">Small numbers: the lowest to the highest model.</div>`)+
- `<div class="w">${D.touring?avySection(r)+guide(r):''}<div class="ctl">${elevs()}</div>${layout('page',parts)}</div>`}
+ `<div class="w">${D.touring?`${avySection(r)}<button class="best" data-go="${E(r.id)}/morning"><span class="s">Before you leave</span><h3>Morning check ›</h3><span>Avalanche danger, last night's snow and wind, today's weather and sun times</span></button>${guide(r)}`:''}<div class="ctl">${elevs()}</div>${layout('page',parts)}</div>`}
 
 // Favorites from any region, in the order they are starred or dragged into. Each row is drawn with its own
 // region's dates and models.
@@ -460,10 +481,10 @@ function render(){if(drag){drag.redraw=true;return}if(!D||WANT!=null&&WANT!==D.r
  X.advance(D);for(const k in FAV)X.advance(FAV[k].d);
  const q=spot();ro.disconnect();const h=here(),r=D.resorts.find(x=>x.id===h),from=r&&origin(r.id),tab=r?(from==='favorites'||from==='regions'?from:'forecast'):['favorites','regions','snowpack','outlook','sources'].includes(h)?h:'forecast';
  // A day that is over, or too far off, shows the ski area instead.
- let i=r&&sub()?X.gap(D.start,sub()):null;if(i!==null&&!(DATE.test(sub())&&i>=0&&i<SHOW)){i=null;history.replaceState({n:N},'','#'+r.id);TRAIL[N]=r.id}
+ const am=r&&D.touring&&sub()==='morning';let i=r&&!am&&sub()?X.gap(D.start,sub()):null;if(i!==null&&!(DATE.test(sub())&&i>=0&&i<SHOW)){i=null;history.replaceState({n:N},'','#'+r.id);TRAIL[N]=r.id}
  const strip=app.querySelector('.dts')?.scrollLeft;
- app.innerHTML=r?i===null?resort(r):day(r,i):{forecast:home,favorites,regions,snowpack,outlook,sources}[tab]();
- document.title=`${r?r.name+(i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',regions:'Regions',sources:'How this forecast is made'}[tab]||D.name} · Storm Sense`;
+ app.innerHTML=r?am?morning(r):i===null?resort(r):day(r,i):{forecast:home,favorites,regions,snowpack,outlook,sources}[tab]();
+ document.title=`${r?r.name+(am?', morning check':i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',regions:'Regions',sources:'How this forecast is made'}[tab]||D.name} · Storm Sense`;
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
  mark(tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r?'?area='+r.id:'');settle(q);
  const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id)}if(D.touring||tab==='outlook')fresh()

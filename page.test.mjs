@@ -47,6 +47,7 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (wait[id]) await new Promise(r => setTimeout(r, wait[id]));
     if (typeof o === 'number') return route.fulfill({ status: o }).catch(() => {});
     if (id.startsWith('hours-')) return route.fulfill(o === null ? { status: 404 } : { json: hours(id.slice(6), o) }).catch(() => {});
+    if (o === 'spot') return route.fulfill({ json: measured('donner-pass', clock?.getTime()) }).catch(() => {});
     if (o === 'fell') return route.fulfill({ json: measured('kirkwood') }).catch(() => {});
     if (/^(odds|scores|avalanche|push|alerts|fell)/.test(id)) return route.fulfill({ status: 404 });
     await route.fulfill({ json: id === 'regions' ? index(data.all) : region(id, o ?? data.all) }).catch(() => {});
@@ -241,4 +242,11 @@ run('the rain or snow line names the hours that are wet at the base', async open
   const p = await open('#kirkwood', { data: { 'hours-tahoe': { from: 6, to: 40 } }, clock: new Date(Date.parse(day(0) + 'T18:00Z')) }); await p.h1('Kirkwood');
   await p.locator('h2', { hasText: 'Rain or snow line' }).waitFor(); assert.equal(await p.locator('.rlb').count(), 3);
   assert.match(await p.locator('.rlb').last().getAttribute('aria-label'), /Base: Dry from .* Snow from/);
+});
+run('the morning check puts avalanche danger first and opens from the touring spot', async open => {
+  const p = await open('#donner-pass', { data: { 'fell-bc-california': 'spot' }, clock: new Date(Date.parse(day(0) + 'T16:00Z')) }); await p.h1('Donner Pass');
+  await p.click('[data-go="donner-pass/morning"]'); await p.h1('Morning check'); await p.locator('h3', { hasText: 'Test Creek' }).waitFor();
+  assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 4).map(x => x.textContent)), ['Avalanche danger', 'Last night', 'Today', 'Sun']);
+  assert.match(await p.textContent('#app'), /from the southwest/); assert.doesNotMatch(await p.textContent('#app'), /\b(safe to go|no-go|good to go)\b/i);
+  await p.click('[data-back]'); await p.h1('Donner Pass'); await p.goto(base + '#kirkwood/morning'); await p.h1('Kirkwood');
 });

@@ -28,6 +28,10 @@ No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to a
 
 Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
 
+## Morning check
+
+`#SPOT/morning`, such as `#donner-pass/morning`, gathers what to look at before a tour: the avalanche center's rating first, then last night's snow and wind at the nearest stations, today's weather and the sun times (`public/morning.js`). It states facts only and never says whether to go.
+
 ## What actually fell
 
 `fell.mjs` writes `data/fell-REGION.json` on every refresh: hourly depth, water, temperature and wind for the last week at the SNOTEL stations near each place, beside the forecast for the same hours. That forecast is the last one made before each station day began, kept in `hourly/DAY.json` on the `history` branch at the station's height. `public/fell.js` does the sums, for the refresh and the page. Opening a place also asks its stations directly for newer hours. None of this uses Open-Meteo's limit.
