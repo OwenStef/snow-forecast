@@ -2,6 +2,9 @@
 import { GAUGES } from './gauges.mjs';
 import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS } from './places.mjs';
 import { program } from './own.mjs';
+import { wall } from './clock.mjs';
+
+export { wall };
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
@@ -22,13 +25,6 @@ export async function get(url, type = 'json') {
   throw err;
 }
 
-// Local wall-clock time, expressed as if it were UTC, so that hour arithmetic is simple.
-const fmts = {};
-export function wall(ms, tz) {
-  const f = fmts[tz] ??= new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const p = Object.fromEntries(f.formatToParts(ms).map(x => [x.type, x.value]));
-  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
-}
 export const dayZero = (now, tz) => { const w = wall(now, tz) - 6 * HOUR; return w - w % (24 * HOUR) + 6 * HOUR; };
 
 // Share of precipitation falling as snow, and inches of snow per inch of water, from air temperature (C).
@@ -268,7 +264,9 @@ export async function build(region, common = shared(), log = () => {}, track = n
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
       hourly: VARS.join(), models: ids.join(), timezone: tz, wind_speed_unit: 'mph', forecast_days: ids.some(id => LONG.includes(id)) ? '16' : '14',
     });
-    const j = await common.program?.(region, q, resorts.length, ids) ?? await get('https://api.open-meteo.com/v1/forecast?' + q);
+    const own = await common.program?.(region, q, resorts.length, ids);
+    if (!own && common.ownOnly) throw new Error("no answer from Open-Meteo's own program");
+    const j = own ?? await get('https://api.open-meteo.com/v1/forecast?' + q);
     return Array.isArray(j) ? j : [j];
   };
   const batch = long => ask(asked.filter(m => LONG.includes(m.id) === long).map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
@@ -392,11 +390,11 @@ export async function build(region, common = shared(), log = () => {}, track = n
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due
 // once a new slot has begun since the last forecast. Slots start at 3am local time, `every` hours apart, so even a
 // refresh that runs a few hours late is there before the lifts open. A region that lacks a newly added ski area,
-// or was made with another scale, is always due.
+// or was made with another scale, is always due. `every` is shorter for an extra refresh (SOONER in own.mjs).
 export const lacks = (region, old) => !old?.resorts || (old.scale ?? 1) !== region.scale || region.resorts.some(r => !old.resorts.some(x => x.id === r.id));
-export function due(region, old, now = Date.now()) {
-  const slot = ms => Math.floor((wall(ms, region.tz) - 3 * HOUR) / (region.every * HOUR));
-  return region.every <= 3 || lacks(region, old) || slot(now) > slot(Date.parse(old.made));
+export function due(region, old, now = Date.now(), every = region.every) {
+  const slot = ms => Math.floor((wall(ms, region.tz) - 3 * HOUR) / (every * HOUR));
+  return every <= 3 || lacks(region, old) || slot(now) > slot(Date.parse(old.made));
 }
 
 // Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days, days = the first 8

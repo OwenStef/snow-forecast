@@ -18,7 +18,7 @@ The East, Midwest and British Columbia are graded too, once a day, against the s
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
-The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails or the files are old, the refresh asks the normal address instead. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name.
+The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails, a model is missing or out of date (`REACH`), or its clock is wrong, the refresh asks the normal address instead. `SOONER` can list regions to refresh more often than `every` while the program answers; those extra refreshes never use the normal address, so the daily sum doesn't change. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name.
 
 ## Avalanche forecasts
 
