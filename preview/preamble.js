@@ -3,7 +3,7 @@
 let o={};try{o=JSON.parse(window.name||'{}')}catch{}
 const q=new URLSearchParams(location.search).get('pv');if(q)try{o={...o,...JSON.parse(q)};window.name=JSON.stringify(o)}catch{}
 const root=document.documentElement;
-if(o.theme)root.dataset.theme=o.theme;root.style.setProperty('--sat',(o.notch?59:0)+'px');root.style.setProperty('--sab',(o.notch?34:0)+'px');
+if(o.theme)root.dataset.theme=o.theme;const st=document.createElement('style');st.textContent='html{scrollbar-width:none}';document.head.append(st);root.style.setProperty('--sat',(o.notch?59:0)+'px');root.style.setProperty('--sab',(o.notch?34:0)+'px');
 globalThis.PVMENU=o.menu||'a';globalThis.PVO=o;
 const P='pv:'+(o.user||'me')+':';
 const wrap=S=>{const ks=()=>Array.from({length:S.length},(_,i)=>S.key(i)).filter(k=>k.startsWith(P)).map(k=>k.slice(P.length)),api={getItem:k=>S.getItem(P+k),setItem:(k,v)=>S.setItem(P+k,v),removeItem:k=>S.removeItem(P+k),key:i=>ks()[i]??null,clear:()=>ks().forEach(k=>S.removeItem(P+k))};
