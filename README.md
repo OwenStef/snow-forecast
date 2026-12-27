@@ -46,6 +46,10 @@ A total can count models that stop before its period ends. The table marks those
 
 A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. The four sections on the models (`DETAIL`) share one row, "How sure is this forecast?", unless someone moved them up. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
 
+## Season passes and Near me on Regions
+
+`public/passes.js` lists the ski areas on the Epic, Ikon and Indy passes by id, with the season they were checked for and where. **Check them every fall**, change `season`, and raise the file's `?v=`. The pass someone picks is saved as `storm-pass`, on that device only. It filters the list and the search on Regions and nothing else. Near me sorts by straight-line distance with the `lat` and `lon` in `data/regions.json`. It asks for a location only after a tap and never saves it.
+
 ## Backcountry tab and spot pages
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
@@ -79,6 +83,16 @@ Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces 
 ## This winter beside last winter
 
 `season.mjs` writes `data/season-REGION.json` for ski areas with a SNOTEL station nearby: inches of water in the snow for each day from October 1 to June 30, this winter and last, and the station's median, which the page calls normal. `public/season.js` draws it inside "Snow on the ground". The stations are asked about twice a day, in three requests. In between, a refresh takes back the files already online by itself, so the workflow does not list them. Newer stations have no median, and the page says so.
+
+## Chain controls
+
+`public/roads.js` shows California's chain controls on ski area pages in Tahoe and the rest of California. The phone reads Caltrans' [free files](https://cwwp2.dot.ca.gov/documentation/cc/cc.htm) itself, one for each district, when the page opens and every 5 minutes while it is seen. Nothing passes through our refresh, which could be 3 hours old. Each file is up to about 215 KB.
+
+- `PLACES` lists the roads to each ski area by the state's own mile numbers. A new ski area in California needs a line there, and a test fails without one.
+- It never says a road is open. R-0 always comes with "Confirm with Caltrans", because on December 27, 2026 Caltrans' [road page](https://roads.dot.ca.gov/) still required chains on US-50 and SR-267 while these files said R-0.
+- A status it does not know is never counted as R-0. Notices for trucks only are left out.
+- No status shows when the state's file is over 2 hours old, or when nothing in a district's file has changed for 45 days. That is so for China Peak, whose file has not changed since May 2020.
+- [QuickMap](https://quickmap.dot.ca.gov/) is the state's official live map. On December 27, 2026 its 133 other posted checkpoints matched these files exactly, and it was current for China Peak too. Its data cannot be read by a page on another site, so we link to it. X charges for reading posts, so its accounts are only linked.
 
 ## iPhone widget for friends
 

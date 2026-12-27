@@ -8,7 +8,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { europe } from './europe.mjs';
 import { REGIONS } from './engine.mjs';
-import { day, hours, index, measured, region, season } from './samples.mjs';
+import { chains, day, hours, index, measured, region, season } from './samples.mjs';
 import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
@@ -29,12 +29,13 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // data[id] = options for samples.mjs, or a status to fail with; wait[id] = delay in ms. Both can change while a test runs.
-async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock, at } = {}) {
+async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accounts = { users: {}, docs: {} }, clock, at, chain } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write', ...at ? ['geolocation'] : []], geolocation: at, timezoneId: 'America/Los_Angeles', serviceWorkers: 'block' }); // the made-up answers below do not reach a service worker
   if (prefs !== undefined) await context.addInitScript(p => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('snow-prefs', p); } }, typeof prefs === 'string' ? prefs : JSON.stringify(prefs));
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   await context.route(u => u.hostname !== '127.0.0.1', route => {
     const q = route.request(), url = q.url(), say = (status, body) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(body) });
+    if (q.url().startsWith('https://cwwp2.dot.ca.gov/') && chain?.rows) { chain.asked = (chain.asked ?? 0) + 1; return say(200, chains(chain.rows)); }
     if (!/identitytoolkit|securetoken|firestore/.test(url)) return route.abort();
     if (url.includes('/widgets/')) {
       if (q.method() === 'OPTIONS') return say(200, {});
@@ -313,6 +314,30 @@ run('Near me lists the closest spots, and says so when it is not allowed', async
   assert.match(await p.locator('#found > .lnw').first().textContent(), /Mount Ellis.*miles away, Montana/); assert.equal(await p.evaluate(() => JSON.stringify(localStorage).includes('45.68')), false);
   const q = await open('#backcountry'); await q.click('[data-near]'); await q.locator('text=not allowed to see your location').waitFor();
 });
+run('a pass shows only its ski areas, limits the search, and stays on this device', async open => {
+  const p = await open('#regions'), names = () => p.locator('#found .ln b').allTextContents(); await p.locator('[data-pass=""][aria-pressed=true]').waitFor();
+  await p.click('[data-pass=indy]'); await p.locator('h2', { hasText: /^\d+ Indy areas, most snow first$/ }).waitFor();
+  const indy = await names(); assert.ok(indy.includes('Loveland')); for (const n of ['Vail', 'Alta', 'Whiteface', 'Truckee']) assert.ok(!indy.includes(n), n); assert.equal(await p.locator('details.st').count(), 0);
+  const snow = (await p.locator('#found .ln .n').allTextContents()).map(parseFloat); assert.deepEqual(snow, [...snow].sort((a, b) => b - a));
+  await p.fill('#find', 'colorado'); assert.deepEqual((await names()).sort(), ['Loveland', 'Powderhorn', 'Sunlight']); assert.equal(await p.locator('[data-near]').count(), 0);
+  await p.fill('#find', 'vail'); await p.locator('text=No Indy ski area matches').waitFor(); await p.locator('button', { hasText: 'Search all areas' }).click(); assert.equal((await names())[0], 'Vail'); assert.equal(await p.inputValue('#find'), 'vail'); assert.equal(await p.locator('[data-pass]').count(), 0);
+  await p.fill('#find', ''); await p.click('[data-pass=epic]'); assert.ok((await names()).includes('Vail')); await p.reload(); await p.locator('[data-pass=epic][aria-pressed=true]').waitFor();
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('snow-') && localStorage[k].includes('epic'))), false);
+});
+run('a hidden region stays hidden with a pass, and an unknown saved pass shows everything', async open => {
+  const p = await open('#regions', { prefs: { regions: { order: [], off: ['colorado'] } } }); await p.click('[data-pass=indy]'); await p.locator('text=3 more are in regions you hid').waitFor(); assert.ok(!(await p.locator('#found .ln b').allTextContents()).includes('Loveland'));
+  await p.evaluate(() => localStorage.setItem('storm-pass', 'constructor')); await p.reload(); await p.locator('[data-pass=""][aria-pressed=true]').waitFor(); await p.locator('details.st').first().waitFor();
+});
+run('the pass buttons fit one line on a small phone', async open => {
+  const p = await open('#regions', { width: 320 }), top = await p.locator('[data-pass]').evaluateAll(b => b.map(x => [x.offsetTop, x.scrollWidth <= x.clientWidth])); assert.equal(new Set(top.map(x => x[0])).size, 1); assert.ok(top.every(x => x[1]));
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+});
+run('Near me on Regions lists the closest ski areas, and only those on the pass that is picked', async open => {
+  const p = await open('#regions', { at: { latitude: 45.68, longitude: -111.04 } }), first = () => p.locator('#found > .lnw').first().textContent(); await p.click('[data-near]'); await p.locator('h2', { hasText: 'Ski areas near you' }).waitFor();
+  assert.match(await first(), /Bridger Bowl.*miles away, Wyoming and Montana/); await p.click('[data-pass=ikon]'); await p.locator('h2', { hasText: /Ikon areas, nearest first/ }).waitFor(); assert.match(await first(), /Big Sky/);
+  assert.equal(await p.evaluate(() => JSON.stringify(localStorage).includes('45.68')), false); await p.click('[data-near]'); await p.locator('h2', { hasText: 'most snow first' }).waitFor();
+  const q = await open('#regions'); await q.click('[data-near]'); await q.locator('text=not allowed to see your location').waitFor(); assert.ok(await q.locator('details.st').count());
+});
 run('the map loads only when opened, groups close pins, and a pin opens its spot', async open => {
   const p = await open('#backcountry'), asked = []; p.on('request', q => asked.push(q.url())); await p.h1('Find a touring spot'); assert.equal(await p.locator('script[src="leaflet.js"]').count(), 0);
   await p.click('[data-go="backcountry/map"]'); await p.locator('.pin.many').first().waitFor(); await p.locator('text=background map could not be loaded').waitFor();
@@ -513,4 +538,22 @@ run('the snowpack section draws a station from bare ground, splits it at a day, 
   await p.unroute(/awdbRestApi/); await p.route(/awdbRestApi/, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.request().url().includes('DAILY') ? [{ stationTriplet: '1:CA:SNTL', data: [code('SNWD', i => i <= 5 ? i * 6 : i < 36 ? 26 : 26 + (i - 35) * 5), code('WTEQ', wet), code('PREC', wet), code('TMAX', i => i > 5 && i < 36 ? 50 : 28), code('TMIN', () => 20), code('TAVG', () => 28)] }] : [] }));
   await p.reload(); await p.locator('.est li').first().waitFor(); assert.match(await p.textContent('.est'), /not an observation.*melt-freeze crust.*may have formed.*Do not use this to decide.*trust the center/s); assert.equal(await p.getAttribute('.est a.get', 'href'), 'https://example.com/'); assert.doesNotMatch(await p.textContent('.est'), /undefined|NaN/);
   const none = await open('#donner-pass', { clock }); assert.match(await none.textContent('#pack'), /No station within 20 miles has reported its snow depth/); assert.equal(await none.locator('#pkday').count(), 0);
+});
+run('chain controls have a row at California ski areas only, and say so when Caltrans does not answer', async open => {
+  const chain = { rows: [['I-80', 180, 'Donner Lake', 'R-0'], ['SR-267', 5, 'Northstar Rd', 'R-2'], ['SR-267', 2, 'Truckee Airport Rd', 'R-0']] }, p = await open('#northstar', { chain }), row = p.locator('[data-row=roads]');
+  await row.locator('text=SR-267: chain controls (R-2)').waitFor(); assert.match(await row.textContent(), /Confirm with Caltrans$/);
+  await unfold(p, 'storm'); await p.locator('.when').waitFor(); assert.doesNotMatch(await p.textContent('#p-storm'), /does not cover roads/);
+  await unfold(p, 'roads'); await p.click('#p-roads summary >> text=SR-267 checkpoint at R-0'); assert.ok(await p.locator('#p-roads >> text=Truckee Airport Rd').isVisible());
+  // A newer answer is drawn in place, and what was open stays open.
+  chain.rows[1][3] = 'RC'; await p.evaluate(() => { Roads.GOT[3].tried = 0; document.dispatchEvent(new Event('visibilitychange')); }); await row.locator('text=closed at Northstar Rd').waitFor();
+  assert.ok(await p.locator('#p-roads >> text=Truckee Airport Rd').isVisible()); assert.equal(chain.asked, 2);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.goto(base + '#alta'); await p.h1('Alta'); assert.equal(await p.locator('[data-row=roads]').count(), 0); assert.equal(chain.asked, 2);
+  await p.goto(base + '#donner-pass'); await p.h1('Donner Pass'); assert.equal(await p.locator('[data-row=roads]').count(), 0);
+  const q = await open('#northstar'); await q.locator('[data-row=roads] >> text=Could not be loaded. Check Caltrans').waitFor(); await unfold(q, 'roads');
+  assert.ok(await q.locator('#p-roads a[href="https://quickmap.dot.ca.gov/"]').first().isVisible()); assert.doesNotMatch(await q.textContent('#p-roads'), /\bR-[123]\b|“/);
+});
+run('with the chain control row hidden, the storm section still says who knows the roads', async open => {
+  const p = await open('#northstar', { prefs: { page: { order: [], off: ['roads'] } } }); await p.locator('[data-row=storm]').waitFor(); assert.equal(await p.locator('[data-row=roads]').count(), 0);
+  await unfold(p, 'storm'); await p.locator('#p-storm >> text=This site does not cover roads').waitFor();
 });
