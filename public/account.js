@@ -3,7 +3,7 @@
 // Both values below are public identifiers, not secrets: firestore.rules is what protects the data.
 // While they are empty, the app shows no account button at all. See ACCOUNTS.md.
 {
-const CONFIG={apiKey:'',projectId:''};
+const CONFIG={apiKey:'AIzaSyCDkW9ubHvG-hUB42cFXCFUSN1vfQpXnE4',projectId:'storm-sense'};
 const PREFIX='snow-',OWN=PREFIX+'account';
 const AUTH='https://identitytoolkit.googleapis.com/v1/accounts:',TOKEN='https://securetoken.googleapis.com/v1/token';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

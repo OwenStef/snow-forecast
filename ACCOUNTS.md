@@ -1,6 +1,6 @@
 # Accounts
 
-Accounts are optional and stay hidden until `CONFIG` in `public/account.js` is filled in.
+Accounts are optional. They use the `storm-sense` Firebase project set in `CONFIG` in `public/account.js`; an empty `CONFIG` hides them.
 
 1. Create a project at https://console.firebase.google.com (free Spark plan, no card).
 2. Authentication > Sign-in method: enable Email/Password.
