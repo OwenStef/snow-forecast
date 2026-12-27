@@ -4,6 +4,7 @@ Compares 11 free weather models, the US National Weather Service, SNOTEL snow st
 
 - **Run it live:** install Node 20 or newer, then `npm start`. It prints an address for this computer and one for a phone on the same Wi-Fi. Forecasts refresh when they are over 3 hours old.
 - **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`. With no regions named, the western US is always fetched, the rest of North America every 6 hours, and Japan and Europe at 3am and 3pm local time.
+- **Backcountry:** 75 touring spots in the West and Alaska have their own regions (area `Backcountry` in `places.mjs`) and refresh at 3am and 3pm.
 - **Add a ski area:** add one line to `places.mjs`. A test fails if the daily total gets too close to Open-Meteo's free limit.
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
 
@@ -14,6 +15,10 @@ In the western US the snow average counts some models more through day 4. The we
 Every refresh saves the next 7 days at each western SNOTEL station to the `history` branch, and `grade.mjs` compares past days with what the stations measured. The page shows the result under Sources once 5 days are graded. The `history` branch holds only data: `forecasts/DAY.json` and `observed/DAY.json`.
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
+
+## Avalanche forecasts
+
+`avalanche.mjs` writes `data/avalanche.json` on every refresh from avalanche.org: each zone's rating and dates, unchanged, and which zone each US place is in. `public/avalanche.js` reads the format, on the server and in the page. Backcountry pages also ask avalanche.org directly. The site never works out a danger level, never shows an expired one as current, and keeps backcountry spots out of the best day and "most snow" picks.
 
 ## Best day, changes and odds
 

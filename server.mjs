@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
+import { avalanche } from './avalanche.mjs';
 import { build, shared, summary, REGIONS } from './engine.mjs';
 const PORT = +process.env.PORT || 8080, MAX_AGE = 3 * 3600e3, cache = {};
 const list = () => JSON.stringify(REGIONS.map(g => summary(g, cache[g.id]?.data && JSON.parse(cache[g.id].data))));
@@ -13,14 +14,20 @@ const fresh = region => {
   c.busy.catch(console.error); // show the old one now, the new one next time
   return c.data;
 };
+let zones = { at: 0 };
+const danger = async () => {
+  if (Date.now() - zones.at > MAX_AGE / 3) zones = { at: Date.now(), data: JSON.stringify(await avalanche(REGIONS, shared(), console.error)) };
+  return zones.data;
+};
 createServer(async (q, s) => {
   const path = q.url.split('?')[0];
   try {
     const region = REGIONS.find(g => path === `/data/${g.id}.json`), json = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
     if (path === '/data/regions.json') s.writeHead(200, json).end(list());
+    else if (path === '/data/avalanche.json') s.writeHead(200, json).end(await danger());
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
-    else if (path === '/extras.js') s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public/extras.js', import.meta.url)));
+    else if (['/extras.js', '/avalanche.js', '/account.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
     else if (path === '/icon.png') s.writeHead(200, { 'Content-Type': 'image/png' }).end(await readFile(new URL('./public/icon.png', import.meta.url)));
     else s.writeHead(404).end('Not found');
   } catch (e) { console.error(e); s.writeHead(502).end('Forecasts could not be loaded'); }

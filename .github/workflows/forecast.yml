@@ -1,6 +1,6 @@
 name: Refresh forecasts
 # check.yml starts a refresh about every 3 hours. Regions outside the western US sit some of them out. With storm odds
-# that is about 8,700 of Open-Meteo's 10,000 free daily calls (estimate). The sum is in places.mjs.
+# that is about 9,500 of Open-Meteo's 10,000 free daily calls (estimate). The sum is in places.mjs.
 on:
   push:
     branches: [main]
@@ -33,6 +33,7 @@ jobs:
             curl -fsS --max-time 30 -o "public/data/$id.json" "$SITE/data/$id.json" || rm -f "public/data/$id.json"
           done
           curl -fsS --max-time 30 -o public/data/scores.json "$SITE/data/scores.json" || rm -f public/data/scores.json
+          curl -fsS --max-time 30 -o public/data/avalanche.json "$SITE/data/avalanche.json" || rm -f public/data/avalanche.json
           for id in $(node -e "import('./places.mjs').then(m => console.log(m.WEST.join(' ')))"); do
             curl -fsS --max-time 30 -o "public/data/odds-$id.json" "$SITE/data/odds-$id.json" || rm -f "public/data/odds-$id.json"
           done

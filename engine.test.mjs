@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { BLOCKS, REGIONS, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
+import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
 import { MODELS, WEIGHTS } from './places.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
@@ -54,4 +54,14 @@ test('station days run midnight to midnight standard time', () => {
   const h = { time: Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 26) + i * H).toISOString().slice(0, 16)), precipitation: Array.from({ length: 60 }, (_, i) => i === 2 ? 25.4 : i === 1 ? 99 : 0), temperature_2m: Array(60).fill(-5) };
   const d = stationDays(h, -7 * 3600, 7000, 7000, first);
   assert.deepEqual(d[0], [1, 1]); assert.deepEqual(d[1], [0, 0]); assert.equal(d[2], null);
+});
+test('station readings are recent, in real time, with the change over 24 hours', () => {
+  const el = (c, v) => ({ stationElement: { elementCode: c }, values: v }), at = Date.parse('2026-12-27T05:30:00Z'); // 9:30pm in station time, UTC-8
+  const d = [el('TOBS', [{ date: '2026-12-26 09:00', value: 30 }, { date: '2026-12-26 21:00', value: 12.4 }]), el('SNWD', [{ date: '2026-12-25 21:00', value: 24 }, { date: '2026-12-26 21:00', value: 29 }])];
+  assert.deepEqual(reading(d, -8, at), { at: '2026-12-27T05:00:00.000Z', temp: 12, low: 12, high: 30, depth: 29, day: 5 });
+  assert.equal(reading(d, -8, at + 20 * H), null);
+});
+test('names work in the widgets, which split lists at commas and take the first match', () => {
+  const all = REGIONS.flatMap(g => g.resorts); assert.ok(all.every(r => !r.name.includes(',')));
+  const kinds = REGIONS.map(g => !!g.touring); assert.ok(kinds.lastIndexOf(false) < kinds.indexOf(true));
 });

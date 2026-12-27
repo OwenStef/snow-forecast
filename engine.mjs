@@ -1,12 +1,12 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
-import { REGIONS, MODELS, NEAR, WEIGHTS, WEST } from './places.mjs';
+import { REGIONS, MODELS, NEAR, WEIGHTS } from './places.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
 const M = 0.3048, round = (x, d = 1) => x == null || !isFinite(x) ? null : +x.toFixed(d);
 const cToF = c => c * 9 / 5 + 32;
 
-async function get(url, type = 'json') {
+export async function get(url, type = 'json') {
   let err;
   for (let i = 0; i < 4; i++) {
     try {
@@ -113,7 +113,7 @@ export function nwsSnow(layer, start, now, tz) {
   return sum.map((s, b) => { const need = Math.min(12, (start + (b + 1) * 12 * HOUR - wall(now, tz)) / HOUR); return need <= 0 && n[b + 1] ? 0 : n[b] && n[b] >= need * 0.8 ? round(s, 2) : null; });
 }
 
-async function pool(items, size, fn) {
+export async function pool(items, size, fn) {
   const out = []; let i = 0;
   await Promise.all(Array.from({ length: size }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
   return out;
@@ -125,6 +125,11 @@ export function nearest(r, list) {
   const score = s => miles(r, s) + Math.abs(s.elevation - r.mid) / 100;
   return list.filter(s => miles(r, s) < 15).sort((a, b) => score(a) - score(b))[0];
 }
+// A backcountry spot shows up to three stations within 20 miles, the closest match first.
+export function around(r, list) {
+  const score = s => miles(r, s) + Math.abs(s.elevation - r.mid) / 100;
+  return list.filter(s => miles(r, s) < 20).sort((a, b) => score(a) - score(b)).slice(0, 3);
+}
 export function inside(r, geometry) {
   const polys = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
   return polys.some(rings => rings.reduce((odd, ring) => {
@@ -134,6 +139,18 @@ export function inside(r, geometry) {
     }
     return odd;
   }, false));
+}
+// Adds each station's newest hourly reading: { at, temp, low, high, depth, day }, where day is the change in depth over 24 hours.
+async function latest(out, used, now) {
+  const stamp = ms => new Date(ms).toISOString().slice(0, 16).replace('T', ' '), q = new URLSearchParams({ stationTriplets: [...used.keys()].join(), elements: 'TOBS,SNWD', duration: 'HOURLY', beginDate: stamp(now - 36 * HOUR), endDate: stamp(now) });
+  for (const s of await get(`${AWDB}data?${q}`)) if (out[s.stationTriplet]) out[s.stationTriplet].hourly = reading(s.data, used.get(s.stationTriplet).dataTimeZone ?? -8, now);
+}
+export function reading(data, zone, now) {
+  const el = c => (data.find(d => d.stationElement.elementCode === c)?.values ?? []).filter(v => v.value != null).map(v => [Date.parse(v.date.replace(' ', 'T') + 'Z') - zone * HOUR, v.value]).filter(v => v[0] <= now && now - v[0] <= 30 * HOUR);
+  const t = el('TOBS'), d = el('SNWD'), last = t.at(-1), deep = d.at(-1);
+  if (!last || now - last[0] > 12 * HOUR) return null; // too old to call current
+  const day = t.filter(v => last[0] - v[0] < 24 * HOUR).map(v => v[1]), before = deep && d.find(v => v[0] === deep[0] - 24 * HOUR);
+  return { at: new Date(last[0]).toISOString(), temp: Math.round(last[1]), low: Math.round(Math.min(...day)), high: Math.round(Math.max(...day)), depth: deep?.[1] ?? null, day: before ? deep[1] - before[1] : null };
 }
 const once = fn => { let p; return () => p ??= fn(); };
 const AWDB = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/';
@@ -157,7 +174,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     catch (e) { log(`${region.id}, ${name}: ${e.message}`); sources.push({ id, name, by, url, ok: false, error: 'No data on this refresh' }); return null; }
   };
   const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null }));
-  const raw = {}, hourly = {}, west = WEST.includes(region.id);
+  const raw = {}, hourly = {}, west = region.west;
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
   // variables x models / 10 x days / 14 for each place, and never less than 1. The daily sum is in places.mjs. If it fails, ask for each model alone.
@@ -223,7 +240,12 @@ export async function build(region, common = shared(), log = () => {}, track = n
   });
   const stations = abroad ? null : attempt('snotel', 'SNOTEL snow stations', 'US Department of Agriculture', 'https://www.nrcs.usda.gov/', async () => {
     const all = await common.stations(), used = new Map();
-    for (const r of resorts) { const s = nearest(r, all); if (s) { r.station = s.stationTriplet; used.set(s.stationTriplet, s); } }
+    for (const r of resorts) {
+      const near = region.touring ? around(r, all) : [nearest(r, all)].filter(Boolean);
+      for (const s of near) used.set(s.stationTriplet, s);
+      if (near.length) r.station = near[0].stationTriplet;
+      if (region.touring) r.stations = near.map(s => ({ id: s.stationTriplet, miles: Math.round(miles(r, s)) }));
+    }
     if (!used.size) throw new Error('no stations here');
     const day = d => new Date(nowWall - d * 24 * HOUR).toISOString().slice(0, 10), out = {};
     const data = await get(`${AWDB}data?stationTriplets=${encodeURIComponent([...used.keys()].join())}&elements=SNWD,WTEQ&duration=DAILY&beginDate=${day(8)}&endDate=${day(0)}&centralTendencyType=MEDIAN`);
@@ -233,6 +255,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
       const depth = el('SNWD'), w = el('WTEQ').at(-1);
       out[s.stationTriplet] = { name: m.name, elevation: m.elevation, depth: depth.map(v => [v.date, v.value]), water: w?.value ?? null, normal: w?.median ? Math.round(w.value / w.median * 100) : null };
     }
+    if (region.touring) await latest(out, used, now).catch(e => log(`${region.id}, hourly stations: ${e.message}`));
     return out;
   });
 
@@ -259,7 +282,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, weighted: west, abroad, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+  return { region: region.id, weighted: west, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
 }
 
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due
@@ -273,7 +296,7 @@ export function due(region, old, now = Date.now()) {
 
 // Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days.
 export const summary = (region, data) => ({
-  id: region.id, name: region.name, area: region.area,
+  id: region.id, name: region.name, area: region.area, touring: region.touring || undefined,
   resorts: region.resorts.map(r => {
     const d = data?.resorts.find(x => x.id === r.id);
     const snow = d ? (d.average?.mid ?? average(Object.values(d.models).map(m => m.mid))).slice(0, 10).reduce((a, b) => a + (b || 0), 0) : null;
