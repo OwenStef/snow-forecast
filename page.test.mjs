@@ -503,6 +503,7 @@ run('the snowpack section draws a station from bare ground, splits it at a day, 
   await p.unroute(/awdbRestApi/); await p.route(/awdbRestApi/, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.request().url().includes('DAILY') ? [{ stationTriplet: '1:CA:SNTL', data: [code('SNWD', i => i <= 5 ? i * 6 : i < 36 ? 26 : 26 + (i - 35) * 5), code('WTEQ', wet), code('PREC', wet), code('TMAX', i => i > 5 && i < 36 ? 50 : 28), code('TMIN', () => 20), code('TAVG', () => 28)] }] : [] }));
   await p.reload(); await p.locator('.est li').first().waitFor(); assert.match(await p.textContent('.est'), /not an observation.*melt-freeze crust.*may have formed.*Do not use this to decide.*trust the center/s); assert.equal(await p.getAttribute('.est a.get', 'href'), 'https://example.com/'); assert.doesNotMatch(await p.textContent('.est'), /undefined|NaN/);
   const none = await open('#donner-pass', { clock }); assert.match(await none.textContent('#pack'), /No station within 20 miles has reported its snow depth/); assert.equal(await none.locator('#pkday').count(), 0);
+});
 run('chain controls have a row at California ski areas only, and say so when Caltrans does not answer', async open => {
   const chain = { rows: [['I-80', 180, 'Donner Lake', 'R-0'], ['SR-267', 5, 'Northstar Rd', 'R-2'], ['SR-267', 2, 'Truckee Airport Rd', 'R-0']] }, p = await open('#northstar', { chain }), row = p.locator('[data-row=roads]');
   await row.locator('text=SR-267: chain controls (R-2)').waitFor(); assert.match(await row.textContent(), /Confirm with Caltrans$/);
