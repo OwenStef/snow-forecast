@@ -100,7 +100,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <a class="get" href="widget/">Get the widget</a><details><summary>See the 5 steps for Scriptable</summary><ol><li>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a>.</li><li>On the <a href="widget/">widget page</a>, pick your ski area and tap Copy the widget.</li><li>In Scriptable, tap +, paste, name it Storm Sense and tap Done.</li><li>Touch and hold your Home Screen, tap Edit, then Add Widget (or + on older iPhones), and choose Scriptable.</li><li>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</li></ol></details>
 <div class="links"><a href="widget/" id="wlink">Put it on your iPhone</a><button data-account>Account</button><a class="al" href="alerts.html">Storm alerts</a><button data-units>Units</button><a href="#sources">How this forecast is made</a></div></footer>
 <div class="toast" id="toast" role="status"></div><div class="vh" id="count" role="status"></div>
-<script src="extras.js?v=6"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
+<script src="extras.js?v=6"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=2"></script><script src="fell.js"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="account.js?v=5"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -114,7 +114,7 @@ const clean=p=>{p=plain(p);const one=(k,ok)=>ok.includes(p[k])?p[k]:ok[0],part=k
 const FIRST=!LS('prefs'),S=clean(LS('prefs'));
 // Layout: the order and hidden sections of the two main pages, and your own order of ski areas in each region.
 const PARTS={home:{best:'Best day to ski',areas:'Ski areas',map:'Map of the lake'},
- page:{best:'Best day to ski here',storm:'Next storm',line:'Rain or snow line',weather:'Weather',daynight:'Snow, day and night',ground:'Snow on the ground',fell:'What actually fell',nws:'Weather Service forecast',changes:'What changed',chances:'Chances of snow',agree:'How much the models agree',compare:'Every forecast compared'}};
+ page:{best:'Best day to ski here',storm:'Next storm',line:'Rain or snow line',weather:'Weather',daynight:'Snow, day and night',ground:'Snow on the ground',fell:'What actually fell',nws:'Weather Service forecast',people:'Local forecasters',changes:'What changed',chances:'Chances of snow',agree:'How much the models agree',compare:'Every forecast compared'}};
 const DETAIL=['changes','chances','agree','compare'];
 let MORE=false;
 const arrange=(ids,order=[])=>[...order.filter(i=>ids.includes(i)),...ids.filter(i=>!order.includes(i))];
@@ -547,10 +547,10 @@ function parking(r,s){
 // A touring spot: danger first, then what changes by the hour, then the forecast. Facts only, never whether to go.
 const FRONT=['storm','line','weather'];
 function spotPage(r,parts){
- const s=SP&&SP.spots[r.id]||{},ne=D.region==='bc-new-england',mine=placed('page').filter(k=>!S.page.off.includes(k)&&!(ne&&k==='ground')),show=on=>{const ks=mine.filter(k=>FRONT.includes(k)===on);return on?answerRows(r,parts,ks):ks.map(k=>parts[k]||'').join('')},rest=show(false),
+ const s=SP&&SP.spots[r.id]||{},ne=D.region==='bc-new-england',mine=placed('page').filter(k=>!S.page.off.includes(k)&&k!=='people'&&!(ne&&k==='ground')),show=on=>{const ks=mine.filter(k=>FRONT.includes(k)===on);return on?answerRows(r,parts,ks):ks.map(k=>parts[k]||'').join('')},rest=show(false),
   page=(title,x)=>x?`<h3>${title}</h3><a href="${link(x[0])}">${E(site(x[0]))}</a><div class="s">${E(x[1])}</div>`:'',fold=(title,html)=>html?`<details><summary>${title}</summary><div style="padding-bottom:16px">${html}</div></details>`:'';
  const start=s.start?.[3]?'':s.start?.[0]||s.from,know=`<p>${start?`Starts at ${E(start)}, ${ft(r.base)}. `:''}${s.top?`High point: ${E(s.top)}, ${ft(r.summit)}.`:start?`The usual terrain tops out near ${ft(r.summit)}.`:`The usual terrain runs from ${ft(r.base)} to ${ft(r.summit)}.`}</p>${s.facts?`<ul>${s.facts.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}${(s.start||s.address)&&APPLE?`<p class="lk"><a href="${link(drive(s))}">Directions in Google Maps</a></p>`:''}`;
- const read=page('Guide',s.guide)+page('Trip report',s.report)+(s.land?`<h3>Land manager</h3><a href="${link(s.land)}">${E(site(s.land))}</a>`:''),join=(s.classes?`<h3>Avalanche classes</h3><a href="${link(s.classes)}">${E(site(s.classes))}</a>`:'')+(s.group?`<h3>Local group or guides</h3><a href="${link(s.group[1])}">${E(s.group[0])}</a>`:'');
+ const read=people(r).join('')+page('Guide',s.guide)+page('Trip report',s.report)+(s.land?`<h3>Land manager</h3><a href="${link(s.land)}">${E(site(s.land))}</a>`:''),join=(s.classes?`<h3>Avalanche classes</h3><a href="${link(s.classes)}">${E(site(s.classes))}</a>`:'')+(s.group?`<h3>Local group or guides</h3><a href="${link(s.group[1])}">${E(s.group[0])}</a>`:'');
  return alertBar(r)+hero(0,`<div class="top">${way(r)}${tool}</div><div class="name1"><h1>${E(r.name)}</h1>${star(r.id,r.name)}</div><div class="s">${s.state?E(SP.states[s.state])+', ':''}${ft(r.base)} to ${ft(r.summit)}. Updated ${ago(D.made)}</div>`,1)+
  `<div class="w">${avySection(r)}${lastNight(r)}
  ${packSection(r)}
@@ -567,6 +567,8 @@ const official=(r,i)=>{const f=H[D.region],w=f?.areas[r.id]?.nws,h=w&&T.dayHours
 // The models' average gust, and the Weather Service's beside it where that is much stronger. Nobody has checked yet which is closer.
 const gusts=(r,i,g)=>{const o=official(r,i).gust;return o!=null&&o>=g+10?`${mph(g)} (Weather Service ${CM?Math.round(o*1.609):Math.round(o)})`:mph(g)};
 const TWO='The first wind number is the average of the models. The Weather Service expects much stronger gusts here, and nobody has checked yet which is closer.';
+// People who write the forecast for this place themselves, see forecasters.js.
+const people=r=>Forecasters.near(r.id).map(p=>`<h3>${E(p.name)}</h3><div>${E(p.about)}.${p.paid?` <b>${E(p.paid)}.</b>`:''}</div><p class="lk"><a href="${link(p.url)}">${E(site(p.url))}</a></p>`);
 // The short answer each section of a page gives before it is opened. One without an answer has only its title.
 function answers(r){
  const f=H[D.region],a=f?.areas[r.id],now=a?T.current(f,D.tz):0,near=a&&now<f.hours-24,s=near?T.storms(a,S.elev,now)[0]:null,open=s&&s.to>=f.hours-1,shift=LOWER(r,S.elev),x=r.wx,at=Array.from({length:Math.min(SHOW,have())},(_,i)=>[i,total(r,i,i+1)||0]),top=at.reduce((p,q)=>q[1]>p[1]?q:p,at[0]);
@@ -578,6 +580,7 @@ function answers(r){
   ground:snow?`${deep(snow.now)} deep${snow.s.normal==null?'':`, ${snow.s.normal}% of normal`}, at the ${snow.s.name} station`:D.touring?'Depth at the nearest stations':'No station reading here',
   fell:c?c.snow!=null?`${amount(c.snow)} in the last day, at a station ${away(C.miles)}`:`${wet(c.water)} of water in the last day, at a station ${away(C.miles)}`:'',
   nws:nws?`${nws.name}: ${(nws.short||nws.text).split('. ')[0].replace(/\.$/,'')}`:'',
+  people:Forecasters.near(r.id).map(p=>p.name).join(', '),
   changes:m?m.moved?`${m.moved>0?'Up':'Down'} ${inch(Math.abs(m.now-m.before))} ${m.since}`:m.day?`${dayName(D,m.day.i)} went from ${inch(m.day.was)} to ${inch(m.day.now)}`:'Little has changed':'',
   chances:p?`${cap(X.percent(p[1]))} chance of ${inch(steps[1])} or more in 5 days`:'',
   agree:`${range(r,0,5)||spread(r,0,5)} over 5 days`,compare:`${D.models.length} models${r.nws?' and the Weather Service':''}, side by side`}}
@@ -633,7 +636,8 @@ function resort(r){
  <p class="s" style="margin-top:10px">* This source stops before the period ends, so its number covers only part of it. A dash means it does not reach that far. The average counts every source for as long as it reaches. No forecast here goes past day 15.${r.nws?` The Weather Service row is the forecasters' own amount for its grid square at ${ft(r.nws.elevation)}, and is kept out of the average.`:''}</p>`,
  ground:D.abroad||CANADA()?'':D.touring?nearStations(r):groundPart(r,snow),
  fell:fellPart(r),
- nws:D.abroad||CANADA()?'':`<section><h2>Weather Service forecast</h2>${r.nws?(()=>{const L=r.nws.periods.filter(p=>!(p.ends&&Date.parse(p.ends)<Date.now())).map(p=>`<div class="item"><h3>${E(p.name)}, ${degs(p.temp)}</h3><div>${E(p.text||p.short)}</div></div>`);return L.slice(0,4).join('')+(L.length>4?`<details><summary>The next ${L.length-4} days and nights</summary>${L.slice(4).join('')}</details>`:'')+'<p class="s" style="margin-top:10px">Do not add up the inches in this text. Two periods next to each other can count the same hours, so the sum comes out too high.</p>'})():'<p>Not available here.</p>'}</section>`};
+ nws:D.abroad||CANADA()?'':`<section><h2>Weather Service forecast</h2>${r.nws?(()=>{const L=r.nws.periods.filter(p=>!(p.ends&&Date.parse(p.ends)<Date.now())).map(p=>`<div class="item"><h3>${E(p.name)}, ${degs(p.temp)}</h3><div>${E(p.text||p.short)}</div></div>`);return L.slice(0,4).join('')+(L.length>4?`<details><summary>The next ${L.length-4} days and nights</summary>${L.slice(4).join('')}</details>`:'')+'<p class="s" style="margin-top:10px">Do not add up the inches in this text. Two periods next to each other can count the same hours, so the sum comes out too high.</p>'})():'<p>Not available here.</p>'}</section>`,
+ people:(L=>L.length?`<section><h2>Local forecasters</h2>${L.map(x=>`<div class="item">${x}</div>`).join('')}<p class="s" style="margin-top:10px">These pages belong to others. Their forecasts are not part of the numbers here.</p></section>`:'')(people(r))};
  if(EDIT)return editor('page',parts,(D.touring?'This layout applies to every ski area and touring spot. ':'This layout applies to every ski area page. ')+saved());
  if(D.touring)return spotPage(r,parts);
  return alertBar(r)+hero(five,`<div class="top">${way(r)}${tool}</div><div class="name1"><h1>${E(r.name)}</h1>${share(r.id,r.name)}${star(r.id,r.name)}</div><div class="s">Snow expected at ${ft(r[S.elev])}. Updated ${ago(D.made)}</div>

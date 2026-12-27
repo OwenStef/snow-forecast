@@ -66,6 +66,8 @@ A spot's page starts with the avalanche center's rating, then last night's snow 
 
 The Snowpack section draws snow depth at a station, from the last bare ground to now, and splits today's snow at a day you pick. `public/snowpack.js` holds the sums and drawings. The page asks SNOTEL for the season's daily depths when a spot is opened; without them it draws the last 8 days. Snow that was there on a day can only settle or melt, so what lies above the lowest depth since then is newer. Below the drawing are the problems on the avalanche center's current list, each with a general sketch. No source here measures layers, so never draw one in the measured column.
 
+"Local forecasters" links to people and local offices who write the forecast themselves. `public/forecasters.js` lists each one with the places it covers. It holds links and our own one-line descriptions only, never their words or numbers, and a place nobody covers has no row. On touring spots the links are under "Read more". Open every link each October, and take out anyone who has stopped writing.
+
 Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces that later storms buried, and names what the weather then can form: rain, thaw and freeze (crusts), or air that was cold for the depth or swung widely (facets). `stack()` settles each day's snow to the measured depth to place them. It is an estimate from one station: it misses surface hoar and wind, and says nothing about stability. On 2026-12-27 it found 4 of 7 dated layers that forecasters had described near its stations, within about 2 days: the misses were the December 15 crust at Stevens Pass and the December 23 layers at Stevens and Snoqualmie.
 
 ## Without signal
