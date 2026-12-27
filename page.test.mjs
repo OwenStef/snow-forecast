@@ -502,6 +502,11 @@ run('the map tab opens on your ski areas, with the whole West one tap away', asy
   const p = await open('#vermont', { prefs: { region: 'vermont' } }); await services(p); await p.locator('.row').first().waitFor(); await p.click('nav a[href="#map"]'); await p.click('[data-layer=snow]'); await p.locator('.mtop button').first().waitFor();
   const names = () => p.textContent('.mtop'), here = await names(); await p.click('[data-west]'); await p.waitForFunction(x => document.querySelector('.mtop').textContent !== x, here); assert.doesNotMatch(here, /Palisades|Alta/);
 });
+run('a much stronger Weather Service gust shows beside the average, and says which was closer', async open => {
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); const f = await p.evaluate(() => fetch('data/hours-tahoe.json').then(r => r.json())), w = f.areas.kirkwood; w.nws = { ...w.nws, gust: Array.from({ length: f.hours }, () => 150) };
+  await p.context().route('**/data/hours-tahoe.json', r => r.fulfill({ json: f })); await p.reload(); await p.locator('[data-row=weather]', { hasText: 'Weather Service 150' }).waitFor();
+  await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
+});
 run('back is named after the region it returns to', async open => {
   const p = await open('#regions', { prefs: { region: 'tahoe' } }); await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');
   await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor(); await p.click('.row [data-go] >> nth=0'); await p.locator('[data-back]').waitFor(); assert.match(await p.textContent('[data-back]'), /Colorado/);
