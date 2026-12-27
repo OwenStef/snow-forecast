@@ -30,11 +30,24 @@ export const dayZero = (now, tz) => { const w = wall(now, tz) - 6 * HOUR; return
 // Share of precipitation falling as snow, and inches of snow per inch of water, from air temperature (C).
 export const snowShare = t => Math.min(1, Math.max(0, (2.5 - t) / 2));
 export const snowRatio = t => Math.min(18, Math.max(8, 10 - 0.55 * t));
+// Wet bulb temperature (C): air temperature (C) corrected for humidity (%), at a height in feet.
+export const wetBulb = (t, rh, ft) => {
+  const es = x => 6.112 * Math.exp(17.67 * x / (x + 243.5)), p = 1013.25 * (1 - 2.25577e-5 * ft * M) ** 5.25588;
+  const e = es(t) * Math.min(100, Math.max(1, rh)) / 100;
+  let lo = t - 30, hi = t;
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; es(m) - 0.000665 * (1 + 0.00115 * m) * p * (t - m) > e ? hi = m : lo = m; }
+  return (lo + hi) / 2;
+};
+// The snow level (ft): the height where wet bulb is 1 C. c = air temperature at mid-mountain, drop = how far wet bulb sits
+// below it (nwsDrop). Where humidity isn't known, drop is missing and this is the height where air is 1 C.
+// Only the line uses humidity. On two past winters it told rain from snow better at airports, but the same rule did not
+// pass for snow totals, so snowShare stays on air temperature.
+const snowLevel = (mid, c, drop) => mid + (c - (drop ?? 0) - 1) / LAPSE / M;
 export const snowInches = (mm, t) => mm / 25.4 * snowShare(t) * snowRatio(t);
 
 // One model at one resort: hourly precipitation and mid-mountain temperature into 12-hour blocks.
-// scale corrects a region where every model is too wet or too dry (SCALE in places.mjs).
-export function toBlocks(h, resort, start, nowWall, scale = 1) {
+// scale corrects a region where every model is too wet or too dry (SCALE in places.mjs). drop = nwsDrop, for the snow level.
+export function toBlocks(h, resort, start, nowWall, scale = 1, drop = null) {
   const mk = () => Array(BLOCKS).fill(null);
   const out = { snow: { base: mk(), mid: mk(), summit: mk() }, liquid: mk(), lo: mk(), hi: mk(), wind: mk(), gust: mk(), level: mk() };
   const acc = Array.from({ length: BLOCKS }, () => ({ n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: [], w: [], g: [], lv: 0, lw: 0 }));
@@ -48,7 +61,7 @@ export function toBlocks(h, resort, start, nowWall, scale = 1) {
     p *= scale;
     a.n++; a.liq += p; a.t.push(c);
     for (const e of ['base', 'mid', 'summit']) a[e] += snowInches(p, c - (resort[e] - resort.mid) * M * LAPSE);
-    const lv = resort.mid + (c - 1) / LAPSE / M, w = p + 0.01;
+    const lv = snowLevel(resort.mid, c, drop?.[Math.round((t - start) / HOUR)]), w = p + 0.01;
     a.lv += lv * w; a.lw += w;
     if (h.wind_speed_10m?.[i] != null) a.w.push(h.wind_speed_10m[i]);
     if (h.wind_gusts_10m?.[i] != null) a.g.push(h.wind_gusts_10m[i]);
@@ -72,7 +85,7 @@ export function toBlocks(h, resort, start, nowWall, scale = 1) {
 // elsewhere, within about 2%. Past 36 hours several models only give 3 to 6 hour steps, which Open-Meteo spreads evenly.
 // agree = percent of the models with snow at mid-mountain in that hour. Hours already over are null.
 export const HOURS = 24 * 7;
-export function byHour(list, resort, start, nowWall, west, scale = 1) {
+export function byHour(list, resort, start, nowWall, west, scale = 1, drop = null) {
   const mk = () => Array(HOURS).fill(null), out = { snow: { base: mk(), mid: mk(), summit: mk() }, water: mk(), temp: mk(), level: mk(), gust: mk(), agree: mk() };
   const acc = Array.from({ length: HOURS }, () => ({ w: 0, n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: 0, g: 0, gn: 0, yes: 0 }));
   for (const [id, h, blocks] of list) h.time.forEach((iso, k) => {
@@ -89,7 +102,7 @@ export function byHour(list, resort, start, nowWall, west, scale = 1) {
     const c = a.t / a.n;
     for (const e of ['base', 'mid', 'summit']) out.snow[e][i] = round(a[e] / a.w, 2);
     out.water[i] = round(a.liq / a.w / 25.4, 2); out.temp[i] = Math.round(cToF(c)); out.gust[i] = a.gn ? Math.round(a.g / a.gn) : null;
-    out.level[i] = Math.round(Math.max(0, resort.mid + (c - 1) / LAPSE / M) / 100) * 100; out.agree[i] = Math.round(a.yes / a.n * 100);
+    out.level[i] = Math.round(Math.max(0, snowLevel(resort.mid, c, drop?.[i])) / 100) * 100; out.agree[i] = Math.round(a.yes / a.n * 100);
   });
   return out;
 }
@@ -169,6 +182,22 @@ export function nwsHours(p, start, tz) {
     if (list.some(v => v != null)) out[name] = list;
   }
   return Object.keys(out).length ? out : null;
+}
+
+// How far wet bulb sits below air temperature (C), hour by hour from `start`, from the Weather Service's temperature and
+// humidity, which reach about 7 days ahead. Later hours are null. Very dry hours stop at 3 C: they are rarely the ones with
+// rain or snow, and would drag the line far down between storms.
+export function nwsDrop(p, start, tz) {
+  const ft = p.elevation?.value / M, read = layer => {
+    const list = Array(BLOCKS * 12).fill(null);
+    for (const { validTime, value } of layer?.values || []) {
+      const [a, d] = validTime.split('/'), from = Math.round((wall(Date.parse(a), tz) - start) / HOUR);
+      if (value != null) for (let i = Math.max(0, from); i < Math.min(list.length, from + Math.max(1, Math.round(seconds(d) / 3600))); i++) list[i] = value;
+    }
+    return list;
+  };
+  const t = read(p.temperature), rh = read(p.relativeHumidity);
+  return t.map((c, i) => c == null || rh[i] == null || !isFinite(ft) ? null : Math.min(3, c - wetBulb(c, rh[i], ft)));
 }
 
 export async function pool(items, size, fn) {
@@ -255,7 +284,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     catch (e) { log(`${region.id}, ${name}: ${e.message}`); sources.push({ id, name, by, url, ok: false, error: 'No data on this refresh' }); return null; }
   };
   const resorts = region.resorts.map(r => ({ ...r, models: {}, nws: null, guide: GUIDES[r.id] }));
-  const raw = {}, hourly = {}, official = {}, west = region.west;
+  const raw = {}, hourly = {}, official = {}, drops = {}, west = region.west;
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
   // variables x models / 10 for each place, more past 14 days (LONG in places.mjs). The daily sum is in places.mjs. If it fails, ask for each model alone.
@@ -274,7 +303,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
   const models = combined.then(both => pool(asked, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
     const all = both[LONG.includes(m.id) ? 'far' : 'near'], got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
     hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
-    raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall, region.scale));
+    await nws; // for the humidity. Missing in Canada and abroad, and attempt() never throws
+    raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall, region.scale, drops[resorts[i].id]));
     if (!raw[m.id].some(x => x.snow.mid.some(v => v != null))) { delete raw[m.id]; throw new Error('no usable values'); }
   })));
 
@@ -295,6 +325,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
             periods: f.properties.periods.map(x => ({ name: x.name, ends: x.endTime, temp: x.temperature, text: x.detailedForecast || x.shortForecast })),
           };
           official[r.id] = nwsHours(g.properties, start, tz);
+          drops[r.id] = nwsDrop(g.properties, start, tz);
           good++;
         } catch (e) { log(`NWS ${r.name}: ${e.message}`); }
       });
@@ -356,7 +387,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), west).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
-    areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, west, region.scale)])) };
+    areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, west, region.scale, drops[r.id])])) };
   for (const id in official) if (official[id]) hours.areas[id].nws = official[id];
   // The forecast for tomorrow at each place's station, kept so that it can be set beside what was measured there.
   const evening = {}, known = s && region.id !== 'bc-new-england' ? await common.stations() : [];
