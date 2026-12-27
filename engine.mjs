@@ -1,5 +1,5 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
-import { REGIONS, MODELS, WEIGHTS, WEST } from './places.mjs';
+import { REGIONS, MODELS, NEAR, WEIGHTS, WEST } from './places.mjs';
 
 export const DAYS = 15, BLOCKS = DAYS * 2;      // block 0 = 6am-6pm on day 0, block 1 = 6pm-6am, ...
 const HOUR = 3600e3, LAPSE = 0.0065; // deg C per metre
@@ -150,7 +150,7 @@ export const pick = (hourly, id) => Object.fromEntries([['time', hourly.time], .
 
 // track, if given, collects each station's forecast for grading.
 export async function build(region, common = shared(), log = () => {}, track = null) {
-  const { tz } = region, canada = region.id.startsWith('canada');
+  const { tz, abroad } = region, canada = region.id.startsWith('canada'), asked = MODELS.filter(m => !abroad || !NEAR.includes(m.id));
   const now = Date.now(), nowWall = wall(now, tz), start = dayZero(now, tz), sources = [];
   const attempt = async (id, name, by, url, fn) => {
     try { const v = await fn(); sources.push({ id, name, by, url, ok: true }); return v; }
@@ -160,7 +160,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   const raw = {}, hourly = {}, west = WEST.includes(region.id);
 
   // One request for every model costs less than half of one request each: Open-Meteo counts
-  // variables x models / 10 x days / 14 for each place, and never less than 1. All 209 places cost about 1,040 of the 10,000 free daily calls. If it fails, ask for each model alone.
+  // variables x models / 10 x days / 14 for each place, and never less than 1. The daily sum is in places.mjs. If it fails, ask for each model alone.
   const ask = async ids => {
     const q = new URLSearchParams({
       latitude: resorts.map(r => r.lat).join(), longitude: resorts.map(r => r.lon).join(), elevation: resorts.map(r => Math.round(r.mid * M)).join(),
@@ -169,8 +169,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
     const j = await get('https://api.open-meteo.com/v1/forecast?' + q);
     return Array.isArray(j) ? j : [j];
   };
-  const combined = ask(MODELS.map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
-  const models = combined.then(all => pool(MODELS, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
+  const combined = ask(asked.map(m => m.id)).catch(e => { log(`${region.id}, combined request: ${e.message}`); return null; });
+  const models = combined.then(all => pool(asked, 2, m => attempt(m.id, m.name, m.by, 'https://open-meteo.com/', async () => {
     const got = all ?? await ask([m.id]), list = got.map(x => all ? pick(x.hourly, m.id) : x.hourly);
     if (track) hourly[m.id] = list.map((h, i) => ({ h, offset: got[i].utc_offset_seconds }));
     raw[m.id] = list.map((h, i) => toBlocks(h, resorts[i], start, nowWall));
@@ -178,7 +178,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   })));
 
   let nws, alerts, discussions;
-  if (!canada) {
+  if (!canada && !abroad) {
     const zones = new Set(), offices = new Set();
     nws = attempt('nws', 'National Weather Service', 'US government forecasters', 'https://www.weather.gov/', async () => {
       let good = 0;
@@ -214,13 +214,14 @@ export async function build(region, common = shared(), log = () => {}, track = n
       return out;
     }));
   }
-  const avalanche = attempt('avalanche', 'Avalanche danger', 'Avalanche.org forecast centers', 'https://avalanche.org/', async () => {
+  // Avalanche.org and SNOTEL cover only the US.
+  const avalanche = abroad ? null : attempt('avalanche', 'Avalanche danger', 'Avalanche.org forecast centers', 'https://avalanche.org/', async () => {
     const j = await common.avalanche();
     const hits = j.features.filter(f => resorts.some(r => inside(r, f.geometry)));
     if (!hits.length) throw new Error('no forecast zone here');
     return hits.map(({ properties: p }) => ({ zone: p.name, center: p.center, danger: p.danger, advice: p.travel_advice, link: p.link }));
   });
-  const stations = attempt('snotel', 'SNOTEL snow stations', 'US Department of Agriculture', 'https://www.nrcs.usda.gov/', async () => {
+  const stations = abroad ? null : attempt('snotel', 'SNOTEL snow stations', 'US Department of Agriculture', 'https://www.nrcs.usda.gov/', async () => {
     const all = await common.stations(), used = new Map();
     for (const r of resorts) { const s = nearest(r, all); if (s) { r.station = s.stationTriplet; used.set(s.stationTriplet, s); } }
     if (!used.size) throw new Error('no stations here');
@@ -258,7 +259,15 @@ export async function build(region, common = shared(), log = () => {}, track = n
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, weighted: west, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+  return { region: region.id, weighted: west, abroad, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {} };
+}
+
+// Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due
+// once a new slot has begun since the last forecast. Slots start at 3am local time, `every` hours apart, so even a
+// refresh that runs a few hours late is there before the lifts open.
+export function due(region, old, now = Date.now()) {
+  const slot = ms => Math.floor((wall(ms, region.tz) - 3 * HOUR) / (region.every * HOUR));
+  return region.every <= 3 || !old || slot(now) > slot(Date.parse(old.made));
 }
 
 // Small index for the Regions screen. snow = average inches at mid-mountain over the next 5 days.

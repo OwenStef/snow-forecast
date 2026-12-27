@@ -227,11 +227,124 @@ Mont Sutton|45.090|-72.560|1300|3150
 Bromont|45.300|-72.650|590|1854
 Owl's Head|45.065|-72.310|700|2480
 Blue Mountain (ON)|44.500|-80.315|750|1483`,
+  'hokkaido|Hokkaido, Japan|Asia/Tokyo|Japan': `
+Niseko United|42.862|140.675|837|3898
+Rusutsu|42.745|140.925|1312|3261
+Kiroro|43.077|140.992|1706|3871
+Furano|43.325|142.345|804|3524
+Tomamu|43.065|142.610|1923|3842
+Sahoro|43.165|142.790|1345|3379
+Asahidake|43.655|142.820|3609|5249
+Kamui Ski Links|43.695|142.200|492|2464
+Sapporo Teine|43.080|141.195|1115|3356
+Sapporo Kokusai|43.080|141.080|2067|3609`,
+  'honshu|Honshu, Japan|Asia/Tokyo|Japan': `
+Happo-one|36.700|137.820|2493|6007
+Hakuba Goryu and 47|36.665|137.830|2520|5394
+Tsugaike Kogen|36.760|137.870|2625|5591
+Hakuba Cortina|36.787|137.880|2861|4600
+Nozawa Onsen|36.915|138.455|1854|5413
+Shiga Kogen|36.720|138.495|4396|7569
+Madarao|36.855|138.285|2625|4396
+Myoko Akakura|36.885|138.165|2254|4892
+Lotte Arai|36.985|138.160|1079|4199
+Naeba|36.790|138.775|2953|5869
+Kagura|36.855|138.760|2034|6053
+Gala Yuzawa|36.945|138.790|840|3875
+Tanigawadake Tenjindaira|36.825|138.945|2461|4921
+Zao Onsen|38.165|140.405|2559|5449
+Alts Bandai|37.625|140.040|2405|4206
+Geto Kogen|39.210|140.900|2100|3510
+Appi Kogen|40.005|140.965|2034|4357
+Hakkoda|40.675|140.860|2159|4344`,
+  'france|France|Europe/Paris|Europe': `
+Chamonix|45.955|6.935|3396|9072
+Val Thorens|45.290|6.575|5906|10597
+Courchevel|45.395|6.635|3609|8983
+Méribel|45.385|6.560|4593|9685
+Val d'Isère|45.440|6.960|5856|10827
+Tignes|45.455|6.895|5085|11339
+Les Arcs|45.565|6.815|3937|10584
+La Plagne|45.505|6.690|3960|10390
+Alpe d'Huez|45.105|6.085|3691|10925
+Les Deux Alpes|45.005|6.145|4199|11558
+La Grave|45.025|6.285|4823|11594
+Serre Chevalier|44.920|6.550|3937|9186
+Avoriaz|46.185|6.770|3609|7395
+Flaine|46.000|6.690|5249|8136
+Megève|45.850|6.640|2789|7720
+La Clusaz|45.890|6.450|3445|8153`,
+  'switzerland|Switzerland|Europe/Zurich|Europe': `
+Zermatt|45.995|7.755|5125|12792
+Verbier|46.090|7.255|4429|10925
+St. Moritz|46.505|9.815|5814|10030
+Davos Klosters|46.825|9.815|2657|9331
+Laax|46.840|9.225|3609|9902
+Andermatt|46.610|8.610|4738|9715
+Engelberg|46.785|8.405|3291|9908
+Saas-Fee|46.090|7.910|5906|11722
+Grindelwald and Wengen|46.590|7.965|3097|7874
+Mürren|46.560|7.860|2612|9744
+Arosa Lenzerheide|46.780|9.630|4032|9400
+Crans-Montana|46.330|7.480|4954|9603`,
+  'austria|Austria and Germany|Europe/Vienna|Europe': `
+St. Anton|47.145|10.245|4278|9222
+Lech Zürs|47.200|10.155|4757|8038
+Ischgl|46.985|10.320|4462|9423
+Sölden|46.965|10.970|4429|10958
+Obergurgl|46.865|11.020|5906|10105
+Stubai Glacier|46.985|11.120|5561|10531
+Mayrhofen|47.165|11.815|2067|8202
+Hintertux|47.075|11.670|4921|10663
+Kitzbühel|47.420|12.360|2493|6562
+Saalbach|47.385|12.640|2723|6877
+Kitzsteinhorn|47.205|12.685|2520|9938
+Bad Gastein|47.115|13.100|2822|7546
+Obertauern|47.250|13.555|5348|7589
+Schladming|47.375|13.715|2388|6611
+Garmisch-Classic|47.455|11.070|2428|6726
+Zugspitze|47.412|10.980|6562|8924`,
+  'italy|Italy|Europe/Rome|Europe': `
+Cortina d'Ampezzo|46.540|12.095|3993|9278
+Val Gardena|46.550|11.765|4055|8261
+Alta Badia|46.550|11.880|4344|9114
+Kronplatz|46.745|11.950|3192|7464
+Arabba|46.480|11.880|4744|10725
+Madonna di Campiglio|46.235|10.850|2795|8215
+Livigno|46.550|10.120|5958|9177
+Bormio|46.440|10.385|3937|9898
+Cervinia|45.935|7.655|5000|11417
+Courmayeur|45.785|6.935|3953|9039
+La Thuile|45.700|6.930|4728|8661
+Monterosa|45.875|7.810|3976|10745
+Sestriere|44.945|6.875|5046|9150`,
+  'spain|Spain and Andorra|Europe/Madrid|Europe': `
+Grandvalira|42.565|1.665|5610|8661
+Pal Arinsal|42.560|1.470|5085|8323
+Ordino Arcalís|42.635|1.490|6365|8612
+Baqueira Beret|42.695|0.960|4921|8563
+Formigal|42.785|-0.400|4925|7431
+Cerler|42.570|0.550|4921|8629
+Sierra Nevada|37.080|-3.385|6890|10827`,
+  'scandinavia|Norway and Sweden|Europe/Stockholm|Europe': `
+Åre|63.420|13.080|1247|4327
+Sälen|61.170|13.000|1877|2861
+Riksgränsen|68.420|18.110|1706|2982
+Trysil|61.308|12.200|1296|3609
+Hemsedal|60.845|8.505|2034|4757
+Hafjell|61.240|10.480|640|3474
+Voss|60.645|6.380|932|3163
+Narvik|68.430|17.460|427|3301`,
 };
-const slug = s => s.toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
+// every = hours between refreshes. Open-Meteo's free limit is 10,000 calls a day, so the western US comes first:
+// 113 places x 5.03 calls x 8 a day, 96 others in North America x 5.03 x 4, and 100 abroad x 4.11 x 2. That is about
+// 7,300, plus an estimated 1,400 for storm odds. Check this sum before adding places or refreshing more often.
 export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');
-  return { id, name, tz, area, resorts: text.trim().split('\n').map(line => {
+  const abroad = area === 'Japan' || area === 'Europe';
+  return { id, name, tz, area, abroad, every: WEST.includes(id) ? 3 : abroad ? 12 : 6, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };
@@ -240,12 +353,13 @@ export const REGIONS = Object.entries(LIST).map(([key, text]) => {
 // How much each model counts toward the average in the western US, on day 1 and on days 2 to 4.
 // Fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. In weeks left out of the fit, this missed
 // by 1% to 4% less than an equal average. From day 5, and in other regions, every model counts the same.
-export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'colorado', 'rockies', 'southwest'];
 export const WEIGHTS = {
   ecmwf_ifs025: [0.7, 0.5], ecmwf_aifs025_single: [1, 1.8], gfs_global: [0.8, 0.7], ncep_nbm_conus: [2.5, 2],
   gfs_hrrr: [1.7, 1], icon_global: [1, 1.1], gem_global: [0.7, 0.8], ukmo_global_deterministic_10km: [1.7, 1.8],
   meteofrance_arpege_world: [0.6, 0.5], jma_gsm: [0.4, 0.2], cma_grapes_global: [0.1, 0.4],
 };
+// Models that cover only North America, so they are not asked for abroad.
+export const NEAR = ['ncep_nbm_conus', 'gfs_hrrr'];
 export const MODELS = [
   ['ecmwf_ifs025', 'ECMWF', 'European Centre'],
   ['ecmwf_aifs025_single', 'ECMWF AI', 'European Centre, AI model'],

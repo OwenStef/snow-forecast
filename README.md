@@ -1,10 +1,10 @@
 # Storm Sense
 
-Compares 11 free weather models, the US National Weather Service, SNOTEL snow stations and avalanche.org for 208 US and Canadian ski areas and the town of Truckee.
+Compares 11 free weather models, the US National Weather Service, SNOTEL snow stations and avalanche.org for 208 US and Canadian ski areas and the town of Truckee. Another 100 ski areas in Japan and Europe use the 9 models that reach them.
 
 - **Run it live:** install Node 20 or newer, then `npm start`. It prints an address for this computer and one for a phone on the same Wi-Fi. Forecasts refresh when they are over 3 hours old.
-- **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`.
-- **Add a ski area:** add one line to `places.mjs`.
+- **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`. With no regions named, the western US is always fetched, the rest of North America every 6 hours, and Japan and Europe at 3am and 3pm local time.
+- **Add a ski area:** add one line to `places.mjs`. A test fails if the daily total gets too close to Open-Meteo's free limit.
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
 
 ## The average, and how it is graded

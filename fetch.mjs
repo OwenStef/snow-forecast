@@ -1,7 +1,8 @@
 // Writes fresh forecasts to public/data/. A region whose models all fail keeps its old file.
-// Usage: node fetch.mjs [region ...]. With HISTORY=folder it also saves the western station forecasts for grading.
+// Regions outside the western US refresh less often (`every` in places.mjs) to stay inside the free limit.
+// Usage: node fetch.mjs [region ...]. Naming regions fetches them whatever their age. With HISTORY=folder it also saves the western station forecasts for grading.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { build, shared, summary, REGIONS } from './engine.mjs';
+import { build, due, shared, summary, REGIONS } from './engine.mjs';
 import { WEST } from './places.mjs';
 import { saveForecast } from './grade.mjs';
 import './public/extras.js';
@@ -11,9 +12,10 @@ let failed = 0;
 const track = process.env.HISTORY ? [] : null;
 for (const g of REGIONS) {
   if (want.length && !want.includes(g.id)) continue;
+  const file = new URL(g.id + '.json', dir), old = await readFile(file, 'utf8').then(JSON.parse).catch(() => null);
+  if (!want.length && !due(g, old)) { console.log(`${g.name}: still fresh`); continue; }
   try {
     const d = await build(g, common, m => console.error(m), WEST.includes(g.id) ? track : null);
-    const file = new URL(g.id + '.json', dir), old = await readFile(file, 'utf8').then(JSON.parse).catch(() => null);
     d.past = Extras.keepPast(old, d.made);
     await writeFile(file, JSON.stringify(d));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);

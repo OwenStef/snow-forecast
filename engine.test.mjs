@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { BLOCKS, REGIONS, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
+import { BLOCKS, REGIONS, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
 import { MODELS, WEIGHTS } from './places.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
@@ -20,6 +20,22 @@ test('NWS amounts keep their total', () => {
 });
 test('average skips models with no value', () => { const a = Array(BLOCKS).fill(null), b = [...a]; a[0] = 2; b[0] = 4; a[1] = 3; assert.deepEqual(average([a, b]).slice(0, 3), [3, 3, null]); });
 test('resort ids are unique', () => { const ids = REGIONS.flatMap(g => [g.id, ...g.resorts.map(r => r.id)]); assert.equal(new Set(ids).size, ids.length); });
+test('places make sense', () => { for (const g of REGIONS) { assert.doesNotThrow(() => wall(now, g.tz)); for (const r of g.resorts) assert.ok(/^[a-z-]+$/.test(r.id) && Math.abs(r.lat) < 90 && Math.abs(r.lon) < 180 && r.base <= r.summit && r.summit < 14000, r.name); } });
+test('daily forecast calls stay under the free limit', () => {
+  const calls = REGIONS.reduce((n, g) => n + g.resorts.length * (g.abroad ? 4.11 : 5.03) * 24 / g.every, 0);
+  assert.ok(calls + 1400 < 9500, `${Math.round(calls)} plus 1,400 for storm odds`);
+});
+test('the West refreshes every time, other regions once per slot, before the lifts open', () => {
+  const at = s => Date.parse(s), old = s => ({ made: s }), west = REGIONS.find(g => g.id === 'tahoe'), japan = REGIONS.find(g => g.id === 'hokkaido'), east = REGIONS.find(g => g.id === 'vermont');
+  assert.ok(due(west, old('2026-12-25T13:00:00Z'), at('2026-12-25T14:00:00Z'))); assert.ok(due(japan, null, now));
+  assert.ok(!due(japan, old('2026-12-25T07:00:00Z'), at('2026-12-25T17:59:00Z'))); // 4pm to 2:59am in Japan
+  assert.ok(due(japan, old('2026-12-25T07:00:00Z'), at('2026-12-25T18:01:00Z'))); // 3:01am
+  for (const g of [japan, east]) { // at most 24 / every fetches a day, however often it is asked
+    let n = 0, last = old('2026-12-20T00:00:00Z');
+    for (let t = at('2026-12-20T00:00:00Z'); t < at('2026-12-30T00:00:00Z'); t += H) if (due(g, last, t)) { n++; last = old(new Date(t).toISOString()); }
+    assert.equal(n, 10 * 24 / g.every);
+  }
+});
 test('point in polygon', () => { const g = { type: 'Polygon', coordinates: [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]] }; assert.ok(inside({ lat: 1, lon: 1 }, g)); assert.ok(!inside({ lat: 3, lon: 1 }, g)); });
 test('combined responses split by model', () => { const h = pick({ time: ['t'], precipitation_a: [1], precipitation_a_b: [2] }, 'a'); assert.deepEqual([h.time, h.precipitation], [['t'], [1]]); });
 test('western average leans on the better models through day 4 only', () => {
