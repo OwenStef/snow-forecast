@@ -450,6 +450,6 @@ run('back is named after the region it returns to', async open => {
   await p.click('[data-back]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor();
 });
 run('a day gives its temperature and wind beside the snow, and Weekend picks a weekend day', async open => {
-  const p = await open(`#kirkwood/${day(1)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /°.* to .*°F, gusts to \d+ mph/);
+  const p = await open(`#kirkwood/${day(1)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /°.* to .*°F, gusts \d+( to \d+)? mph/);
   await p.goto(base + '#tahoe'); await p.locator('.best').waitFor(); await p.click('[data-wknd]'); if (await p.locator('.best').count()) assert.match(await p.textContent('.best'), /weekend.*(Saturday|Sunday)/);
 });
