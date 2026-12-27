@@ -2,7 +2,7 @@
 // These must be at the very top of the file. Do not edit.
 // icon-color: blue; icon-glyph: snowflake;
 
-// Snow Forecast: a Home Screen and Lock Screen widget for the free Scriptable app.
+// Storm Sense: a Home Screen and Lock Screen widget for the free Scriptable app.
 // It shows the snow expected over the next 5 days, from https://owenstef.github.io/snow-forecast/
 
 // Your ski area, such as "Palisades Tahoe", or a region, such as "Colorado" for its snowiest ski area.
@@ -238,7 +238,7 @@ function homeScreen(v) {
 function lockScreen(v) {
   const w = new ListWidget();
   if (family === "accessoryInline") {
-    w.addText(v.total == null ? "Snow forecast" : `Snow ${say(v.total)} in 5 days`);
+    w.addText(v.total == null ? "Storm Sense" : `Snow ${say(v.total)} in 5 days`);
   } else if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     for (const [string, font] of [["Snow", Font.systemFont(12)], [say(v.total), Font.boldSystemFont(17)]]) {

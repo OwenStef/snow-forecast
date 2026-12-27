@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Snow forecast</title>
-<meta name="claude:search" content="A snow forecast app for ski areas around Lake Tahoe and across the US and Canada. It compares free public weather models and the National Weather Service, and shows snow totals on a lake map, day and night bars, a model comparison, snowpack stations, avalanche danger and the forecast discussion. Snowy mountain header and blue snowfall strips, sized for a phone. Similar to a ski forecast or powder app.">
+<html lang="en"><head><meta charset="utf-8"><title>Storm Sense</title>
+<meta name="claude:search" content="Storm Sense is a snow forecast app for ski areas around Lake Tahoe and across the US and Canada. It compares free public weather models and the National Weather Service, and shows snow totals on a lake map, day and night bars, a model comparison, snowpack stations, avalanche danger and the forecast discussion. Snowy mountain header and blue snowfall strips, sized for a phone. Similar to a ski forecast or powder app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#22395f"><meta name="apple-mobile-web-app-title" content="Snow">
+<meta name="theme-color" content="#22395f"><meta name="apple-mobile-web-app-title" content="Storm Sense">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -21,6 +21,7 @@ button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer}button{b
 .clear{--a:light-dark(#0d56ab,#071a38);--b:light-dark(#2a7dcc,#12355f);--c:light-dark(#b5dcf6,#2f5f8c)}.snowy{--a:light-dark(#1a4581,#08172e);--b:light-dark(#3a6ca8,#17355a);--c:light-dark(#b9d2ea,#3b5f85)}.storm{--a:light-dark(#22395f,#070f1f);--b:light-dark(#44648f,#182c49);--c:light-dark(#b7c8dc,#40587a)}
 .hero .s{color:#e8f2fc;font-size:15px}.hero .w{position:relative;z-index:1}.hero :focus-visible{outline-color:#fff}
 .hero svg{display:block;width:100%;height:clamp(170px,22vw,250px);margin-top:-18px}.hero.low svg{height:120px}
+.brand{font:700 17px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:4px 0 12px}
 .big{font-size:clamp(96px,17vw,136px);line-height:.88;letter-spacing:-.02em;margin:12px 0 6px}
 .pick{border-radius:22px;background:rgb(6 26 56/.34);padding:0 18px;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}
 .tot3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.tot3 .n{font-size:48px}
@@ -54,7 +55,7 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);box-shadow:0 -1
 .drag li>span{flex:1;overflow-wrap:anywhere}.drag .grip{flex:0 0 52px;min-height:52px;display:grid;place-items:center;font-size:24px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .drag li.up1{z-index:2;box-shadow:0 8px 24px rgb(10 40 80/.3);background:var(--h1)}.drag li.off>span{color:var(--soft);font-weight:500}.drag li button{color:var(--blue);font-weight:600;min-width:56px}
 </style></head><body>
-<main id="app"><div class="hero snowy low"><div class="w"><h1>Snow forecast</h1><p class="s">Loading the latest forecasts</p></div></div></main>
+<main id="app"><div class="hero snowy low"><div class="w"><h1>Storm Sense</h1><p class="s">Loading the latest forecasts</p></div></div></main>
 <nav aria-label="Sections"><a href="#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="#snowpack"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Snowpack</a><a href="#outlook"><svg viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8v.2"/></svg>Outlook</a><a href="#sources"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Sources</a></nav>
 <script src="extras.js"></script><script src="account.js"></script>
 <script>
@@ -94,7 +95,7 @@ const scene=v=>{const flakes=v<1?0:v<12?40:110,far='var(--far)',lit='var(--lit)'
  return`<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${[[90,130,190],[330,95,210],[560,120,170],[800,85,220],[1080,110,210]].map(p=>peak(...p,far,far)).join('')}${[[210,120,230],[1000,105,250],[470,135,170],[655,48,260]].map(p=>peak(...p,lit,sh)).join('')}
  ${Array.from({length:52},(_,i)=>tree(i*24+(i*37%13),268+(i*29%11),24+(i*17%20),'var(--tree2)')).join('')}${Array.from({length:34},(_,i)=>{const x=i*36+(i*53%23);return Math.abs(x-640)<120?'':tree(x,290+(i*31%8),44+(i*23%34),'var(--tree)')}).join('')}
  <path d="M0 278C160 254 300 296 470 284S760 262 900 278 1100 292 1200 270V301H0Z" fill="var(--bg)"/>${Array.from({length:flakes},(_,i)=>`<circle cx="${i*197%1200}" cy="${40+i*83%225}" r="${1.2+i%3*.8}" fill="#fff" opacity="${.5+i%4*.12}"/>`).join('')}</svg>`};
-const hero=(v,html,low)=>`<div class="hero ${v<1?'clear':v<12?'snowy':'storm'}${low?' low':''}"><div class="w">${html}</div>${scene(v)}</div>`;
+const hero=(v,html,low)=>`<div class="hero ${v<1?'clear':v<12?'snowy':'storm'}${low?' low':''}"><div class="w"><div class="brand">Storm Sense</div>${html}</div>${scene(v)}</div>`;
 
 const LAKE=[[-120.14,39.17],[-120.11,39.2],[-120.08,39.225],[-120.03,39.238],[-119.995,39.225],[-119.975,39.245],[-119.945,39.248],[-119.93,39.198],[-119.93,39.15],[-119.945,39.09],[-119.955,39.045],[-119.95,38.99],[-119.945,38.965],[-119.97,38.945],[-120,38.937],[-120.03,38.942],[-120.06,38.96],[-120.1,38.955],[-120.095,38.975],[-120.115,39.01],[-120.115,39.05],[-120.14,39.07],[-120.155,39.1],[-120.16,39.13]];
 

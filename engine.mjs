@@ -10,7 +10,7 @@ async function get(url, type = 'json') {
   let err;
   for (let i = 0; i < 4; i++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'tahoe-snow-app/1.0', Accept: type === 'json' ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(url, { headers: { 'User-Agent': 'storm-sense/1.0', Accept: type === 'json' ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(30000) });
       if (r.ok) return await r[type]();
       err = new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
       if (r.status < 500 && r.status !== 429) break;

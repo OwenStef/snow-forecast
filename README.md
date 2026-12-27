@@ -1,4 +1,4 @@
-# Snow forecast
+# Storm Sense
 
 Compares 11 free weather models, the US National Weather Service, SNOTEL snow stations and avalanche.org for 208 US and Canadian ski areas and the town of Truckee.
 

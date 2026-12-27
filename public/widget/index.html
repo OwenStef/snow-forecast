@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Snow forecast widget for iPhone</title>
-<meta name="description" content="Put the 5-day snow forecast for your ski area on your iPhone's Home Screen.">
+<title>Storm Sense widget for iPhone</title>
+<meta name="description" content="Storm Sense: put the 5-day snow forecast for your ski area on your iPhone's Home Screen.">
 <link rel="icon" href="../icon.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1524);--ink:light-dark(#0c2036,#eef5fc);--soft:light-dark(#50657d,#a4b9ce);--line:light-dark(#e3eaf1,#1c3047);--blue:light-dark(#1a66c2,#7cbcf7);--on:light-dark(#fff,#0a1524)}
@@ -29,7 +29,7 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 </head>
 <body>
 <main>
-<h1>Snow forecast on your iPhone</h1>
+<h1>Storm Sense on your iPhone</h1>
 <p>A free widget with the snow expected at your ski area over the next 5 days. It takes about 3 minutes to set up and needs iOS 17 or newer.</p>
 <svg class="demo" viewBox="0 0 342 162" role="img" aria-label="Example of the medium widget: a 5-day snow total, a snow stake and the snow for each day">
 <rect width="342" height="162" fill="#8cc4f5"/><rect x="141" y="48" width="12" height="70" rx="3" fill="#c92a1e"/><path d="M141 57h12M141 66h12M141 75h12" stroke="#fff" stroke-width="2"/>
@@ -42,14 +42,14 @@ textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospac
 <li><h2>Pick your ski area and copy</h2>
 <label for="area">Ski area</label><select id="area"><option value="Tahoe">Snowiest in Tahoe</option></select>
 <button id="copy" disabled>Loading the widget…</button><p id="said" class="s" role="status"></p></li>
-<li><h2>Paste it into Scriptable</h2><p>In Scriptable, tap + to make a new script. Touch and hold the empty page, then tap Paste. Tap the title to rename it to Snow Forecast, then tap Done.</p></li>
+<li><h2>Paste it into Scriptable</h2><p>In Scriptable, tap + to make a new script. Touch and hold the empty page, then tap Paste. Tap the title to rename it to Storm Sense, then tap Done.</p></li>
 <li><h2>Add the widget</h2><p>Touch and hold your Home Screen, tap Edit, then Add Widget. Find Scriptable and add the small, medium or large size.</p></li>
-<li><h2>Choose the script</h2><p>Touch and hold the new widget, tap Edit Widget, and set Script to Snow Forecast.</p></li>
+<li><h2>Choose the script</h2><p>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</p></li>
 </ol>
 <h2 style="margin-top:20px">Good to know</h2>
 <p>For a second ski area, add another widget and type the area's name under Parameter in Edit Widget. A region, such as Colorado, shows its snowiest ski area.</p>
 <p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Scriptable there.</p>
-<p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">snow forecast page</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
+<p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">Storm Sense app</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
 </main>
 <script>
 {
