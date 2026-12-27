@@ -769,7 +769,7 @@ async function topo(){const el=document.getElementById('topo');let L;
 // The map of layers: radar, forecast, snow on the ground and warnings. maps.js, its styles and Leaflet load only when it is opened.
 let MAPS=null,LAYER,WHERE={},MAPJS;
 const shutMap=()=>{if(!MAPS)return;WHERE={at:MAPS.at,key:MAPS.key,view:MAPS.view()};MAPS.close();MAPS=null};
-const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='maps.css?v=2';j.src='maps.js?v=2';let n=0;c.onload=j.onload=()=>++n===2&&ok(StormMaps);c.onerror=j.onerror=()=>{MAPJS=null;c.remove();j.remove();no()};document.head.append(c,j)});
+const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='maps.css?v=3';j.src='maps.js?v=3';let n=0;c.onload=j.onload=()=>++n===2&&ok(StormMaps);c.onerror=j.onerror=()=>{MAPJS=null;c.remove();j.remove();no()};document.head.append(c,j)});
 const mapPage=()=>`<div class="w" style="max-width:none;padding-top:env(safe-area-inset-top)"><div class="bar" style="margin:8px 0 4px"><h1>Map</h1>${prev()!=null&&sub()?'<button class="pill" data-back>‹ Back</button>':'<button class="pill" data-west>Whole West</button>'}</div></div><div id="maps"><p class="w">Loading the map.</p></div>`;
 async function layers(){const el=document.getElementById('maps'),id=sub();let M;
  try{const at=every().find(r=>r.id===id);[M]=await Promise.all([mapsJs(),leaf(),at?.g.touring&&loadSpots()])}catch{}

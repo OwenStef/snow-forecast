@@ -6,7 +6,13 @@
   const RAD = 6378137, HOUR = 36e5, E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
   const GEOMET = 'https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&layers=Radar_1km_SfcPrecipType';
   const IEM = 'https://mesonet.agron.iastate.edu', NOAA = 'https://mapservices.weather.noaa.gov', USGS = 'https://basemap.nationalmap.gov/arcgis/rest/services';
-  const get = (u, as = 'json') => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r[as](); });
+  const once = (u, as) => fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r[as](); });
+  // A request that stalls for 4 seconds or fails is asked again, up to 3 times in all. The first answer wins.
+  const get = (u, as = 'json') => new Promise((ok, no) => {
+    let asked = 0, failed = 0, t;
+    const ask = () => { clearTimeout(t); if (++asked < 3) t = setTimeout(ask, 4000); once(u, as).then(x => { clearTimeout(t); ok(x); }, e => { if (++failed === 3) no(e); else if (asked === failed) ask(); }); };
+    ask();
+  });
 
   // Snow, rain, mix and ice stay apart for color-blind readers, on a light and on a dark map. Each has a light, a steady and a heavy step.
   const KIND = {
@@ -38,7 +44,7 @@
     for (let i = 0; i < d.length; i += 4) {
       const v = d[i + 3] < 128 ? null : find(d[i], d[i + 1], d[i + 2]);
       if (v == null) { d[i + 3] = 0; continue; }
-      [d[i], d[i + 1], d[i + 2]] = paint(v); d[i + 3] = 255; seen[i / 4] = v;
+      [d[i], d[i + 1], d[i + 2]] = paint(v); d[i + 3] = 255; seen[i / 4] = v; c.any = true;
     }
     x.putImageData(im, 0, 0); c.at = (u, v) => seen[(v * c.height | 0) * c.width + (u * c.width | 0)]; return c;
   }
@@ -119,7 +125,8 @@
       gap = far && ['radar', 'depth', 'odds', 'warn'].includes(layer) ? `No ${{ radar: 'radar', depth: 'snow depth', odds: 'storm chances', warn: 'warnings' }[layer]} here. ${layer === 'radar' ? 'It covers' : 'This layer covers'} ${{ radar: 'the US and Canada', depth: 'the lower 48 states and southern Canada', odds: 'the lower 48 states', warn: 'the US' }[layer]}.` : a === 'Canada' && layer === 'warn' ? 'No warnings here. This layer covers the US.' : a === 'Canada' && layer === 'radar' && ahead ? 'The next hours cover the US only.' : '';
       msg.textContent = gap;
     };
-    const wait = (p, still) => {
+    const wait = (p, now) => {
+      const on = asked, still = () => on === asked && now();
       const t = setTimeout(() => { if (still()) msg.textContent = 'Loading…'; }, 600), end = say => () => { clearTimeout(t); if (still()) msg.textContent = say; };
       p.then(() => end(gap)(), end('This picture could not be loaded. Move the map to try again.')); return p;
     };
@@ -173,7 +180,7 @@
         };
         const draw = async () => {
           const mine = ++turn, v = view; label();
-          try { const c = await wait(fetchFrame(frames[at]), () => alive && mine === turn); if (alive && mine === turn && v === view) { show(c, v); card.classList.remove('off'); } return true; }
+          try { const c = await wait(fetchFrame(frames[at]), () => alive && mine === turn); if (alive && mine === turn && v === view) { show(c, v); if (!c.any && !gap) msg.textContent = frames[at].ahead ? 'Nothing forecast to fall here at this hour.' : 'Nothing showing on radar here.'; } return true; }
           catch { if (alive && mine === turn && v === view) { wipe(); } return false; }
         };
         const go = i => { at = (i + frames.length) % frames.length; note?.remove(); return draw(); };
@@ -189,7 +196,7 @@
           card.querySelector('input').oninput = e => { pause(); go(+e.target.value); };
           card.querySelector('[data-now]').onclick = () => { pause(); go(frames.now); };
           card.querySelector('.mplay').onclick = e => { if (playing) return pause(); playing = 1; e.currentTarget.textContent = '❚❚'; e.currentTarget.setAttribute('aria-label', 'Pause'); step(); };
-          return draw();
+          return draw().then(ok => { if (!ok && live() && at === frames.now && at) { at--; return draw(); } }); // the newest picture can be missing, so show the one before it
         };
         try { await load(); if (live()) await ready(); } catch { if (live()) fail('The radar could not be loaded. Check your connection.'); }
         // A map left open keeps up with the radar
@@ -208,7 +215,7 @@
         const on = () => span[1] - span[0] > 1 ? 'of new snow in 5 days' : 'of new snow ' + (span[0] ? 'on ' + dayName(noon(span[0]), 'long') : 'today');
         const draw = () => {
           spots.clearLayers(); mark(); const near = m.getZoom() >= 8, b = m.getBounds().pad(.05), put = [];
-          const inside = all.filter(r => b.contains([r.lat, r.lon])), rows = inside.map(r => ({ ...r, v: total(r), on: on() })).filter(r => r.v != null).sort((x, y) => own.has(y.id) - own.has(x.id) || y.v - x.v);
+          const inside = all.filter(r => b.contains([r.lat, r.lon])), rows = inside.map(r => ({ ...r, v: total(r), on: on() })).filter(r => r.v != null).sort((x, y) => (y.id === o.at?.id) - (x.id === o.at?.id) || own.has(y.id) - own.has(x.id) || y.v - x.v);
           // The snowiest places get a number. One that would sit on top of another is a dot until there is room.
           for (const r of rows) {
             const p = m.latLngToContainerPoint([r.lat, r.lon]), w = near ? 26 + r.name.length * 3.6 : 24, fits = r.v >= .05 && !put.some(q => Math.abs(q.p.x - p.x) < q.w + w && Math.abs(q.p.y - p.y) < 27);
@@ -246,8 +253,8 @@
       // --- Winter warnings, from the Weather Service
       async warn(live) {
         cite('Warnings: <a href="https://www.weather.gov/">National Weather Service</a>');
-        const LOOK = { W: ['Warning', '#cb2f22', .5], A: ['Watch', '#e09a1f', .42], Y: ['Advisory', '#7a5bc0', .38] };
-        card.innerHTML = '<p>Loading the warnings.</p>'; let group;
+        const LOOK = { W: ['Warning', '#cb2f22'], A: ['Watch', '#e09a1f'], Y: ['Advisory', '#7a5bc0'] };
+        card.innerHTML = '<p>Loading the warnings.</p>'; let group, sheet;
         const from = `${NOAA}/eventdriven/rest/services/WWA/watch_warn_adv/MapServer/1/query?`, q = new URLSearchParams({ where: "phenom IN ('WS','WW','BZ','LE','IS','SQ','ZR','WC','EC')", outFields: 'prod_type,sig,url,onset,ends,wfo', maxAllowableOffset: .01, geometryPrecision: 3, f: 'geojson' });
         try {
           // NOAA empties this list for about 15 seconds every few minutes while it updates. So an empty answer counts
@@ -262,13 +269,14 @@
           }
           const when = t => t ? `${dayName(t)} ${clock(t)}` : '', n = {};
           d.features.forEach(f => { n[f.properties.sig] = (n[f.properties.sig] || 0) + 1; });
+          sheet = L.svg({ pane: 'data', padding: .3 }).addTo(m); sheet._container.style.opacity = .5; // see-through as one sheet, so overlapping colors never mix into one the key lacks
           group = L.geoJSON(d.features.sort((a, b) => 'YAW'.indexOf(a.properties.sig) - 'YAW'.indexOf(b.properties.sig)), {
-            pane: 'data', renderer: L.svg({ pane: 'data', padding: .3 }), style: f => { const [, c, a] = LOOK[f.properties.sig] || LOOK.Y; return { color: c, weight: 1, fillColor: c, fillOpacity: a }; },
+            pane: 'data', renderer: sheet, style: f => { const [, c] = LOOK[f.properties.sig] || LOOK.Y; return { color: c, weight: 1, fillColor: c, fillOpacity: 1 }; },
           }).addTo(m); m.getPane('data').style.pointerEvents = 'auto';
           group.eachLayer(x => { const p = x.feature.properties; x.bindPopup(`<b>${E(p.prod_type)}</b><br>${when(p.onset)} to ${when(p.ends)}${/^https:\/\/api\.weather\.gov\//.test(p.url) ? `<a href="https://forecast.weather.gov/wwamap/wwatxtget.php?cwa=${E(String(p.wfo).slice(-3).toLowerCase())}&wwa=${encodeURIComponent(p.prod_type.toLowerCase())}">Read it at weather.gov ›</a>` : ''}`, UNDER); });
           card.innerHTML = key(Object.entries(LOOK).map(([k, [t, c]]) => [c, `${t}${n[k] ? '' : ' (none now)'}`])) + '<p class="ms">Winter storms, snow, ice and extreme cold. Tap an area to read it.</p>' + offUS;
         } catch { if (live()) fail('The warnings could not be loaded.'); }
-        return { stop() { group?.remove(); m.getPane('data').style.pointerEvents = 'none'; } };
+        return { stop() { group?.remove(); sheet?.remove(); m.getPane('data').style.pointerEvents = 'none'; } };
       },
 
       // --- The Weather Prediction Center's chances of a big storm
@@ -320,13 +328,16 @@
       if (gone || mine !== asked) got?.stop?.(); else { now = got || {}; if (view !== first) now.moved?.(); } // the map can change size while a layer loads
       o.changed?.(id);
     }
+    // Drawing the pins again would close a popup that one of them holds, so that waits until it is closed
+    const pins = () => { if (m._popup?._source && m._popup.isOpen()) return; layer === 'snow' ? now.moved?.() : places(); };
     const start = LAYERS.some(l => l[0] === o.layer) ? o.layer : 'radar';
     if (o.view) m.setView(...o.view); else if (o.at) m.setView([o.at.lat, o.at.lon], 8); else if (o.home?.length) m.fitBounds(o.home, { padding: [40, 40], maxZoom: 9 }); else m.fitBounds(WEST);
-    m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); if (layer !== 'snow') places(); cover(); now.moved?.(); }, 180); });
+    m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); cover(); if (layer !== 'snow') now.moved?.(); pins(); }, 180); });
+    m.on('popupclose', () => setTimeout(() => { if (!gone) pins(); }));
     m.on('click', e => { const say = now.tap?.(e.latlng); if (say) note = L.popup(UNDER).setLatLng(e.latlng).setContent(say).openOn(m); });
     pick.onclick = e => { const b = e.target.closest('[data-layer]'); if (b && b.dataset.layer !== layer) set(b.dataset.layer); };
     card.addEventListener('click', e => { if (e.target.closest('[data-reload]')) set(layer); });
-    const ro = new ResizeObserver(() => m.invalidateSize({ pan: false })); ro.observe(el);
+    const ro = new ResizeObserver(() => m.invalidateSize({ animate: false })); ro.observe(el);
     set(start);
     return { map: m, view: () => [m.getCenter(), m.getZoom()], west: () => m.fitBounds(WEST), close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
   }
