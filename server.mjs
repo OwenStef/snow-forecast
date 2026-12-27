@@ -27,7 +27,7 @@ createServer(async (q, s) => {
     else if (path === '/data/avalanche.json') s.writeHead(200, json).end(await danger());
     else if (region) { const body = await fresh(region); s.writeHead(200, json).end(body); }
     else if (path === '/' || path === '/index.html') s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(new URL('./public/index.html', import.meta.url)));
-    else if (['/extras.js', '/avalanche.js', '/account.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
+    else if (['/extras.js', '/avalanche.js', '/account.js', '/alerts.js'].includes(path)) s.writeHead(200, { 'Content-Type': 'text/javascript' }).end(await readFile(new URL('./public' + path, import.meta.url)));
     else if (path === '/icon.png') s.writeHead(200, { 'Content-Type': 'image/png' }).end(await readFile(new URL('./public/icon.png', import.meta.url)));
     else s.writeHead(404).end('Not found');
   } catch (e) { console.error(e); s.writeHead(502).end('Forecasts could not be loaded'); }

@@ -11,3 +11,11 @@ Sign-in and sign-up are the static pages `account.html` and `signup.html`. Keep 
 
 Every `localStorage` key that starts with `snow-` (except `snow-account`) is saved to the account,
 so a new option is synced as long as it is stored through the app's `LS` helper.
+
+## Storm alerts
+
+`alerts.html` lets a signed-in person choose a snow total. `alerts.mjs` runs after each refresh and sends web push notifications straight to Apple, Google or Mozilla, which is free. On an iPhone they work only from the Home Screen (iOS 16.4 or later).
+
+- Setup: a Google Cloud service account in the `storm-sense` project with only the Cloud Datastore User role. Its JSON key is the repository secret `FIREBASE_KEY`. Without it, nothing runs and the site shows no alert links.
+- The first run makes the push signing keys, keeps them in Firestore at `server/push`, and publishes the public one in `data/alerts.json`. Do not delete `server/push`: every phone would have to subscribe again.
+- `alertState/{uid}` holds which days each person was already told about. `firestore.rules` needs no change: apps cannot read either collection.

@@ -20,7 +20,7 @@ function device(prefs){
  vm.runInContext(readFileSync(new URL('public/account.js',import.meta.url),'utf8'),ctx);
  if(prefs)ctx.localStorage.setItem('snow-prefs',JSON.stringify(prefs));
  const get=()=>JSON.parse(ctx.localStorage.getItem('snow-prefs'));
- return{a:ctx.SnowAccount,get,set:p=>ctx.localStorage.setItem('snow-prefs',JSON.stringify({...get(),...p}))}}
+ return{a:ctx.SnowAccount,ls:ctx.localStorage,get,set:p=>ctx.localStorage.setItem('snow-prefs',JSON.stringify({...get(),...p}))}}
 
 test('options follow an account across two devices',async()=>{
  const phone=device({fav:['kirkwood'],elev:'summit'}),laptop=device({fav:['alta'],elev:'mid'});
@@ -40,4 +40,23 @@ test('a wrong password says so and signs nothing in',async()=>{
  const d=device();
  await assert.rejects(d.a.enter('signInWithPassword','a@example.com','nope12'),/wrong/);
  assert.equal(d.a.session(),null);
+});
+
+test('turning storm alerts off on one phone holds when another syncs, and signing out forgets them',async()=>{
+ const one=device({fav:['alta']}),two=device({fav:[]}),K='snow-alerts',get=d=>JSON.parse(d.ls.getItem(K));
+ await one.a.enter('signUp','b@example.com','secret1');
+ one.ls.setItem(K,JSON.stringify({limit:12,devices:{a:{endpoint:'x'}}}));await one.a.sync();
+ await two.a.enter('signInWithPassword','b@example.com','secret1');
+ one.ls.setItem(K,JSON.stringify({limit:12,devices:{a:null}}));await one.a.sync();
+ await two.a.sync();await one.a.sync();
+ assert.equal(get(two).devices.a,null);assert.equal(get(one).devices.a,null);
+ two.a.leave();assert.equal(two.ls.getItem(K),null);
+});
+
+test('two saved settings in a different order are not a change',async()=>{
+ const d=device({fav:['alta']});
+ await d.a.enter('signUp','c@example.com','secret1');
+ d.ls.setItem('snow-alerts','{"limit":12}');await d.a.sync();
+ d.ls.removeItem('snow-prefs');d.ls.setItem('snow-prefs','{"fav":["alta"]}');
+ assert.equal(await d.a.sync(),false);
 });

@@ -33,6 +33,7 @@ jobs:
             curl -fsS --max-time 30 -o "public/data/$id.json" "$SITE/data/$id.json" || rm -f "public/data/$id.json"
           done
           curl -fsS --max-time 30 -o public/data/scores.json "$SITE/data/scores.json" || rm -f public/data/scores.json
+          curl -fsS --max-time 30 -o public/data/alerts.json "$SITE/data/alerts.json" || rm -f public/data/alerts.json
           curl -fsS --max-time 30 -o public/data/avalanche.json "$SITE/data/avalanche.json" || rm -f public/data/avalanche.json
           for id in $(node -e "import('./places.mjs').then(m => console.log(m.WEST.join(' ')))"); do
             curl -fsS --max-time 30 -o "public/data/odds-$id.json" "$SITE/data/odds-$id.json" || rm -f "public/data/odds-$id.json"
@@ -65,6 +66,12 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Forecasts and measurements, $(date -u +%F)"
           git push -q origin HEAD:history
+      - name: Storm alerts
+        # Sends notifications to people who asked for them. Does nothing until the FIREBASE_KEY secret exists, see ACCOUNTS.md.
+        continue-on-error: true
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+        run: node alerts.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public

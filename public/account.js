@@ -6,8 +6,10 @@
 const CONFIG={apiKey:'AIzaSyCDkW9ubHvG-hUB42cFXCFUSN1vfQpXnE4',projectId:'storm-sense'};
 const PREFIX='snow-',OWN=PREFIX+'account';
 const AUTH='https://identitytoolkit.googleapis.com/v1/accounts:',TOKEN='https://securetoken.googleapis.com/v1/token';
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+// Key order must not count: browsers list localStorage in any order, and a false difference would reload the page forever.
+const sorted=(k,v)=>plain(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v;
+const same=(a,b)=>JSON.stringify(a,sorted)===JSON.stringify(b,sorted);
 // Three-way merge: what this device changed since the last sync wins, everything else follows the account.
 function merge(base,mine,theirs){
  if(same(mine,base))return theirs===undefined?mine:theirs;
@@ -59,7 +61,9 @@ async function enter(what,email,password){
  id={token:j.idToken,until:Date.now()+(j.expiresIn-60)*1000};
  keep({uid:j.localId,email:j.email,refresh:j.refreshToken});
  return sync()}
-const leave=()=>{id=null;keep(null)};
+// Signing out also stops storm alerts here and forgets the account's other phones, so they never reach the next person to sign in.
+const leave=()=>{id=null;keep(null);localStorage.removeItem(PREFIX+'alerts');
+ globalThis.navigator?.serviceWorker?.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{})};
 async function remove(){
  await doc('DELETE');await auth('delete',{idToken:await token()});leave()}
 const reset=email=>auth('sendOobCode',{requestType:'PASSWORD_RESET',email});
