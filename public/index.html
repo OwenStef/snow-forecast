@@ -899,7 +899,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D&&!
  if('retry' in d){if(REG.length&&!PARTIAL)go();else start();return}
  if('again' in d){if(PARTIAL){start();return}BAD.clear();redraw();more(D.region,D);return}
  if('near' in d){locate();app.querySelector('[data-near]')?.focus({preventScroll:true});return}
- if('pass' in d){OWNKEY('pass',PASS=d.pass);redraw();app.querySelector(`[data-pass="${d.pass}"]`)?.focus({preventScroll:true});document.getElementById('count').textContent=app.querySelector('#found h2')?.textContent??'';return}
+ if('pass' in d){if(NEAR?.fail)NEAR=null;OWNKEY('pass',PASS=d.pass);redraw();app.querySelector(`[data-pass="${d.pass}"]`)?.focus({preventScroll:true});document.getElementById('count').textContent=app.querySelector('#found h2')?.textContent??'';return}
  if(d.row){openRow(d.row);return}
  if('west' in d){MAPS?.west();return}
  if('all' in d){const n=app.querySelectorAll('.list .row').length;WHOLE.add(D.region);redraw();app.querySelectorAll('.list .go')[n]?.focus({preventScroll:true});return}
@@ -921,7 +921,7 @@ document.querySelector('[data-units]').addEventListener('click',()=>{CM=!CM;OWNK
 const label=()=>{const b=document.querySelector('.links [data-account]'),A=globalThis.SnowAccount;if(!b||!A)return;b.hidden=!A.CONFIG.apiKey;b.textContent=A.session()?'Your account':'Sign in or create an account'};
 label();
 let counting;
-app.addEventListener('input',e=>{if(e.target.id==='find'){Q=e.target.value;const x=document.getElementById('found');x.innerHTML=(here()==='backcountry'?foundSpots:found)(Q);clearTimeout(counting);counting=setTimeout(()=>{document.getElementById('count').textContent=Q.trim()?(x.querySelector('h2,p:not(.s)')?.textContent??''):''},600)}});
+app.addEventListener('input',e=>{if(e.target.id==='find'){Q=e.target.value;if(NEAR?.fail&&here()==='regions')NEAR=null;const x=document.getElementById('found');x.innerHTML=(here()==='backcountry'?foundSpots:found)(Q);clearTimeout(counting);counting=setTimeout(()=>{document.getElementById('count').textContent=Q.trim()?(x.querySelector('h2,p:not(.s)')?.textContent??''):''},600)}});
 app.addEventListener('keydown',e=>{if(e.target.id==='find'&&e.key==='Enter')e.target.blur()});
 app.addEventListener('change',e=>{if(e.target.id==='fsort'){OWNKEY('favorites-sort',e.target.value);render();document.getElementById('fsort').focus()}if(e.target.id==='sort'){S.sort=e.target.value;PIN=[...S.fav];if(S.sort==='mine'&&!S.mine[D.region]){S.mine[D.region]=ordered().map(r=>r.id);tell('Tap Customize to arrange them')}save();render();document.getElementById('sort').focus()}});
 // Dragging in the Customize view. The held row follows the finger and the other rows move around it, which
