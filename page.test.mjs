@@ -266,7 +266,7 @@ const zoneOf = (level, until) => ({ made: new Date().toISOString(), places: { 'd
 run('a touring spot shows danger, this morning, the road, then the forecast, and its old morning link still opens it', async open => {
   const p = await open('#donner-pass/morning', { data: { 'fell-bc-california': 'spot' }, clock: new Date(Date.parse(day(0) + 'T16:00Z')) }); await p.h1('Donner Pass');
   assert.equal(new URL(p.url()).hash, '#donner-pass'); await p.locator('h3', { hasText: 'Test Creek' }).waitFor(); await p.locator('summary', { hasText: 'Read more' }).waitFor();
-  assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 5).map(x => x.textContent)), ['Avalanche danger', 'This morning', 'Road and parking', 'Next days', 'Today']);
+  assert.deepEqual(await p.$$eval('#app h2', a => a.slice(0, 6).map(x => x.textContent)), ['Avalanche danger', 'This morning', 'Snowpack', 'Road and parking', 'Next days', 'Today']);
   assert.match(await p.textContent('#app'), /from the southwest/); assert.doesNotMatch(await p.textContent('#app'), /\b(safe to go|no-go|good to go)\b/i);
   assert.match(await p.getAttribute('.acts a:has-text("Directions")', 'href'), /39\.31637%2C-120\.32609/); assert.match(await p.textContent('#app'), /Plowed: not stated\..*OpenStreetMap contributors/s);
   await p.goto(base + '#ebbetts-pass'); await p.h1('Ebbetts Pass'); assert.match(await p.textContent('#app'), /12 miles in a straight line from the point this forecast is for.*Permit or fee: Sno-Park permit/s);
@@ -392,4 +392,18 @@ run('long lists start short but never leave out a favorite', async open => {
   await whole(p); assert.equal(await p.locator('.row').count(), 16); assert.equal(await p.locator('[data-all]').count(), 0);
   await p.click('nav a[href="#regions"]'); await p.locator('summary', { hasText: 'Japan' }).waitFor(); assert.equal(await p.locator('[data-go=hokkaido]').isVisible(), false);
   await p.click('summary:has-text("Japan")'); await p.click('[data-go=hokkaido]'); await p.goBack(); await p.locator('[data-go=hokkaido]').waitFor();
+});
+run('the snowpack section draws a station from bare ground, splits it at a day, and names only problems the center lists now', async open => {
+  const clock = new Date(Date.parse(day(0) + 'T20:00Z')), at = h => new Date(clock.getTime() + h * 36e5).toISOString(), back = n => day(-n);
+  const near = { 'donner-pass': [{ id: '1:CA:SNTL', miles: 3 }] }, stations = { '1:CA:SNTL': { name: 'Test Lab', elevation: 6900, depth: [8, 7, 6, 5, 4, 3, 2, 1].map(n => [back(n), n > 3 ? 20 : 45]), water: null, normal: null } };
+  const live = zoneOf(3, at(20)); live.zones[1].from = at(-2); live.zones[1].detail = { now: null, next: null, parts: [], problems: [{ name: 'Persistent Slab', likely: 'possible', size: ['1', '2'], where: ['north upper'] }, { name: 'Odd <i>One</i>', likely: 'possible', size: [], where: [] }] };
+  const p = await open('#donner-pass', { clock, data: { 'bc-california': { stations, near }, avalanche: live } }); await p.locator('#pack .pp').first().waitFor();
+  assert.match(await p.textContent('#pack'), /45″ deep at Test Lab.*At least 25″.*At most 20″.*not a snow pit.*lists a buried weak layer.*does not say how deep/s); assert.doesNotMatch(await p.textContent('#pack'), /ground was last bare/);
+  assert.equal(await p.locator('#pack .pp').count(), 2); assert.equal(await p.locator('#pack .pp svg').count(), 1, 'an unknown problem gets its name and no sketch'); assert.equal(await p.locator('#pack .pp i').count(), 0);
+  await p.route(/awdbRestApi/, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.request().url().includes('DAILY') ? [{ stationTriplet: '1:CA:SNTL', data: [{ stationElement: { elementCode: 'SNWD' }, values: Array.from({ length: 40 }, (_, i) => ({ date: back(40 - i), value: i < 10 ? 0 : i < 37 ? 20 : 45 })) }] }] : [] }));
+  await p.reload(); await p.locator('#pack', { hasText: 'when the ground was last bare' }).waitFor();
+  await p.$eval('#pkday', e => { e.value = 0; e.dispatchEvent(new Event('input', { bubbles: true })); }); assert.match(await p.textContent('#pkt'), /At least 45″.*ground was bare/s);
+  for (const [name, z] of [['expired', zoneOf(3, at(-1))], ['no list', zoneOf(3, at(20))]]) { if (name === 'expired') z.zones[1].detail = live.zones[1].detail;
+    const q = await open('#donner-pass', { clock, data: { 'bc-california': { stations, near }, avalanche: z } }); await q.locator('#pack .pkr').waitFor(); assert.doesNotMatch(await q.textContent('#pack'), /Persistent Slab|buried weak/, name); }
+  const none = await open('#donner-pass', { clock }); assert.match(await none.textContent('#pack'), /No station within 20 miles has reported its snow depth/); assert.equal(await none.locator('#pkday').count(), 0);
 });
