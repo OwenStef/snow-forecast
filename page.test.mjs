@@ -213,7 +213,7 @@ run('periods are named after the days they really cover', async open => {
 });
 run('search takes places, countries and slips', async open => {
   const p = await open('#regions'), first = () => p.locator('#found .ln b').first().textContent();
-  for (const [q, name] of [['Vail, CO', 'Vail'], ['brekenridge', 'Breckenridge'], ['kirkwod', 'Kirkwood'], ['Heavenly ski resort', 'Heavenly'], ['usa', 'Palisades Tahoe']]) { await p.fill('#find', q); assert.equal(await first(), name, q); }
+  for (const [q, name] of [['Vail, CO', 'Vail'], ['brekenridge', 'Breckenridge'], ['kirkwod', 'Kirkwood'], ['Heavenly ski resort', 'Heavenly'], ['usa', 'Palisades Tahoe'], ['Girdwood', 'Alyeska'], ['Les 3 Vallées', 'Courchevel']]) { await p.fill('#find', q); assert.equal(await first(), name, q); }
 });
 run('a day has its own link, and back leads to the ski area, then to where you were', async open => {
   const p = await open('#favorites', { prefs: { fav: ['kirkwood'], region: 'utah' } });
@@ -287,7 +287,7 @@ run('the Backcountry tab: states, search, stars, and back to the same state', as
   await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st').count(), 17);
   await p.click('.st:has-text("Montana") summary'); await p.click('.ln[data-go=mount-ellis]'); await p.h1('Mount Ellis'); assert.ok(await p.locator('nav a[href="#backcountry"][aria-current]').count());
   await p.click('[data-back]'); await p.locator('.st[open]', { hasText: 'Montana' }).waitFor(); assert.ok(await p.locator('.ln[data-go=mount-ellis]').isVisible());
-  await p.fill('#find', 'MT'); assert.equal(await p.locator('#found .ln').count(), 12); await p.fill('#find', 'tuckerman'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'Tuckerman Ravine');
+  await p.fill('#find', 'MT'); assert.equal(await p.locator('#found .ln').count(), 12); await p.fill('#find', 'moab'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'La Sal Mountains'); await p.fill('#find', 'tuckerman'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'Tuckerman Ravine');
   await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Tahoe' }).waitFor(); await p.goto(base + '#bc-utah'); await p.locator('.pick', { hasText: 'Utah backcountry' }).waitFor(); assert.equal((await p.prefs()).region, 'tahoe');
 });
 run('Near me lists the closest spots, and says so when it is not allowed', async open => {

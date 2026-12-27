@@ -37,6 +37,156 @@ const CLOSE = {
   frisco: ['copper-mountain', 'keystone', 'breckenridge'], silverthorne: ['keystone', 'copper-mountain', 'breckenridge', 'arapahoe-basin'], dillon: ['keystone', 'arapahoe-basin', 'breckenridge'], 'glenwood springs': ['sunlight'], durango: ['purgatory'], 'pagosa springs': ['wolf-creek', 'wolf-creek-pass-co'], gunnison: ['crested-butte', 'monarch'], salida: ['monarch'], 'grand junction': ['powderhorn'], leadville: ['ski-cooper', 'copper-mountain'],
   hakuba: ['happo-one', 'hakuba-goryu-and', 'tsugaike-kogen', 'hakuba-cortina'],
 };
+// Other names of one place: nearby towns, landmarks, old and short names, and common misspellings.
+const NAMES = {
+  'palisades-tahoe': ['Olympic Valley', 'KT-22', 'Squaw Valley USA', 'Squaw Alpine', 'Squaw Valley Alpine Meadows', 'Squaw Vally'], northstar: ['Northstar California', 'Northstar at Tahoe'],
+  heavenly: ['Stateline NV', 'Heavenly Valley'], 'sierra-at-tahoe': ['Twin Bridges CA', 'Sierra Ski Ranch'], boreal: ['Woodward Tahoe'], homewood: ['Tahoma'], 'mt-rose': ['Slide Mountain'],
+  'diamond-peak': ['Incline Village', 'Ski Incline'], 'mammoth-mountain': ['Mammoth Lakes', 'Mammoth Mt'], 'june-mountain': ['June Mt'], 'bear-valley': ['Arnold CA'],
+  'dodge-ridge': ['Pinecrest', 'Twain Harte', 'Long Barn', 'Sonora CA'], 'china-peak': ['Huntington Lake', 'Shaver Lake', 'Sierra Summit'],
+  'mt-shasta-ski-park': ['McCloud', 'Dunsmuir', 'Weed CA', 'Mt Shata'], 'big-bear-mountain': ['Big Bear Lake', 'Big Bear City', 'Snow Summit', 'Goldmine'],
+  'snow-valley': ['Running Springs', 'Lake Arrowhead', 'Green Valley Lake', 'Arrowbear Lake'], 'mountain-high': ['Wrightwood', 'Holiday Hill', 'Ski Sunrise'],
+  'mt-bachelor': ['Sunriver', 'Bachelor Butte'], 'mt-hood-meadows': ['Parkdale', 'Hood River'], timberline: ['Timberline Lodge'],
+  'anthony-lakes': ['North Powder', 'Baker City', 'La Grande', 'Haines OR'], 'crystal-mountain': ['Greenwater', 'Enumclaw'], 'stevens-pass': ['Skykomish', 'Leavenworth'],
+  snoqualmie: ['Hyak', 'Snoqualmie Pass', 'Summit at Snoqualmie', 'Summit West', 'Summit Central', 'Summit East', 'Ski Acres'],
+  'mt-baker': ['Glacier WA', 'Maple Falls', 'Bellingham', 'Heather Meadows'], 'white-pass': ['Packwood', 'Naches'], 'mission-ridge': ['Wenatchee'], hoodoo: ['Sisters', 'Camp Sherman', 'Hoodoo Butte'],
+  'willamette-pass': ['Oakridge', 'Crescent Lake', 'Odell Lake'], 'mt-ashland': ['Medford'], 'mt-hood-skibowl': ['Government Camp', 'Multorpor'], 'mt-spokane': ['Mead WA'],
+  'degrees-north': ['Chewelah'], bluewood: ['Dayton WA', 'Walla Walla'], alyeska: ['Girdwood'], eaglecrest: ['Juneau', 'Douglas AK'], 'arctic-valley': ['Eagle River AK', 'Alpenglow'],
+  brundage: ['McCall', 'New Meadows'], tamarack: ['Donnelly'], 'sun-valley': ['Ketchum', 'Hailey', 'Bald Mountain', 'Dollar Mountain'], 'soldier-mountain': ['Fairfield ID'],
+  pomerelle: ['Albion ID', 'Burley'], schweitzer: ['Sandpoint', 'Ponderay'], 'silver-mountain': ['Kellogg', 'Wardner', 'Jackass Ski Bowl', 'Silverhorn'], 'lookout-pass': ['Mullan'],
+  'pebble-creek': ['Inkom', 'Pocatello'], 'kelly-canyon': ['Ririe', 'Idaho Falls', 'Rexburg'], 'magic-mountain': ['Twin Falls', 'Hansen ID'], snowbird: ['Hidden Peak'],
+  'park-city': ['Kimball Junction', 'Snyderville', 'PCMR', 'The Canyons', 'Canyons Resort', 'Park City West', 'ParkWest'], 'deer-valley': ['Heber City', 'Heber'],
+  'powder-mountain': ['PowMow', 'Pow Mow'], 'brian-head': ['Parowan', 'Cedar City'], sundance: ['Provo', 'Orem', 'Timp Haven'], 'beaver-mountain': ['Garden City UT', 'Logan UT'],
+  'nordic-valley': ['Liberty UT', 'Wolf Creek Utah'], 'eagle-point': ['Beaver UT', 'Elk Meadows', 'Mt Holly'], 'beaver-creek': ['Avon CO', 'Edwards CO'], breckenridge: ['Blue River'],
+  keystone: ['Montezuma'], loveland: ['Silver Plume', 'Georgetown CO', 'Eisenhower Tunnel'], 'winter-park': ['Fraser', 'Granby CO', 'Tabernash', 'Mary Jane'],
+  steamboat: ['Steamboat Springs', 'Mount Werner', 'Howelsen Hill'], 'aspen-snowmass': ['Snowmass Village', 'Basalt'], 'aspen-mountain': ['Ajax'], 'crested-butte': ['Mount Crested Butte', 'Gunnison'],
+  monarch: ['Salida', 'Poncha Springs', 'Garfield CO'], telluride: ['Mountain Village'], purgatory: ['Durango', 'Hermosa', 'Durango Mountain Resort'], 'wolf-creek': ['Pagosa Springs', 'South Fork CO'],
+  'aspen-highlands': ['Highland Bowl'], eldora: ['Nederland', 'Boulder CO', 'Lake Eldora'], 'ski-cooper': ['Leadville', 'Chicago Ridge', 'Cooper Hill'], sunlight: ['Glenwood Springs', 'Carbondale CO'],
+  powderhorn: ['Mesa CO', 'Collbran', 'Grand Junction'], 'jackson-hole': ['Teton Village', "Corbet's Couloir", 'Rendezvous Mountain', 'JHMR'], 'grand-targhee': ['Driggs', 'Tetonia'],
+  'snow-king': ['Jackson WY'], 'big-sky': ['Lone Peak', 'Lone Mountain', 'Moonlight Basin'], whitefish: ['Columbia Falls', 'Big Mountain', 'The Big Mountain'], 'red-lodge': ['Billings', 'Grizzly Peak'],
+  'montana-snowbowl': ['Missoula'], discovery: ['Philipsburg', 'Anaconda', 'Georgetown Lake'], 'lost-trail': ['Darby', 'Sula', 'Salmon ID'],
+  showdown: ['Neihart', 'White Sulphur Springs', 'Kings Hill Pass'], 'great-divide': ['Marysville MT', 'Helena'], 'blacktail-mountain': ['Lakeside MT', 'Kalispell', 'Polson'],
+  'snowy-range': ['Centennial WY', 'Laramie'], 'taos-ski-valley': ['Arroyo Seco', 'Toas'], 'ski-santa-fe': ['Tesuque', 'Santa Fe Ski Basin'], 'red-river': ['Questa'], sipapu: ['Vadito', 'Penasco'],
+  'ski-apache': ['Ruidoso', 'Sierra Blanca'], 'sunrise-park': ['Greer', 'McNary', 'Pinetop', 'Show Low', 'Eagar'], 'lee-canyon': ['Mount Charleston', 'Las Vegas Ski and Snowboard Resort'],
+  lutsen: ['Tofte', 'Grand Marais'], 'spirit-mountain': ['Duluth', 'Proctor'], 'afton-alps': ['Hastings MN', 'Stillwater MN'], 'welch-village': ['Red Wing', 'Cannon Falls'],
+  'granite-peak': ['Wausau', 'Rib Mountain'], 'cascade-mountain': ['Portage WI', 'Wisconsin Dells', 'Baraboo'], 'whitecap-mountains': ['Upson'],
+  'big-powderhorn': ['Bessemer MI', 'Ironwood', 'Wakefield MI'], 'mount-bohemia': ['Lac La Belle MI', 'Copper Harbor', 'Calumet', 'Houghton', 'Boho'], 'boyne-mountain': ['Boyne Falls', 'Boyne City'],
+  'the-highlands': ['Boyne Highlands'], 'crystal-mountain-mi': ['Thompsonville', 'Beulah', 'Frankfort MI'], 'terry-peak': ['Lead SD', 'Deadwood', 'Spearfish'], 'perfect-north-slopes': ['Lawrenceburg'],
+  stowe: ['Mount Mansfield', 'Spruce Peak', 'Stowe Mountian'], 'jay-peak': ['Montgomery Center', 'Newport VT', 'Troy VT'], killington: ['Beast of the East'],
+  sugarbush: ['Warren VT', 'Lincoln Gap', 'Mount Ellen', 'Lincoln Peak', 'Glen Ellen'], 'mad-river-glen': ['Appalachian Gap', 'Stark Mountain'], stratton: ['Bondville', 'Winhall'], okemo: ['Ludlow VT'],
+  'smugglers-notch': ['Jeffersonville', 'Cambridge VT', 'Madonna Mountain', 'Smuggs'], 'mount-snow': ['West Dover', 'Wilmington VT', 'Dover VT', 'Carinthia'], 'bolton-valley': ['Richmond VT'],
+  'burke-mountain': ['Lyndonville'], pico: ['Sherburne Pass', 'Pico Peek'], bromley: ['Peru VT'], 'magic-mountain-vt': ['Londonderry VT'],
+  'middlebury-snowbowl': ['Hancock VT', 'Ripton', 'Middlebury Gap'], 'bretton-woods': ['Twin Mountain', 'Carroll NH', 'Crawford Notch'],
+  cannon: ['Franconia', 'Franconia Notch', 'Mittersill', 'Canon Mountain'], loon: ['Lincoln NH', 'North Woodstock'], 'sunday-river': ['Newry', 'Bethel ME'],
+  sugarloaf: ['Carrabassett Valley', 'Kingfield', 'Eustis'], attitash: ['Bartlett NH', 'Glen NH'], 'waterville-valley': ['Campton', 'Mount Tecumseh'], 'mount-sunapee': ['Newbury NH'],
+  gunstock: ['Gilford', 'Laconia', 'Belknap'], saddleback: ['Rangeley'], wachusett: ['Princeton MA', 'Westminster MA'], 'jiminy-peak': ['Lanesborough', 'Hancock MA', 'Pittsfield'],
+  'berkshire-east': ['Charlemont', 'Thunder Mountain'], 'dartmouth-skiway': ['Lyme NH', 'Hanover NH'], whiteface: ['Wilmington NY'], 'gore-mountain': ['North Creek'],
+  'hunter-mountain': ['Tannersville NY'], windham: ['Hensonville', 'Cave Mountain'], belleayre: ['Highmount', 'Pine Hill', 'Margaretville', 'Fleischmanns'], 'greek-peak': ['Cortland', 'Virgil NY'],
+  'holiday-valley': ['Ellicottville'], 'bristol-mountain': ['Canandaigua', 'Naples NY'], 'blue-mountain-pa': ['Palmerton'], camelback: ['Tannersville PA', 'Stroudsburg', 'Big Pocono'],
+  'elk-mountain': ['Union Dale'], 'seven-springs': ['Champion PA', 'Somerset PA'], 'mountain-creek': ['Vernon NJ', 'Vernon Valley Great Gorge', 'Great Gorge', 'Vernon Valley', 'Mt Creek'],
+  wisp: ['McHenry MD', 'Oakland MD', 'Deep Creek Lake', 'Deep Creek'], snowshoe: ['Slaty Fork', 'Marlinton'], 'timberline-mountain': ['Davis WV', 'Canaan Valley', 'Timberline Four Seasons'],
+  massanutten: ['McGaheysville', 'Harrisonburg'], wintergreen: ['Nellysford', 'Waynesboro'], cataloochee: ['Maggie Valley', 'Waynesville'], 'whistler-blackcomb': ['Pemberton'],
+  revelstoke: ['Mount Mackenzie'], 'kicking-horse': ['Golden BC'], fernie: ['Ferny'], 'red-mountain': ['Rossland'], 'big-white': ['Kelowna'], 'sun-peaks': ['Kamloops', 'Tod Mountain'],
+  whitewater: ['Nelson BC', 'Ymir'], silverstar: ['Vernon BC'], panorama: ['Invermere'], kimberley: ['Cranbrook'], 'cypress-mountain': ['West Vancouver'],
+  'mount-washington': ['Courtenay', 'Comox', 'Cumberland BC', 'Comox Valley'], 'apex-mountain': ['Penticton', 'Keremeos'], 'banff-sunshine': ['Sunshine Village', 'Banff Sunshine Village'],
+  'mt-norquay': ['Banff AB'], nakiska: ['Kananaskis Village', 'Kananaskis'], 'marmot-basin': ['Jasper'], 'castle-mountain': ['Pincher Creek'], 'mont-tremblant': ['Saint-Jovite'],
+  'mont-sainte-anne': ['Beaupré', 'Mount Saint Anne'], 'le-massif': ['Petite-Rivière-Saint-François', 'Baie-Saint-Paul', 'Charlevoix', 'Massif de Charlevoix'], bromont: ['Granby QC'],
+  'owls-head': ['Mansonville'], 'blue-mountain-on': ['Collingwood', 'The Blue Mountains'], 'niseko-united': ['Kutchan', 'Hirafu', 'Hanazono', 'Annupuri', 'Niseko Village'], kiroro: ['Akaigawa'],
+  tomamu: ['Shimukappu', 'Hoshino Resorts Tomamu'], sahoro: ['Shintoku'], asahidake: ['Higashikawa', 'Mount Asahi'], 'kamui-ski-links': ['Asahikawa'], 'sapporo-kokusai': ['Jozankei'],
+  'happo-one': ['Hakuba Happo', 'Hakuba Happo-one'], 'hakuba-goryu-and': ['Iimori', 'Hakuba Goryo'], 'tsugaike-kogen': ['Hakuba Tsugaike'], 'hakuba-cortina': ['Hakuba Norikura'],
+  'shiga-kogen': ['Yamanouchi', 'Yudanaka', 'Okushiga', 'Yakebitaiyama'], 'myoko-akakura': ['Suginohara', 'Ikenotaira', 'Myoko Kogen', 'Akakura Onsen', 'Akakura Kanko'], naeba: ['Neaba'],
+  kagura: ['Mitsumata', 'Tashiro'], 'gala-yuzawa': ['Ishiuchi Maruyama'], 'tanigawadake-tenjindaira': ['Minakami'], 'zao-onsen': ['Yamagata'],
+  'alts-bandai': ['Inawashiro', 'Aizu', 'Nekoma Mountain', 'Nekoma', 'Hoshino Resorts Nekoma'], 'geto-kogen': ['Kitakami'], 'appi-kogen': ['Hachimantai'], hakkoda: ['Aomori', 'Sukayu'],
+  chamonix: ['Argentière', 'Les Houches', 'Grands Montets', 'Brévent', 'Flégère', 'Vallée Blanche', 'Aiguille du Midi', 'Mont Blanc'], 'val-thorens': ['Les Menuires', 'Orelle'],
+  courchevel: ['La Tania', 'Courcheville'], meribel: ['Brides-les-Bains', 'Mottaret'], tignes: ['Grande Motte', 'Tinges', 'Tinyes'], 'les-arcs': ['Bourg-Saint-Maurice', 'Peisey-Vallandry', 'Vallandry'],
+  'la-plagne': ['Champagny', 'Montchavin', 'Bellecôte'], 'alpe-dhuez': ['Vaujany', 'Oz en Oisans'], 'les-deux-alpes': ['Les 2 Alpes'], 'la-grave': ["Villar-d'Arêne", 'La Meije'],
+  'serre-chevalier': ['Briançon', 'Le Monêtier-les-Bains', 'Chantemerle'], avoriaz: ['Morzine', 'Les Gets', 'Châtel', 'Portes du Soleil'], flaine: ['Samoëns', 'Morillon', 'Les Carroz', 'Grand Massif'],
+  megeve: ['Combloux', 'Saint-Gervais-les-Bains', 'Les Contamines-Montjoie'], 'la-clusaz': ['Le Grand-Bornand', 'Annecy'], zermatt: ['Matterhorn Glacier Paradise', 'Gornergrat'],
+  verbier: ['Nendaz', 'Bagnes', 'Mont Fort', 'Thyon', '4 Vallées', 'Four Valleys'], 'st-moritz': ['Celerina', 'Silvaplana', 'Corviglia', 'Corvatsch', 'Engadin', 'Sankt Moritz'],
+  'davos-klosters': ['Parsenn', 'Jakobshorn'], laax: ['Flims', 'Falera', 'Lax'], andermatt: ['Sedrun', 'Disentis', 'Gemsstock', 'Oberalp Pass'], engelberg: ['Titlis', 'Mount Titlis'],
+  'saas-fee': ['Saas-Grund', 'Saas-Almagell'], 'grindelwald-and-wengen': ['Kleine Scheidegg', 'Männlichen', 'Jungfraujoch'], murren: ['Lauterbrunnen', 'Gimmelwald', 'Schilthorn'],
+  'arosa-lenzerheide': ['Churwalden'], 'st-anton': ['Pettneu', 'St Christoph am Arlberg', 'Sankt Anton'], 'lech-zurs': ['Warth', 'Schröcken', 'Oberlech'], ischgl: ['Galtür', 'Samnaun', 'Kappl'],
+  obergurgl: ['Hochgurgl'], 'stubai-glacier': ['Neustift im Stubaital'], mayrhofen: ['Finkenberg', 'Penken'], hintertux: ['Tux', 'Hintertux Glacier'], kitzbuhel: ['Kirchberg', 'Hahnenkamm', 'KitzSki'],
+  saalbach: ['Hinterglemm', 'Leogang', 'Fieberbrunn', 'Skicircus', 'Saalbach-Hinterglemm'], kitzsteinhorn: ['Kaprun', 'Zell am See'],
+  'bad-gastein': ['Bad Hofgastein', 'Dorfgastein', 'Gasteinertal', 'Stubnerkogel'], obertauern: ['Tweng', 'Untertauern'],
+  schladming: ['Haus im Ennstal', 'Ramsau am Dachstein', 'Planai', 'Hochwurzen', 'Reiteralm', 'Dachstein'], 'garmisch-classic': ['Garmisch-Partenkirchen', 'Partenkirchen', 'Alpspitze', 'Kreuzeck'],
+  zugspitze: ['Ehrwald', 'Eibsee'], 'cortina-dampezzo': ['Tofana', 'Faloria', 'Cinque Torri'], 'val-gardena': ['Ortisei', 'Selva', 'Santa Cristina', 'Wolkenstein', 'Gröden', 'Groeden'],
+  'alta-badia': ['Corvara', 'San Cassiano', 'La Villa', 'Colfosco'], kronplatz: ['Bruneck', 'Brunico', 'Plan de Corones'], arabba: ['Marmolada'], 'madonna-di-campiglio': ['Pinzolo', 'Folgarida'],
+  bormio: ['Valdisotto', 'Santa Caterina di Valfurva', 'Stelvio Pass'], cervinia: ['Valtournenche', 'Breuil-Cervinia'], 'la-thuile': ['Little St Bernard Pass'],
+  monterosa: ['Champoluc', 'Gressoney-La-Trinité', 'Alagna Valsesia', 'Alagna'], sestriere: ["Sauze d'Oulx", 'Via Lattea', 'Milky Way'],
+  grandvalira: ['Soldeu', 'El Tarter', 'Pas de la Casa', 'Encamp', 'Canillo', 'Grau Roig'], 'pal-arinsal': ['La Massana'], 'baqueira-beret': ['Vielha', 'Bonaigua Pass', 'Port de la Bonaigua'],
+  formigal: ['Sallent de Gállego', 'Panticosa', 'Formigal-Panticosa'], cerler: ['Benasque'], 'sierra-nevada': ['Granada', 'Monachil', 'Pradollano'], are: ['Duved', 'Järpen', 'Åreskutan'],
+  salen: ['Lindvallen', 'Tandådalen', 'Hundfjället', 'Kläppen'], riksgransen: ['Abisko', 'Katterjåkk'], trysil: ['Trysilfjellet'], hafjell: ['Lillehammer', 'Øyer'], voss: ['Vossevangen'],
+  narvik: ['Ankenes'], 'donner-pass': ['Mount Judah'], 'castle-peak': ['Andesite Peak', 'Peter Grubb Hut'], 'tamarack-peak': ['Mount Rose Summit', 'Incline Lake'], 'mount-tallac': ['Fallen Leaf Lake'],
+  'carson-pass': ['Red Lake Peak', 'Elephants Back', 'Stevens Peak'], 'sonora-pass': ['Leavitt Peak', 'Leavitt Lake'], 'tioga-pass': ['Lee Vining', 'Mount Dana', 'Tuolumne Meadows'],
+  'mammoth-lakes-basin': ['The Sherwins', 'Sherwins'], 'rock-creek': ['Toms Place', 'Little Lakes Valley'], 'bishop-creek': ['Aspendell', 'Lake Sabrina'], 'mount-shasta-avalanche-gulch': ['Bunny Flat'],
+  'lassen-peak': ['Mineral CA', 'Lassen Volcanic', 'Mount Lassen'], 'jakes-peak': ['Emerald Bay'], 'echo-peak': ['Echo Lakes', 'Angora Lakes'], 'virginia-lakes': ['Conway Summit', 'Dunderberg Peak'],
+  'lamoille-canyon': ['Elko', 'Lamoille NV', 'Ruby Mountains'], 'convict-lake': ['Mount Morrison', 'Laurel Mountain'], 'waterhouse-peak': ['Luther Pass'],
+  'onion-valley': ['Independence CA', 'Kearsarge Pass'], 'mount-baldy': ['Mount San Antonio'], 'artist-point': ['Austin Pass', 'Mount Shuksan'],
+  'washington-pass': ['Mazama WA', 'Winthrop WA', 'Rainy Pass', 'Liberty Bell', 'North Cascades', 'North Cascades Highway'], 'commonwealth-basin': ['Kendall Peak'], 'blewett-pass': ['Swauk Pass'],
+  'mount-rainier-paradise': ['Ashford WA', 'Camp Muir', 'Muir Snowfield', 'Longmire', 'Mt Ranier'], 'mount-st-helens': ['Cougar WA', 'Worm Flows'],
+  'hurricane-ridge': ['Port Angeles', 'Olympic National Park'], 'crater-lake-rim': ['Rim Village', 'Crater Lake National Park'],
+  'mccully-basin': ['Joseph OR', 'Enterprise OR', 'Wallowas', 'Wallowa Mountains'], 'mount-adams-south-climb': ['Trout Lake WA'], 'tilly-jane': ['Cooper Spur'],
+  'anthony-lakes-backcountry': ['Elkhorn Mountains', 'Elkhorns'], 'santiam-pass': ['Potato Hill', 'Three Fingered Jack'], 'chinook-pass': ['Cayuse Pass', 'Naches Peak'],
+  'alpental-valley': ['Source Lake'], 'mores-creek-summit': ['Idaho City'], 'redfish-lake': ['Stanley ID', 'Sawtooths'], 'roman-nose': ['Bonners Ferry'], 'tony-grove': ['Naomi Peak', 'Mount Magog'],
+  'ben-lomond': ['North Ogden'], 'cardiff-pass': ['Mount Superior'], timpanogos: ['Aspen Grove'], 'wolf-creek-pass-ut': ['Woodland UT', 'Hanna UT'],
+  'trial-lake': ['Uintas', 'Uinta Mountains', 'Mirror Lake Highway', 'Bald Mountain Pass'], 'fairview-canyon': ['Fairview UT'],
+  'la-sal-mountains': ['Moab', 'Geyser Pass', 'Mount Tukuhnikivatz', 'La Sals'], 'abajo-mountains': ['Monticello UT', 'Blanding', 'Abajo Peak', 'Blue Mountains'], 'mill-creek-canyon': ['Millcreek'],
+  'cameron-pass': ['Gould CO'], 'brainard-lake': ['Ward CO', 'Indian Peaks'], 'berthoud-pass': ['Empire CO'], 'loveland-pass': ['Mount Sniktau'], 'vail-pass': ['Shrine Pass'],
+  'hoosier-pass': ['Alma CO', 'Fairplay'], ashcroft: ['Pearl Pass'], marble: ['Redstone CO'], 'red-mountain-pass': ['Ouray'], 'coal-bank-pass': ['Engineer Mountain'],
+  'lizard-head-pass': ['Rico CO', 'Lizardhead'], 'williams-lake-taos': ['Wheeler Peak'], 'jones-pass': ['Henderson Mine'], 'kebler-pass': ['Ohio Pass', 'Irwin', 'Lake Irwin'],
+  'saint-marys-glacier': ['Alice CO', "St Mary's Lake"], 'san-francisco-peaks': ['Humphreys Peak', 'Inner Basin', 'Kachina Peaks'], 'monarch-pass': ['Old Monarch Pass'],
+  'east-portal': ['Rollinsville', 'Moffat Tunnel'], 'quandary-peak': ['McCullough Gulch'], 'santa-fe-baldy': ['Pecos Wilderness'], 'tennessee-pass': ['Camp Hale'], 'buffalo-mountain': ['Silverthorne'],
+  ophir: ['Ophir Pass'], 'grand-mesa': ['Cedaredge', 'Mesa Lakes', 'Lands End'], 'guanella-pass': ['Grant CO', 'Mount Bierstadt'], 'independence-pass': ['Twin Lakes CO', 'Mount Elbert'],
+  'teton-pass': ['Wilson WY', 'Victor ID', 'Mount Glory', 'Glory Bowl'], 'grand-teton-national-park': ['Moose WY', 'Garnet Canyon', 'Grand Titon'], 'togwotee-pass': ['Dubois WY'],
+  'snowy-range-pass': ['Medicine Bow Peak', 'Libby Flats'], 'cooke-city': ['Silver Gate', 'Daisy Pass', 'Lulu Pass', 'Beartooth Mountains'],
+  lionhead: ['West Yellowstone', 'Island Park', 'Targhee Pass', 'Hebgen Lake'], 'hyalite-canyon': ['Mount Blackmore', 'Hyalite Reservoir'],
+  'marias-pass': ['East Glacier', 'Essex MT', 'Glacier National Park'], 'jewel-basin': ['Bigfork', 'Swan Range'], 'lolo-pass': ['Lolo MT', 'Lee Creek', 'Packer Meadows'], 'battle-pass': ['Encampment'],
+  'powder-river-pass': ['Buffalo WY', 'Ten Sleep', 'Bighorns', 'Bighorn Mountains'], 'lost-trail-pass': ['Chief Joseph Pass'], 'gash-point': ['Victor MT', 'Stevensville'], 'turnagain-pass': ['Hope AK'],
+  'hatcher-pass': ['Palmer AK', 'Wasilla', 'Independence Mine', 'Talkeetna Mountains'], 'thompson-pass': ['Valdez', 'Worthington Glacier'], 'summit-lake-ak': ['Moose Pass'],
+  'tuckerman-ravine': ['Mount Washington NH', 'Hermit Lake', 'Huntington Ravine', 'Tucks'], 'gulf-of-slides': ['GOS'], 'baldface-glade': ['Chatham NH', 'South Baldface'],
+  'cooley-jericho-glade': ['Easton NH', 'Cooley Jerico'], 'crescent-ridge-glade': ['Randolph NH'], 'ski-tow-glade': ['Lancaster NH'], 'black-and-white-glade': ['Rumford'],
+  doublehead: ['Jackson NH', 'North Doublehead'], 'mount-cardigan': ['Alexandria NH', 'Canaan NH'], 'katahdin-chimney-pond': ['Millinocket', 'Baxter State Park', 'Baxter Peak', 'Mt Katadin'],
+  'brandon-gap': ['Goshen VT'], 'braintree-mountain': ['Randolph VT'], 'dutch-hill': ['Readsboro'], 'willoughby-state-forest': ['Westmore', 'Lake Willoughby', 'Mount Hor', 'Willoby'],
+  'camels-hump': ['Huntington VT'], 'thunderbolt-trail': ['Adams MA', 'Mount Greylock', 'Greylock'], 'mount-marcy': ['Keene Valley', 'Adirondak Loj', 'Adirondack Loj', 'Van Hoevenberg'],
+  'wright-peak': ['Algonquin Peak'], 'mount-mansfield-west-side': ['Underhill VT', 'Underhill State Park'], 'ammonoosuc-ravine': ['Lakes of the Clouds'],
+};
+// Names that fit several places. The search shows every one.
+const SHARED = {
+  'Tahoe City': ['palisades-tahoe', 'alpine-meadows', 'homewood'], 'Donner Lake': ['tahoe-donner', 'truckee', 'donner-pass'], 'Serene Lakes': ['soda-springs', 'sugar-bowl', 'royal-gorge'],
+  'Little Cottonwood Canyon': ['alta', 'snowbird'], 'Big Cottonwood Canyon': ['brighton', 'solitude'], 'Wolf Mountain': ['park-city', 'nordic-valley'],
+  'Summit County': ['breckenridge', 'keystone', 'copper-mountain', 'arapahoe-basin'], Buttermilk: ['aspen-highlands', 'aspen-snowmass', 'aspen-mountain'],
+  Petoskey: ['the-highlands', 'nubs-nob', 'boyne-mountain'], 'Harbor Springs': ['the-highlands', 'nubs-nob'], Waitsfield: ['mad-river-glen', 'sugarbush'],
+  'Mad River Valley': ['mad-river-glen', 'sugarbush'], 'Pinkham Notch': ['wildcat', 'tuckerman-ravine', 'gulf-of-slides'], Conway: ['attitash', 'west-side-glade', 'maple-villa-glade'],
+  'North Conway': ['attitash', 'west-side-glade', 'maple-villa-glade'], 'Banner Elk': ['sugar-mountain', 'beech-mountain'], Vernon: ['silverstar', 'mountain-creek'],
+  Tannersville: ['hunter-mountain', 'camelback'], Wilmington: ['mount-snow', 'whiteface'], Banff: ['mt-norquay', 'banff-sunshine'], 'Rogers Pass': ['revelstoke', 'kicking-horse'],
+  'Quebec City': ['stoneham', 'mont-sainte-anne'], Hakuba: ['happo-one', 'hakuba-goryu-and', 'tsugaike-kogen', 'hakuba-cortina'], 'Three Valleys': ['courchevel', 'meribel', 'val-thorens'],
+  'Les 3 Vallées': ['courchevel', 'meribel', 'val-thorens'], 'Espace Killy': ['val-disere', 'tignes'], Paradiski: ['les-arcs', 'la-plagne'],
+  Tarentaise: ['val-disere', 'tignes', 'les-arcs', 'la-plagne', 'courchevel', 'meribel', 'val-thorens'], Jungfrau: ['grindelwald-and-wengen', 'murren'], Interlaken: ['grindelwald-and-wengen', 'murren'],
+  Arlberg: ['st-anton', 'lech-zurs'], 'Ski Arlberg': ['st-anton', 'lech-zurs'], 'Ötztal': ['solden', 'obergurgl'], Zillertal: ['mayrhofen', 'hintertux'], 'Ski Amadé': ['schladming', 'bad-gastein'],
+  'Sella Ronda': ['val-gardena', 'alta-badia', 'arabba'], 'Dolomiti Superski': ['cortina-dampezzo', 'val-gardena', 'alta-badia', 'kronplatz', 'arabba'],
+  'Andorra la Vella': ['grandvalira', 'pal-arinsal', 'ordino-arcalis'], 'Diamond Lake': ['mount-bailey', 'mount-thielsen'], 'Logan Canyon': ['tony-grove', 'franklin-basin', 'beaver-mountain'],
+  'Rocky Mountain National Park': ['bear-lake', 'hidden-valley-co'], 'Twin Lakes': ['matterhorn-peak', 'independence-pass', 'grizzly-gulch'], Victor: ['teton-pass', 'gash-point'],
+  Randolph: ['crescent-ridge-glade', 'braintree-mountain'], 'Mount Washington': ['mount-washington', 'tuckerman-ravine'], Yellowstone: ['lionhead', 'cooke-city', 'bacon-rind'],
+  'Lake Placid': ['whiteface', 'mount-marcy', 'wright-peak'], Baldy: ['mount-baldy', 'sun-valley', 'santa-fe-baldy'], Snowbowl: ['arizona-snowbowl', 'montana-snowbowl', 'middlebury-snowbowl'],
+  Silverton: ['silverton-mountain', 'molas-pass', 'red-mountain-pass'], Norden: ['sugar-bowl', 'boreal', 'donner-ski-ranch', 'soda-springs', 'royal-gorge'], 'Kings Beach': ['northstar', 'diamond-peak'],
+  'Echo Summit': ['sierra-at-tahoe', 'echo-peak'], 'North Bend': ['snoqualmie', 'alpental'], Wallace: ['silver-mountain', 'lookout-pass'], Huntsville: ['snowbasin', 'nordic-valley', 'powder-mountain'],
+  Ogden: ['snowbasin', 'nordic-valley', 'powder-mountain'], Eden: ['powder-mountain', 'nordic-valley', 'snowbasin'], Minturn: ['vail', 'beaver-creek'],
+  Dillon: ['keystone', 'arapahoe-basin', 'loveland'], Frisco: ['breckenridge', 'copper-mountain'], 'Red Cliff': ['vail', 'ski-cooper'], 'Eagle Nest': ['angel-fire', 'red-river'],
+  Hurley: ['whitecap-mountains', 'big-powderhorn'], Mendon: ['pico', 'killington'], Rutland: ['pico', 'killington'], Manchester: ['bromley', 'stratton'], Boone: ['beech-mountain', 'sugar-mountain'],
+  Thornton: ['waterville-valley', 'loon'], Canmore: ['nakiska', 'mt-norquay'], Otari: ['hakuba-cortina', 'tsugaike-kogen'], Iiyama: ['madarao', 'nozawa-onsen'], Matterhorn: ['zermatt', 'cervinia'],
+  'Saint-Martin-de-Belleville': ['val-thorens', 'meribel'], Stuben: ['st-anton', 'lech-zurs'], Grainau: ['garmisch-classic', 'zugspitze'],
+  Bridgeport: ['matterhorn-peak', 'virginia-lakes', 'sonora-pass'], 'Todd Lake': ['tumalo-mountain', 'broken-top'], Lowman: ['mores-creek-summit', 'banner-summit'],
+  'Gobblers Knob': ['butler-fork', 'mill-creek-canyon'], Kamas: ['trial-lake', 'wolf-creek-pass-ut'], 'Flagstaff Mountain': ['cardiff-pass', 'days-fork'], Walden: ['cameron-pass', 'buffalo-pass'],
+  'North Star Mountain': ['hoosier-pass', 'quandary-peak'], Gothic: ['washington-gulch', 'snodgrass-mountain'], 'James Peak': ['saint-marys-glacier', 'east-portal'],
+  'Estes Park': ['bear-lake', 'hidden-valley-co'], RMNP: ['bear-lake', 'hidden-valley-co'], Saratoga: ['battle-pass', 'snowy-range-pass'], Bitterroots: ['gash-point', 'lost-trail-pass'],
+  'Bitterroot Mountains': ['gash-point', 'lost-trail-pass'], Intervale: ['maple-villa-glade', 'west-side-glade'], 'Warren NH': ['mount-moosilauke', 'the-pike-glades'],
+  'Rochester VT': ['brandon-gap', 'braintree-mountain'], 'Million Dollar Highway': ['red-mountain-pass', 'molas-pass', 'coal-bank-pass'], 'Lake Helen': ['mount-shasta-avalanche-gulch', 'lassen-peak'],
+  'Table Mountain': ['artist-point', 'teton-canyon'], 'June Lake': ['june-lake', 'june-mountain'], 'Guardsman Pass': ['brighton', 'park-city', 'deer-valley'],
+  'Donner Summit': ['donner-pass', 'castle-peak', 'boreal', 'sugar-bowl', 'donner-ski-ranch', 'soda-springs'], Vallnord: ['pal-arinsal', 'ordino-arcalis'],
+};
+// Every name above as the search reads it, with its places. CLOSE comes first, so its order stays.
+const KNOWN = new Map;
+for (const [n, ids] of [...Object.entries(CLOSE), ...Object.entries(SHARED), ...Object.entries(NAMES).flatMap(([id, l]) => l.map(n => [n, [id]]))]) KNOWN.set(norm(n), [...new Set([...KNOWN.get(norm(n)) ?? [], ...ids])]);
 // The ski areas a search finds. Another name of a region finds the region, and words count from their start first.
 const NICK = { squaw: 'palisades', 'squaw valley': 'palisades', whistler: 'whistler blackcomb', abasin: 'arapahoe basin', 'a basin': 'arapahoe basin' };
 function search(regions, text) {
@@ -47,13 +197,20 @@ function search(regions, text) {
   const exact = regions.filter(g => known(g).includes(q)), starts = r => norm(r.name).startsWith(q);
   const named = all.filter(r => (' ' + norm(r.name)).includes(' ' + q)).sort((a, b) => starts(b) - starts(a));
   const place = all.filter(r => exact.includes(r.g) || known(r.g).some(n => n.length > 2 && q.length > 2 && (' ' + n).includes(' ' + q)));
-  const beside = q.length < 4 ? [] : Object.entries(CLOSE).filter(([n]) => n === q || n.startsWith(q) || q.startsWith(n + ' ')).flatMap(x => x[1]).flatMap(id => all.filter(r => r.id === id));
-  const hits = [...new Set([...beside.filter(r => q in CLOSE), ...named, ...beside, ...place])];
+  // A place whose own name this is, then those with it as another name. Those with a name that has it at the start of a word come last, and not for a full name
+  const of = ids => ids.flatMap(id => all.filter(r => r.id === id)), own = all.filter(r => norm(r.name) === q), other = of(KNOWN.get(q) ?? []);
+  const part = own.length || q.length < 3 ? [] : of([...KNOWN].filter(([n]) => (' ' + n).includes(' ' + q)).flatMap(x => x[1]));
+  const beside = q.length < 4 ? [] : Object.entries(CLOSE).filter(([n, ids]) => n.startsWith(q) || q.startsWith(n + ' ') && (KNOWN.get(q) ?? ids).some(id => ids.includes(id))).flatMap(x => of(x[1])); // "Jackson NH" is not Jackson
+  const hits = [...new Set([...own, ...other, ...named, ...beside, ...place, ...part])];
   if (hits.length) return hits;
+  if (KNOWN.has(q)) return []; // a name of a place that is not in this list, so there is nothing to guess
   // Every word on its own, in the name or the place: "Vail CO", "Heavenly ski resort"
   const words = q.split(' ').filter(w => !['ski', 'resort', 'area', 'mountain', 'mtn', 'usa', 'us', 'the'].includes(w));
   const at = (text, w) => (' ' + text).includes(' ' + w), wordy = words.length ? all.filter(r => words.some(w => at(norm(r.name), w)) && words.every(w => at(norm(r.name), w) || known(r.g).some(n => (' ' + n + ' ').includes(' ' + w + ' ')))) : [];
   if (wordy.length) return wordy;
+  // Another name with its state or country: "Girdwood Alaska"
+  const towns = [...KNOWN].filter(([n]) => q.startsWith(n + ' ')).flatMap(([n, ids]) => of(ids).filter(r => q.slice(n.length + 1).split(' ').every(w => !words.includes(w) || known(r.g).some(k => (' ' + k + ' ').includes(' ' + w + ' ')))));
+  if (towns.length) return [...new Set(towns)];
   const inside = q.length > 3 ? all.filter(r => norm(r.name).includes(q)) : [];
   if (inside.length || q.length < 4) return inside;
   // A slip of the finger or two: the closest word of a name
@@ -139,5 +296,5 @@ function chances(odds, start, id, elev, from, to, total, limits = [1, 6, 12]) {
 }
 const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : Math.round(p / 5) * 5 + '%';
 
-globalThis.Extras = { ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent, CLOSE };
+globalThis.Extras = { ELEVS, plus, gap, advance, norm, search, skiDays, reason, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
 })();
