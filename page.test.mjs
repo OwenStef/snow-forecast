@@ -345,6 +345,12 @@ run('the map shows forecast snow, opens a place, and comes back to where it was'
   await p.click('.pick[data-back]'); await p.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.equal(new URL(p.url()).hash, '#map/alta');
   await p.click('[data-units]'); await p.locator('.mtop b', { hasText: 'cm' }).first().waitFor();
 });
+run('the map waits out an empty list of warnings, and says none only when the list is really there', async open => {
+  const p = await open('#map'); await services(p); const answer = (x, body) => x.fulfill({ body: JSON.stringify(body), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); let blank = 2, all = 0, asked = 0;
+  await p.context().route(/watch_warn_adv/, x => /returnCountOnly/.test(x.request().url()) ? answer(x, { count: all }) : (asked++, blank-- > 0 ? answer(x, { type: 'FeatureCollection', features: [] }) : x.fallback()));
+  await p.click('[data-layer=warn]'); await p.locator('text=Loading the warnings').waitFor(); await p.waitForTimeout(4000); assert.equal(await p.locator('text=none now').count(), 0); await p.locator('.mmap path[fill="#cb2f22"]').waitFor(); assert.equal(asked, 3);
+  blank = 99; all = 5; asked = 0; await p.click('[data-layer=sat]'); await p.click('[data-layer=warn]'); await p.locator('text=Warning (none now)').waitFor(); assert.equal(asked, 2);
+});
 run('the map opens at a touring spot, on snow where there is no radar, and says when the radar is down', async open => {
   const p = await open('#map/mount-ellis'); await services(p, { next: true }); await p.reload(); await p.locator('.mpin.own em', { hasText: 'Mount Ellis' }).waitFor(); await p.locator('.mimg').waitFor(); assert.equal(await p.getAttribute('.mslide input', 'max'), '15');
   const q = await open('#map/zermatt', { width: 1280 }); await q.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.ok((await q.locator('.mmap').boundingBox()).x > 300);

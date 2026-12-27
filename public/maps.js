@@ -232,9 +232,18 @@
         cite('Warnings: <a href="https://www.weather.gov/">National Weather Service</a>');
         const LOOK = { W: ['Warning', '#cb2f22', .5], A: ['Watch', '#e09a1f', .42], Y: ['Advisory', '#7a5bc0', .38] };
         card.innerHTML = '<p>Loading the warnings.</p>'; let group;
-        const q = new URLSearchParams({ where: "phenom IN ('WS','WW','BZ','LE','IS','SQ','ZR','WC','EC')", outFields: 'prod_type,sig,url,onset,ends,wfo', maxAllowableOffset: .01, geometryPrecision: 3, f: 'geojson' });
+        const from = `${NOAA}/eventdriven/rest/services/WWA/watch_warn_adv/MapServer/1/query?`, q = new URLSearchParams({ where: "phenom IN ('WS','WW','BZ','LE','IS','SQ','ZR','WC','EC')", outFields: 'prod_type,sig,url,onset,ends,wfo', maxAllowableOffset: .01, geometryPrecision: 3, f: 'geojson' });
         try {
-          const d = await get(`${NOAA}/eventdriven/rest/services/WWA/watch_warn_adv/MapServer/1/query?${q}`); if (!live()) return; if (d.error || !d.features) throw 0;
+          // NOAA empties this list for about 15 seconds every few minutes while it updates. So an empty answer counts
+          // only when it comes twice in a row while the full list, which holds every kind of alert, has something in it.
+          let d;
+          for (let tries = 0, empty = 0; ; tries++) {
+            d = await get(from + q); if (!live()) return; if (d.error || !d.features) throw 0;
+            if (d.features.length) break;
+            const n = (await get(from + 'where=1%3D1&returnCountOnly=true&f=json')).count; if (!live()) return;
+            empty = n > 0 ? empty + 1 : 0; if (empty === 2) break; if (tries === 9) throw 0;
+            await new Promise(ok => setTimeout(ok, 3000)); if (!live()) return;
+          }
           const when = t => t ? `${dayName(t)} ${clock(t)}` : '', n = {};
           d.features.forEach(f => { n[f.properties.sig] = (n[f.properties.sig] || 0) + 1; });
           group = L.geoJSON(d.features.sort((a, b) => 'YAW'.indexOf(a.properties.sig) - 'YAW'.indexOf(b.properties.sig)), {
