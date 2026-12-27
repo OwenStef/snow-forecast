@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, snowInches, toBlocks, wall } from './engine.mjs';
+import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, dayZero, nwsSnow, nwsDrop, snowInches, toBlocks, byHour, wall, wetBulb } from './engine.mjs';
 import { MODELS, WEIGHTS, CALLS, GUIDES } from './places.mjs';
 import { SPOTS, STATES } from './spots.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
@@ -14,6 +14,18 @@ test('hours land in the right block, and a partial block is blank', () => {
   const b = toBlocks(hours(31, 2.54, 0), R, start, wall(now, TZ)); // 30 whole hours
   assert.ok(Math.abs(b.snow.mid[0] - 12) < .01); assert.ok(Math.abs(b.snow.mid[1] - 12) < .01); assert.equal(b.snow.mid[2], null);
   assert.ok(b.snow.base[0] < b.snow.mid[0] && b.snow.summit[0] > b.snow.mid[0]);
+});
+test('humidity lowers the snow level and changes nothing else', () => {
+  assert.ok(Math.abs(wetBulb(0, 100, 5000)) < .001); assert.ok(Math.abs(wetBulb(2, 60, 4921) + .757) < .01);
+  const at = Date.parse('2026-12-25T14:00:00Z'), layer = (value, d) => ({ values: [{ validTime: new Date(at).toISOString().replace('.000Z', '+00:00') + '/' + d, value }] });
+  const grid = (rh, more) => ({ elevation: { value: 2286 }, temperature: layer(2, 'P1D'), relativeHumidity: layer(rh, 'PT12H'), ...more }), drop = nwsDrop(grid(80), start, TZ);
+  assert.ok(drop[0] > 1 && drop[0] < 1.6); assert.equal(drop[11], drop[0]); assert.equal(drop[12], null); assert.equal(drop.length, BLOCKS * 12);
+  assert.ok(nwsDrop(grid(100), start, TZ)[0] < .001); assert.equal(nwsDrop(grid(5), start, TZ)[0], 3); assert.equal(nwsDrop({}, start, TZ)[0], null); assert.equal(nwsDrop(grid(80, { elevation: null }), start, TZ)[0], null);
+  const h = hours(25, 1, 2), dry = toBlocks(h, R, start, wall(now, TZ)), wet = toBlocks(h, R, start, wall(now, TZ), 1, drop);
+  assert.equal(dry.level[0], 8000); assert.equal(wet.level[0], Math.round((7500 + (1 - drop[0]) / .0065 / .3048) / 100) * 100); assert.equal(wet.level[1], 8000); // no humidity that night: the line as before
+  assert.deepEqual({ ...wet, level: 0 }, { ...dry, level: 0 });
+  const a = byHour([['gfs_global', h, dry]], R, start, wall(now, TZ), true), b = byHour([['gfs_global', h, dry]], R, start, wall(now, TZ), true, 1, drop);
+  assert.equal(b.level[3], wet.level[0]); assert.equal(b.level[14], a.level[14]); assert.deepEqual({ ...b, level: 0 }, { ...a, level: 0 });
 });
 test('NWS amounts keep their total', () => {
   const s = nwsSnow({ values: [{ validTime: '2026-12-25T14:00:00+00:00/P1D', value: 254 }] }, start, now, TZ);
