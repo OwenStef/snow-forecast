@@ -71,7 +71,7 @@ if(globalThis.document&&CONFIG.apiKey&&CONFIG.projectId){
  const css=document.createElement('style');
  css.textContent=`dialog.acctbox{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(360px,calc(100vw - 32px));padding:22px}dialog.acctbox::backdrop{background:rgb(4 14 30/.55)}
 .acctbox input{font:inherit;width:100%;min-height:48px;margin:0 0 10px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink)}
-.acctbox .main{width:100%;background:var(--blue);color:var(--bg);border-radius:12px;font-weight:700;margin-bottom:6px}.acctbox .alt{display:block;color:var(--blue);font-weight:600}.acctbox [role=status]{color:var(--hot);min-height:1.5em;margin:6px 0 0}`;
+.acctbox .main{width:100%;background:var(--blue);color:var(--bg);border-radius:12px;font-weight:700;margin-bottom:6px}.acctbox .main+.main{background:var(--fill);color:var(--blue)}.acctbox .alt{display:block;color:var(--blue);font-weight:600}.acctbox [role=status]{color:var(--hot);min-height:1.5em;margin:6px 0 0}`;
  const box=document.createElement('dialog');
  box.className='acctbox';box.setAttribute('aria-label','Account');
  document.head.append(css);document.body.append(box);
