@@ -4,6 +4,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
+import { crc32, deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { europe } from './europe.mjs';
 import { REGIONS } from './engine.mjs';
@@ -308,6 +309,64 @@ run('the map loads only when opened, groups close pins, and a pin opens its spot
   const single = p.locator('.pin:not(.many)'); for (let i = 0; i < 6 && !await single.count(); i++) { await p.locator('.pin.many').first().click(); await p.waitForTimeout(500); }
   await single.first().click(); await p.click('.leaflet-popup-content a'); await p.locator('h2', { hasText: 'Road and parking' }).waitFor();
   await p.click('[data-back]'); await p.locator('#topo .pin').first().waitFor(); await p.click('[data-back]'); await p.h1('Find a touring spot');
+});
+// The map of layers, with made-up answers from its services: steady snow on the radar, heavy rain in the next hours, 20 to 39 inches on the ground.
+const png = (...rgb) => { const part = (t, b) => { const x = Buffer.concat([Buffer.from(t), b]), n = Buffer.alloc(4), c = Buffer.alloc(4); n.writeUInt32BE(b.length); c.writeUInt32BE(crc32(x)); return Buffer.concat([n, x, c]); }; return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), part('IHDR', Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0])), part('IDAT', deflateSync(Buffer.from([0, ...rgb]))), part('IEND', Buffer.alloc(0))]); };
+async function services(p, down = {}) {
+  const say = (r, body, contentType) => r.fulfill({ body, contentType, headers: { 'access-control-allow-origin': '*' } }), hour = Math.floor(Date.now() / 36e5) * 36e5, asked = [];
+  p.on('request', q => asked.push(q.url()));
+  await p.context().route(/geo\.weather\.gc\.ca/, r => down.radar ? r.abort() : /GetCapabilities/.test(r.request().url()) ? say(r, `<Dimension name="time" units="ISO8601" default="${new Date(Date.now() - 6e5).toISOString().slice(0, 19)}Z">x</Dimension>`, 'text/xml') : say(r, png(71, 165, 241), 'image/png'));
+  await p.context().route(/mesonet\.agron/, r => down.next ? r.abort() : /json/.test(r.request().url()) ? say(r, JSON.stringify({ model_init_utc: new Date(hour - 36e5).toISOString() }), 'application/json') : say(r, png(255, 183, 0), 'image/png'));
+  await p.context().route(/mapservices\.weather/, r => /NOHRSC/.test(r.request().url()) ? say(r, png(60, 63, 194), 'image/png') : say(r, JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { prod_type: 'Winter Storm Warning', sig: 'W', wfo: 'KREV', url: 'https://api.weather.gov/alerts/x', onset: '2026-12-29T10:00:00-08:00', ends: '2026-12-30T10:00:00-08:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 45], [-123, 36]]] } }] }), 'application/json'));
+  return asked;
+}
+const tapMap = async p => { const b = await p.locator('.mmap').boundingBox(); await p.mouse.click(b.x + 12, b.y + b.height / 2); };
+run('the map of layers: radar, its next hours, snow on the ground, warnings, and no danger colors', async open => {
+  const p = await open('#regions'), asked = await services(p); await p.locator('#find').waitFor(); assert.equal(await p.locator('script[src^="maps.js"]').count(), 0);
+  await p.click('.ask [data-go=map]'); await p.h1('Map'); await p.locator('.mimg').waitFor(); assert.match(await p.textContent('.mwhen'), /Latest, 1\d min ago/);
+  await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: 'Steady snow' }).waitFor();
+  await p.locator('.mslide input').evaluate(x => { x.value = 20; x.dispatchEvent(new Event('input')); }); await p.locator('.next').waitFor(); await p.waitForTimeout(400);
+  await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: 'Heavy rain' }).waitFor(); assert.match(await p.textContent('.mnote'), /one model/);
+  await p.click('[data-layer=depth]'); await p.locator('.mscale').waitFor(); await p.locator('.mimg').waitFor(); await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: '20 to 39 inches' }).waitFor();
+  await p.click('[data-layer=warn]'); await p.locator('.mkey', { hasText: 'Advisory (none now)' }).waitFor(); await p.locator('.mmap path.leaflet-interactive').click(); await p.locator('.leaflet-popup-content a[href*="cwa=rev&wwa=winter%20storm%20warning"]').waitFor();
+  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 6); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+});
+run('the map shows the chance of a big storm by day and size, and the satellite picture by day', async open => {
+  const p = await open('#map', { width: 320 }), asked = await services(p); await p.context().route(/wpc_prob_winter_precip/, r => { const id = r.request().url().match(/MapServer\/(\d+)/)[1]; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { type: 'FeatureCollection', features: id === '8' ? [] : [{ type: 'Feature', properties: { outlook: 'High (70-100%)', start_time: '2026-12-28 12:00:00', end_time: '2026-12-29 12:00:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 36]]] } }] } }); });
+  await p.click('[data-layer=odds]'); await p.locator('.mnote', { hasText: 'Mon 4:00 AM to Tue 4:00 AM' }).waitFor(); await p.locator('.mmap path[fill="#2a2a86"]').waitFor();
+  await p.click('[data-ahead="2"]'); await p.click('[data-least="12"]'); await p.locator('.mnote', { hasText: 'No area has a 10% chance' }).waitFor(); assert.equal(await p.locator('.mmap path[fill="#2a2a86"]').count(), 0);
+  await p.click('[data-layer=sat]'); await p.click('[data-ago="3"]'); const day = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10); await p.waitForTimeout(300); assert.ok(asked.some(u => u.includes('gibs.earthdata.nasa.gov') && u.includes(`/${day}/`)));
+  assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
+});
+run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
+  const p = await open('#alta', { prefs: { region: 'tahoe' } }); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });
+  const all = await p.locator('.mtop').textContent(); await p.click('[data-span="1,2"]'); assert.notEqual(await p.locator('.mtop').textContent(), all);
+  await p.click('[data-see] >> nth=0'); await p.click('.leaflet-popup-content a'); await p.locator('.pick[data-back]', { hasText: 'Map' }).waitFor(); assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
+  await p.click('.pick[data-back]'); await p.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.equal(new URL(p.url()).hash, '#map/alta');
+  await p.click('[data-units]'); await p.locator('.mtop b', { hasText: 'cm' }).first().waitFor();
+});
+run('the map never calls missing data no snow, or places without radar clear', async open => {
+  const p = await open('#map/alta'); await services(p); const old = (await p.evaluate(() => fetch('data/regions.json').then(r => r.json()))).map(g => ({ ...g, resorts: g.resorts.map(({ lat, lon, ...r }) => r) }));
+  await p.context().route('**/data/regions.json', x => x.fulfill({ json: old })); await p.reload();
+  await p.click('[data-layer=snow]'); await p.locator('.mtop', { hasText: 'could not be shown' }).waitFor(); assert.equal(await p.locator('text=No snow').count(), 0);
+  const q = await open('#map/zermatt'); await services(q); await q.click('[data-layer=radar]'); await q.locator('.mwhen', { hasText: 'No radar here' }).waitFor(); await q.locator('.mimg').waitFor(); await q.waitForTimeout(300); await q.mouse.click(260, 480); await q.locator('.leaflet-popup-content', { hasText: 'No radar here' }).waitFor();
+  for (const [l, say] of [['radar', 'No radar here'], ['depth', 'No snow depth here'], ['warn', 'No warnings here'], ['odds', 'No storm chances here']]) { await q.click(`[data-layer=${l}]`); await q.locator('.mtell', { hasText: say }).waitFor(); }
+  const d = await open('#map/alta'); await services(d); await d.click('[data-layer=depth]'); await d.locator('.mimg').waitFor(); await d.locator('.mpin.here i').click(); await d.locator('.leaflet-popup-content', { hasText: 'Snow on the ground' }).waitFor(); assert.doesNotMatch(await d.textContent('.leaflet-popup-content'), /5 days/);
+});
+run('the map waits out an empty list of warnings, and says none only when the list is really there', async open => {
+  const p = await open('#map'); await services(p); const answer = (x, body) => x.fulfill({ body: JSON.stringify(body), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); let blank = 2, all = 0, asked = 0;
+  await p.context().route(/watch_warn_adv/, x => /returnCountOnly/.test(x.request().url()) ? answer(x, { count: all }) : (asked++, blank-- > 0 ? answer(x, { type: 'FeatureCollection', features: [] }) : x.fallback()));
+  await p.click('[data-layer=warn]'); await p.locator('text=Loading the warnings').waitFor(); await p.waitForTimeout(4000); assert.equal(await p.locator('text=none now').count(), 0); await p.locator('.mmap path[fill="#cb2f22"]').waitFor(); assert.equal(asked, 3);
+  blank = 99; all = 5; asked = 0; await p.click('[data-layer=sat]'); await p.click('[data-layer=warn]'); await p.locator('text=Warning (none now)').waitFor(); assert.equal(asked, 2);
+});
+run('the map opens at a touring spot, on snow where there is no radar, and says when the radar is down', async open => {
+  const p = await open('#map/mount-ellis'); await services(p, { next: true }); await p.reload(); await p.locator('.mpin.own em', { hasText: 'Mount Ellis' }).waitFor(); await p.locator('.mimg').waitFor(); assert.equal(await p.getAttribute('.mslide input', 'max'), '15');
+  const q = await open('#map/zermatt', { width: 1280 }); await q.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.ok((await q.locator('.mmap').boundingBox()).x > 300);
+  const s = await open('#regions'); await s.context().route(/geo\.weather\.gc\.ca/, async x => { await new Promise(ok => setTimeout(ok, 700)); await x.abort().catch(() => {}); }); await s.evaluate(() => { location.hash = 'map'; }); await s.click('[data-layer=snow]'); await s.waitForTimeout(1000); assert.equal(await s.locator('.mdays').count(), 1, 'a radar that fails late does not replace the layer opened after it');
+  const d = await open('#map'); let depth = 0, up = true; await services(d); await d.context().route(/NOHRSC/, async x => { depth++; await new Promise(ok => setTimeout(ok, up ? 2500 : 100)); await (up ? x.fallback() : x.abort()).catch(() => {}); });
+  await d.click('[data-layer=depth]'); await d.locator('.mtell', { hasText: 'Loading' }).waitFor(); await d.locator('.mimg').waitFor(); assert.equal(await d.textContent('.mtell'), '');
+  up = false; await d.locator('.mmap').press('+'); await d.locator('.mtell', { hasText: 'could not be loaded' }).waitFor(); const n = depth; await d.waitForTimeout(1500); assert.equal(depth, n, 'a message does not resize the map and ask again'); await d.click('[data-layer=sat]'); assert.equal(await d.textContent('.mtell'), '');
+  const r = await open('#map'); await r.locator('text=radar could not be loaded').waitFor(); await services(r); await r.click('[data-reload]'); await r.locator('.mimg').waitFor();
 });
 run('old Snowpack links open the outlook at the snow on the ground', async open => {
   const p = await open('#snowpack'); await p.h1('Tahoe outlook'); await p.locator('#ground').waitFor(); assert.ok(await p.locator('nav a[href="#outlook"][aria-current]').count());
