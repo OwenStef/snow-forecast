@@ -308,6 +308,30 @@ run('Near me lists the closest spots, and says so when it is not allowed', async
   assert.match(await p.locator('#found > .lnw').first().textContent(), /Mount Ellis.*miles away, Montana/); assert.equal(await p.evaluate(() => JSON.stringify(localStorage).includes('45.68')), false);
   const q = await open('#backcountry'); await q.click('[data-near]'); await q.locator('text=not allowed to see your location').waitFor();
 });
+run('a pass shows only its ski areas, limits the search, and stays on this device', async open => {
+  const p = await open('#regions'), names = () => p.locator('#found .ln b').allTextContents(); await p.locator('[data-pass=""][aria-pressed=true]').waitFor();
+  await p.click('[data-pass=indy]'); await p.locator('h2', { hasText: /^\d+ Indy areas, most snow first$/ }).waitFor();
+  const indy = await names(); assert.ok(indy.includes('Loveland')); for (const n of ['Vail', 'Alta', 'Whiteface', 'Truckee']) assert.ok(!indy.includes(n), n); assert.equal(await p.locator('details.st').count(), 0);
+  const snow = (await p.locator('#found .ln .n').allTextContents()).map(parseFloat); assert.deepEqual(snow, [...snow].sort((a, b) => b - a));
+  await p.fill('#find', 'colorado'); assert.deepEqual((await names()).sort(), ['Loveland', 'Powderhorn', 'Sunlight']); assert.equal(await p.locator('[data-near]').count(), 0);
+  await p.fill('#find', 'vail'); await p.locator('text=No Indy ski area matches').waitFor(); await p.locator('button', { hasText: 'Search all areas' }).click(); assert.equal((await names())[0], 'Vail'); assert.equal(await p.inputValue('#find'), 'vail'); assert.equal(await p.locator('[data-pass]').count(), 0);
+  await p.fill('#find', ''); await p.click('[data-pass=epic]'); assert.ok((await names()).includes('Vail')); await p.reload(); await p.locator('[data-pass=epic][aria-pressed=true]').waitFor();
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('snow-') && localStorage[k].includes('epic'))), false);
+});
+run('a hidden region stays hidden with a pass, and an unknown saved pass shows everything', async open => {
+  const p = await open('#regions', { prefs: { regions: { order: [], off: ['colorado'] } } }); await p.click('[data-pass=indy]'); await p.locator('text=3 more are in regions you hid').waitFor(); assert.ok(!(await p.locator('#found .ln b').allTextContents()).includes('Loveland'));
+  await p.evaluate(() => localStorage.setItem('storm-pass', 'constructor')); await p.reload(); await p.locator('[data-pass=""][aria-pressed=true]').waitFor(); await p.locator('details.st').first().waitFor();
+});
+run('the pass buttons fit one line on a small phone', async open => {
+  const p = await open('#regions', { width: 320 }), top = await p.locator('[data-pass]').evaluateAll(b => b.map(x => [x.offsetTop, x.scrollWidth <= x.clientWidth])); assert.equal(new Set(top.map(x => x[0])).size, 1); assert.ok(top.every(x => x[1]));
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+});
+run('Near me on Regions lists the closest ski areas, and only those on the pass that is picked', async open => {
+  const p = await open('#regions', { at: { latitude: 45.68, longitude: -111.04 } }), first = () => p.locator('#found > .lnw').first().textContent(); await p.click('[data-near]'); await p.locator('h2', { hasText: 'Ski areas near you' }).waitFor();
+  assert.match(await first(), /Bridger Bowl.*miles away, Wyoming and Montana/); await p.click('[data-pass=ikon]'); await p.locator('h2', { hasText: /Ikon areas, nearest first/ }).waitFor(); assert.match(await first(), /Big Sky/);
+  assert.equal(await p.evaluate(() => JSON.stringify(localStorage).includes('45.68')), false); await p.click('[data-near]'); await p.locator('h2', { hasText: 'most snow first' }).waitFor();
+  const q = await open('#regions'); await q.click('[data-near]'); await q.locator('text=not allowed to see your location').waitFor(); assert.ok(await q.locator('details.st').count());
+});
 run('the map loads only when opened, groups close pins, and a pin opens its spot', async open => {
   const p = await open('#backcountry'), asked = []; p.on('request', q => asked.push(q.url())); await p.h1('Find a touring spot'); assert.equal(await p.locator('script[src="leaflet.js"]').count(), 0);
   await p.click('[data-go="backcountry/map"]'); await p.locator('.pin.many').first().waitFor(); await p.locator('text=background map could not be loaded').waitFor();
