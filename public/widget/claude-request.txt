@@ -137,10 +137,10 @@ const scene = (ctx, v, { y, top, sx, bx, bw, end, slope = 44 }) => {
       at(bx + i * bw, y - (day.snow < 0.05 ? 0 : Math.max(3, day.snow / most * (y - top - 21))) - 19, bw, 17, "center", day.snow >= 0.05 && v.amount(day.snow) === v.amount(v.total) ? null : t(v.amount(day.snow), 13, "semibold", { fixedSize: true })),   // a day that is the whole total needs no second number
       at(bx + i * bw, y + 6, bw, 17, "center", soft(weekday(day, ctx), 13, { fixedSize: true }))]));
 };
-const heroOf = (v, nameWidth, link = true) => {
-  const words = VStack({ align: "leading", spacing: 2 }, t(say(v, v.total), 34, "bold", { contentTransition: "numericText", accentable: true }), Text("Next 5 days", { font: 15, color: GRAY, lineLimit: 1 }));
-  return VStack({ align: "leading", spacing: 2 }, t(v.name, 15, "semibold", { width: nameWidth, frameAlign: "leading", minScale: 0.7 }), v.id && link ? Link(SITE + "#" + v.id, words) : words);
-};
+const heroOf = (v, nameWidth) => VStack({ align: "leading", spacing: 2 }, t(v.name, 15, "semibold", { width: nameWidth, frameAlign: "leading", minScale: 0.7 }),
+  t(say(v, v.total), 34, "bold", { contentTransition: "numericText", accentable: true }), Text("Next 5 days", { font: 15, color: GRAY, lineLimit: 1 }));
+// A place that opens the ski area on the Storm Sense site. It lies over the picture, and a tap outside such a place opens Claude.
+const opens = (v, x, y, w, h) => at(x, y, w, h, "topLeading", Link(SITE + (v.id ? "#" + v.id : ""), Rectangle({ fill: "clear", width: w, height: h, label: "Open Storm Sense" })));
 const spreadOf = v => (v.old ? HStack({ spacing: 4 }, Text("Made", { font: 13, color: GRAY }), Text({ date: v.old, style: "relative", font: 13, color: GRAY, lineLimit: 1 })) : soft(v.range ? "Models say " + v.range : v.name === "Area not found" ? "Try another name" : v.total == null && v.name === "Forecast too old" ? "No new one yet" : v.region));
 const refresh = (x, y) => ZStack({ align: "topLeading", offset: { x, y }, width: 32, height: 32 }, Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32 })));
 // The weather of the 5 days, in the columns of the piles
@@ -185,13 +185,15 @@ widget = {
   render(ctx) {
     const v = view(ctx), W = ctx.width, H = ctx.height, f = ctx.family;
     const root = (...kids) => ZStack({ align: "topLeading", containerBackground: { linear: [SKY, SKY] }, tint: INK, color: INK, fullBleed: true, padding: 0, ...FULL, frameAlign: "topLeading" }, kids);
-    if (f === "small") return root(scene(ctx, v, { y: 118, top: 46, sx: W - 34, slope: 26 }), at(20, 20, W - 40, 90, "topLeading", heroOf(v, W - 40, false)),
-      at(20, 126, W - 40, 17, "leading", soft(v.total == null ? shortOf(v.region) : (v.top ? "Most in " : "In ") + shortOf(v.region), 13, { minScale: 0.9 })));
+    if (f === "small") return root(scene(ctx, v, { y: 118, top: 46, sx: W - 34, slope: 26 }), at(20, 20, W - 40, 90, "topLeading", heroOf(v, W - 40)),
+      at(20, 126, W - 40, 17, "leading", soft(v.total == null ? shortOf(v.region) : (v.top ? "Most in " : "In ") + shortOf(v.region), 13, { minScale: 0.9 })), opens(v, 39, 39, 84, 84));
     const wide = f === "extraWide", cw = wide ? (W - 72) / 2 : W - 40, bw = wide ? 34 : 29, bx = 20 + cw - 5 * bw, y = f === "medium" ? 118 : wide ? 216 : 126, sx = bx - 30;
-    const head = [scene(ctx, v, { y, top: f === "medium" ? 48 : wide ? 54 : 50, sx, bx, bw, end: wide ? cw + 44 : null }), at(20, 20, cw - 40, 90, "topLeading", heroOf(v, cw - 40)), refresh(W - 48, wide ? 20 : 16), at(20, y + 6, bx - 24, 17, "leading", spreadOf(v))];
-    if (f === "medium") return root(head);
+    const head = [scene(ctx, v, { y, top: f === "medium" ? 48 : wide ? 54 : 50, sx, bx, bw, end: wide ? cw + 44 : null }), at(20, 20, cw - 40, 90, "topLeading", heroOf(v, cw - 40)), at(20, y + 6, bx - 24, 17, "leading", spreadOf(v))], again = refresh(W - 48, wide ? 20 : 16);
+    // Two places round Refresh, down to `end`
+    const tap = end => wide ? opens(v, 8, 8, cw + 24, end - 8) : [opens(v, 8, 8, W - 64, end - 8), opens(v, W - 48, 56, 40, end - 56)];
+    if (f === "medium") return root(head, tap(H - 8), again);
     const xl = f === "extraLarge", more = f === "large" ? null : weather(ctx, v, 20, y + (wide ? 44 : 34), bx, bw), ly = wide ? 20 : xl ? 236 : 160, room = H - 20 - ly, n = wide ? 7 : xl ? 7 : 4;
-    return root(head, more, ZStack({ align: "topLeading", width: cw, height: room, offset: { x: wide ? cw + 52 : 20, y: ly } }, list(v, (room - 32) / n, wide)));
+    return root(head, more, tap(wide ? H - 8 : ly - 8), again, ZStack({ align: "topLeading", width: cw, height: room, offset: { x: wide ? cw + 52 : 20, y: ly } }, list(v, (room - 32) / n, wide)));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
