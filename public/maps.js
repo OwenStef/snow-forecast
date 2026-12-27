@@ -1,5 +1,5 @@
 // The map page: one map with a choice of layers. Loaded only when someone opens it, with leaflet.js and map-lines.json.
-// StormMaps.open(box, { regions, starred, metric, at, home, view, layer, changed }) draws it, and returns close() and view().
+// StormMaps.open(box, { regions, starred, metric, at, home, east, view, layer, changed }) draws it, and returns close() and view().
 // at is the place to open on, and view and layer are where the map was left.
 // regions is data/regions.json with a lat and lon on every ski area.
 (() => {
@@ -63,7 +63,7 @@
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
 
-  const WEST = [[32.5, -124], [49, -104.5]];
+  const WEST = [[32.5, -124], [49, -104.5]], EAST = [[35, -93], [48, -68]];
   function open(box, o) {
     const L = window.L, dark = () => getComputedStyle(box).colorScheme === 'dark' || (getComputedStyle(box).colorScheme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches);
     const inch = v => o.metric ? `${Math.round(v * 2.54)} cm` : `${v >= .05 && v < 1 ? v.toFixed(1) : Math.round(v)}″`;
@@ -339,7 +339,7 @@
     card.addEventListener('click', e => { if (e.target.closest('[data-reload]')) set(layer); });
     const ro = new ResizeObserver(() => m.invalidateSize({ animate: false })); ro.observe(el);
     set(start);
-    return { map: m, view: () => [m.getCenter(), m.getZoom()], west: () => m.fitBounds(WEST), close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
+    return { map: m, view: () => [m.getCenter(), m.getZoom()], west: () => m.fitBounds(o.east ? EAST : WEST), close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
   }
   window.StormMaps = { open };
 })();

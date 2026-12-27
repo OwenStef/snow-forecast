@@ -3,6 +3,7 @@ import { GAUGES } from './gauges.mjs';
 import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS } from './places.mjs';
 import { program } from './own.mjs';
 import { wall } from './clock.mjs';
+import './public/extras.js';
 
 export { wall };
 
@@ -333,8 +334,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
     });
     alerts = nws.then(() => attempt('alerts', 'Weather alerts', 'National Weather Service', 'https://www.weather.gov/', async () => {
       if (!zones.size) throw new Error('no zones');
-      const j = await get('https://api.weather.gov/alerts/active?zone=' + [...zones].join());
-      return j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires, zones: p.geocode?.UGC }));
+      const j = await get(globalThis.Extras.alertsUrl([...zones]));
+      return globalThis.Extras.readAlerts(j);
     }));
     discussions = nws.then(() => attempt('afd', 'Forecast discussions', 'National Weather Service', 'https://www.weather.gov/', async () => {
       const out = (await pool([...offices], 3, async o => {
@@ -415,7 +416,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
   }
   const order = [...MODELS.map(m => m.id), 'nws', 'alerts', 'afd', 'snotel', 'coop', 'avalanche'];
   sources.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-  return { region: region.id, weighted: west, leans: !west && !!weights, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, discussions: d, avalanche: v, stations: s || {}, hours, evening };
+  return { region: region.id, weighted: west, leans: !west && !!weights, scale: region.scale, abroad, touring: region.touring, every: region.every, name: region.name, tz, made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), models: MODELS.filter(m => raw[m.id]).map(({ id, name }) => ({ id, name })), sources, resorts, alerts: a, alertsAt: a ? new Date().toISOString() : undefined, discussions: d, avalanche: v, stations: s || {}, hours, evening };
 }
 
 // Is it time to fetch this region again? The West is fetched on every refresh, about 3 hours apart. Elsewhere it is due
