@@ -86,11 +86,9 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 #topo{height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:320px;border-radius:18px;overflow:hidden;background:light-dark(#e6eef4,#12263a);position:relative;z-index:0;font:15px/1.4 Barlow,system-ui,sans-serif}#topo .pin{display:grid;place-items:center;background:none;border:0}#topo .pin i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1a66c2;border:3px solid #fff;box-shadow:0 1px 6px rgb(0 0 0/.45);font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;color:#fff}#topo .pin.many i{width:36px;height:36px;background:#0c2036}#topo .pin.you i{background:#cb2f22}#topo .leaflet-popup-content{margin:12px 16px;font-size:15px}#topo .leaflet-popup-content b{font-size:17px}#topo .leaflet-popup-content a{display:flex;align-items:center;min-height:44px;font-weight:600;color:#1a66c2}
 [hidden]{display:none!important}.rows{margin-top:14px;border-top:1px solid var(--line)}.rh{margin:0;font:inherit;border-bottom:1px solid var(--line)}.rh button{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:0 12px;align-items:center;width:100%;min-height:62px;padding:10px 0;text-align:start}.rh b{display:block;font:600 19px/1.15 'Barlow Condensed','Barlow',system-ui,sans-serif}.rh .s{display:block;line-height:1.35}.rh button::after{content:'›';color:var(--soft);font-size:22px;transform:rotate(90deg);justify-self:center}.rh [aria-expanded=true]::after{transform:rotate(-90deg)}
 .rh:has([aria-expanded=true]){border-bottom:0}.pan{padding:4px 0 22px;border-bottom:1px solid var(--line)}.pan h2{margin-top:28px}.rows>.best{margin:14px 0}
-.tpc{position:sticky;z-index:3;top:0;background:var(--bg);padding:10px 0;margin-top:6px}.tpc .seg button{padding:0 4px}
 @media(max-width:899px){.pan>h2:first-child,.pan>section>h2:first-child{display:none}}
-@media(min-width:900px){html[data-flow]{--nav:56px}html[data-flow] body{padding:var(--nav) 0 0}html[data-flow] .w{max-width:1160px}html[data-flow] nav{inset:0 0 auto;height:var(--nav);box-shadow:0 1px 0 var(--line);padding:0;gap:8px}html[data-flow] nav a{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:0 18px;font-size:15px}html[data-flow] nav svg{margin:0;width:20px;height:20px}html[data-flow] .toast{bottom:24px}
-.rows{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:48px;align-items:start}.rows>.rh,.rows>.best{grid-column:1}.rows>.pan{grid-column:2;grid-row:1/span 40;border:0;padding:0 0 24px}.rows .pan>h2:first-child,.rows .pan>section>h2:first-child{margin-top:20px}.rh:has([aria-expanded=true]){border-bottom:1px solid var(--line)}.rh button{padding-inline:14px 8px}.rh [aria-expanded=true]{background:var(--fill);border-radius:12px}.rh button::after,.rh [aria-expanded=true]::after{transform:none}
-.tpc{top:var(--nav)}.tpp{columns:2;column-gap:48px}.tpp>*{break-inside:avoid}.tpp h2{margin-top:20px}.tpp.one{columns:1}}
+@media(min-width:900px){html{--nav:56px}body{padding:var(--nav) 0 0}.w{max-width:1160px}nav{inset:0 0 auto;height:var(--nav);box-shadow:0 1px 0 var(--line);padding:0;gap:8px}nav a{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:0 18px;font-size:15px}nav svg{margin:0;width:20px;height:20px}.toast{bottom:24px}
+.rows{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:48px;align-items:start}.rows>.rh,.rows>.best{grid-column:1}.rows>.pan{grid-column:2;grid-row:1/span 40;border:0;padding:0 0 24px}.rows .pan>h2:first-child,.rows .pan>section>h2:first-child{margin-top:20px}.rh:has([aria-expanded=true]){border-bottom:1px solid var(--line)}.rh button{padding-inline:14px 8px}.rh [aria-expanded=true]{background:var(--fill);border-radius:12px}.rh button::after,.rh [aria-expanded=true]::after{transform:none}}
 </style></head><body>
 <main id="app"><div class="hero snowy low"><div class="w"><h1>Storm Sense</h1><p class="s">Loading the latest forecasts</p></div></div></main>
 <footer class="w"><h2>Put it on your iPhone</h2><p>A free widget shows the next 5 days of snow for your ski area on your Home Screen. Set it up with the free Scriptable app, or with Claude if you have a paid plan.</p>
@@ -113,8 +111,6 @@ const FIRST=!LS('prefs'),S=clean(LS('prefs'));
 // Layout: the order and hidden sections of the two main pages, and your own order of ski areas in each region.
 const PARTS={home:{best:'Best day to ski',areas:'Ski areas',map:'Map of the lake'},
  page:{best:'Best day to ski here',storm:'Next storm',line:'Rain or snow line',weather:'Weather',daynight:'Snow, day and night',ground:'Snow on the ground',fell:'What actually fell',nws:'Weather Service forecast',changes:'What changed',chances:'Chances of snow',agree:'How much the models agree',compare:'Every forecast compared'}};
-// Which way of moving through a page is on: 'answers', 'topics' or 'now'. Only for choosing between previews.
-const guise=()=>globalThis.FLOW||'answers';
 const DETAIL=['changes','chances','agree','compare'];
 let MORE=false;
 const arrange=(ids,order=[])=>[...order.filter(i=>ids.includes(i)),...ids.filter(i=>!order.includes(i))];
@@ -329,10 +325,10 @@ const home1=()=>D.region===S.region||here()===D.region?'':`<button class="pill" 
 function home(){
  const by=[...D.resorts].sort((a,b)=>total(b,A(),B())-total(a,A(),B())),top=by[0],v=total(top,A(),B()),R=ordered();
  // The first few, and every favorite here. A list that is only a little longer shows whole.
- const first=Math.max(6,R.filter(r=>S.fav.includes(r.id)).length),few6=guise()!=='now'&&!WHOLE.has(D.region)&&R.length>first+2;
+ const first=Math.max(6,R.filter(r=>S.fav.includes(r.id)).length),short=!WHOLE.has(D.region)&&R.length>first+2;
  const near=REG.find(g=>g.id===NEARBY[D.region]);
  const parts={best:D.touring?'':best(),areas:`<div class="bar"><h2>${D.touring?'Touring spots':'Ski areas'}</h2><select id="sort" aria-label="Sort ski areas"><option value="snow">${PIN.some(id=>D.resorts.some(r=>r.id===id))?'Favorites, then snow':'Most snow'}</option><option value="name"${S.sort==='name'?' selected':''}>Name</option><option value="mine"${S.sort==='mine'&&S.mine[D.region]?' selected':''}>My order</option></select></div>
- <div class="list">${(few6?R.slice(0,first):R).map(r=>row(r)).join('')}</div>${few6?`<button class="pill" data-all style="margin-top:16px">Show all ${R.length} ${D.touring?'touring spots':'ski areas'}</button>`:''}
+ <div class="list">${(short?R.slice(0,first):R).map(r=>row(r)).join('')}</div>${short?`<button class="pill" data-all style="margin-top:16px">Show all ${R.length} ${D.touring?'touring spots':'ski areas'}</button>`:''}
  <p class="s" style="margin-top:14px">Large numbers are the average of ${D.models.length} weather models${CM?'':', in inches'}.${WEST()?' Through day 4, the models that have done best in the West count more.':''} The small range runs from the lowest model to the highest.${D.abroad?' Forecasts here refresh about twice a day and have not been checked against measured snow.':''}${D.touring?` Forecasts here refresh about twice a day${D.region==='bc-alaska'?', and Alaska forecasts have run high':''}. Avalanche ratings come from the avalanche centers and refresh more often.`:''}</p>${near?`<button class="pill" data-go="${near.id}" style="margin-top:8px">${E(near.name)} ›</button>`:''}${D.touring?`<button class="pill" data-go="outlook/${E(D.region)}" style="margin-top:8px">Alerts and avalanche zones here ›</button>`:''}`,
  map:D.region==='tahoe'?`<h2>Around the lake, ${span()}</h2><div id="map"></div>`:''};
  if(EDIT)return editor('home',parts,saved());
@@ -482,7 +478,7 @@ function parking(r,s){
 // A touring spot: danger first, then what changes by the hour, then the forecast. Facts only, never whether to go.
 const FRONT=['storm','line','weather'];
 function spotPage(r,parts){
- const s=SP&&SP.spots[r.id]||{},ne=D.region==='bc-new-england',mine=placed('page').filter(k=>!S.page.off.includes(k)&&!(ne&&k==='ground')),show=on=>{const ks=mine.filter(k=>FRONT.includes(k)===on);return on&&guise()!=='now'?sheets(r,parts,ks):ks.map(k=>parts[k]||'').join('')},rest=show(false),
+ const s=SP&&SP.spots[r.id]||{},ne=D.region==='bc-new-england',mine=placed('page').filter(k=>!S.page.off.includes(k)&&!(ne&&k==='ground')),show=on=>{const ks=mine.filter(k=>FRONT.includes(k)===on);return on?answerRows(r,parts,ks):ks.map(k=>parts[k]||'').join('')},rest=show(false),
   page=(title,x)=>x?`<h3>${title}</h3><a href="${link(x[0])}">${E(site(x[0]))}</a><div class="s">${E(x[1])}</div>`:'',fold=(title,html)=>html?`<details><summary>${title}</summary><div style="padding-bottom:16px">${html}</div></details>`:'';
  const start=s.start?.[3]?'':s.start?.[0]||s.from,know=`<p>${start?`Starts at ${E(start)}, ${ft(r.base)}. `:''}${s.top?`High point: ${E(s.top)}, ${ft(r.summit)}.`:start?`The usual terrain tops out near ${ft(r.summit)}.`:`The usual terrain runs from ${ft(r.base)} to ${ft(r.summit)}.`}</p>${s.facts?`<ul>${s.facts.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}${(s.start||s.address)&&APPLE?`<p class="lk"><a href="${link(drive(s))}">Directions in Google Maps</a></p>`:''}`;
  const read=page('Guide',s.guide)+page('Trip report',s.report)+(s.land?`<h3>Land manager</h3><a href="${link(s.land)}">${E(site(s.land))}</a>`:''),join=(s.classes?`<h3>Avalanche classes</h3><a href="${link(s.classes)}">${E(site(s.classes))}</a>`:'')+(s.group?`<h3>Local group or guides</h3><a href="${link(s.group[1])}">${E(s.group[0])}</a>`:'');
@@ -509,20 +505,16 @@ function answers(r){
   chances:p?`${cap(X.percent(p[1]))} chance of ${inch(steps[1])} or more in 5 days`:'',
   agree:`${range(r,0,5)||spread(r,0,5)} over 5 days`,compare:`${D.models.length} models${r.nws?' and the Weather Service':''}, side by side`}}
 // Sections as rows that say their answer and open in place. On a wide screen the rows stay on the left and one is open beside them.
-// SHUT is what you opened, newest last, kept from one ski area to the next.
-const WIDE=matchMedia('(min-width:900px)');let SHUT=[];
+// OPENED is what you opened, newest last, kept from one ski area to the next.
+const WIDE=matchMedia('(min-width:900px)');let OPENED=[];
 WIDE.addEventListener('change',()=>{if(D&&!EDIT)redraw()});
-function sheets(r,parts,keys){const A=answers(r),ks=keys.filter(k=>parts[k]),can=ks.filter(k=>k!=='best'),wide=WIDE.matches,last=SHUT.filter(k=>can.includes(k)).at(-1)||can[0];
- return ks.length?`<div class="rows">${ks.map(k=>{if(k==='best')return parts[k];const on=wide?k===last:SHUT.includes(k);
+function answerRows(r,parts,keys){const A=answers(r),ks=keys.filter(k=>parts[k]),can=ks.filter(k=>k!=='best'),wide=WIDE.matches,last=OPENED.filter(k=>can.includes(k)).at(-1)||can[0];
+ return ks.length?`<div class="rows">${ks.map(k=>{if(k==='best')return parts[k];const on=wide?k===last:OPENED.includes(k);
   return`<h2 class="rh"><button data-row="${k}" aria-expanded="${on}" aria-controls="p-${k}"><span><b>${PARTS.page[k]}</b><span class="s">${E(A[k])}</span></span></button></h2><div class="pan" id="p-${k}"${on?'':' hidden'}>${parts[k]}</div>`}).join('')}</div>`:''}
-function openRow(k){const wide=WIDE.matches,on=!wide&&SHUT.includes(k);SHUT=SHUT.filter(x=>x!==k);if(!on)SHUT.push(k);
+function openRow(k){const wide=WIDE.matches,on=!wide&&OPENED.includes(k);OPENED=OPENED.filter(x=>x!==k);if(!on)OPENED.push(k);
  for(const b of app.querySelectorAll('[data-row]')){const me=b.dataset.row===k,is=wide?me:me?!on:b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',is);document.getElementById('p-'+b.dataset.row).hidden=!is}
  // Beside the rows, what opened starts at its top even when its row is far down.
  if(wide){const t=document.getElementById('p-'+k).getBoundingClientRect().top;if(t<64)scrollBy(0,t-64)}}
-// The other way to divide the page: one subject at a time.
-const TOPICS={storm:['Storm',['storm','line']],days:['Days',['weather','daynight','nws']],snow:['Snowpack',['ground','fell']],models:['Models',['changes','chances','agree','compare']]};let TOPIC='storm';
-function topics(r,parts){const mine=placed('page').filter(k=>!S.page.off.includes(k)&&parts[k]),has=Object.keys(TOPICS).filter(t=>TOPICS[t][1].some(k=>mine.includes(k))),t=has.includes(TOPIC)?TOPIC:has[0],ks=t?mine.filter(k=>TOPICS[t][1].includes(k)):[];
- return`${mine.includes('best')?parts.best:''}${t?`<div class="tpc"><div class="seg" role="group" aria-label="Subject">${has.map(x=>`<button data-topic="${x}" aria-pressed="${x===t}">${TOPICS[x][0]}</button>`).join('')}</div></div><div class="tpp${ks.length<2?' one':''}">${ks.map(k=>`<div>${parts[k]}</div>`).join('')}</div>`:''}`}
 const chips=r=>`<div class="dts">${Array.from({length:Math.min(SHOW,have())},(_,k)=>dateChip(r,X.plus(D.start,k),'data-go')).join('')}</div>`;
 const SHOW=10;
 function day(r,i){
@@ -564,7 +556,7 @@ function resort(r){
  if(D.touring)return spotPage(r,parts);
  return alertBar(r)+hero(five,`<div class="top">${way(r)}${tool}</div><div class="name1"><h1>${E(r.name)}</h1>${share(r.id,r.name)}${star(r.id,r.name)}</div><div class="s">Snow expected at ${ft(r[S.elev])}. Updated ${ago(D.made)}</div>
  <div class="tot3">${[[0,5],[5,10],[10,15]].map(([p,q])=>`<div><div class="s">Days ${part(p,q)}</div><div class="n">${big(inch(total(r,p,q)))}</div><div class="s">${spread(r,p,q)}</div></div>`).join('')}</div><div class="s" style="margin-top:8px">Small numbers: the lowest to the highest model.</div>`)+
- `<div class="w"><div class="ctl">${elevs()}</div>${guise()==='now'?layout('page',parts):chips(r)+(guise()==='topics'?topics(r,parts):sheets(r,parts,placed('page').filter(k=>!S.page.off.includes(k))))}${EU()?euSection(r):''}</div>`}
+ `<div class="w"><div class="ctl">${elevs()}</div>${chips(r)}${answerRows(r,parts,placed('page').filter(k=>!S.page.off.includes(k)))}${EU()?euSection(r):''}</div>`}
 
 // Favorites from any region, in the order they are starred or dragged into. Each row is drawn with its own
 // region's dates and models.
@@ -594,9 +586,8 @@ const RANK=a=>['West coast','Rockies and Southwest'].indexOf(a)>>>0;
 function regionList(){const L=shown(),areas=[...new Set(L.map(g=>g.area))].sort((a,b)=>RANK(a)-RANK(b));
  if(!L.length)return'<p style="margin-top:28px">Every region is hidden. Tap Customize to show them again.</p>';
  if(L.some(g=>S.regions.order.includes(g.id)))return`<h2>Regions</h2><div class="list">${L.map(regionLine).join('')}</div>`;
- if(guise()!=='now')return`<div class="two" style="margin-top:28px">${areas.map(a=>{const G=L.filter(g=>g.area===a),b=G.map(g=>({g,v:Math.max(-1,...g.resorts.map(r=>soon(g,r)??-1))})).sort((x,y)=>y.v-x.v)[0];
-  return`<details class="st" data-st="${E(a)}"${OPEN.has(a)?' open':''}><summary><span><b>${E(a)}</b><span class="s">${G.length} region${G.length>1?'s':''}${b.v>=.5?`, most in ${E(b.g.name)}`:''}</span></span><span class="n ${b.v<0?'':heat(b.v,2)}">${b.v<0?'–':inch(b.v)}</span></summary><div>${G.map(regionLine).join('')}</div></details>`}).join('')}</div>`;
- return`<div class="two">${areas.map(a=>`<section><h2>${E(a)}</h2>${L.filter(g=>g.area===a).map(regionLine).join('')}</section>`).join('')}</div>`}
+ return`<div class="two" style="margin-top:28px">${areas.map(a=>{const G=L.filter(g=>g.area===a),b=G.map(g=>({g,v:Math.max(-1,...g.resorts.map(r=>soon(g,r)??-1))})).sort((x,y)=>y.v-x.v)[0];
+  return`<details class="st" data-st="${E(a)}"${OPEN.has(a)?' open':''}><summary><span><b>${E(a)}</b><span class="s">${G.length} region${G.length>1?'s':''}${b.v>=.5?`, most in ${E(b.g.name)}`:''}</span></span><span class="n ${b.v<0?'':heat(b.v,2)}">${b.v<0?'–':inch(b.v)}</span></summary><div>${G.map(regionLine).join('')}</div></details>`}).join('')}</div>`}
 const line=(id,name,sub,v)=>`<button class="ln" data-go="${E(id)}"><span><b>${E(name)}</b><span class="s">${E(sub)}</span></span><span class="n ${v==null?'':heat(v,2)}">${v==null?'›':inch(v)}</span></button>`;
 const areaLine=r=>`<div class="lnw">${line(r.id,r.name,r.g.name,r.snow)}${star(r.id,r.name)}</div>`;
 let Q='';// The list's own totals start on the day it was made, so they move on with the calendar like the rest.
@@ -688,7 +679,7 @@ function sources(){const ok=D.sources.filter(s=>s.ok).length;return hero(0,`<h1>
 // WANT is the region the address asks for. While it loads, or when it could not be, the page says so instead.
 let WANT=null;
 // Finds the same control again after the page is redrawn.
-const spot=()=>{const x=document.activeElement;if(!app.contains(x))return null;if(x.id)return'#'+x.id;const k=['go','fav','set','edit','reset','hide','back','account','again','near','share','row','topic','all'].find(k=>k in x.dataset);
+const spot=()=>{const x=document.activeElement;if(!app.contains(x))return null;if(x.id)return'#'+x.id;const k=['go','fav','set','edit','reset','hide','back','account','again','near','share','row','all'].find(k=>k in x.dataset);
  return k?`[data-${k}="${CSS.escape(x.dataset[k])}"]${x.dataset.v?`[data-v="${x.dataset.v}"]`:''}`:'h1'};
 const settle=q=>{if(!q)return;const x=app.querySelector(q)||app.querySelector('h1');if(!x)return;if(x.tagName==='H1')x.tabIndex=-1;x.focus({preventScroll:true});if(q==='#find')x.setSelectionRange(x.value.length,x.value.length)};
 let LAST=null;
@@ -705,8 +696,8 @@ function render(){if(drag){drag.redraw=true;return}if(!D||WANT!=null&&WANT!==D.r
  LAST=page;app.innerHTML=r?i===null?resort(r):day(r,i):{forecast:home,favorites,regions,backcountry,outlook,sources,compare}[tab]();
  document.title=`${r?r.name+(i===null?'':', '+dn(i,{weekday:'long'})):{favorites:'Favorites',compare:'Ski areas compared',regions:'Regions',backcountry:'Backcountry',sources:'How this forecast is made'}[tab]||D.name} · Storm Sense`;
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
- mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=guise()==='now'?!!r&&!!D.touring:tab!=='favorites';document.getElementById('wlink').hidden=guise()==='now'||tab==='favorites'||!!r&&!!D.touring;
- guise()==='now'?delete document.documentElement.dataset.flow:document.documentElement.dataset.flow=guise();settle(q);
+ mark(tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab);for(const a of document.querySelectorAll('footer a[href^="widget/"]'))a.href='widget/'+(r&&!D.touring?'?area='+r.id:'');for(const x of document.querySelectorAll('footer>:not(.links)'))x.hidden=tab!=='favorites';document.getElementById('wlink').hidden=tab==='favorites'||!!r&&!!D.touring;
+ settle(q);
  const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id)}if(D.touring||tab==='outlook')fresh();if(D.touring)loadSpots();if(onMap())topo()
  if(r&&i===null&&same&&strip)app.querySelector('.dts').scrollLeft=strip;
  if(i!==null){const s=app.querySelector('.dts'),b=s?.querySelector('[aria-pressed=true]');if(s){s.scrollLeft=strip||0;if(b.offsetLeft<s.scrollLeft||b.offsetLeft+b.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=b.offsetLeft-s.clientWidth/2+30}}}
@@ -758,7 +749,6 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D&&!
  if('again' in d){if(PARTIAL){start();return}BAD.clear();redraw();more(D.region,D);return}
  if('near' in d){locate();return}
  if(d.row){openRow(d.row);return}
- if(d.topic){TOPIC=d.topic;const y=scrollY,bar=app.querySelector('.tpc'),top=bar.getBoundingClientRect().top;render();const now=app.querySelector('.tpc'),edge=parseInt(getComputedStyle(now).top)||0;now.style.position='static';const base=now.getBoundingClientRect().top+scrollY;now.style.position='';scrollTo(0,top<=edge+1?base-edge:y);app.querySelector(`[data-topic="${d.topic}"]`)?.focus({preventScroll:true});return}
  if('all' in d){const n=app.querySelectorAll('.list .row').length;WHOLE.add(D.region);redraw();app.querySelectorAll('.list .go')[n]?.focus({preventScroll:true});return}
  if('wknd' in d){WKND=!WKND;PIN=[...S.fav];render();app.querySelector('[data-wknd]')?.focus({preventScroll:true});return}
  if(d.share){const u=location.href.split('#')[0]+'#'+d.share,copy=()=>navigator.clipboard?.writeText(u).then(()=>tell('Link copied'),()=>tell('The link could not be copied'))??tell('This browser cannot copy links');if(navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy();return}
