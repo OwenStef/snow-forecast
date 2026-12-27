@@ -50,7 +50,7 @@ A ski area's page opens as rows. Each row gives its short answer (`answers()` in
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
 
-`#map` is a map with six layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls:
+`#map` opens on your starred ski areas, or on your region when there are none, and Whole West zooms out. `#map` is a map with six layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls:
 
 - **Radar:** Environment Canada's North American radar for the last 3 hours, then NOAA's HRRR model from Iowa State for the next 18 (US only). Both are redrawn in the same colors. Environment Canada asks heavy users, over 86,400 requests a day, to get in touch. Playing the whole loop once makes about 16.
 - **Forecast:** the totals in `data/regions.json`, which also holds each ski area's `lat` and `lon`.

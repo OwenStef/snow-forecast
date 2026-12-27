@@ -333,7 +333,7 @@ run('the map of layers: radar, its next hours, snow on the ground, warnings, and
 });
 run('the map shows the chance of a big storm by day and size, and the satellite picture by day', async open => {
   const p = await open('#map', { width: 320 }), asked = await services(p); await p.context().route(/wpc_prob_winter_precip/, r => { const id = r.request().url().match(/MapServer\/(\d+)/)[1]; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { type: 'FeatureCollection', features: id === '8' ? [] : [{ type: 'Feature', properties: { outlook: 'High (70-100%)', start_time: '2026-12-28 12:00:00', end_time: '2026-12-29 12:00:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 36]]] } }] } }); });
-  await p.click('[data-layer=odds]'); await p.locator('.mnote', { hasText: 'Mon 4:00 AM to Tue 4:00 AM' }).waitFor(); await p.locator('.mmap path[fill="#2a2a86"]').waitFor();
+  await p.click('[data-west]'); await p.click('[data-layer=odds]'); await p.locator('.mnote', { hasText: 'Mon 4:00 AM to Tue 4:00 AM' }).waitFor(); await p.locator('.mmap path[fill="#2a2a86"]').waitFor();
   await p.click('[data-ahead="2"]'); await p.click('[data-least="12"]'); await p.locator('.mnote', { hasText: 'No area has a 10% chance' }).waitFor(); assert.equal(await p.locator('.mmap path[fill="#2a2a86"]').count(), 0);
   await p.click('[data-layer=sat]'); await p.click('[data-ago="3"]'); const day = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10); await p.waitForTimeout(300); assert.ok(asked.some(u => u.includes('gibs.earthdata.nasa.gov') && u.includes(`/${day}/`)));
   assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
@@ -344,6 +344,14 @@ run('the map shows forecast snow, opens a place, and comes back to where it was'
   await p.click('[data-see] >> nth=0'); await p.click('.leaflet-popup-content a'); await p.locator('.pick[data-back]', { hasText: 'Map' }).waitFor(); assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
   await p.click('.pick[data-back]'); await p.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.equal(new URL(p.url()).hash, '#map/alta');
   await p.click('[data-units]'); await p.locator('.mtop b', { hasText: 'cm' }).first().waitFor();
+});
+run('the map never calls missing data no snow, or places without radar clear', async open => {
+  const p = await open('#map/alta'); await services(p); const old = (await p.evaluate(() => fetch('data/regions.json').then(r => r.json()))).map(g => ({ ...g, resorts: g.resorts.map(({ lat, lon, ...r }) => r) }));
+  await p.context().route('**/data/regions.json', x => x.fulfill({ json: old })); await p.reload();
+  await p.click('[data-layer=snow]'); await p.locator('.mtop', { hasText: 'could not be shown' }).waitFor(); assert.equal(await p.locator('text=No snow').count(), 0);
+  const q = await open('#map/zermatt'); await services(q); await q.click('[data-layer=radar]'); await q.locator('.mwhen', { hasText: 'No radar here' }).waitFor(); await q.locator('.mimg').waitFor(); await q.waitForTimeout(300); await q.mouse.click(260, 480); await q.locator('.leaflet-popup-content', { hasText: 'No radar here' }).waitFor();
+  for (const [l, say] of [['radar', 'No radar here'], ['depth', 'No snow depth here'], ['warn', 'No warnings here'], ['odds', 'No storm chances here']]) { await q.click(`[data-layer=${l}]`); await q.locator('.mtell', { hasText: say }).waitFor(); }
+  const d = await open('#map/alta'); await services(d); await d.click('[data-layer=depth]'); await d.locator('.mimg').waitFor(); await d.locator('.mpin.here i').click(); await d.locator('.leaflet-popup-content', { hasText: 'Snow on the ground' }).waitFor(); assert.doesNotMatch(await d.textContent('.leaflet-popup-content'), /5 days/);
 });
 run('the map waits out an empty list of warnings, and says none only when the list is really there', async open => {
   const p = await open('#map'); await services(p); const answer = (x, body) => x.fulfill({ body: JSON.stringify(body), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); let blank = 2, all = 0, asked = 0;
@@ -454,12 +462,27 @@ run('alerts say whom they are for, and a place without any says so', async open 
   await p.goto(base + '#kirkwood'); await p.h1('Kirkwood'); assert.match(await p.textContent('.rh.to'), /Winter Storm Watch/); await p.click('.rh.to button'); await p.h1('Tahoe alerts and notes');
   assert.deepEqual(await p.$$eval('.keym li', a => a.map(x => x.textContent)), ['Snow is on the way.', 'Roads may close.']); assert.match(await p.textContent('details.item'), /Ski areas in it: Kirkwood\./);
 });
+run('a place\'s own alerts come first, an alert is said once, and the best day tells of it', async open => {
+  const until = new Date(Date.now() + 9 * 864e5).toISOString(), text = '* WHAT...Snow.\n\n* WHEN...From tonight\nto Friday.\n\n* IMPACTS...Slow roads.', al = (event, zone) => ({ event, area: 'Zone ' + zone, zones: [zone], ends: until, text });
+  const p = await open(); await p.locator('.row').first().waitFor(); const file = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json()));
+  file.resorts.forEach(r => { r.zones = [r.id === 'kirkwood' ? 'A' : r.id === 'heavenly' ? 'B' : 'C']; }); file.alerts = [al('Winter Weather Advisory', 'B'), al('Winter Weather Advisory', 'C'), al('Winter Storm Watch', 'A')];
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: file })); await p.reload(); await p.locator('.warn').waitFor();
+  assert.equal(await p.textContent('.warn'), `Winter Weather Advisory for ${file.resorts.length - 1} of ${file.resorts.length} ski areas, Winter Storm Watch at Kirkwood`);
+  assert.match(await p.textContent('.best .al1'), /^Winter (Storm Watch|Weather Advisory) until /);
+  await p.goto(base + '#kirkwood'); await p.h1('Kirkwood'); await p.click('.rh.to button'); await p.h1('Tahoe alerts and notes');
+  assert.deepEqual(await p.$$eval('.grp', a => a.map(x => x.textContent)), ['At Kirkwood', 'Other areas']); assert.match(await p.textContent('details.item'), /Winter Storm Watch.*From tonight to Friday\./);
+  await p.click('.pick[data-back]'); await p.h1('Kirkwood');
+});
+run('the map tab opens on your ski areas, with the whole West one tap away', async open => {
+  const p = await open('#vermont', { prefs: { region: 'vermont' } }); await services(p); await p.locator('.row').first().waitFor(); await p.click('nav a[href="#map"]'); await p.click('[data-layer=snow]'); await p.locator('.mtop button').first().waitFor();
+  const names = () => p.textContent('.mtop'), here = await names(); await p.click('[data-west]'); await p.waitForFunction(x => document.querySelector('.mtop').textContent !== x, here); assert.doesNotMatch(here, /Palisades|Alta/);
+});
 run('back is named after the region it returns to', async open => {
   const p = await open('#regions', { prefs: { region: 'tahoe' } }); await p.fill('#find', 'vail'); await p.click('[data-go=vail]'); await p.h1('Vail');
   await p.click('nav a[href="#forecast"]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor(); await p.click('.row [data-go] >> nth=0'); await p.locator('[data-back]').waitFor(); assert.match(await p.textContent('[data-back]'), /Colorado/);
   await p.click('[data-back]'); await p.locator('.pick', { hasText: 'Colorado' }).waitFor();
 });
 run('a day gives its temperature and wind beside the snow, and Weekend picks a weekend day', async open => {
-  const p = await open(`#kirkwood/${day(1)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /°.* to .*°F, gusts \d+( to \d+)? mph/);
+  const p = await open(`#kirkwood/${day(1)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /°.* to .*°F, gusts \d+ mph/);
   await p.goto(base + '#tahoe'); await p.locator('.best').waitFor(); await p.click('[data-wknd]'); if (await p.locator('.best').count()) assert.match(await p.textContent('.best'), /weekend.*(Saturday|Sunday)/);
 });

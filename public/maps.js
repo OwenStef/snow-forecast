@@ -1,5 +1,5 @@
 // The map page: one map with a choice of layers. Loaded only when someone opens it, with leaflet.js and map-lines.json.
-// StormMaps.open(box, { regions, starred, metric, at, view, layer, changed }) draws it, and returns close() and view().
+// StormMaps.open(box, { regions, starred, metric, at, home, view, layer, changed }) draws it, and returns close() and view().
 // at is the place to open on, and view and layer are where the map was left.
 // regions is data/regions.json with a lat and lon on every ski area.
 (() => {
@@ -57,6 +57,7 @@
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
 
+  const WEST = [[32.5, -124], [49, -104.5]];
   function open(box, o) {
     const L = window.L, dark = () => getComputedStyle(box).colorScheme === 'dark' || (getComputedStyle(box).colorScheme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches);
     const inch = v => o.metric ? `${Math.round(v * 2.54)} cm` : `${v >= .05 && v < 1 ? v.toFixed(1) : Math.round(v)}″`;
@@ -111,21 +112,35 @@
     // Says so on the map when a picture is slow or missing, so an empty map isn't read as no snow. In the card it
     // would change the map's height, which asks for the picture again.
     const msg = el.appendChild(document.createElement('div')); msg.className = 'mtell'; msg.setAttribute('role', 'status');
+    const UNDER = { autoPanPaddingTopLeft: [6, 88] }; // popups open below this message
+    let gap = '';
+    const cover = ahead => {
+      const a = area(), far = ['Japan', 'Europe'].includes(a);
+      gap = far && ['radar', 'depth', 'odds', 'warn'].includes(layer) ? `No ${{ radar: 'radar', depth: 'snow depth', odds: 'storm chances', warn: 'warnings' }[layer]} here. ${layer === 'radar' ? 'It covers' : 'This layer covers'} ${{ radar: 'the US and Canada', depth: 'the lower 48 states and southern Canada', odds: 'the lower 48 states', warn: 'the US' }[layer]}.` : a === 'Canada' && layer === 'warn' ? 'No warnings here. This layer covers the US.' : a === 'Canada' && layer === 'radar' && ahead ? 'The next hours cover the US only.' : '';
+      msg.textContent = gap;
+    };
     const wait = (p, still) => {
       const t = setTimeout(() => { if (still()) msg.textContent = 'Loading…'; }, 600), end = say => () => { clearTimeout(t); if (still()) msg.textContent = say; };
-      p.then(end(''), end('This picture could not be loaded. Move the map to try again.')); return p;
+      p.then(() => end(gap)(), end('This picture could not be loaded. Move the map to try again.')); return p;
     };
     const wipe = () => { shown?.remove(); shown = null; };
     const sample = ll => { if (!shown) return; const b = shown.getBounds(), a = merc(b.getSouthWest()), z = merc(b.getNorthEast()), p = merc(ll), u = (p.x - a.x) / (z.x - a.x), v = (z.y - p.y) / (z.y - a.y); return u < 0 || v < 0 || u >= 1 || v >= 1 ? undefined : shown._image.at?.(u, v) ?? null; };
 
     // Ski areas: a dot far out, a name close in. A tap opens the place.
-    const spots = L.layerGroup().addTo(m), into = r => `<b>${E(r.name)}</b><br>${E(r.g.name)}${r.snow == null ? '' : `, ${inch(r.snow)} in 5 days`}<a href="#${E(r.id)}">Open forecast ›</a>`;
+    const spots = L.layerGroup().addTo(m), into = r => { const deep = layer === 'depth' && now.tap?.(L.latLng(r.lat, r.lon)); return `<b>${E(r.name)}</b><br>${E(r.g.name)}${deep ? `<br>${deep}` : r.v != null ? `, ${inch(r.v)} ${r.on}` : r.snow == null ? '' : `, ${inch(r.snow)} of new snow in 5 days`}<a href="#${E(r.id)}">Open forecast ›</a>`; };
     const icon = (cls, html) => L.divIcon({ className: 'mpin ' + cls, html, iconSize: [0, 0] });
-    const pin = (r, cls, html) => L.marker([r.lat, r.lon], { icon: icon(cls, html), pane: 'spots', title: r.name, alt: r.name }).bindPopup(into(r), { offset: [0, -6] }).addTo(spots);
-    const mark = () => { if (o.at && !all.some(r => r.id === o.at.id)) pin(o.at, 'own named', `<i></i><em>${E(o.at.name)}</em>`); };
+    const pin = (r, cls, html) => L.marker([r.lat, r.lon], { icon: icon(cls, html), pane: 'spots', title: r.name, alt: r.name }).bindPopup(() => into(r), { ...UNDER, offset: [0, -6] }).addTo(spots);
+    const mark = () => { if (o.at && !all.some(r => r.id === o.at.id)) pin(o.at, 'own here named', `<i></i><em>${E(o.at.name)}</em>`); };
+    const noRadar = () => ['Japan', 'Europe'].includes(area());
     const places = () => {
-      spots.clearLayers(); mark(); const near = m.getZoom() >= 8, b = m.getBounds().pad(.1);
-      for (const r of all) if (b.contains([r.lat, r.lon])) pin(r, (own.has(r.id) ? 'own' : '') + (near ? ' named' : ''), `<i></i>${near || o.at?.id === r.id ? `<em>${E(r.name)}</em>` : ''}`);
+      spots.clearLayers(); mark(); const near = m.getZoom() >= 8, b = m.getBounds().pad(.1), first = r => (o.at?.id === r.id) * 2 + own.has(r.id), put = [];
+      // A name that would sit on another is left out until there is room. The place you came from goes first, then stars.
+      const fits = r => { const p = m.latLngToContainerPoint([r.lat, r.lon]), w = 14 + r.name.length * 7.2, ok = !put.some(q => p.x < q.x + q.w && q.x < p.x + w && Math.abs(q.y - p.y) < 15); if (ok) put.push({ x: p.x, y: p.y, w }); return ok; };
+      if (o.at && !all.some(r => r.id === o.at.id)) fits(o.at);
+      for (const r of all.filter(r => b.contains([r.lat, r.lon])).sort((x, y) => first(y) - first(x))) {
+        const here = o.at?.id === r.id, name = (near || here) && fits(r);
+        pin(r, (here || own.has(r.id) ? 'own' : '') + (here ? ' here' : '') + (near ? ' named' : ''), `<i></i>${name ? `<em>${E(r.name)}</em>` : ''}`).setZIndexOffset(first(r) * 1000);
+      }
     };
 
     const key = rows => `<div class="mkey">${rows.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
@@ -152,9 +167,9 @@
           : picture(`${GEOMET}&styles=&request=GetMap&crs=EPSG:3857&bbox=${v.box}&width=${v.w}&height=${v.h}&format=image/png&transparent=true&time=${new Date(f.t).toISOString().slice(0, 19)}Z`, findSky, k => paints[k]));
         const label = () => {
           const f = frames[at], mins = Math.round((Date.now() - f.t) / 6e4), today = dayName(f.t) === dayName(Date.now());
-          card.querySelector('.mwhen').innerHTML = `<b>${today ? '' : dayName(f.t) + ' '}${clock(f.t)}</b> <span class="${f.ahead ? 'next' : ''}">${f.ahead ? 'Forecast' : at === frames.now ? `Latest, ${mins} min ago` : 'Radar'}</span>`;
-          const r = card.querySelector('input'); r.value = at; r.setAttribute('aria-valuetext', `${clock(f.t)}, ${f.ahead ? 'forecast' : 'radar'}`);
-          card.querySelector('.mnote').textContent = area() === 'Canada' ? 'The next hours cover the US only.' : ['Japan', 'Europe'].includes(area()) ? 'Radar covers the US and Canada only.' : 'The next hours come from one model, so they can differ from our snow totals.';
+          card.querySelector('.mwhen').innerHTML = `<b>${today ? '' : dayName(f.t) + ' '}${clock(f.t)}</b> <span class="${f.ahead ? 'next' : ''}">${noRadar() ? 'No radar here' : f.ahead ? 'Forecast' : at === frames.now ? `Latest, ${mins} min ago` : 'Radar'}</span>`;
+          const r = card.querySelector('input'); r.value = at; cover(f.ahead); r.setAttribute('aria-valuetext', `${clock(f.t)}, ${f.ahead ? 'forecast' : 'radar'}`);
+          card.querySelector('.mnote').textContent = area() === 'Canada' ? 'The next hours cover the US only.' : noRadar() ? 'Radar covers the US and Canada only.' : 'The next hours come from one model, so they can differ from our snow totals.';
         };
         const draw = async () => {
           const mine = ++turn, v = view; label();
@@ -179,7 +194,7 @@
         try { await load(); if (live()) await ready(); } catch { if (live()) fail('The radar could not be loaded. Check your connection.'); }
         // A map left open keeps up with the radar
         const fresh = setInterval(async () => { if (document.hidden || playing || !frames) return; const was = at === frames.now; try { await load(); if (alive && was) await ready(); } catch {} }, 5 * 6e4);
-        return { moved: () => frames && draw(), stop() { alive = false; clearInterval(fresh); clearTimeout(playing); }, tap: ll => { const k = sample(ll); return !frames || k === undefined ? null : `<b>${k ? `${FORCE[+k.at(-1)]} ${KIND[k.slice(0, -1)][0].toLowerCase()}` : 'Nothing showing here'}</b><br>${clock(frames[at].t)}${frames[at].ahead ? ', forecast' : ''}`; } };
+        return { moved: () => frames && draw(), stop() { alive = false; clearInterval(fresh); clearTimeout(playing); }, tap: ll => { if (noRadar()) return '<b>No radar here</b><br>It covers the US and Canada only'; const k = sample(ll); return !frames || k === undefined ? null : `<b>${k ? `${FORCE[+k.at(-1)]} ${KIND[k.slice(0, -1)][0].toLowerCase()}` : 'Nothing showing here'}</b><br>${clock(frames[at].t)}${frames[at].ahead ? ', forecast' : ''}`; } };
       },
 
       // --- Forecast snow at each ski area, from the site's own index
@@ -190,9 +205,10 @@
         const total = r => { if (!r.days) return null; const k = off(r.g), v = r.days.slice(k + span[0], k + span[1]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
         const heat = v => 'h' + [.05, 1, 3, 6, 12, 20].filter(t => v >= t * (span[1] - span[0] > 1 ? 2 : 1)).length;
         const noon = i => Date.parse(new Date().toLocaleDateString('en-CA') + 'T12:00') + i * 864e5;
+        const on = () => span[1] - span[0] > 1 ? 'of new snow in 5 days' : 'of new snow ' + (span[0] ? 'on ' + dayName(noon(span[0]), 'long') : 'today');
         const draw = () => {
           spots.clearLayers(); mark(); const near = m.getZoom() >= 8, b = m.getBounds().pad(.05), put = [];
-          const rows = all.filter(r => b.contains([r.lat, r.lon])).map(r => ({ ...r, v: total(r) })).filter(r => r.v != null).sort((x, y) => own.has(y.id) - own.has(x.id) || y.v - x.v);
+          const inside = all.filter(r => b.contains([r.lat, r.lon])), rows = inside.map(r => ({ ...r, v: total(r), on: on() })).filter(r => r.v != null).sort((x, y) => own.has(y.id) - own.has(x.id) || y.v - x.v);
           // The snowiest places get a number. One that would sit on top of another is a dot until there is room.
           for (const r of rows) {
             const p = m.latLngToContainerPoint([r.lat, r.lon]), w = near ? 26 + r.name.length * 3.6 : 24, fits = r.v >= .05 && !put.some(q => Math.abs(q.p.x - p.x) < q.w + w && Math.abs(q.p.y - p.y) < 27);
@@ -200,14 +216,14 @@
             pin(r, fits ? 'num' : 'small', fits ? `<b class="${heat(r.v)}">${near ? E(r.name) + ' ' : ''}${inch(r.v)}</b>` : `<i class="${heat(r.v)}"></i>`).setZIndexOffset(fits ? 1000 : 0);
           }
           const seen = m.getBounds(), top = rows.filter(r => seen.contains([r.lat, r.lon])).sort((x, y) => y.v - x.v).slice(0, 8).filter(r => r.v >= .05);
-          card.querySelector('.mtop').innerHTML = top.length ? `<h3>Most snow on this map</h3>${top.map(r => `<button data-see="${E(r.id)}"><span>${E(r.name)}</span><b>${inch(r.v)}</b></button>`).join('')}` : '<p>No snow in the forecast on this map.</p>';
+          card.querySelector('.mtop').innerHTML = top.length ? `<h3>Most snow on this map</h3>${top.map(r => `<button data-see="${E(r.id)}"><span>${E(r.name)}</span><b>${inch(r.v)}</b></button>`).join('')}` : `<p>${!all.length || inside.length && !rows.length ? 'The forecast could not be shown on the map. Reload the page to try again.' : inside.length ? 'No snow in the forecast on this map.' : 'No ski areas on this map. Move it or zoom out.'}</p>`;
         };
         const days = [['5 days', 0, 5], ...Array.from({ length: 7 }, (_, i) => [i ? dayName(noon(i)) : 'Today', i, i + 1])];
         card.innerHTML = `<div class="mdays" role="group" aria-label="Days">${days.map(([n, a, z], i) => `<button data-span="${a},${z}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div class="mtop"></div><p class="ms">New snow at mid-mountain. Tap a dot for its forecast.</p>`;
         const click = e => {
           const s = e.target.closest('[data-span]'), r = e.target.closest('[data-see]');
           if (s) { span = s.dataset.span.split(',').map(Number); card.querySelectorAll('[data-span]').forEach(x => x.setAttribute('aria-pressed', x === s)); draw(); }
-          if (r) { const p = all.find(x => x.id === r.dataset.see); m.once('moveend', () => L.popup({ offset: [0, -6] }).setLatLng([p.lat, p.lon]).setContent(into(p)).openOn(m)); m.setView([p.lat, p.lon], Math.max(9, m.getZoom())); }
+          if (r) { const p = all.find(x => x.id === r.dataset.see); m.once('moveend', () => L.popup({ ...UNDER, offset: [0, -6] }).setLatLng([p.lat, p.lon]).setContent(into({ ...p, v: total(p), on: on() })).openOn(m)); m.setView([p.lat, p.lon], Math.max(9, m.getZoom())); }
         };
         card.addEventListener('click', click); draw();
         return { moved: draw, stop: () => card.removeEventListener('click', click) };
@@ -249,7 +265,7 @@
           group = L.geoJSON(d.features.sort((a, b) => 'YAW'.indexOf(a.properties.sig) - 'YAW'.indexOf(b.properties.sig)), {
             pane: 'data', renderer: L.svg({ pane: 'data', padding: .3 }), style: f => { const [, c, a] = LOOK[f.properties.sig] || LOOK.Y; return { color: c, weight: 1, fillColor: c, fillOpacity: a }; },
           }).addTo(m); m.getPane('data').style.pointerEvents = 'auto';
-          group.eachLayer(x => { const p = x.feature.properties; x.bindPopup(`<b>${E(p.prod_type)}</b><br>${when(p.onset)} to ${when(p.ends)}${/^https:\/\/api\.weather\.gov\//.test(p.url) ? `<a href="https://forecast.weather.gov/wwamap/wwatxtget.php?cwa=${E(String(p.wfo).slice(-3).toLowerCase())}&wwa=${encodeURIComponent(p.prod_type.toLowerCase())}">Read it at weather.gov ›</a>` : ''}`); });
+          group.eachLayer(x => { const p = x.feature.properties; x.bindPopup(`<b>${E(p.prod_type)}</b><br>${when(p.onset)} to ${when(p.ends)}${/^https:\/\/api\.weather\.gov\//.test(p.url) ? `<a href="https://forecast.weather.gov/wwamap/wwatxtget.php?cwa=${E(String(p.wfo).slice(-3).toLowerCase())}&wwa=${encodeURIComponent(p.prod_type.toLowerCase())}">Read it at weather.gov ›</a>` : ''}`, UNDER); });
           card.innerHTML = key(Object.entries(LOOK).map(([k, [t, c]]) => [c, `${t}${n[k] ? '' : ' (none now)'}`])) + '<p class="ms">Winter storms, snow, ice and extreme cold. Tap an area to read it.</p>' + offUS;
         } catch { if (live()) fail('The warnings could not be loaded.'); }
         return { stop() { group?.remove(); m.getPane('data').style.pointerEvents = 'none'; } };
@@ -297,7 +313,7 @@
 
     let now = {}, moving = 0;
     async function set(id) {
-      now.stop?.(); now = {}; wipe(); msg.textContent = ''; m.closePopup(); layer = id; const mine = ++asked, first = view = look();
+      now.stop?.(); now = {}; wipe(); m.closePopup(); layer = id; cover(); const mine = ++asked, first = view = look();
       pick.querySelectorAll('button').forEach(b => { const on = b.dataset.layer === id; b.setAttribute('aria-pressed', on); });
       box.dataset.on = id; spots.clearLayers(); if (id !== 'snow') places(); under();
       const got = await RUN[id](() => !gone && mine === asked); // a layer that answers late leaves the card alone
@@ -305,14 +321,14 @@
       o.changed?.(id);
     }
     const start = LAYERS.some(l => l[0] === o.layer) ? o.layer : 'radar';
-    if (o.view) m.setView(...o.view); else if (o.at) m.setView([o.at.lat, o.at.lon], 8); else m.fitBounds([[32.5, -124], [49, -104.5]]);
-    m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); if (layer !== 'snow') places(); now.moved?.(); }, 180); });
-    m.on('click', e => { const say = now.tap?.(e.latlng); if (say) note = L.popup().setLatLng(e.latlng).setContent(say).openOn(m); });
+    if (o.view) m.setView(...o.view); else if (o.at) m.setView([o.at.lat, o.at.lon], 8); else if (o.home?.length) m.fitBounds(o.home, { padding: [40, 40], maxZoom: 9 }); else m.fitBounds(WEST);
+    m.on('moveend', () => { clearTimeout(moving); moving = setTimeout(() => { if (gone) return; view = look(); under(); if (layer !== 'snow') places(); cover(); now.moved?.(); }, 180); });
+    m.on('click', e => { const say = now.tap?.(e.latlng); if (say) note = L.popup(UNDER).setLatLng(e.latlng).setContent(say).openOn(m); });
     pick.onclick = e => { const b = e.target.closest('[data-layer]'); if (b && b.dataset.layer !== layer) set(b.dataset.layer); };
     card.addEventListener('click', e => { if (e.target.closest('[data-reload]')) set(layer); });
     const ro = new ResizeObserver(() => m.invalidateSize({ pan: false })); ro.observe(el);
     set(start);
-    return { map: m, view: () => [m.getCenter(), m.getZoom()], close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
+    return { map: m, view: () => [m.getCenter(), m.getZoom()], west: () => m.fitBounds(WEST), close() { gone = true; now.stop?.(); ro.disconnect(); m.remove(); box.innerHTML = ''; } };
   }
   window.StormMaps = { open };
 })();
