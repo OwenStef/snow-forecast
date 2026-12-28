@@ -1,0 +1,4 @@
+import numpy as np,json
+z=np.load('fitG.npz'); mu,sd,B=z['mu'],z['sd'],z['B']; W=B[1:]/sd[:,None]; W[sd==1]=np.where(abs(W[sd==1])<1e-9,0,W[sd==1]); b=B[0]-(mu[:,None]*W).sum(0); rows=[b]+list(W)
+n='bias,1,z,z^2,z^3,log1p(z*H/20),log1p((1-z)*H/20),s,z*s,north,z*north,east,log1p(H/50),warm,z*warm,thaw'.split(',')+['then the 32 snow numbers of observer.mjs, from own class to old*size/3, in its order']
+json.dump(dict(classes='NRXFDSCM',crust=.12,order=n,notes='s = days since October 1 (April 1 south) / 100, not clamped. north and east as in observer.mjs. warm = mean air temperature of the last 60 days at the point, 6.5 C/km from the weather model ground, divided by 10. thaw = sum over the last 30 days of hourly max(0, temperature) / 720.',rows=[[float('%.5g'%v) for v in r] for r in rows]),open('/mnt/project-files/local-data/elsewhere/weights.json','w')); print(len(rows),B.shape)

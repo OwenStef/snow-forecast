@@ -1,0 +1,16 @@
+252 s, errors 0
+e_base         n100 fail0 nosnow0 | depth med miss 22cm rel 0.19 bias +3 | match 0.596 vs flat +0.004 vs opp +0.043 | weak hit 0.77 chance 0.54 (n103) | crust acc 0.61 obs 0.51 mod 0.58 | base acc 0.67 obs 0.63 mod 0.62 | pers share obs 0.34 mod 0.48
+191 s, errors 0
+e_nosta        n100 fail0 nosnow0 | depth med miss 32cm rel 0.28 bias -29 | match 0.564 vs flat -0.001 vs opp +0.029 | weak hit 0.74 chance 0.56 (n103) | crust acc 0.60 obs 0.51 mod 0.67 | base acc 0.63 obs 0.63 mod 0.60 | pers share obs 0.34 mod 0.55
+249 s, errors 0
+e_sw85         n100 fail0 nosnow0 | depth med miss 21cm rel 0.19 bias +5 | match 0.603 vs flat +0.002 vs opp +0.024 | weak hit 0.76 chance 0.49 (n103) | crust acc 0.52 obs 0.51 mod 0.51 | base acc 0.73 obs 0.63 mod 0.66 | pers share obs 0.34 mod 0.50
+317 s, errors 0
+e_tfix0        n100 fail0 nosnow0 | depth med miss 22cm rel 0.19 bias +4 | match 0.601 vs flat +0.001 vs opp +0.040 | weak hit 0.71 chance 0.46 (n103) | crust acc 0.60 obs 0.51 mod 0.47 | base acc 0.67 obs 0.63 mod 0.62 | pers share obs 0.34 mod 0.50
+213 s, errors 0
+e_tfix1        n100 fail0 nosnow0 | depth med miss 23cm rel 0.19 bias -1 | match 0.574 vs flat +0.008 vs opp +0.034 | weak hit 0.78 chance 0.50 (n103) | crust acc 0.55 obs 0.51 mod 0.68 | base acc 0.57 obs 0.63 mod 0.48 | pers share obs 0.34 mod 0.44
+353 s, errors 0
+e_wind2        n100 fail0 nosnow0 | depth med miss 26cm rel 0.23 bias -10 | match 0.591 vs flat -0.001 vs opp +0.039 | weak hit 0.72 chance 0.49 (n103) | crust acc 0.60 obs 0.51 mod 0.61 | base acc 0.66 obs 0.63 mod 0.59 | pers share obs 0.34 mod 0.49
+260 s, errors 0
+e_grad0        n100 fail0 nosnow0 | depth med miss 20cm rel 0.19 bias -3 | match 0.593 vs flat +0.003 vs opp +0.043 | weak hit 0.74 chance 0.48 (n103) | crust acc 0.59 obs 0.51 mod 0.62 | base acc 0.65 obs 0.63 mod 0.60 | pers share obs 0.34 mod 0.49
+297 s, errors 0
+e_zwart        n100 fail0 nosnow0 | depth med miss 23cm rel 0.20 bias +6 | match 0.577 vs flat +0.001 vs opp +0.033 | weak hit 0.79 chance 0.54 (n103) | crust acc 0.63 obs 0.51 mod 0.56 | base acc 0.71 obs 0.63 mod 0.76 | pers share obs 0.34 mod 0.60

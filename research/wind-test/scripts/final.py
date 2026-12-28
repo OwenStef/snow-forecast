@@ -1,0 +1,3 @@
+from cap import *
+d=pd.read_parquet('t3.parquet'); t=d[d.lead<=1].reset_index(drop=True); c=Cap(['mean'],2).fit(t); i=c.R.index('palisades'); print('k',c.th[2]/c.sd.iloc[0],'cap',1/(1+np.exp(-c.th[1])),'mid',c.mu.iloc[0]-c.sd.iloc[0]*(c.th[0]+c.th[3+i])/c.th[2])
+z=d[~d.live].reset_index(drop=True); M=lowo(z,lambda:Cap(['mean'],2)); q=pd.concat([z.assign(p=M),d[d.lead==1].assign(p=lambda x:Cap(['mean'],2).fit(z).p(x))]); q=q[q.resort=='palisades']; b=pd.cut(q.p,[0,.1,.3,.5,.7,1]); print(q.groupby(b).agg(n=('y','size'),said=('p','mean'),held=('y','mean'),h=('y','sum')).round(2)); print(len(q),q.y.sum())

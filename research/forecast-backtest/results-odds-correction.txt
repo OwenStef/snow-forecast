@@ -1,0 +1,28 @@
+share -2.02 % [0.504]
+fixed+limit -1.13 % [0.192, 0.224]
+share+factor -2.1 % [0.549, 0.962]
+PICK share [0.504]
+
+== c1
+pillow rows 47543 days with 6 in at 3+ places 29 change by amount % [ 0.6 -3.3 -4. ] together (each amount equal) % -2.25 plain sum % -0.25
+  1 in: 5-40%: 0.20>0.19 was 0.45 (n 9355) | 40-80: 0.60>0.53 was 0.71 (n 6558) | 80+: 0.94>0.85 was 0.87 (n 6972) | dry runs 0.00>0.00 was 0.11 (n 9917) max 0.01 | new 5-40 bin said 0.19 was 0.45
+  6 in: 5-40%: 0.17>0.20 was 0.31 (n 3786) | 40-80: 0.57>0.50 was 0.64 (n 1085) | 80+: 0.91>0.75 was 0.83 (n 396) | dry runs 0.00>0.00 was 0.00 (n 9917) max 0.00 | new 5-40 bin said 0.16 was 0.27
+  12 in: 5-40%: 0.15>0.19 was 0.25 (n 996) | 40-80: 0.57>0.49 was 0.65 (n 137) | 80+: 0.88>0.68 was 0.71 (n 28) | dry runs 0.00>0.00 was 0.00 (n 9917) max 0.00 | new 5-40 bin said 0.14 was 0.20
+inches rows 10988 days with 6 in at 3+ places 6 change by amount % [-5.6 -2.4 -5.1] together (each amount equal) % -4.38 plain sum % -5.31
+  1 in: 5-40%: 0.19>0.19 was 0.19 (n 1207) | 40-80: 0.58>0.52 was 0.47 (n 534) | 80+: 0.92>0.83 was 0.61 (n 391) | dry runs 0.00>0.00 was 0.00 (n 4993) max 0.00 | new 5-40 bin said 0.19 was 0.21
+  6 in: 5-40%: 0.19>0.20 was 0.11 (n 229) | 40-80: 0.52>0.45 was 0.36 (n 42) | 80+: 0.94>0.77 was 0.50 (n 8) | dry runs 0.00>0.00 was 0.00 (n 4993) max 0.00 | new 5-40 bin said 0.17 was 0.09
+  12 in: 5-40%: 0.12>0.16 was 0.22 (n 36) | 40-80: 0.57>0.50 was 0.40 (n 5) | 80+: - | dry runs 0.00>0.00 was 0.00 (n 4993) max 0.00 | new 5-40 bin said 0.11 was 0.15
+both kinds, 90% range [-5.37 -1.65]
+
+== c2
+pillow rows 71917 days with 6 in at 3+ places 38 change by amount % [-0.4 -3.9 -5.3] together (each amount equal) % -3.2 plain sum % -1.14
+  1 in: 5-40%: 0.19>0.18 was 0.33 (n 10955) | 40-80: 0.60>0.53 was 0.62 (n 6857) | 80+: 0.93>0.84 was 0.83 (n 5030) | dry runs 0.00>0.00 was 0.06 (n 30545) max 0.03 | new 5-40 bin said 0.19 was 0.34
+  6 in: 5-40%: 0.16>0.18 was 0.32 (n 3347) | 40-80: 0.56>0.49 was 0.61 (n 587) | 80+: 0.93>0.78 was 0.91 (n 301) | dry runs 0.00>0.00 was 0.00 (n 30545) max 0.00 | new 5-40 bin said 0.15 was 0.28
+  12 in: 5-40%: 0.15>0.19 was 0.26 (n 541) | 40-80: 0.58>0.50 was 0.79 (n 90) | 80+: 0.91>0.72 was 0.84 (n 67) | dry runs 0.00>0.00 was 0.00 (n 30545) max 0.00 | new 5-40 bin said 0.13 was 0.22
+inches rows 36657 days with 6 in at 3+ places 15 change by amount % [-8.3 -0.6 -6.4] together (each amount equal) % -5.09 plain sum % -7.53
+  1 in: 5-40%: 0.18>0.18 was 0.11 (n 3157) | 40-80: 0.58>0.52 was 0.32 (n 1355) | 80+: 0.93>0.83 was 0.66 (n 724) | dry runs 0.00>0.00 was 0.00 (n 24563) max 0.00 | new 5-40 bin said 0.18 was 0.12
+  6 in: 5-40%: 0.15>0.17 was 0.15 (n 554) | 40-80: 0.56>0.48 was 0.34 (n 73) | 80+: 0.93>0.78 was 0.82 (n 28) | dry runs 0.00>0.00 was 0.00 (n 24563) max 0.00 | new 5-40 bin said 0.14 was 0.11
+  12 in: 5-40%: 0.13>0.16 was 0.06 (n 70) | 40-80: 0.52>0.44 was 0.40 (n 5) | 80+: 0.93>0.74 was 0.50 (n 10) | dry runs 0.00>0.00 was 0.00 (n 24563) max 0.00 | new 5-40 bin said 0.12 was 0.06
+both kinds, 90% range [-6.61 -2.03]
+day 1 late autumn, by amount % [ -2.3  -4.4 -10.2]
+day 3 late autumn, by amount % [ 0.2 -2.1 -2.4]

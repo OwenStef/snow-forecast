@@ -1,0 +1,18 @@
+(np.float64(-0.149), (2, 6), True, np.float64(-0.047), np.float64(-0.015))
+(np.float64(-0.146), (1.5, 6), True, np.float64(-0.046), np.float64(-0.021))
+(np.float64(-0.146), (1.5, 7), True, np.float64(-0.046), np.float64(-0.019))
+(np.float64(-0.143), (2, 7), True, np.float64(-0.045), np.float64(-0.01))
+(np.float64(-0.142), (1.5, 8), True, np.float64(-0.045), np.float64(-0.011))
+(np.float64(-0.135), (1, 8), True, np.float64(-0.042), np.float64(-0.024))
+(np.float64(-0.135), (1, 9), True, np.float64(-0.042), np.float64(-0.015))
+(np.float64(-0.133), (1, 7), True, np.float64(-0.041), np.float64(-0.026))
+(np.float64(-0.133), (1.5, 9), True, np.float64(-0.042), np.float64(-0.005))
+(np.float64(-0.128), (1, 6), True, np.float64(-0.04), np.float64(-0.03))
+(np.float64(-0.127), (2, 8), True, np.float64(-0.04), np.float64(-0.004))
+(np.float64(-0.112), (0.5, 9), True, np.float64(-0.034), np.float64(-0.03))
+(np.float64(-0.109), (0.5, 8), True, np.float64(-0.033), np.float64(-0.035))
+(np.float64(-0.105), (0.5, 7), True, np.float64(-0.031), np.float64(-0.039))
+(np.float64(-0.103), (2, 9), True, np.float64(-0.032), np.float64(0.003))
+(np.float64(-0.099), (0.5, 6), True, np.float64(-0.029), np.float64(-0.042))
+pick [(np.float64(-0.103), (2, 9), True, np.float64(-0.032), np.float64(0.003), 1)]
+24-25 pick                 n62429 miss -7.8% (-9.5 -6.3) sq -10.3% big -3.2% (n2572) skill4 0.299 (801/749)->0.302 (748/568) total +13->+2%

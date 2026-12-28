@@ -1,0 +1,13 @@
+training days 3093 measured ratio {'count': 3093.0, 'mean': 13.3, 'std': 5.0, 'min': 2.0, '25%': 10.0, '50%': 12.7, '75%': 16.0, 'max': 40.0} today 12.4
+corr with measured ratio {'r0': np.float64(0.3), 't7': np.float64(-0.11), 't5': np.float64(-0.14), 'rh': np.float64(-0.02), 'ws': np.float64(-0.23), 'lws': np.float64(-0.2), 'z': np.float64(0.18)}
+same areas held out 1.0 334
+n 22442 measured 6in+ 588 today 6in+ 371
+[np.float64(1.112), np.float64(1.085), np.float64(1.107), np.float64(1.057), np.float64(1.069)]
+R4b both       n22442 miss -0.4% (-1.9 +1.0) sq -3.1% big miss -3.3% (n720) skill6 0.393 (275/96)->0.407 (293/116) total -8->-5%
+  month 2      n6811 miss +0.6% (-1.4 +2.6) sq +0.0% big miss -1.5% (n241) skill6 0.329 (77/28)->0.338 (82/36) total -11->-8%
+  month 3      n7886 miss -1.7% (-4.2 +0.4) sq -6.9% big miss -5.6% (n384) skill6 0.433 (162/48)->0.452 (175/61) total -11->-7%
+  month 4      n7486 miss +0.6% (-1.7 +2.4) sq +2.3% big miss +1.7% (n95) skill6 0.383 (36/20)->0.388 (36/19) total +8->+7%
+  above 6900   n10087 miss +0.9% (-1.6 +3.0) sq -1.7% big miss -2.4% (n461) skill6 0.410 (183/52)->0.413 (195/76) total -13->-7%
+  below        n12355 miss -2.0% (-3.2 -0.8) sq -5.1% big miss -4.8% (n259) skill6 0.362 (92/44)->0.393 (98/40) total -2->-2%
+[np.float64(1.096), np.float64(1.073), np.float64(1.084), np.float64(1.058), np.float64(1.049)]
+R4 24-25       n22442 miss -0.6% (-2.0 +0.7) sq -2.8% big miss -3.3% (n708) skill6 0.393 (275/96)->0.406 (286/102) total -8->-6%
