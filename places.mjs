@@ -549,11 +549,15 @@ export const HIGHS = {
   ukmo_global_deterministic_10km: 0.5, meteofrance_arpege_world: 0.6, jma_gsm: 0.5, cma_grapes_global: 1,
 };
 export const ADD = 1.6;
+// In the West what is added follows the gap between the day's high and low, in F, because the models run coldest on sunny, dry days: about 1 F on
+// a cloudy day and 2.5 F on a clear one. Fitted on winter 2024-25. On February to April 2024, which nothing here had used, highs missed by 4%
+// less than with ADD at 822 SNOTEL and 560 other stations. This fall it was 1% to 2% closer through day 4 and no better by day 6.
+export const SWING = { start: -0.13, share: 0.11 };
 // Where those three lists are used, and through which day. Outside the West nothing was fitted: the same numbers were checked at 217 airport
 // stations near ski areas on winter 2025-26 and fall 2026, and kept where both seasons were at least 2% closer. Highs were 17% to 32% closer in
 // the East and Midwest, and lows 3% to 9%. What is missing here did not pass, such as gusts in the East and highs in British Columbia.
 export const AIR = {
-  west: { gust: 3, low: 7, high: 7 }, northeast: { low: 5, high: 5 }, 'mid-atlantic': { low: 3, high: 5 }, midwest: { low: 3, high: 5 },
+  west: { gust: 3, low: 7, high: 7, swing: 5 }, northeast: { low: 5, high: 5 }, 'mid-atlantic': { low: 3, high: 5 }, midwest: { low: 3, high: 5 },
   'canada-bc': { low: 5 }, 'canada-alberta': { gust: 3, low: 5 }, alaska: { gust: 3, high: 5 },
 };
 const NORTHEAST = ['vermont', 'new-england', 'new-york', 'bc-new-england'];

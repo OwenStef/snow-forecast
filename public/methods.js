@@ -32,7 +32,7 @@ function better(d, u) {
   const air = d?.air, far = d?.region.includes('alaska');
   return !air ? [] : [
     air.gust ? `For gusts on days 1 to ${air.gust}, the models that came closest at western wind stations count more: ${far ? 'UK Met most' : 'NBM most, then HRRR and UK Met'}.` : '',
-    air.high ? `Highs count ${far ? 'ICON' : 'NBM'} most through day ${air.high}, and get ${u.add} more, because the models run too cold by day.` : '',
+    air.high ? `Highs count ${far ? 'ICON' : 'NBM'} most through day ${air.high}, and get ${air.swing ? `a little more on days with a wide gap between high and low, because the models run too cold on sunny days. After day ${air.swing} every day gets ${u.add} more` : `${u.add} more, because the models run too cold by day`}.` : '',
     air.low ? `Lows count NBM most through day ${air.low}.` : ''];
 }
 const LIST = {
