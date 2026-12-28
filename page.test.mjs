@@ -620,6 +620,16 @@ run('strong gusts by day say that lifts may go on hold, where that was checked',
   await p.goto(base + `#kirkwood/${day(2)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /gusts 90 mph/); assert.equal(await p.getByText('Lifts may go on hold').count(), 0); // that gust comes at night
   await p.goto(base + `#homewood/${day(1)}`); await p.h1('Homewood'); assert.equal(await p.getByText('Lifts may go on hold').count(), 0);
 });
+run('Palisades Tahoe gives the chance of a lift hold, by day and by lift', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map(() => 45); r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 34 : 8); });
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe');
+  assert.match(await p.textContent('[data-row=weather]'), /gusts 45 mph, 70% chance of lift wind holds$/); await unfold(p, 'weather'); await p.getByText(/Chance of lift wind holds:.*70%/).waitFor();
+  await p.goto(base + `#palisades-tahoe/${day(1)}`); await p.getByText('70% chance that two or more lifts').waitFor(); await p.getByText('Siberia Express').waitFor(); assert.equal(await p.getByText('Lifts may go on hold').count(), 0); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await p.goto(base + `#palisades-tahoe/${day(2)}`); await p.getByText(/(Under )?\d+% chance that two or more lifts/).waitFor(); assert.equal(await p.getByText('Siberia Express').isVisible(), false);
+  await p.goto(base + `#palisades-tahoe/${day(7)}`); await p.h1('Palisades Tahoe'); assert.equal(await p.getByText('Lift wind holds').count(), 0);
+  await p.goto(base + `#kirkwood/${day(1)}`); await p.getByText('went on hold about 6 times in 10').waitFor();
+});
+
 run('new alerts come straight from the Weather Service, and the page says when it checked', async open => {
   const p = await open(); await p.locator('.row').first().waitFor(); const file = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), ends = new Date(Date.now() + 2 * 864e5).toISOString(); let down = true, asked = '';
   file.resorts.forEach(r => { r.zones = [r.id === 'kirkwood' ? 'CAZ133' : 'CAZ072', 'CAC003']; }); file.alerts = []; file.alertsAt = new Date(Date.now() - 5 * 36e5).toISOString();
