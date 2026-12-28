@@ -456,6 +456,11 @@ run('the map never calls missing data no snow, or places without radar clear', a
   await p.click('[data-layer=snow]'); await p.locator('.mtop', { hasText: 'could not be shown' }).waitFor(); assert.equal(await p.locator('text=No snow').count(), 0);
   const d = await open('#map/alta'); await services(d); await d.click('[data-layer=depth]'); await d.locator('.mimg').waitFor(); await d.locator('.mpin.here i').click(); await d.locator('.leaflet-popup-content', { hasText: 'Snow on the ground' }).waitFor(); assert.doesNotMatch(await d.textContent('.leaflet-popup-content'), /5 days/);
 });
+run('the Snow pit layer links a tapped point to its modeled pit, and says what it is', async open => {
+  const p = await open('#map/alta'); await services(p); await p.click('[data-layer=pit]'); await p.locator('.mcard', { hasText: 'not a real pit' }).waitFor(); await tapMap(p, .3);
+  const a = p.locator('.leaflet-popup-content a[href^="pit/#"]'); await a.waitFor(); assert.match(await a.getAttribute('href'), /^pit\/#4\d\.\d{4},-11\d\.\d{4}$/);
+  const z = await open('#map/zermatt'); await services(z); await z.click('[data-layer=pit]'); await tapMap(z, .3); await z.locator('.leaflet-popup-content', { hasText: 'western US and Alaska only' }).waitFor();
+});
 run('each layer picks its own source for the part of the world on the map', async open => {
   const look = async (p, layer, key, popup) => { await p.click(`[data-layer=${layer}]`); await p.locator(layer === 'warn' ? '.mmap path.leaflet-interactive' : '.mimg').waitFor(); await p.locator('.mcard', { hasText: key }).waitFor(); if (popup) { await p.waitForTimeout(350); await tapMap(p, .3); await p.locator('.leaflet-popup-content', { hasText: popup }).waitFor(); } };
   const warn = async (p, say) => { await p.click('[data-layer=warn]'); await p.locator('.mmap path[fill="#cb2f22"]:not([d="M0 0"])').waitFor(); await p.waitForTimeout(600); await tapMap(p, .3); await p.locator('.leaflet-popup-content', { hasText: say }).waitFor(); };
