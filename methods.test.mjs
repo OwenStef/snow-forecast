@@ -32,5 +32,5 @@ test('the brief says what applies where you are', () => {
 test('a ski area with a lift hold chance says how that was tested', () => {
   for (const id in X.CHANCE) assert.ok(HOLD_TESTS[id], id);
   const holds = (id, chance) => draw('holds', { d: {}, r: { id, name: 'Here' }, u, holds: X.HOLDS, chance }, s => s);
-  assert.match(holds('palisades-tahoe', true), /35 of 47/); assert.match(holds('kirkwood'), /31 mph or more at Here/); assert.match(holds('alta'), /not tested a number/);
+  assert.match(holds('palisades-tahoe', true), /35 of 47/); assert.match(holds('sugarloaf', true), /22 of 46 days/); assert.match(holds('sunday-river', true), /once or twice a day/); assert.match(holds('kirkwood'), /31 mph or more at Here/); assert.match(holds('alta'), /not tested a number/);
 });

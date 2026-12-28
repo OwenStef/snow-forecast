@@ -635,6 +635,12 @@ run('Palisades Tahoe gives the chance of a lift hold, by day and by lift', async
   f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 23 : 8); }); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe');
   await unfold(p, 'holds'); assert.match(await p.textContent('#p-holds details.hd summary'), /Emigrant\s\d+%/, 'a few lifts are named');
 });
+run('Sugarloaf gives a chance for each lift, and says nothing when the forecast lacks the wind for it', async open => {
+  const p = await open('#new-england', { prefs: { region: 'new-england' } }); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/new-england.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 40 : 8); });
+  await p.context().route('**/data/new-england.json', r => r.fulfill({ json: f })); await p.goto(base + '#sugarloaf'); await p.reload(); await p.h1('Sugarloaf');
+  assert.match(await p.textContent('[data-row=holds]'), /Likely \w+: Timberline/); await unfold(p, 'holds'); await p.click('#p-holds details.hd summary'); await p.locator('#p-holds >> text=short holds can be missing').first().waitFor();
+  f.resorts.forEach(r => { delete r.wx.steady; }); await p.reload(); await p.h1('Sugarloaf'); assert.equal(await p.locator('[data-row=holds]').count(), 0);
+});
 run('with the lift hold row hidden, the weather row still warns', async open => {
   const p = await open('', { prefs: { page: { order: [], off: ['holds'] } } }); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map(() => 40); });
   await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood'); assert.equal(await p.locator('[data-row=holds]').count(), 0); assert.match(await p.textContent('[data-row=weather]'), /lifts may go on hold/);
