@@ -115,3 +115,9 @@ The lidar check (multipliers fitted at Mores Creek, Idaho, better at 10 of 10 ot
 - Idaho alone, 112 pits: 15.3 to 12.9%, but the mean log miss did not change (-0.001, -0.015 to +0.014).
 - The pits lean the same way as the lidar at about a third of the size: sun side -0.05 (-0.11 to +0.01) against -0.19, east +0.05 against +0.15. A likely reason, not tested: people dig where the snow is deep enough, and lidar sees the bare and scoured ground too.
 Not used. Script: scripts/round7/lidar.py.
+
+## Sunny slopes at full or half steepness, again (Dec 28)
+Lidar found the depth at full steepness as close or closer (Idaho 17 against 22%, then 27 against 28%; other mountains 32 against 35%). With today's code, full steepness against half:
+- 368 tuning pits: layer types -0.4 points (0.4 either way), first weak layer +3.2 (2.7), typical depth miss 18.4 against 18.7%.
+- 191 other sunny pits, none shared: layer types -1.2 (1.0), first weak layer -2.1 (3.5), depth 17.8 against 16.8%.
+The gain in weak layers did not repeat and full steepness lost on layer types both times. Half stays.
