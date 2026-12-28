@@ -1,0 +1,97 @@
+72 station winters
+
+ base day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+12-01 15 1.04 14% | 0.90 13% | 1.16 | 0.40 0.16 0.18
+01-01 45 0.94 13% | 0.78 22% | 1.17 | 0.49 0.18 0.21
+02-01 57 0.97 9% | 0.84 18% | 1.15 | 0.57 0.20 0.28
+03-01 60 0.97 12% | 0.74 26% | 1.23 | 0.68 0.08 0.48
+04-01 52 0.86 17% | 0.66 34% | 1.15 | 0.74 0.01 0.66
+04-15 41 0.76 24% | 0.69 31% | 1.16 | 0.96 0.00 0.87
+05-01 36 0.57 43% | 0.53 47% | 0.96 | 0.89 0.00 0.67
+05-15 17 0.55 45% | 0.57 43% | 1.00 | 0.84 0.00 0.76
+peak day error median -14.0 | day half melted error median -11.0 n 52 spread [-22.  -7.]
+
+ cal2 day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+12-01 15 1.18 19% | 1.00 7% | 1.09 | 0.31 0.25 0.09
+01-01 45 1.08 14% | 0.97 12% | 1.12 | 0.33 0.33 0.10
+02-01 57 1.12 16% | 1.04 11% | 1.10 | 0.41 0.36 0.20
+03-01 60 1.12 14% | 0.98 8% | 1.15 | 0.54 0.20 0.34
+04-01 52 1.08 18% | 0.95 17% | 1.12 | 0.70 0.04 0.62
+04-15 41 1.09 21% | 0.96 18% | 1.16 | 0.94 0.01 0.89
+05-01 36 0.96 29% | 0.88 26% | 1.07 | 0.91 0.00 0.78
+05-15 17 0.86 37% | 0.90 40% | 1.02 | 0.86 0.00 0.82
+peak day error median 0.0 | day half melted error median -2.0 n 55 spread [-11.5   2.5]
+
+== winter 2023
+24 station winters
+
+ base day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+01-01 13 0.97 6% | 0.91 13% | 1.15 | 0.50 0.31 0.08
+02-01 20 0.95 6% | 0.84 16% | 1.14 | 0.56 0.20 0.32
+03-01 21 0.95 6% | 0.85 15% | 1.13 | 0.48 0.12 0.28
+04-01 22 0.94 11% | 0.76 24% | 1.14 | 0.71 0.02 0.57
+04-15 18 0.87 15% | 0.70 30% | 1.17 | 0.98 0.00 0.91
+05-01 18 0.56 44% | 0.53 47% | 0.93 | 0.85 0.00 0.67
+05-15 9 0.69 31% | 0.71 29% | 1.00 | 1.00 0.00 0.94
+peak day error median -16.0 | day half melted error median -11.0 n 15 spread [-23.  -9.]
+
+ cal2 day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+01-01 13 1.08 8% | 1.12 14% | 1.03 | 0.28 0.55 0.00
+02-01 20 1.07 11% | 1.02 11% | 1.10 | 0.39 0.41 0.25
+03-01 21 1.03 10% | 0.97 7% | 1.08 | 0.37 0.24 0.23
+04-01 22 1.07 13% | 1.00 13% | 1.12 | 0.63 0.07 0.47
+04-15 18 1.08 14% | 0.99 14% | 1.18 | 0.94 0.02 0.90
+05-01 18 0.96 31% | 0.92 26% | 1.09 | 0.92 0.00 0.83
+05-15 9 1.20 35% | 1.26 40% | 1.02 | 1.00 0.00 0.95
+peak day error median -2.0 | day half melted error median 1.0 n 17 spread [-12.   4.]
+
+== winter 2024
+24 station winters
+
+ base day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+12-01 11 1.10 12% | 0.91 12% | 1.20 | 0.45 0.12 0.20
+01-01 19 1.03 13% | 0.80 21% | 1.19 | 0.41 0.15 0.20
+02-01 20 1.00 10% | 0.88 17% | 1.15 | 0.46 0.26 0.17
+03-01 20 1.04 12% | 0.76 24% | 1.27 | 0.68 0.11 0.41
+04-01 20 0.86 17% | 0.66 34% | 1.21 | 0.86 0.01 0.80
+04-15 17 0.77 23% | 0.69 31% | 1.17 | 0.99 0.00 0.86
+05-01 12 0.65 35% | 0.58 42% | 1.08 | 0.90 0.00 0.79
+05-15 6 0.40 60% | 0.41 59% | 0.86 | 0.56 0.00 0.51
+peak day error median -14.0 | day half melted error median -11.0 n 19 spread [-16.5  -6. ]
+
+ cal2 day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+12-01 11 1.25 25% | 1.03 6% | 1.09 | 0.32 0.26 0.12
+01-01 19 1.18 19% | 0.97 9% | 1.16 | 0.32 0.27 0.14
+02-01 20 1.14 15% | 1.05 10% | 1.12 | 0.36 0.39 0.14
+03-01 20 1.15 15% | 1.00 10% | 1.21 | 0.54 0.24 0.33
+04-01 20 1.13 15% | 0.95 13% | 1.20 | 0.83 0.03 0.78
+04-15 17 1.15 24% | 0.96 15% | 1.15 | 1.00 0.00 0.91
+05-01 12 1.07 25% | 0.92 17% | 1.08 | 0.91 0.00 0.86
+05-15 6 0.85 38% | 0.78 42% | 0.97 | 0.61 0.00 0.58
+peak day error median 0.0 | day half melted error median -1.0 n 19 spread [-9.  2.]
+
+== winter 2025
+24 station winters
+
+ base day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+01-01 13 0.89 11% | 0.69 31% | 1.18 | 0.62 0.09 0.36
+02-01 17 0.95 12% | 0.78 27% | 1.22 | 0.72 0.13 0.38
+03-01 19 0.82 24% | 0.55 45% | 1.38 | 0.91 0.02 0.78
+04-01 10 0.36 64% | 0.43 57% | 0.92 | 0.58 0.00 0.59
+04-15 6 0.49 51% | 0.44 56% | 1.01 | 0.81 0.00 0.77
+05-01 6 0.20 80% | 0.26 74% | 0.78 | 0.97 0.00 0.44
+peak day error median -16.0 | day half melted error median -12.5 n 18 spread [-33.75  -7.  ]
+
+ cal2 day | n | water model/measured median, abs err % | depth | density | melt-form share | facet share | wet share
+01-01 13 0.96 12% | 0.91 12% | 1.12 | 0.40 0.20 0.14
+02-01 17 1.20 23% | 1.06 15% | 1.08 | 0.49 0.29 0.19
+03-01 19 1.15 18% | 1.01 11% | 1.17 | 0.74 0.11 0.47
+04-01 10 0.55 71% | 0.63 52% | 0.96 | 0.58 0.00 0.60
+04-15 6 0.76 53% | 0.67 51% | 1.07 | 0.80 0.00 0.79
+05-01 6 0.33 67% | 0.42 58% | 0.81 | 0.87 0.01 0.47
+peak day error median 1.0 | day half melted error median -2.0 n 19 spread [-17.5   0.5]
+
+Dec-Feb water days 267 median miss now 11% new 16% change 95% range -1 to 11 points
+Dec-Feb depth days 267 median miss now 18% new 11% change 95% range -13 to -3 points
+Mar-May water days 266 median miss now 19% new 19% change 95% range -11 to 8 points
+Mar-May depth days 266 median miss now 32% new 15% change 95% range -28 to -8 points

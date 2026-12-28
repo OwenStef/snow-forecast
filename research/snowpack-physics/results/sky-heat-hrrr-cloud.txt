@@ -1,0 +1,17 @@
+bias/rmse W/m2: our formula (measured T,RH; HRRR cloud), HRRR
+all 6429 10.6/31.1 -10.0/21.8 obs emis 0.778
+Table Mtn 2136 18.8/36.8 -6.9/20.1 obs emis 0.774
+Fort Peck 2154 0.9/28.5 -10.0/25.7 obs emis 0.829
+Desert Rock 2139 12.2/27.0 -13.2/19.0 obs emis 0.731
+below 5C 2748 4.1/29.5 -7.6/24.1 obs emis 0.816
+Dec-Feb 3213 7.6/30.7 -9.4/21.6 obs emis 0.775
+Mar-May 3216 13.6/31.4 -10.6/22.1 obs emis 0.782
+night 2677 5.7/27.6 -8.4/21.2 obs emis 0.790
+cloud<5% 2886 3.6/15.0 -11.5/16.3 obs emis 0.718
+5-95 1821 1.6/31.4 -17.2/26.9 obs emis 0.779
+>95 1722 31.8/46.7 0.0/23.8 obs emis 0.879
+fit without 0 [0.27 0.44 0.88 1.  ] held-out 6.7/27.7 ours 18.8/36.8 HRRR -6.9/20.1
+fit without 1 [0.22  0.484 0.84  3.   ] held-out -18.9/31.6 ours 0.9/28.5 HRRR -10.0/25.7
+fit without 2 [0.23  0.484 0.88  1.   ] held-out 8.8/20.0 ours 12.2/27.0 HRRR -13.2/19.0
+all [5.96982e+02 2.20000e-01 4.84000e-01 8.60000e-01 1.00000e+00]
+cold only [6.35618e+02 2.50000e-01 4.84000e-01 9.00000e-01 1.00000e+00] 0.2/25.2
