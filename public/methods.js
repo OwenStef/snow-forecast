@@ -7,6 +7,8 @@
 // How far each lift hold chance has been tested, by place. A new place in CHANCE (extras.js) needs a line here, and a test fails without one.
 const HOLD_TESTS = {
   'palisades-tahoe': 'It was tested on 413 days in three winters, always on weeks left out of the tuning. Days given a 50 to 70% chance had holds on 35 of 47. Days given under 10% had them on 1 of 157.',
+  sugarloaf: 'It was tested on lift records from 308 days in winters 2020-21 and 2021-22, always on weeks left out of the tuning. When a lift got a 50 to 70% chance, it was held on 22 of 46 days. Under 5%, on 15 of 709. The chances have not been checked against holds since then.',
+  'sunday-river': 'It was tested on lift records from 500 days in four winters, always on weeks left out of the tuning. When a lift got a 50 to 70% chance, it was held on 40 of 63 days. Under 5%, on 28 of 2,034. The records end in spring 2024.',
 };
 // Which models count more in the average, for the region on the screen.
 function average(d) {
@@ -70,31 +72,33 @@ const LIST = {
     ],
     misses: 'Cold air trapped in a valley can keep it snowing far below the line.', more: ['total', 'storm'] }; } },
   weather: { name: 'Temperature and wind', brief: ({ d, u }) => ({
-    lead: 'Temperature and wind are the plain average of the models. Every model counts the same.',
+    lead: d?.weighted ? 'Temperature and wind are the average of the models.' : 'Temperature and wind are the plain average of the models. Every model counts the same.',
     how: [
       `Lows and highs are adjusted to the height you picked, about ${u.warmer} for every ${u.climb}.`,
       'The gust is each model’s strongest one, averaged. It is one number for the whole mountain, so expect more on top.',
+      d?.weighted ? 'For gusts on days 1 to 3, the models that came closest at western wind stations count more: NBM most, then HRRR and UK Met. Temperature and average wind count every model the same.' : '',
       !d || !d.abroad && !d.region.startsWith('canada') ? `Where the Weather Service expects gusts at least ${u.mph(10)} stronger, we show its number too. Words for the sky, such as “cloudy”, come from its cloud forecast for 6 AM to 6 PM.` : '',
     ],
+    tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas.' : '',
     misses: 'At windy stations in the West this fall, the average ran too low on the windiest days.', more: ['holds', 'line'] }) },
   holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance }) => {
     const at = r && holds[r.id], given = r && chance;
     if (given) return {
       lead: `The chance comes from our wind forecast and past lift records at ${r.name}.`,
       how: [
-        'We average the forecast gusts from 6 AM to 6 PM, then look up how often lifts were held on past days with that much wind.',
+        'We average the forecast gusts from 6 AM to 6 PM, with every model counted the same, then look up how often lifts were held on past days with that much wind.',
         'The chance also allows for how far off the wind forecast usually is. So it moves toward the middle for days further out.',
         'Each lift has its own number, because some stand in more wind than others.',
-        'A hold counts if it came between 8 AM and 3:30 PM, even a short one.',
+        r.id === 'palisades-tahoe' ? 'A hold counts if it came between 8 AM and 3:30 PM, even a short one.' : 'The records there show each lift once or twice a day, so short holds can be missing.',
       ],
-      tested: HOLD_TESTS[r.id], misses: 'Wind direction was tried and did not make it better. It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
+      tested: HOLD_TESTS[r.id], misses: 'Wind direction was tried and did not clearly make it better. It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     if (at) return {
-      lead: `“Lifts may go on hold” shows when our forecast has a daytime gust of ${u.mph(at)} or more at ${r.name}, up to 5 days ahead.`,
-      how: ['That number was set for this ski area on last winter’s lift records. The wind on the ridges is far stronger than it.', HOLD_TESTS[r.id] ? '' : 'There were too few records here to give a tested percentage.'],
+      lead: `“Lifts may go on hold” shows when the plain average of the models has a daytime gust of ${u.mph(at)} or more at ${r.name}, up to 5 days ahead.`,
+      how: ['That number was set for this ski area on last winter’s lift records. The gust we show counts some models more, so it can be a little different. The wind on the ridges is far stronger than it.', HOLD_TESTS[r.id] ? '' : 'There were too few records here to give a tested percentage.'],
       tested: 'Across five ski areas from December 8 to 27, 2026, it caught 15 of 21 days with two or more lifts on hold the day before, with 5 false alarms on 79 other days.',
       misses: 'It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     return {
-      lead: 'At Palisades Tahoe we give the chance that lifts go on wind hold, worked out from the gust forecast and three winters of lift records.',
+      lead: 'At Palisades Tahoe, Sugarloaf and Sunday River we give the chance that lifts go on wind hold, worked out from the gust forecast and two to four winters of lift records.',
       how: ['At Mammoth, Heavenly, Kirkwood and Deer Valley, “lifts may go on hold” shows when gusts pass a number set on each one’s own lift records.', `Everywhere else we have not tested a number. “Lifts may close” shows only for gusts of ${u.mph(55)} or more.`],
       misses: 'None of this uses live lift status.', more: ['weather'] }; } },
   ground: { name: 'Snow on the ground', brief: ({ d }) => d?.region === 'bc-new-england' ? {

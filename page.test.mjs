@@ -618,7 +618,7 @@ run('a much stronger Weather Service gust shows beside the average, and says whi
   await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
 });
 run('strong gusts by day say that lifts may go on hold, where that was checked', async open => {
-  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map((_, k) => k === 2 ? 40 : k === 5 ? 90 : 20); });
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map((_, k) => k === 2 ? 40 : k === 5 ? 90 : 20); r.wx.even = [...r.wx.gust]; });
   await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood');
   assert.match(await p.textContent('[data-row=holds]'), /Possible \w+$/); assert.match(await p.textContent('[data-row=weather]'), /gusts 40 mph$/);
   await unfold(p, 'holds'); await p.locator('#p-holds >> text=lifts may go on hold').waitFor(); await p.locator('#p-holds >> text=/: no holds expected/').waitFor(); await p.locator('#p-holds >> text=We cannot say which lifts').waitFor();
@@ -639,6 +639,18 @@ run('Palisades Tahoe gives the chance of a lift hold, by day and by lift', async
   await p.goto(base + `#kirkwood/${day(1)}`); await p.getByText('went on hold about 6 times in 10').waitFor();
   f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 23 : 8); }); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe');
   await unfold(p, 'holds'); assert.match(await p.textContent('#p-holds details.hd summary'), /Emigrant\s\d+%/, 'a few lifts are named');
+});
+run('Sugarloaf gives a chance for each lift, and says nothing when the forecast lacks the wind for it', async open => {
+  const p = await open('#new-england', { prefs: { region: 'new-england' } }); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/new-england.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 40 : 8); });
+  await p.context().route('**/data/new-england.json', r => r.fulfill({ json: f })); await p.goto(base + '#sugarloaf'); await p.reload(); await p.h1('Sugarloaf');
+  assert.match(await p.textContent('[data-row=holds]'), /Likely \w+: Timberline/); await unfold(p, 'holds'); await p.click('#p-holds details.hd summary'); await p.locator('#p-holds >> text=short holds can be missing').first().waitFor();
+  f.resorts.forEach(r => { delete r.wx.steady; }); await p.reload(); await p.h1('Sugarloaf'); assert.equal(await p.locator('[data-row=holds]').count(), 0);
+});
+run('the closed lift hold row names other days only at 40% or more, and never hides a smaller chance', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), row = async s => { f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => s[k / 2] ?? 5); }); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe'); return p.textContent('[data-row=holds]'); };
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f }));
+  assert.match(await row([5, 34, 16, 34]), /Likely \w+: 13 of 17 lifts. Also \w+$/); await unfold(p, 'holds'); assert.equal(await p.locator('#p-holds details.hd').count(), 3, 'the smaller day is inside');
+  assert.match(await row([5, 16, 16]), /Possible \w+: Emigrant$/);
 });
 run('with the lift hold row hidden, the weather row still warns', async open => {
   const p = await open('', { prefs: { page: { order: [], off: ['holds'] } } }); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map(() => 40); });

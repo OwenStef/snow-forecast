@@ -527,6 +527,16 @@ export const WEIGHTS = {
   },
   alaska: Object.fromEntries(Object.entries(WESTERN).map(([id, [first]]) => [id, [first]])),
 };
+// How much each model counts toward the gust, on days 1 to 3 in the western US. The ones left out give no gusts. Fitted to station gusts
+// from Sept 26 to Nov 20, 2026, then checked once on winter 2024-25, which no gust test had used: it missed by 4.8% less than an equal
+// average (3.1% less within 12 miles of a ski area) and told more days of 45 mph right. Days 2 and 3 were checked on Nov 21 to
+// Dec 26, 2026, and missed by 4.0% and 3.5% less. The lift warnings and chances were set on the equal average, so they keep it: see `even` and `steady` in engine.mjs.
+export const GUSTS = {
+  west: {
+    ecmwf_ifs025: 0.8, gfs_global: 0.5, ncep_nbm_conus: 2.7, gfs_hrrr: 1.4, icon_global: 0.6, gem_global: 0.5,
+    ukmo_global_deterministic_10km: 1.1, meteofrance_arpege_world: 0.5, cma_grapes_global: 0.8,
+  },
+};
 // Who looks after a backcountry spot, for its parking and access rules. These are links only: their maps and words are their own.
 const GBA = 'Granite Backcountry Alliance', gba = 'https://granitebackcountryalliance.org/', CTA = 'Catamount Trail Association', cta = 'https://catamounttrail.org/bc-zones/bc-zones/';
 export const GUIDES = {

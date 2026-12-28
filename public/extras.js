@@ -234,11 +234,11 @@ function skiDays(blend, wx, feet, mid, base, last = 6) {
     if (rain) score *= 0.3;
     if (temp > 40) score *= 0.7; else if (temp < 5) score *= 0.85;
     const after = blend[i * 2 + 1], below = !rain && base != null && [i * 2 - 1, i * 2].some(b => wx.level[b] > base + 500 && wx.liquid[b] >= 0.1);
-    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, steady: wx.steady?.[i * 2], temp, rain, below });
+    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, even: (wx.even ?? wx.gust)[i * 2], steady: wx.steady?.[i * 2], temp, rain, below });
   }
   return out.sort((a, b) => b.score - a.score);
 }
-// The day's strongest gust (6 AM to 6 PM, average of the models, mph) from which lifts often go on hold, for the ski areas where that
+// The day's strongest gust (6 AM to 6 PM, mph, with every model counted the same: `even`) from which lifts often go on hold, for the ski areas where that
 // held up. Set on last winter's lift status, then checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day
 // before, with 5 false alarms on 79 other days, and about as well up to 5 days ahead. On the mountain it blows far harder than these numbers.
 // Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work.
@@ -248,16 +248,24 @@ const mayHold = (id, gust, i) => gust != null && i <= 5 && gust >= (HOLDS[id] ??
 // gust where the chance is half of `top`, k = how fast it climbs, top = the most it says. Only for places where, on days left out of the tuning, it
 // beat the warning above. That was Palisades Tahoe (2 or more lifts, 413 days in three winters) and 17 of its lifts. The strongest gust, wind speed,
 // direction, wind near 10,000 ft, each single model and the Weather Service's wind were tried too. None made it clearly better.
+// Sugarloaf (2020-21 and 2021-22) and Sunday River (2020-21 to 2023-24) have older records, from before our gust was kept. Their curves use that gust
+// worked out from NOAA's GFS forecast for the same day (it follows ours at r = 0.93). last = the last day, 0 to 5, a lift's chance passed on real
+// forecasts, where that is less than 5. days = the same for the whole place: Sugarloaf ends with day 4, because Timberline, its first lift to be held, does. Sunday River's Jordan 8 uses only its own records, not those of the lift it replaced.
+// seen = the records show each lift once or twice a day, so a short hold can be missing from them.
 const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k: 0.355, top: 0.759, lifts: {
   Palisades: { Emigrant: 19.1, Solitude: 25.4, Belmont: 27.3, 'Siberia Express': 28.3, 'Big Blue Express': 29.3, 'Wa She Shu': 31.3, 'Shirley Lake Express': 31.4, 'Gold Coast Express': 31.9, Funitel: 33.2 },
-  Alpine: { 'Summit Express': 24.5, 'Alpine Bowl': 24.8, Lakeview: 26.5, Scott: 26.9, Yellow: 31.4, Roundhouse: 35.8, 'Treeline Cirque': 37, Subway: 37.9 } } } };
+  Alpine: { 'Summit Express': 24.5, 'Alpine Bowl': 24.8, Lakeview: 26.5, Scott: 26.9, Yellow: 31.4, Roundhouse: 35.8, 'Treeline Cirque': 37, Subway: 37.9 } } },
+  sugarloaf: { seen: true, any: { mid: 37.4, k: 0.145, top: 1 }, k: 0.169, top: 1, days: 4, last: { 'King Pine': 3, 'Double Runner East': 2 }, lifts: {
+    All: { Timberline: 27.3, 'King Pine': 34.5, Skyline: 36.4, Whiffletree: 38.9, 'Double Runner East': 45.3, SuperQuad: 46.6 } } },
+  'sunday-river': { seen: true, any: { mid: 35.1, k: 0.194, top: 1 }, k: 0.181, top: 1, lifts: {
+    All: { 'White Heat Quad': 35.2, 'Aurora Quad': 37.6, Chondola: 37.7, 'Jordan 8': 38.9, 'Barker 6': 40.2, 'Spruce Peak Triple': 41.1, 'White Cap Quad': 48.2 } } } };
 // How far the forecast of that gust is off (standard deviation, mph) 0 to 5 days ahead, measured in fall 2026. The chance is averaged over
 // that spread, so it moves toward the middle for days further out.
 const OFF = [1.2, 1.7, 2.6, 3.6, 5, 6.7], SPREAD = [[-1.6, 0.112], [-0.8, 0.236], [0, 0.304], [0.8, 0.236], [1.6, 0.112]];
 const holdChance = (id, steady, i) => {
-  const c = CHANCE[id]; if (!c || steady == null || !(i in OFF)) return null;
+  const c = CHANCE[id]; if (!c || steady == null || !(i in OFF) || i > (c.days ?? 5)) return null;
   const p = (mid, k, top) => 100 * SPREAD.reduce((s, [z, w]) => s + w * top / (1 + Math.exp(-k * (steady + z * OFF[i] - mid))), 0);
-  return { any: p(c.any.mid, c.any.k, c.any.top), lifts: Object.entries(c.lifts).map(([side, l]) => [side, Object.entries(l).map(([name, mid]) => [name, p(mid, c.k, c.top)])]) };
+  return { any: p(c.any.mid, c.any.k, c.any.top), lifts: Object.entries(c.lifts).map(([side, l]) => [side, Object.entries(l).filter(([name]) => i <= (c.last?.[name] ?? 5)).map(([name, mid]) => [name, p(mid, c.k, c.top)])]) };
 };
 // The words for it. null = no chance worked out here, so the warning applies instead.
 const holdWord = (id, steady, i) => { const c = holdChance(id, steady, i); return c && (c.any < 17.5 ? '' : `${percent(c.any)} chance of lift wind holds`); };
@@ -265,7 +273,7 @@ const windWord = (g, u, hold, chance) => chance != null && g != null ? [`${g < 2
 const US = { snow: v => (v < 1 ? v.toFixed(1) : String(Math.round(v))) + '″', wind: g => g + ' mph', temp: t => t + '°F' };
 // id = the ski area, for its own wind limit. Without one, only very strong gusts mention the lifts.
 const reason = (d, u = US, id) => [d.night >= 0.5 ? `${u.snow(d.night)} the night before${d.all >= 0.5 ? `, ${u.snow(d.all)} more that day and night` : ''}` : d.all >= 0.5 ? `${u.snow(d.all)} that day and night` : 'little or no new snow',
-  windWord(d.gust, u, mayHold(id, d.gust, d.i), holdWord(id, d.steady, d.i)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
+  windWord(d.gust, u, mayHold(id, d.even ?? d.gust, d.i), holdWord(id, d.steady, d.i)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
 
 // Each refresh keeps what the last one said, so the page can show what changed. Kept: full-day snow for 10 days,
 // one copy at least every 5 hours, for up to 40 hours.
