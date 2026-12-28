@@ -434,7 +434,7 @@ run('the map of layers: radar, its next hours, snow on the ground, warnings, and
   await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: 'Heavy rain' }).waitFor(); assert.match(await p.textContent('.mnote'), /one model/);
   await p.click('[data-layer=depth]'); await p.locator('.mscale').waitFor(); await p.locator('.mimg').waitFor(); await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: '20 to 39 inches' }).waitFor();
   await p.click('[data-layer=warn]'); await p.locator('.mkey', { hasText: 'Advisory' }).waitFor(); await p.locator('.mmap path.leaflet-interactive').click(); await p.locator('.leaflet-popup-content a[href*="cwa=rev&wwa=winter%20storm%20warning"]').waitFor();
-  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 7); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 8); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
 });
 run('the map shows the chance of a big storm by day and size, and the satellite picture by day', async open => {
   const p = await open('#map', { width: 320 }), asked = await services(p); await p.context().route(/wpc_prob_winter_precip/, r => { const id = r.request().url().match(/MapServer\/(\d+)/)[1]; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { type: 'FeatureCollection', features: id === '8' ? [] : [{ type: 'Feature', properties: { outlook: 'High (70-100%)', start_time: '2026-12-28 12:00:00', end_time: '2026-12-29 12:00:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 36]]] } }] } }); });
@@ -442,6 +442,19 @@ run('the map shows the chance of a big storm by day and size, and the satellite 
   await p.click('[data-ahead="2"]'); await p.click('[data-least="12"]'); await p.locator('.mnote', { hasText: 'No area has a 10% chance' }).waitFor(); assert.equal(await p.locator('.mmap path[fill="#2a2a86"]').count(), 0);
   await p.click('[data-layer=sat]'); await p.click('[data-ago="3"]'); const day = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10); await p.waitForTimeout(300); assert.ok(asked.some(u => u.includes('gibs.earthdata.nasa.gov') && u.includes(`/${day}/`)));
   assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
+});
+run('the map colors slopes by the way they face, close up only, and never by steepness', async open => {
+  const p = await open('#map', { width: 1280 }); await services(p); let down = false, tiles = 0;
+  // Ground that drops 40 m a pixel to the south
+  const picture = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), d = g.createImageData(512, 512); for (let i = 0; i < 512 * 512; i++) { const h = 32768 + 3000 - (i >> 9) * 40; d.data.set([h >> 8, h & 255, 0, 255], i * 4); } g.putImageData(d, 0, 0); return c.toDataURL('image/png').split(',')[1]; });
+  await p.context().route(/tiles\.mapterhorn\.com/, r => { tiles++; return down ? r.abort() : r.fulfill({ body: Buffer.from(picture, 'base64'), contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.click('[data-west]'); await p.click('[data-layer=aspect]'); await p.locator('.mcard', { hasText: 'Zoom in to a mountain' }).waitFor(); assert.equal(tiles, 0);
+  for (let i = 0; i < 9 && !await p.locator('.mkey.aspect').count(); i++) { await p.click('.leaflet-control-zoom-in'); await p.waitForTimeout(400); }
+  await p.locator('.mkey.aspect', { hasText: 'Northwest' }).waitFor(); await p.locator('.mmap canvas.leaflet-tile-loaded').first().waitFor(); assert.match(await p.textContent('.mcard'), /not how steep or safe/);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelector('.mmap canvas.leaflet-tile-loaded').getContext('2d').getImageData(200, 200, 1, 1).data]), [245, 179, 46, 255]);
+  await tapMap(p, .4); await p.locator('.leaflet-popup-content', { hasText: 'Faces south' }).waitFor(); assert.doesNotMatch(await p.textContent('.leaflet-popup-content'), /°|steep/); await p.locator('.leaflet-control-attribution a[href*="mapterhorn"]').waitFor();
+  down = true; await p.click('.leaflet-control-zoom-in'); await p.locator('text=Some of the map of the ground did not load.').first().waitFor();
+  await p.click('[data-layer=sat]'); assert.equal(await p.locator('.mmap canvas.leaflet-tile').count(), 0);
 });
 run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
   const p = await open('#alta', { prefs: { region: 'tahoe' } }); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });

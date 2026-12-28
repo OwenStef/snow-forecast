@@ -45,6 +45,7 @@
     ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
     ['sat', 'Satellite', 'What the ground and clouds looked like from space'],
     ['pit', 'Snowpack', 'A test: tap a point to model its snow layers on each aspect'],
+    ['aspect', 'Aspect', 'Which way each slope faces, when you zoom in'],
     // Waits for OpenSnowMap's permission to use its map here. Set RUNS to true to show it.
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
@@ -384,6 +385,18 @@
         const canPit = ({ lat: a, lng: o }) => a > 31 && a <= 49 && o > -126 && o < -102 || a > 49 && a <= 60 && o > -141 && o < -112 || a > 50 && a < 72 && o > -170 && o < -141;
         const say = () => { card.innerHTML = `<p><b>${m.getZoom() < 10 ? 'Zoom in, then tap a slope.' : 'Tap a slope.'}</b> A snow model builds the layers since October 1 for all 8 aspects.</p><p class="ms">This is a test of a computer estimate, not a real pit. Never use it to judge whether a slope is safe.</p>`; };
         say(); return { moved: say, tap: ll => { ll = ll.wrap(); return canPit(ll) ? `<b>Modeled snowpack</b><br>${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}<a href="pit/#${ll.lat.toFixed(4)},${ll.lng.toFixed(4)}">Build it ›</a>` : 'This works only in the western US, western Canada and Alaska, the places where we tested it on real pits.'; } };
+      },
+
+      // --- Which way each slope faces, anywhere in the world
+      aspect() {
+        cite('Aspect: <a href="https://mapterhorn.com/attribution">Mapterhorn, open data of many countries</a>');
+        let tiles, S, T, off = false;
+        const say = () => { if (S) card.innerHTML = m.getZoom() < S.NEAR ? '<p><b>Zoom in to a mountain</b> to see which way its slopes face.</p>' : `<div class="mkey aspect">${S.SIDES.map(([k, n, c]) => `<span><i style="background:${c};opacity:.6"></i>${n}</span>`).join("")}</div><p class="ms">Colors show only the way a slope faces, not how steep or safe it is. No color means the map can't tell, not that the ground is gentle. Read the avalanche forecast before you go.</p>`; };
+        Promise.all([import('./pit/shade.mjs'), import('./pit/terrain.mjs')]).then(([s, t]) => { if (off) return; S = s; T = t; tiles = s.aspects(L, { pane: 'data' }).addTo(m); tiles.on('tileerror', () => cover('Some of the map of the ground did not load.')); say(); }, () => { card.innerHTML = '<p>This layer could not be loaded.</p>'; });
+        return { moved: say, stop() { off = true; tiles?.remove(); }, tap: ll => {
+          ll = ll.wrap(); if (!T || m.getZoom() < S.NEAR) return 'Zoom in, then tap a slope.'; const id = 'a' + Date.now(), at = `${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}`;
+          T.point(ll.lat, ll.lng).then(g => { const e = document.getElementById(id); if (e) e.innerHTML = `<b>${g.slope < S.FLAT ? 'Too flat on the map to say' : `Faces ${S.SIDES[Math.round(g.aspect / 45) % 8][1].toLowerCase()}`}</b><br>${o.metric ? `${Math.round(g.elev)} m` : `${(Math.round(g.elev * 3.28084 / 10) * 10).toLocaleString('en-US')} ft`}<br>${at}`; }, () => { const e = document.getElementById(id); if (e) e.textContent = 'The map of the ground did not load.'; });
+          return `<span id="${id}">Reading the ground.<br>${at}</span>`; } };
       },
 
       // --- Lifts and runs from OpenStreetMap
