@@ -33,7 +33,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 |---|---|---|
 | [early-tests.md](early-tests.md) | Which models are best, and do simple corrections help? The first tests, in the West, Alaska, Japan and Europe | **Used:** western weights and Alaska's 70% cut. Everything else failed |
 | [forecast-backtest](forecast-backtest/results.md) | Are the model weights right in every region? | **Used** on day 1 in British Columbia and Alaska. The western weights held up on two unseen winters. Corrections to storm odds and to big, wet storms failed |
-| [terrain-wind](terrain-wind/results.md) | Can terrain and station history make wind, temperature and snow closer? | **Used:** gust, high and low weights, and less snow near freezing in the Northeast, Mid-Atlantic and Midwest. **Not used:** terrain in gusts, station corrections for snow, strong-gust boosts and others |
+| [terrain-wind](terrain-wind/results.md) | Can terrain and station history make wind, temperature and snow closer? | **Used:** gust, high and low weights, and less snow near freezing in the Northeast, Mid-Atlantic, Midwest and eastern Canada. **Not used:** terrain in gusts, station corrections for snow, strong-gust boosts and others |
 | [snowpack-correction](snowpack-correction.md) | Can measured snowpack correct snow totals? | **Not used.** No clear win. Worth one retest after this season |
 | [wet-bulb-test](wet-bulb-test/results.md) | Does humidity tell rain from snow better? | **Used** for the snow level line only. It failed for snow totals |
 | [snow-words](snow-words/results.md) | Can we say what the snow will feel like? | **Used** in the US without Alaska. No forecast is called blower |

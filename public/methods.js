@@ -26,6 +26,7 @@ function average(d) {
 const tested = d => d?.weighted ? 'On two past winters at western snow stations, the first hours of this average missed the measured rain and snow water by about 5% less than counting every model the same. This fall, about 3 in 4 days with an inch or more forecast landed inside the range.'
   : d?.leans && d.region === 'canada-bc' ? 'Checked last winter and this fall at gauges in British Columbia, day 1 missed by 13 to 15% less than counting every model the same.'
   : d?.leans ? 'Checked last winter and this fall at Alaska stations, day 1 missed by 3 to 4% less than counting every model the same.'
+  : d?.thaw && d.region === 'canada-east' ? 'At 57 stations in eastern Canada that measure new snow, this rule missed by about 9% less than the one before it, over three winters. Totals still ran about 5% high.'
   : d?.thaw ? 'At 450 people who measure new snow in the Northeast, Mid-Atlantic and Midwest, this rule missed by about 10% less than the one before it, over three winters and this fall. Totals still ran about 10% high.'
   : d?.abroad ? 'Forecasts here have not been checked against measured snow.' : '';
 // Which models count more for gusts, highs and lows here. d.air = the last day each one is used. NBM and HRRR do not reach Alaska.

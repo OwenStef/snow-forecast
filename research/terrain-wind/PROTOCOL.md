@@ -286,3 +286,15 @@ Written after seeing question 24's checks, before fetching or scoring anything b
 - Deciding stretch, November 2023 to January 2024 (30,991 observer days): average miss -13.2% (-16.2 to -9.8), squared -20.3%, big days -10.6%, skill at 4 in 0.385 to 0.398, total from 26% to 10% high.
 - Seen stretches: 2025-26 -6.4%, big days -2.5%; February to April 2024 -14.8%, -12.2%; fall as issued -23.5%, -19.6%.
 - All four: -10.4% (-12.0 to -8.9). Northeast -11.1%, Mid-Atlantic -12.5%, Midwest -8.0%, big days closer in each. Observers above 2,300 ft -9.2%. Days at -3 C or colder unchanged.
+
+# Twenty-sixth question: does the near-freezing rule of question 25 also help in Canada and Alaska?
+Written December 28, 2026, before fetching. Nothing is tuned: the same rule (no snow above 2 C, 9 inches per inch at 0 C, floor 5, unchanged from -3 C down).
+- GHCN-Daily stations with new snow within 60 miles of a ski area on the site in eastern Canada, British Columbia, Alberta and Alaska, at most 150 each, highest first. Alaska with its 70% cut.
+- Canadian days end at different hours at different stations. The hour is chosen per station from its rain and snow water against the forecast water (never from snow), among 0 to 23 UTC in steps of 6 hours and one day either way.
+- Winters 2024-25 and 2025-26 and February to April 2024 (first hours; NBM only from fall 2024). A region gets the rule if the average miss over the three is lower with 95% of resampled days on its side, big-day miss (4 in) and skill at 4 in are not worse, and the total does not move further from measured. At least 40 stations and 300 big days are needed to decide.
+
+Question 26, result (three winters, first hours).
+- Eastern Canada, 57 stations, 1,000 big days: average miss -8.8% (-10.4 to -7.2), big days -5.3%, skill at 4 in 0.331 to 0.340, total +15 to +5%. Passes. Built.
+- British Columbia, 91 stations, 456 big days: average miss -14.0%, big days -7.4%, total +49 to +24%, but skill at 4 in 0.296 to 0.295. Fails by a hair. Most stations are in valleys, far below the ski areas (half below 150 m), so it is left as it is.
+- Alberta: 9 stations, too few. Total moved from 12% to 17% low, so not promising.
+- Alaska: 30 stations, too few. Average miss -10%, but big days +1.9% and the total from 1% high to 17% low.
