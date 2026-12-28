@@ -98,3 +98,9 @@ December 28, afternoon. GitHub, Kaggle and the web hold no new past-winter lift 
 - Live status only, no past records, so no test possible before a winter of collecting. The code can mark "hold", but in its own test pages for the 31 missing North American areas checked, only Camelback, Sugar Bowl and Sierra-at-Tahoe show one.
 - Terms read: POWDR (Mt. Bachelor, Eldora), Alterra (Winter Park, Schweitzer), Sierra-at-Tahoe and Bridger Bowl forbid automated collection. Grand Targhee: personal, noncommercial use only. Sun Valley: no automated-access clause found by keyword search. Sugar Bowl's terms page returned 404. The rest not settled.
 - liftie.info's robots.txt disallows Anthropic's crawlers. No lift status was collected.
+
+## EM Snow's list of lift feeds (checked Dec 28, 2026)
+- https://snow.0-21.co.uk/attribution is another site's note of what it reads. Most entries say the resort's terms are "silent" or "not checked"; the fnugg (Norway) and Zermatt permissions were given to that site, not to us. EM Snow's own data may not be copied without written permission.
+- One clearly free feed: Dolomiti Superski through the Open Data Hub, https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=dss (1,509 lifts and slopes; the 200 read were all marked CC0; no key needed). `IsOpen` is true/false per lift, with `LastChange`.
+- Limits: no past versions found in the API, no hold status and no wind reason in the 200 read. A wind closure would have to be inferred from a lift going closed on a windy day.
+- Use: nothing to test now. Saving it every hour in daytime would build a record for a future test. Not started. Ask the project owner first.

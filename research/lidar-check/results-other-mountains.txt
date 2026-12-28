@@ -1,0 +1,43 @@
+place, day, squares, lidar cm, model cm, miss %, pattern miss %: model, flat, one depth; r of pattern: model, flat
+USCAKC_2018 20190316  19259   330   336    40 |  40.4  40.9  41.0 | 0.21 0.13 | lidar by aspect, % from mean [30, 20, 9, -14, -41, -22, -8, 6]
+USCAKC_2018 20190418   6531   284   309    46 |  47.6  49.7  47.4 | 0.07 -0.17 | lidar by aspect, % from mean [73, 45, 4, -8, -44, -42, -9, 47]
+USCAKC_2018 20190427  16147   313   262    32 |  29.1  30.9  33.0 | 0.44 0.29 | lidar by aspect, % from mean [46, 18, -10, -21, -44, -38, -22, 15]
+USCAMB_2018 20190329   5813   331   386    24 |  17.7  19.9  23.9 | 0.57 0.42 | lidar by aspect, % from mean [31, 32, 4, -20, -28, -22, -6, 27]
+USCASJ_2017 20180304  15417   134   172    36 |  26.3  30.7  28.7 | 0.34 -0.01 | lidar by aspect, % from mean [45, 26, 3, -19, -31, -30, -8, 27]
+USCASJ_2017 20180422  15417   103   150    59 |  53.6  57.3  57.2 | 0.26 0.06 | lidar by aspect, % from mean [49, 60, 16, -13, -25, -36, -47, -62]
+USCATB_2017 20180423   6381   119    97    45 |  43.5  47.9  50.1 | 0.49 0.36 | lidar by aspect, % from mean [98, 140, 18, -25, -54, -32, 2, 51]
+USCOBR_2018 20190419   3721   154   110    41 |  32.8  33.8  39.5 | 0.52 0.47 | lidar by aspect, % from mean [23, 29, 4, 1, -1, -8, -1, 25]
+USCOCB_2017 20180330  11210   134   121    28 |  27.6  28.2  37.7 | 0.64 0.64 | lidar by aspect, % from mean [30, 39, 19, 6, 3, -8, 2, 10]
+USCOCM_2018 20190407  12997   225   245    42 |  40.8  42.6  42.5 | 0.26 0.13 | lidar by aspect, % from mean [16, 43, 24, 3, -8, -41, -34, -9]
+USCOCP_2020 20210319    866   121   183    76 |  62.0  64.7  63.7 | 0.26 -0.12 | lidar by aspect, % from mean [None, 49, 68, 32, -40, -64, -72, -73]
+USIDBS_2020 20210315   3627   150   192    33 |  23.7  26.8  30.8 | 0.76 0.62 | lidar by aspect, % from mean [41, 53, 23, -20, -42, -20, 3, 24]
+USUTLC_2020 20210318   4480   197   193    29 |  29.0  29.1  27.5 | 0.07 0.02 | lidar by aspect, % from mean [0, 9, -2, -1, -2, -15, -13, -5]
+
+model less lidar, each as % of its mean, slopes of 20 degrees and more by aspect | all by steepness 0-10 10-20 20-30 30-40 40+
+                          N   NE    E   SE    S   SW    W   NW
+USCAKC_2018 20190316    -22  -18  -11  +13  +40  +18   +3   -3 |   +5   +1   -8   -1  +16
+USCAKC_2018 20190418    -61  -42  -10   +8  +44  +39   -4  -43 |  +18   +7  -18  -14  -15
+USCAKC_2018 20190427    -26   -9   +9  +19  +43  +27   +8  -11 |   -5   -5   -8   +8  +33
+USCAMB_2018 20190329    -19  -19   +0  +17  +24  +18   +2  -20 |   -4   -0   +0   +0   +6
+USCASJ_2017 20180304    -24  -12   -0  +10  +18  +18   +9   -5 |   -3   -6   +2   +8   +5
+USCASJ_2017 20180422    -15  -37  -11   +3   +8  +20  +43  +91 |  +19  -18   -8  +22  +30
+USCATB_2017 20180423    -61  -93   +8  +43  +52  +34  +11  -21 |  -14   -4   +1  +18  +32
+USCOBR_2018 20190419     +9   +0  +16   +5   -3   +6   +0   -4 |   +2   -8   -2  +11  +10
+USCOCB_2017 20180330    +14   -5   -5   -2   -5   +0   +4  +21 |   +8   -7   -9   +4  +14
+USCOCM_2018 20190407     -1  -29  -22   -6   +6  +37  +28  +12 |  -26  -30  -17  +18   +8
+USCOCP_2020 20210319   +nan  -39  -61  -35  +29  +56  +70  +81 |   +6   -2   -8   +7 +nan
+USIDBS_2020 20210315    -26  -37  -14  +15  +31  +15   -2  -12 |  -12  -27  -13  +10   +8
+USUTLC_2020 20210318    +18   +4   +7   -3   -8   +5   +7  +18 |   -9  -20  -12  +11  +43
+mean of 10 places     -14  -26   -8   +5  +18  +22  +15  +10   -4  -11   -7   +9  +17
+places above zero         3    2    4    6    7   10    9    5    5    1    2    9    9
+fix mod ground                       pattern miss  35.6, change  -1.0, better in 7 of 10
+fix mod wind                         pattern miss  35.2, change  -1.4, better in 10 of 10
+fix mod ground+wind                  pattern miss  33.7, change  -3.1, better in 10 of 10
+fix mod height+wind                  pattern miss  35.1, change  -1.7, better in 9 of 10
+fix mod sun+wind                     pattern miss  34.7, change  -1.9, better in 9 of 10
+by place, change in pattern miss, points; range from resampling places
+fix mod ground         -0.4 -1.3 +0.3 -0.2 +1.4 -0.6 -1.5 -2.6 -6.9 +1.4 mean -1.03 [-2.65 +0.20]
+fix mod wind           -1.0 -1.2 -0.8 -2.1 -1.0 -0.6 -2.4 -2.3 -0.5 -1.7 mean -1.37 [-1.80 -0.95]
+fix mod ground+wind    -1.9 -2.3 -0.5 -2.7 -1.1 -3.1 -4.3 -4.3 -8.5 -2.6 mean -3.13 [-4.55 -2.01]
+fix mod height+wind    -0.8 -1.6 +0.6 -0.3 -0.5 -3.4 -3.0 -3.9 -3.8 -0.4 mean -1.72 [-2.71 -0.76]
+fix mod sun+wind       -1.3 -2.2 -1.3 -2.3 -0.3 +0.3 -4.4 -5.5 -1.0 -0.8 mean -1.86 [-2.98 -0.87]
