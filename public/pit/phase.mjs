@@ -1,7 +1,7 @@
 // How much of a storm falls as snow at a point, from 0 (all rain) to 1 (all snow).
 // Learned on 10,612 stormy days at SNOTEL stations in winters 2020-21 and 2021-22, where the snow depth showed which it was. The
 // weather model's own snow share tells rain from snow better than any temperature, a station's own included, because it knows the
-// warm layers higher up. Scored once on winter 2023-24: README, Modeled snow pits.
+// warm layers higher up. Scored once on winter 2023-24: README, Snowpack tab.
 //   temp: air temperature in the storm's hours at the point's height, C
 //   share: the part of the weather model's water that it has as snow, 0 to 1
 //   above: how far the point is above the weather model's own ground, m

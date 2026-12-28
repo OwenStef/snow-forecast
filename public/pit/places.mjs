@@ -1,5 +1,5 @@
 // Where the map offers a pit, and how the model did there. Each place outside the lower 48 was scored once, on up to 80 real pits picked at
-// random (README, Modeled snow pits). maps.js has the same limits in canPit(). A test keeps the two alike.
+// random (README, Snowpack tab). maps.js has the same limits in canPit(). A test keeps the two alike.
 export const PLACES = {
   us: { miss: '3 of 10' },
   interior: { name: 'interior British Columbia', miss: 'about half of the', north: 53.6, depth: '27%', types: '60%', first: '51%', guess: '26%', note: 'It was usually too shallow.' },

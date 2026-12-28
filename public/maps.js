@@ -44,7 +44,7 @@
     ['warn', 'Warnings', 'Winter weather warnings from each country\'s weather service'],
     ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
     ['sat', 'Satellite', 'What the ground and clouds looked like from space'],
-    ['pit', 'Snow pit', 'A test: tap a point for a modeled snow pit on each aspect'],
+    ['pit', 'Snowpack', 'A test: tap a point to model its snow layers on each aspect'],
     // Waits for OpenSnowMap's permission to use its map here. Set RUNS to true to show it.
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
@@ -378,12 +378,12 @@
         light(); return { moved: light, stop() { tiles?.remove(); card.removeEventListener('click', click); } };
       },
 
-      // --- A modeled snow pit for any point in the western US, western Canada and Alaska. Its own page does the work.
+      // --- The modeled snowpack at any point in the western US, western Canada and Alaska. The Snowpack tab does the work.
       pit() {
         // The same places as place() in pit/places.mjs
         const canPit = ({ lat: a, lng: o }) => a > 31 && a <= 49 && o > -126 && o < -102 || a > 49 && a <= 60 && o > -141 && o < -112 || a > 50 && a < 72 && o > -170 && o < -141;
         const say = () => { card.innerHTML = `<p><b>${m.getZoom() < 10 ? 'Zoom in, then tap a slope.' : 'Tap a slope.'}</b> A snow model builds the layers since October 1 for all 8 aspects.</p><p class="ms">This is a test of a computer estimate, not a real pit. Never use it to judge whether a slope is safe.</p>`; };
-        say(); return { moved: say, tap: ll => { ll = ll.wrap(); return canPit(ll) ? `<b>Modeled snow pit</b><br>${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}<a href="pit/#${ll.lat.toFixed(4)},${ll.lng.toFixed(4)}">Build it ›</a>` : 'This works only in the western US, western Canada and Alaska, the places where we tested it on real pits.'; } };
+        say(); return { moved: say, tap: ll => { ll = ll.wrap(); return canPit(ll) ? `<b>Modeled snowpack</b><br>${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}<a href="pit/#${ll.lat.toFixed(4)},${ll.lng.toFixed(4)}">Build it ›</a>` : 'This works only in the western US, western Canada and Alaska, the places where we tested it on real pits.'; } };
       },
 
       // --- Lifts and runs from OpenStreetMap
