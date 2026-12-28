@@ -12,8 +12,8 @@ const CLASSES = 'NRXFDSCM', DAY = 864e5, { log1p, log, min, max, abs } = Math, c
 // Observers mark a crust in only about 1 in 10 of the places where the model has one, and theirs are a few cm thick where the model's can
 // fill half the pit. So each block of model crust that this step gives at least this chance keeps one crust this thick [cm], where the
 // chance is best, and the rest gets its next best grain type. Real crusts are about pencil hard. The chance asked for gives each side about
-// as many pits with a crust as real ones have. Canada and places beyond run with more heat from the sky (sky() in weather.mjs), which makes
-// more crusts, so they ask for more. In southern Canada that is .015 less facing away from the sun and as much more facing it.
+// as many pits with a crust as real ones have. Canada and places beyond ask for more. In southern
+// Canada, which did worse with less, it is .015 less facing away from the sun and as much more facing it.
 const CRUST = .05, CANADA = .09, SHADY = .015, FAR = .1, THICK = 3, FIRM = 3.5;
 // place.air, from beyond() in far.mjs, asks for the grain types learned far from the western US. place.rows
 // has the ones for the Alps.

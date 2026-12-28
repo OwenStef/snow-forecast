@@ -4,8 +4,8 @@
 // share down, that did best on other pits from there. bad = no better than that guess.
 export const PLACES = {
   us: { miss: '3 of 10' },
-  interior: { name: 'interior British Columbia', miss: 'about half of the', north: 53.6, depth: '27%', types: '62%', first: '52%', marked: 52, guess: '42%', share: 35, note: 'It was usually too shallow.' },
-  rockies: { name: 'the Canadian Rockies', miss: 'about a third of the', north: 51.8, depth: '32%', types: '67%', first: '65%', marked: 49, guess: '67%', share: 50, bad: true, note: 'It was usually too shallow.' },
+  interior: { name: 'interior British Columbia', miss: 'about half of the', north: 53.6, depth: '24%', types: '62%', first: '52%', marked: 52, guess: '42%', share: 35, note: 'It was usually too shallow.' },
+  rockies: { name: 'the Canadian Rockies', miss: 'about a third of the', north: 51.8, depth: '29%', types: '68%', first: '63%', marked: 49, guess: '67%', share: 50, bad: true, note: 'It was usually too shallow.' },
   coast: { name: 'coastal and northern British Columbia', miss: 'about 6 of 10', depth: '32%', types: '56%', first: '38%', marked: 24, guess: '50%', share: 35, bad: true, note: '' },
   alaska: { name: 'Alaska', miss: 'about a quarter of the', depth: '24%', types: '55%', first: '74%', marked: 34, guess: '26%', share: 50, note: 'Near Haines it was much too deep in earlier tests.' },
   nordic: { name: 'Scandinavia', miss: 'about half of the', depth: '31%', types: '53%', first: '50%', marked: 44, guess: '61%', share: 35, bad: true, note: 'It was usually too shallow.' },

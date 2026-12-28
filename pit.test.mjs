@@ -101,8 +101,9 @@ test('a map that does not answer gives the old 90 m grid', async () => {
   const was = globalThis.fetch; globalThis.fetch = async u => { assert.match(String(u), /elevation\?/); return { ok: true, json: async () => ({ elevation: [3000, 2937, 3063, 3000, 3000] }) }; };
   try { const g = await ground(40, -106, async () => { throw new Error('off'); }); assert.equal(g.elev, 3000); near(g.slope, 35, .1); near(g.aspect, 0, .1); } finally { globalThis.fetch = was; }
 });
-test('an overcast sky gives the snow less heat in the western US, and the same as before elsewhere', () => {
+test('an overcast sky gives the snow less heat in the western US, interior British Columbia and the Canadian Rockies, and the same as before elsewhere', () => {
   const w = raw(5); w.cc = w.cc.map(() => 100); const [us, alps] = [[40, -106], [47, 11]].map(p => forcing(w, [], 3000, 0, sky(...p)).ilwr[50]);
+  for (const p of [[51.3, -117.5], [51.2, -115.6]]) assert.deepEqual(sky(...p), sky(40, -106)); for (const p of [[50.1, -122.9], [61.1, -149.7], [63.4, 13.1], [0, 0]]) assert.deepEqual(sky(...p), {});
   assert.ok(us < alps); near(us / alps, .88 / .976, .001); w.cc = w.cc.map(() => 0); assert.equal(forcing(w, [], 3000, 0, sky(40, -106)).ilwr[50], forcing(w, [], 3000, 0).ilwr[50]);
 });
 test('a thick block of model crust becomes one thin, hard crust', () => {
