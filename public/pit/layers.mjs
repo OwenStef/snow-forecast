@@ -19,6 +19,10 @@ export function layers(p) {
   }
   return out;
 }
+// The model leaves thin snow too thin. This is how much to stretch it: up to a third, less as it gets deeper, and nothing from about
+// 125 cm or below 10 cm. Learned from 1,488 pits and checked at 171 hand-measured surveys. Stretch layers() and weak() alike, last.
+export const stretch = H => 1 + (Math.min(1.35, Math.max(1, Math.exp(.066 - .3 * Math.log(Math.max(H, 5) / 100)))) - 1) * Math.min(1, Math.max(0, (H - 10) / 20));
+export const deeper = (list, by) => list.map(l => ({ ...l, top: l.top * by, bottom: l.bottom * by, ...(l.at == null ? {} : { at: l.at * by }) }));
 // Old snow surfaces most likely to matter, in the order surfaces.mjs learned from real pits, each found in this profile by the age of
 // the snow on top of it, and moved up a little where the snow model has soft snow or a long gap in age there. Each of the two finds
 // weak layers about as well alone, and together they do slightly better. days = daily() of the weather, tz = hours from UTC. We would rather list one too many than miss one.

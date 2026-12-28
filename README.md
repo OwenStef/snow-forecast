@@ -127,7 +127,7 @@ Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces 
 
 ## Modeled snow pits
 
-The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a snowpack for flat ground and 8 aspects at any point in the western US and Alaska. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`).
+The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a snowpack for flat ground and 8 aspects at any point in the western US, western Canada and Alaska. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`).
 
 - **Model:** SNOWPACK by SLF (LGPL 3.0), compiled for browsers. `snowpack/build.sh` builds it again from a pinned commit with our small patch. Keep `SOURCE.md` and the license beside it.
 - **Weather:** ECMWF's 9 km hourly model since October 1, from Open-Meteo. Its normal address goes back about 90 days. After that the page asks its archive, `historical-forecast-api.open-meteo.com`.
@@ -152,6 +152,20 @@ The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a s
   NOAA's estimate takes in SNOTEL stations and may take in some of these surveys, so its row may be a little kind.
 - **Layer names and hardness:** `observer.mjs` turns SNOWPACK's numbers for each layer into the grain type, hardness and grain size an observer would most likely write. It was fitted on 1,189 pits. SNOWPACK calls about twice as much of the snow facets as pits do, and its hardness is off by more than a step. Fit it again after any change to the model or its inputs.
 - **Weak layers:** `surfaces.mjs` lists every old surface that later snow buried and scores it from daily snow, rain and temperature. The weights come from the layers observers marked in 2,635 pits. `weak()` in `layers.mjs` finds each one in the profile by the age of the snow, adds a little for a long age gap or soft snow there, and lists three. Three catch more than two, at the price of more false alarms, which is what Caleb asked for. Surface hoar nights, wind, humidity, sun and tree models added nothing.
+- **Forecasters' problems:** below the layers the page lists the avalanche problems from the center's own forecast for that point, read by the browser through `avalanche.js`. The model takes nothing from them, and the page says to go by them where the two differ.
+- **Sunny slopes:** `tilt()` in `model.mjs` runs southeast to southwest slopes at half their steepness. On 357 pits there, 61.2% of layer types matched against 60.3% at the real steepness (gain of 0.5 to 1.6 points), with the same depth. Flat ground gained 1.6 points but lost crusts. Cutting the sun to 60% gained 1.8 but made the depth worse by 4 points.
+- **Thin snow:** the model left it too thin, so `stretch()` in `layers.mjs` thickens the finished layers by up to a third, less with depth and not at all from 125 cm. It took the typical miss from 18% to 17% on 1,488 pits it was fitted on, and from 22% to 20% on 171 hand-measured surveys it was not.
+- **Where it is offered:** `places.mjs` holds the places and what the page says about each. `maps.js` has the same limits. Every place outside the lower 48 was scored once, on pits picked at random, before the two changes above:
+
+  | | Pits | Depth, typical miss | Layer types | First weak layer | 60% of the way down |
+  |---|---|---|---|---|---|
+  | Interior British Columbia | 80 | 27% | 60% | 51% | 26% |
+  | Canadian Rockies | 80 | 27% | 67% | 65% | 44% |
+  | Coastal and northern British Columbia | 80 | 30% | 54% | 38% | 45% |
+  | Alaska | 80 | 43% | 49% | 45% | 42% |
+
+  The Alps, Scandinavia, Iceland, Japan, the East and the Southern Hemisphere were tried too. The first weak layer was no better than the guess there, so the map does not offer them.
+- **Professionals' reports:** in 28 published reports that give a date, a place and the depth of the layer they worried about, the first pick was at that depth in 13, one of three in 19. The fixed guess got 3, and three fixed depths 15.
 - **Extreme cold:** `T_CRAZY_MIN` in `model.mjs` stops SNOWPACK from giving up when a clear night near -35 C cools the snow surface past its own limit.
 - **Not handled:** wind loading, shade from terrain and trees, and past avalanches.
 - **Safety:** it is an estimate and says so first, links to the avalanche center for that point, gives no rating and never says a slope is safe. How it did against 1,145 real pits, scored once on winters and places it wasn't set up on, is in `tested.mjs`. Those pits are now used, so a later change needs new ones for a fair score. Change the model or its inputs only if it does better on pits it wasn't tuned on.

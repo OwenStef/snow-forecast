@@ -1,9 +1,10 @@
 // The modeled snow pit page: #39.6800,-105.8800. It asks for the weather, runs SNOWPACK in the reader's browser and draws the result.
 import { ground, hourly, stations, map, forcing } from './weather.mjs';
 import { daily } from './surfaces.mjs';
-import { layers, weak, KINDS, HARD } from './layers.mjs';
+import { layers, weak, stretch, deeper, KINDS, HARD } from './layers.mjs';
 import { observe } from './observer.mjs';
 import { TESTED } from './tested.mjs';
+import { place, here, PLACES } from './places.mjs';
 const $ = id => document.getElementById(id), E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const SIDES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], NAMES = { N: 'North', NE: 'Northeast', E: 'East', SE: 'Southeast', S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest', flat: 'Flat ground' };
 let CM = false; try { const u = localStorage.getItem('storm-units'); CM = u ? /cm|metric/i.test(u) : !/^en-US/i.test(navigator.language); } catch {}
@@ -15,14 +16,22 @@ const spot = () => { const [a, o] = decodeURIComponent(location.hash.slice(1)).s
 // The avalanche center whose zone holds the point. Its forecast is the one to use.
 const inside = (rings, x, y) => rings.reduce((on, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) on = !on; return on; }, false);
 async function center({ lat, lon }) {
-  const other = 'Read the forecast from <a href="https://avalanche.org/">your local avalanche center</a>.';
+  const from = location.hash; pros = ''; $('center').textContent = '';
+  $('odds').textContent = (PLACES[place(lat, lon)] ?? PLACES.us).miss;
+  const other = place(lat, lon)?.match(/interior|rockies|coast/) ? 'Read the forecast from <a href="https://avalanche.ca/">Avalanche Canada</a>, or from the park if you are in one.' : 'Read the forecast from <a href="https://avalanche.org/">your local avalanche center</a>.';
   try {
     const d = await (await fetch('https://api.avalanche.org/v2/public/products/map-layer')).json();
     const f = d.features.find(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).some(p => inside(p, lon, lat)));
     const u = f && (f.properties.link || f.properties.center_link);
-    $('center').innerHTML = u && /^https?:/.test(u) ? `Read the <a href="${E(u)}">${E(f.properties.center)} forecast</a> for this area.` : `No avalanche center covers this point. ${other}`;
-  } catch { $('center').innerHTML = other; }
+    $('center').innerHTML = u && /^https?:/.test(u) ? `Read the <a href="${E(u)}">${E(f.properties.center)} forecast</a> for this area.` : /avalanche\.ca/.test(other) ? other : `No avalanche center covers this point. ${other}`;
+    const V = globalThis.Avalanche, z = V && f && V.zone(f); if (!z || !V.live(z)) return;
+    const more = V.detail(z, await (await fetch(V.productUrl(z.id, f.id))).json());
+    if (location.hash === from && more?.problems.length) { pros = problems(z, more, V); if ($('pros')) $('pros').innerHTML = pros; }
+  } catch { if (!$('center').innerHTML) $('center').innerHTML = other; }
 }
+// The problems in the center's own forecast, beside the model's layers. The model takes nothing from them, and they win when the two differ.
+let pros = '';
+export const problems = (z, d, V) => `<h2>What the forecasters say here today</h2><p>These come from ${E(z.center)}, whose people dig real pits. Go by them wherever the model shows something else.</p><ol>${d.problems.map(p => `<li><b>${E(p.name)}</b>${p.likely ? `, ${E(p.likely)}` : ''}. <span class="s">${V.where(p.where).map(([band, sides]) => `${band}: ${sides.length === 8 ? 'all aspects' : sides.join(', ')}`).join('. ') || 'Where is not listed'}.</span></li>`).join('')}</ol>${/^https?:/.test(z.link ?? '') ? `<p><a href="${E(z.link)}">Read the full forecast</a></p>` : ''}`;
 
 // Flat ground and the eight aspects, split between two copies of the model that run side by side.
 function model(point, weather, angle, tick) {
@@ -49,9 +58,9 @@ const PLAIN = { N: 'new or recent snow', R: 'rounded grains', X: 'facets that ar
 const fell = l => { const a = l.age, b = l.oldest ?? a; if (a == null) return ''; const x = md(T0 - b * 864e5), y = md(T0 - a * 864e5); return x === y ? `fell about ${x}` : `fell ${x} to ${y}`; };
 let T0;
 function show(P, info, side) {
-  T0 = P.flat.t; const all = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, layers(p)])), most = Math.max(1, ...Object.values(all).map(L => L.at(-1)?.bottom ?? 0));
+  T0 = P.flat.t; const raw = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, layers(p)])), by = k => stretch(raw[k].at(-1)?.bottom ?? 0), all = Object.fromEntries(Object.entries(raw).map(([k, L]) => [k, deeper(L, by(k))])), most = Math.max(1, ...Object.values(all).map(L => L.at(-1)?.bottom ?? 0));
   const draw = k => {
-    side = k; const L = all[k], W = weak(P[k], info.days, info.tz, L), H = L.at(-1)?.bottom ?? 0;
+    side = k; const L = all[k], W = deeper(weak(P[k], info.days, info.tz, raw[k]), by(k)), H = L.at(-1)?.bottom ?? 0;
     $('out').querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === k));
     $('one').innerHTML = H < 5 ? `<h2>${NAMES[k]}</h2><p>The model has no snow here, or almost none.</p>` : `<h2>${NAMES[k]}${k === 'flat' ? '' : `, ${info.angle}° slope`}: about ${deep(H)} of snow</h2><div class="pair"><div class="pit">${drawing(L, W, P[k])}<div class="key">${Object.entries(KINDS).filter(([c]) => L.some(l => l.kind === c)).map(([, v]) => `<span><i style="background:${v[2]}"></i>${v[0]}</span>`).join('')}</div></div>
       <div><h3>Most likely weak layers in the model</h3><p class="s">Old surfaces now under newer snow, the most likely first. It lists three because missing one is worse than naming one too many.</p>${W.length ? `<ol>${W.map(l => `<li><b>${deep(l.at)} down:</b> ${l.dry >= 1.5 ? `the surface after ${Math.round(l.dry)} days with little or no snow, buried about ${md(l.buried + 432e5)}` : `an old surface buried about ${md(l.buried + 432e5)}`}. <span class="s">The model has ${PLAIN[l.kind]} here, ${HARD[Math.min(5, Math.max(0, Math.round(l.hard) - 1))].toLowerCase()} hard, grains about ${l.size.toFixed(1)} mm.</span></li>`).join('')}</ol>` : '<p>The model shows none here. That does not mean there are none.</p>'}
@@ -59,7 +68,7 @@ function show(P, info, side) {
   };
   $('out').innerHTML = `<h2>Pick an aspect</h2><div class="sides">${SIDES.map(k => `<button data-side="${k}" aria-label="${NAMES[k]}">${k}${strip(all[k], most)}</button>`).join('')}</div>
     <div class="ctl"><button data-side="flat">Flat ground</button><label>Slope <select id="angle">${[25, 30, 35, 40, 45].map(a => `<option value="${a}"${a === info.angle ? ' selected' : ''}>${a}°</option>`).join('')}</select></label></div>
-    <div id="one"></div>${TESTED}
+    <div id="one"></div><div id="pros">${pros}</div>${here(info.place)}${TESTED}
     <h2>What it was made from</h2><p>${info.map ? `Rain and snow: <a href="${E(info.map.link)}">${E(info.map.name)}</a>, ${E(info.map.credit)}, ${E(new URL(info.map.link).host)}, read ${md(info.map.read + 'T12:00')}. ` : ''}${info.stations.length ? `Snow, water and temperature from ${info.stations.map(s => `${E(s.name)} (${high(s.elev)}, ${far(s.km)} away)`).join(', ')}.` : `<b>No SNOTEL station is within 15 miles,</b> so ${info.map ? 'temperature here is only the weather model’s.' : 'snowfall and temperature here are only the weather model’s. Expect it to be worse than the test results.'}`} Sun, cloud, humidity and wind from ECMWF’s 9 km model.</p>
     <ul class="s"><li><b>Handled:</b> sun on each aspect and steepness, height, air and snow temperature, rain, melting, settling and how grains change.</li><li><b>Not handled:</b> snow moved by wind, shade from ridges and trees, the exact terrain, and avalanches that already ran. Wind loading can bury a weak layer much deeper than this shows.</li><li>Model: <a href="https://www.slf.ch/en/services-and-products/snowpack/">SNOWPACK</a> by the WSL Institute for Snow and Avalanche Research SLF, LGPL 3.0, <a href="SOURCE.md">changed slightly</a> and run on your device. SLF did not check or endorse this page. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, ECMWF, CC BY 4.0. Stations: USDA NRCS SNOTEL.</li></ul>`;
   $('out').onclick = e => { const b = e.target.closest('[data-side]'); if (b) draw(b.dataset.side); };
@@ -83,7 +92,7 @@ async function go(angle, side) {
     let n = 25; const creep = setInterval(() => { n += (94 - n) * .03; $('bar').value = n; }, 500);
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
     for (const [k, p] of Object.entries(P)) observe(p, { lat: at.lat, lon: at.lon, elev: g.elev, aspect: k === 'flat' ? null : SIDES.indexOf(k) * 45 });
-    if (mine === turn) show(P, { angle, stations: near, map: gauges, days: daily(weather, tz), tz, elev: g.elev }, side ?? (g.slope < 5 ? 'N' : facing));
+    if (mine === turn) show(P, { angle, place: place(at.lat, at.lon), stations: near, map: gauges, days: daily(weather, tz), tz, elev: g.elev }, side ?? (g.slope < 5 ? 'N' : facing));
   } catch (e) { if (mine === turn) { $('bar').value = 0; $('step').innerHTML = `The pit could not be built. ${E(e.message ?? e)} <button id="again">Try again</button>`; $('again').onclick = () => go(angle, side); } }
 }
 addEventListener('hashchange', () => go());
