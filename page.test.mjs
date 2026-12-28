@@ -535,14 +535,15 @@ run('the setup page copies a widget that is already connected', async open => {
 });
 run('European ski areas show their service\'s own rating with its credit, or only a link', async open => {
   const now = Date.now(), at = h => new Date(now + h * 36e5).toISOString(), one = (id, level, from, to) => ({ regions: [{ regionID: id }], publicationTime: at(from), validTime: { startTime: at(from), endTime: at(to) }, dangerRatings: [{ mainValue: level }] });
-  const files = { CH: [one('CH-4222', 'very_high', -3, 2), one('CH-4222', 'low', 2, 26), one('CH-4115', 'high', -30, -6)] };
-  const avalanche = { made: at(0), ...await europe(REGIONS, null, now, async url => { const s = url.match(/\d-([A-Z][\w-]*)\.json$/)[1]; if (!files[s]) throw new Error('down'); return { bulletins: files[s] }; }) };
+  const files = { 'DE-BY': [one('DE-BY-30', 'moderate', -3, 21)], 'AT-08': [], CH: [one('CH-4222', 'very_high', -3, 2), one('CH-4222', 'low', 2, 26), one('CH-4115', 'high', -30, -6)] };
+  const avalanche = { made: at(0), ...await europe(REGIONS, null, now, async url => { const s = url.match(/\d-([A-Z][\w-]*)\.json$|latest\/(DE-BY)_/).slice(1).find(Boolean); if (!files[s]) throw new Error('down'); return { bulletins: files[s] }; }) };
   const p = await open('#zermatt', { data: { avalanche } }), box = async (path, name) => { await p.goto(base + path); await p.h1(name); return (await p.locator('.avy').count()) ? p.textContent('.avy') : ''; };
   await p.h1('Zermatt'); await p.locator('.av.a5').waitFor(); const text = await p.textContent('.avy');
   assert.match(text, /5 Very high/); assert.doesNotMatch(text, /Extreme/); assert.match(text, /WSL Institute for Snow and Avalanche Research SLF.*CC BY 4\.0.*Simplified/);
   assert.match(await p.getAttribute('.avy .get', 'href'), /^https:\/\/www\.slf\.ch\//);
   const expired = await box('#verbier', 'Verbier'); assert.match(expired, /Expired/); assert.doesNotMatch(expired, /High/);
-  assert.match(await box('#zugspitze', 'Zugspitze'), /does not have permission/); assert.match(await box('#chamonix', 'Chamonix'), /could not be loaded/); assert.match(await box('#trysil', 'Trysil'), /No avalanche service forecasts/);
+  const bavaria = await box('#zugspitze', 'Zugspitze'); assert.match(bavaria, /2 Moderate.*Published.*Valid from.*Lawinenwarndienst Bayern.*CC BY 4\.0.*Shortened/s); assert.doesNotMatch(bavaria, /avalanche\.report/);
+  assert.match(await box('#lech-zurs', 'Lech'), /does not have permission/); assert.match(await box('#chamonix', 'Chamonix'), /could not be loaded/); assert.match(await box('#trysil', 'Trysil'), /No avalanche service forecasts/);
   assert.equal(await box('#niseko-united', 'Niseko'), ''); assert.equal(await box('#kirkwood', 'Kirkwood'), '');
 });
 run('Back and Done close Customize, and leads to the row that was tapped', async open => {
