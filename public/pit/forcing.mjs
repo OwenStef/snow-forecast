@@ -3,7 +3,8 @@
 // stations: [{ km, elev [m], days: { 'YYYY-MM-DD': { fall, water [in, running totals], avg [F] } } }]
 const DAY = 864e5, H = 36e5, day = (t, tz) => new Date(t + tz * H).toISOString().slice(0, 10);
 export const DEFAULT = { lapse: 6.5, grad: 0.04, tfix: 0.5, wind: 1, max: 3, cloud: 1, sw: 1 };
-const next = d => new Date(Date.parse(d) + DAY).toISOString().slice(0, 10);
+// A total is read at the end of its day, so a day's snow is that day's total less the day before's.
+const before = d => new Date(Date.parse(d) - DAY).toISOString().slice(0, 10);
 const es = t => 6.1078 * Math.exp(17.08 * t / (234.2 + t));
 export function forcing(raw, stations, elev, tz = -7, o = {}) {
   o = { ...DEFAULT, ...o };
@@ -15,12 +16,12 @@ export function forcing(raw, stations, elev, tz = -7, o = {}) {
     let P = 0, W = 0, T = 0, V = 0;
     const own = ix.reduce((a, i) => a + ta[i], 0) / ix.length;
     for (const s of near) {
-      const a = s.days[d], b = s.days[next(d)]; if (!a || !b) continue;
-      if (a.fall != null && b.fall != null) {
-        const c = (a.avg - 32) / 1.8, f = b.fall - a.fall, g = a.water != null && b.water != null ? b.water - a.water : 0, x = Math.max(0, f, c < 1 || a.avg == null ? g : 0);
+      const b = s.days[d], a = s.days[before(d)]; if (!b) continue;
+      if (a?.fall != null && b.fall != null) {
+        const c = (b.avg - 32) / 1.8, f = b.fall - a.fall, g = a.water != null && b.water != null ? b.water - a.water : 0, x = Math.max(0, f, c < 1 || b.avg == null ? g : 0);
         if (x < 8) { P += s.w * x * 25.4 * Math.exp(o.grad * (elev - s.elev) / 100); W += s.w; }
       }
-      const c = (a.avg - 32) / 1.8; if (a.avg != null && c > -45 && c < 25) { T += s.w * (c - o.lapse * (elev - s.elev) / 1000 - own); V += s.w; }
+      const c = (b.avg - 32) / 1.8; if (b.avg != null && c > -45 && c < 25) { T += s.w * (c - o.lapse * (elev - s.elev) / 1000 - own); V += s.w; }
     }
     if (V && ix.length > 20) fixes[d] = Math.max(-8, Math.min(8, T / V));
     const m = ix.reduce((a, i) => a + raw.p[i], 0);
