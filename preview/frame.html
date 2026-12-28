@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Storm Sense preview frame</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<style>body{margin:0;background:#8a93a0;font:12px system-ui;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}iframe{border:0;background:#fff;display:block}</style></head><body><script>
+<style>body{margin:0;background:#8a93a0;font:12px system-ui;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}iframe{border:0;background:#fff;display:block}</style></head><body><p id="w">Ready</p><script>
 // frame.html?f=[{"v":"app","h":"#kirkwood","w":390,"H":844,"menu":"a","user":"x","theme":"dark"}]
 const FAV={'snow-prefs':{fav:['alta','kirkwood','vail','donner-pass'],region:'tahoe'}},IN={...FAV,'snow-account':{uid:'pv',email:'sam@example.com',refresh:'r'}};let F=[];try{F=JSON.parse(new URLSearchParams(location.search).get('f')||'[{}]')}catch{}
-setTimeout(()=>{for(const o of F){if(o.s==='fav')o.seed=FAV;if(o.s==='in')o.seed=IN;const f=document.createElement('iframe');f.name=JSON.stringify(o);f.width=o.w||390;f.height=o.H||844;f.title='Phone';f.src=(o.v||'app')+'/'+(o.p||'index.html')+(o.h||'');document.body.append(f);
+setTimeout(()=>{document.getElementById('w').remove();for(const o of F){if(o.s==='fav')o.seed=FAV;if(o.s==='in')o.seed=IN;const f=document.createElement('iframe');f.name=JSON.stringify(o);f.width=o.w||390;f.height=o.H||844;f.title='Phone';if(o.z)f.style.zoom=o.z;f.src=(o.v||'app')+'/'+(o.p||'index.html')+(o.h||'');document.body.append(f);
  if(o.y||o.click)f.addEventListener('load',async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms));await z(2200);for(const q of o.click||[]){f.contentDocument.querySelector(q)?.click();await z(350)}if(o.y)f.contentWindow.scrollTo(0,o.y)},{once:true})}
-document.title='Frames'},2500);
+document.title='Frames'},7000);
 </script></body></html>
