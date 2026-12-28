@@ -43,7 +43,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 ## Still running
 
 - **Snowpack outside the lower 48.** Branch `claude/project-thread-ubthlq` is **not finished, please don't merge it**. Its final score on 595 pits kept aside is running.
-- **New snow pits** from Norway and Austria, to train and test the snowpack model.
+- **New snow pits.** 30,318 from Norway, Austria and nearby are cleaned and split, see [new-pits](new-pits/README.md). The snowpack model has not learned from them yet.
 - **Other regions on Open-Meteo's own program,** after Tahoe's trial ends on December 29.
 
 To do later:
@@ -66,6 +66,7 @@ This repo is public, so these are not in it. Ask the project owner if you need t
 |---|---|---|
 | Snow pits (layers, places, observers) | Reuse terms not confirmed | [SnowPilot](https://snowpilot.org). The `locked` files here hold only pit numbers |
 | Professionals' snowpack reports, and scripts built on them | They belong to their authors | Only the scores are here |
+| New snow pits from regObs and LAWIS | They belong to their observers, and LAWIS names no license | [new-pits](new-pits/README.md) has the scripts and counts |
 | Lift status records | The archives state no licence | [ski-run-scraper](https://github.com/jacobschulman/ski-run-scraper), [tahoe-lift-rulebook](https://github.com/evmonaha880/tahoe-lift-rulebook), [sugarloaf](https://github.com/abkfenris/sugarloaf), [SundayRiverConditions](https://github.com/abkfenris/SundayRiverConditions) |
 | Hourly drifting snow at Col du Lac Blanc, France | Terms not checked, and large | The CRYOBSCLIM observatory's files, read by `wind-snow/scripts/drift.py` |
 | Station-day wind tables and terrain for 2,000 stations | Large | Made by `wind-test/scripts/` and `terrain-wind/scripts/wind/` |
