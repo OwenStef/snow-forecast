@@ -126,3 +126,16 @@ These 588 pits are now used. 398 of locked-round2.json are not.
 - Final: Alps 149 pits, depth 22%, types 54%, first weak layer 68% in 37 pits (fixed depth 70%). Tatras 80, 19%, 54%, 77% in 13 (62%). Pyrenees 54, 22%, 52%, 54% in 13 (54%). Norway 99, 33%, 50%, 46% in 28 (50%).
 - Against the bar: the Tatras pass everything. The Alps and Pyrenees pass on types and depth, and open with the plain warning about weak layers.
 - The locked Alps pits are all from Austria (97) and Italy (52). The 17 round 2 pits from across the Alps, looked at again: types 36%, against 31% before. They are used, so this only shows that Switzerland and France are less sure.
+
+# Layer order (pull request 68) outside the western US, December 28
+The rule in `public/pit/order.mjs` names all layers of a pit together. It was learned in the western US, so it was run on 3,834 learning pits elsewhere, main (b1431a9) against main with that branch merged in. No locked pit was used. Full table: results-layer-order-elsewhere.txt. Scripts: o9.mjs (main), o8.mjs (with the branch), ordsc.py (score).
+- New snow right under a crust: from 6 to 32% of pits down to 0 to 5% in every region but one of 21 pits. Real pits: 2 to 17%.
+- Layer types with the rule as opened: Alps +0.5 points, BC interior and Rockies +0.8, but Tatras and Pyrenees -1.0, southern hemisphere -0.4, Scandinavia -0.3. Crusts have facets beside them too often: Alps 83% (real 67%), Scandinavia 90% (65%), Norway's regObs 81% (57%).
+- Without the extra push for facets beside crusts (BESIDE 0): Alps +0.6, Scandinavia +0.3, south +0.3, Tatras -0.7, Pyrenees -0.3, and facets beside crusts Alps 64%, Scandinavia 69%, regObs 47%. A push the other way (-1) was no better on types and left too few.
+- Advice given: BESIDE 0 where `place.air` is set, 1 elsewhere.
+
+# To pick up from here
+- Not offered yet: Iceland, Japan, northern Spain (30% too shallow, but all its learning pits are from one valley) and the eastern US. They need more pits, from more places.
+- Switzerland and France have few pits of their own. The locked Alps pits were all in Austria and Italy.
+- Weak layers beat a fixed depth in the Tatras, Alaska, interior BC and the south only.
+- Unused locked pits: 398 of round 2, and the rest of new-pits-locked. round2-scored.json and round3-scored.json list the used ones. The pits themselves are not in the repo.
