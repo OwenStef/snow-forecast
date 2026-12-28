@@ -20,15 +20,18 @@ export function layers(p) {
   return out;
 }
 // Old snow surfaces most likely to matter, in the order surfaces.mjs learned from real pits, each found in this profile by the age of
-// the snow on top of it. days = daily() of the weather, tz = hours from UTC. We would rather list one too many than miss one.
+// the snow on top of it, and moved up a little where the snow model has soft snow or a long gap in age there. Each of the two finds
+// weak layers about as well alone, and together they do slightly better. days = daily() of the weather, tz = hours from UTC. We would rather list one too many than miss one.
 // Each entry: { at [cm down], dry [days before], buried [ms], and the layer there }. The most likely first.
 export function weak(p, days, tz, list = layers(p), most = 3) {
   const n = p?.h?.length ?? 0; if (n < 3 || !list.length) return [];
-  const H = p.h[n - 1], near = Math.max(10, .1 * H), out = [];
-  for (const s of rank(surfaces(days, H))) {
+  const H = p.h[n - 1], near = Math.max(10, .1 * H), hard = (p.own ?? p.hard).slice(0, n).map(Math.abs), age = i => p.age[Math.min(n - 1, Math.max(0, i))], out = [], found = rank(surfaces(days, H)).map(s => {
     const buried = days.day[s.k] - tz * 36e5, old = (p.t - buried) / 864e5; let i = n - 1; while (i >= 0 && p.age[i] < old) i--;
-    const at = H - (i < 0 ? 0 : p.h[i]); if (at < 8 || at > H - 1 || out.some(o => Math.abs(o.at - at) <= 2 * near)) continue;
-    out.push({ ...list.find(l => at < l.bottom) ?? list.at(-1), at, dry: s.dry, buried }); if (out.length === most) break;
-  }
+    const at = H - (i < 0 ? 0 : p.h[i]); let soft = 9; for (let k = 0; k < n; k++) if (Math.abs(H - p.h[k] - at) <= 5) soft = Math.min(soft, hard[k]);
+    const gap = Math.max(0, ...[-1, 0, 1].map(k => age(i - k) - age(i + 1 - k)));
+    return { at, dry: s.dry, buried, score: s.score + .3 * Math.log1p(gap) - .18 * soft };
+  }).filter(s => s.at >= 8 && s.at <= H - 1).sort((a, b) => b.score - a.score);
+  // Well apart at first, so the picks are different layers. Closer ones fill the list when there are too few.
+  for (const gap of [2 * near, near]) for (const s of found) if (out.length < most && out.every(o => Math.abs(o.at - s.at) > gap)) out.push({ ...list.find(l => s.at < l.bottom) ?? list.at(-1), ...s });
   return out;
 }

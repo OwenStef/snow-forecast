@@ -55,6 +55,7 @@ SOIL_FLUX = false
 GEO_HEAT = 0.06
 [SnowpackAdvanced]
 RESEARCH = true
+T_CRAZY_MIN = 150
 ADJUST_HEIGHT_OF_METEO_VALUES = false
 ADJUST_HEIGHT_OF_WIND_VALUE = false
 NUMBER_SLOPES = ${slopes.length + 1}
