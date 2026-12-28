@@ -1,6 +1,7 @@
 // The start of the Snowpack tab: a map to tap, a search for ski areas and touring spots, and the reader's own location.
 import { place } from './places.mjs';
 import { E } from './view.mjs';
+import { toggle } from './shade.mjs';
 const USGS = 'https://basemap.nationalmap.gov/arcgis/rest/services', LAST = 'snowpack-last', TESTED_AREA = [[31, -170], [72, -102]];
 const load = (tag, set) => new Promise((ok, no) => { const x = Object.assign(document.createElement(tag), set); x.onload = ok; x.onerror = () => { x.remove(); no(new Error('The map could not be loaded.')); }; document.head.append(x); });
 let leaflet; const ready = () => leaflet ??= Promise.all([load('link', { rel: 'stylesheet', href: '../leaflet.css' }), load('script', { src: '../leaflet.js' })]).then(() => window.L, e => { leaflet = null; throw e; });
@@ -37,6 +38,6 @@ export async function pick(box) {
   const topo = L.tileLayer(`${USGS}/USGSTopo/MapServer/tile/{z}/{y}/{x}`, { attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>' });
   const canada = L.tileLayer('https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}', { attribution: '<a href="https://open.canada.ca/en/open-government-licence-canada">Natural Resources Canada</a>' });
   let ground; const under = () => { const c = map.getCenter(), p = place(c.lat, c.lng), want = map.getZoom() >= 7 && p && p !== 'us' && p !== 'alaska' ? canada : topo; if (want !== ground) { ground?.remove(); ground = want.addTo(map); } };
-  map.on('moveend', under); const was = last(); was ? map.setView(was, 12) : map.fitBounds([[36, -122], [49, -105]]); map.setMaxBounds(L.latLngBounds(TESTED_AREA).pad(.3)); under();
+  map.on('moveend', under); const was = last(); was ? map.setView(was, 12) : map.fitBounds([[36, -122], [49, -105]]); map.setMaxBounds(L.latLngBounds(TESTED_AREA).pad(.3)); under(); toggle(L, map);
   map.on('click', ({ latlng: { lat, lng } }) => L.popup().setLatLng([lat, lng]).setContent(place(lat, lng) ? `<b>${lat.toFixed(4)}, ${lng.toFixed(4)}</b>${map.getZoom() < 10 ? '<br>Zoom in to pick a single slope.' : ''}<a href="#${lat.toFixed(4)},${lng.toFixed(4)}">Build the snowpack ›</a>` : 'The model works only in the western US, western Canada and Alaska, where we tested it on real pits.').openOn(map));
 }

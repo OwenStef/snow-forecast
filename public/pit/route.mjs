@@ -1,5 +1,6 @@
 // The route page: a line drawn on a map or read from a GPX file, the few points on or above it that path.mjs picks, and the snowpack modeled at each.
 // People can remove, move and add points. route.html#saved/ID opens a saved one. It never colors or ranks a point, because the model can't say which one is safer.
+import { toggle } from './shade.mjs';
 import { stations, hourly, map as daily, gaugesFor, forcing } from './weather.mjs';
 import { daily as days } from './surfaces.mjs';
 import { observe } from './observer.mjs';
@@ -29,7 +30,7 @@ async function chart() {
   m.on('click', e => { if (busy) return; const p = e.latlng.wrap(), q = [+p.lat.toFixed(5), +p.lng.toFixed(5)]; if (route) return add(q); if (!place(...q)) return tell('This works only in the western US, western Canada and Alaska, where the model was tested.'); if (length([...line, q]) > LONGEST) return tell(`A route can be up to ${far(LONGEST)} long.`); line.push(q); draft(); });
   const at = location.hash.match(/^#(-?[\d.]+),(-?[\d.]+)$/);
   if (line.length > 1) m.fitBounds(line, { padding: [30, 30], maxZoom: 15 }); else if (at) m.setView([+at[1], +at[2]], 13); else if (line[0]) m.setView(line[0], 14); else m.setView([42.5, -113], 5);
-  under(); ink();
+  under(); toggle(L, m); ink();
 }
 const tell = t => { $('facts').textContent = t; };
 function ink() {

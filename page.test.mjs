@@ -8,7 +8,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { europe } from './europe.mjs';
 import { REGIONS } from './engine.mjs';
-import { chains, day, hours, index, measured, region, season } from './samples.mjs';
+import { chains, day, heightTile, hours, index, measured, region, season } from './samples.mjs';
 import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
@@ -443,18 +443,22 @@ run('the map shows the chance of a big storm by day and size, and the satellite 
   await p.click('[data-layer=sat]'); await p.click('[data-ago="3"]'); const day = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10); await p.waitForTimeout(300); assert.ok(asked.some(u => u.includes('gibs.earthdata.nasa.gov') && u.includes(`/${day}/`)));
   assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
 });
-run('the map colors slopes by the way they face, close up only, and never by steepness', async open => {
-  const p = await open('#map', { width: 1280 }); await services(p); let down = false, tiles = 0;
-  // Ground that drops 40 m a pixel to the south
-  const picture = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), d = g.createImageData(512, 512); for (let i = 0; i < 512 * 512; i++) { const h = 32768 + 3000 - (i >> 9) * 40; d.data.set([h >> 8, h & 255, 0, 255], i * 4); } g.putImageData(d, 0, 0); return c.toDataURL('image/png').split(',')[1]; });
-  await p.context().route(/tiles\.mapterhorn\.com/, r => { tiles++; return down ? r.abort() : r.fulfill({ body: Buffer.from(picture, 'base64'), contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }); });
-  await p.click('[data-west]'); await p.click('[data-layer=aspect]'); await p.locator('.mcard', { hasText: 'Zoom in to a mountain' }).waitFor(); assert.equal(tiles, 0);
-  for (let i = 0; i < 9 && !await p.locator('.mkey.aspect').count(); i++) { await p.click('.leaflet-control-zoom-in'); await p.waitForTimeout(400); }
-  await p.locator('.mkey.aspect', { hasText: 'Northwest' }).waitFor(); await p.locator('.mmap canvas.leaflet-tile-loaded').first().waitFor(); assert.match(await p.textContent('.mcard'), /not how steep or safe/);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelector('.mmap canvas.leaflet-tile-loaded').getContext('2d').getImageData(200, 200, 1, 1).data]), [245, 179, 46, 255]);
+run('aspect colors show at once on a small iPhone, exactly, on the Map and the Snowpack start map', async open => {
+  const p = await open('#map'); await services(p); let down = false; await p.setViewportSize({ width: 375, height: 553 });
+  // Safari, Brave and others can change what a page reads back from a canvas. The colors must not depend on it.
+  const spoil = () => { const was = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { const d = was.apply(this, a); if (!globalThis.exact) for (let i = 0; i < d.data.length; i += 28) d.data[i] ^= 1; return d; }; }; await p.context().addInitScript(spoil); await p.reload();
+  const picture = heightTile((x, y) => 3000 - y * 40), seen = () => p.evaluate(() => { globalThis.exact = true; const c = [...document.querySelectorAll('canvas.leaflet-tile-loaded')]; return c.length && [...c[0].getContext('2d').getImageData(200, 200, 1, 1).data]; }); // ground that drops 40 m a pixel to the south
+  await p.context().route(/tiles\.mapterhorn\.com/, r => down ? r.abort() : r.fulfill({ body: picture, contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } }));
+  await p.locator('[data-layer=aspect]').waitFor(); const inView = await p.$$eval('.mpick button', a => a.every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })); assert.ok(inView, 'a layer button is out of view');
+  await p.click('[data-west]'); await p.click('[data-layer=aspect]'); await p.locator('.mkey.aspect', { hasText: 'Northwest' }).waitFor(); await p.locator('.mmap canvas.leaflet-tile-loaded').first().waitFor();
+  assert.match(await p.textContent('.mcard'), /Showing .+not how steep or safe/); assert.deepEqual(await seen(), [245, 179, 46, 255]);
   await tapMap(p, .4); await p.locator('.leaflet-popup-content', { hasText: 'Faces south' }).waitFor(); assert.doesNotMatch(await p.textContent('.leaflet-popup-content'), /°|steep/); await p.locator('.leaflet-control-attribution a[href*="mapterhorn"]').waitFor();
-  down = true; await p.click('.leaflet-control-zoom-in'); await p.locator('text=Some of the map of the ground did not load.').first().waitFor();
-  await p.click('[data-layer=sat]'); assert.equal(await p.locator('.mmap canvas.leaflet-tile').count(), 0);
+  await p.click('[data-layer=snow]'); assert.equal(await p.locator('.mmap canvas.leaflet-tile').count(), 0); await p.waitForFunction(() => !/National Map/.test(document.querySelector('.mmap .leaflet-control-attribution').textContent)); // back out to the West
+  down = true; await p.click('[data-layer=aspect]'); await p.locator('text=Some of the map of the ground did not load.').first().waitFor(); down = false;
+  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => localStorage.setItem('snowpack-last', '[39.68,-105.88]')); await p.goto(new URL('pit/', p.url().split('#')[0]).href);
+  await p.locator('.facing', { hasText: 'only which way a slope faces' }).waitFor(); await p.locator('#tap canvas.leaflet-tile-loaded').first().waitFor(); assert.deepEqual(await seen(), [245, 179, 46, 255]); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  await p.click('.aspects'); assert.equal(await p.locator('#tap canvas.leaflet-tile').count(), 0); assert.equal(await p.locator('.leaflet-popup').count(), 0); assert.ok(await p.locator('.facing').isHidden());
+  await p.reload(); await p.locator('.aspects[aria-pressed=false]').waitFor(); await p.click('.aspects'); await p.locator('#tap canvas.leaflet-tile-loaded').first().waitFor();
 });
 run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
   const p = await open('#alta', { prefs: { region: 'tahoe' } }); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });

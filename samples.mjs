@@ -39,3 +39,12 @@ export function chains(rows, { now = Date.now(), made = now - 2 * 6e4 } = {}) {
       statusData: { statusTimestamp: { statusDate: o.date ?? day, statusTime: o.time ?? hour }, status, statusDescription: o.words ?? WORDS[status] ?? 'Something else.' } } };
   }) };
 }
+// A 512 pixel tile of heights in meters, as the plainest lossless WebP there is: 8 bits for every color. height(x, y) is asked for each pixel.
+export function heightTile(height) {
+  const out = Buffer.alloc(8e5); let at = 0, hold = 0, have = 0; const put = (v, n) => { hold |= v << have; have += n; while (have >= 8) { out[at++] = hold & 255; hold >>>= 8; have -= 8; } }, turned = Array.from({ length: 256 }, (_, v) => { let r = 0; for (let i = 0; i < 8; i++) r |= (v >> i & 1) << 7 - i; return r; });
+  put(0x2f, 8); put(511, 14); put(511, 14); put(0, 4); put(0, 3); // the size, then no transforms, no color cache and one set of codes
+  for (const more of [24, 0, 0]) { put(0, 1); put(8, 4); for (let i = 0; i < 12; i++) put(i === 2 || i === 11 ? 1 : 0, 3); put(0, 1); for (let i = 0; i < 256; i++) put(1, 1); for (let i = 0; i < more; i++) put(0, 1); } // 256 codes of 8 bits each
+  put(1, 1); put(0, 1); put(1, 1); put(255, 8); put(1, 1); put(0, 1); put(0, 1); put(0, 1); // every pixel opaque, and no copies
+  for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) { const v = Math.round((height(x, y) + 32768) * 256); put(turned[v >> 8 & 255], 8); put(turned[v >> 16 & 255], 8); put(turned[v & 255], 8); }
+  put(0, 7); const size = Buffer.alloc(8); if (at & 1) at++; size.writeUInt32LE(at + 12); size.writeUInt32LE(at, 4); return Buffer.concat([Buffer.from('RIFF'), size.subarray(0, 4), Buffer.from('WEBPVP8L'), size.subarray(4), out.subarray(0, at)]);
+}
