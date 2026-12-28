@@ -1,0 +1,2 @@
+mkdir -p z; g(){ f=z/$1_$2.zip; [ -s $f ] || curl -s -m 280 -o $f "https://avalanche.report/profiles-app/api/profiles/export?format=zip&regions=$1&dateFrom=$2-09-01&dateTo=$(($2+1))-08-31"; echo "$1 $2 $(unzip -l $f 2>/dev/null | grep -c xml) $(stat -c %s $f)"; sleep 1; }
+for R in AT-07 AT-05 AT-06 AT-08 AT-02 AT-03 AT-04 IT-32-BZ IT-32-TN SK CH ES DE FR IT SI NO SE IS PL RO BG BA HR RS ME MK GR TR GE AD GB CZ UA US CA CL AR JP NZ AU KG KZ IN RU; do for y in $(seq 2015 2026); do g $R $y; done; done
