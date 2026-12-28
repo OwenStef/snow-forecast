@@ -44,7 +44,8 @@ export async function stations(list, lat, lon, now = Date.now()) {
 // The best daily rain and snow for a point, where there is something better than one weather model: a map drawn from gauges, or in
 // Canada an average of weather models. It counts as a gauge 2 km away. Gauges miss some
 // snow in wind. The map was raised 12% for that until the sky's heat was put right (sky() below). Now its own numbers give the right depth.
-export async function map(lat, lon, elev, now = Date.now()) { const m = await local(lat, lon, elev, seasonStart(now, lat), now); return m && { ...m, km: 2 }; }
+// Austria's map keeps the 12% until the sky's heat is put right there too: that is how the Alps were scored.
+export async function map(lat, lon, elev, now = Date.now()) { const m = await local(lat, lon, elev, seasonStart(now, lat), now); return m && { ...m, km: 2, ...(m.id === 'spartacus' && { more: 1.12 }) }; }
 // Options for forcing() at a point. An overcast sky counted as .976 of a perfect emitter gives the snow 20 W/m2 too much heat at three NOAA
 // stations with this cloud data, so snow melted too early. .88 is close (research/snowpack-physics). Outside the western US the grain types
 // were learned with the old number, so it stays there until they are learned again.
