@@ -641,6 +641,12 @@ run('Sugarloaf gives a chance for each lift, and says nothing when the forecast 
   assert.match(await p.textContent('[data-row=holds]'), /Likely \w+: Timberline/); await unfold(p, 'holds'); await p.click('#p-holds details.hd summary'); await p.locator('#p-holds >> text=short holds can be missing').first().waitFor();
   f.resorts.forEach(r => { delete r.wx.steady; }); await p.reload(); await p.h1('Sugarloaf'); assert.equal(await p.locator('[data-row=holds]').count(), 0);
 });
+run('the closed lift hold row names other days only at 40% or more, and never hides a smaller chance', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), row = async s => { f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => s[k / 2] ?? 5); }); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe'); return p.textContent('[data-row=holds]'); };
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f }));
+  assert.match(await row([5, 34, 16, 34]), /Likely \w+: 13 of 17 lifts. Also \w+$/); await unfold(p, 'holds'); assert.equal(await p.locator('#p-holds details.hd').count(), 3, 'the smaller day is inside');
+  assert.match(await row([5, 16, 16]), /Possible \w+: Emigrant$/);
+});
 run('with the lift hold row hidden, the weather row still warns', async open => {
   const p = await open('', { prefs: { page: { order: [], off: ['holds'] } } }); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map(() => 40); });
   await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood'); assert.equal(await p.locator('[data-row=holds]').count(), 0); assert.match(await p.textContent('[data-row=weather]'), /lifts may go on hold/);
