@@ -13,3 +13,4 @@ progress{width:100%;max-width:520px;height:10px;accent-color:var(--blue)}
 ol,ul{padding:0;margin:0;list-style:none}li{padding:10px 0;border-bottom:1px solid var(--line)}li b{font-weight:600}
 table{border-collapse:collapse;width:100%;max-width:680px;font-size:15px}td,th{text-align:start;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-weight:500;vertical-align:top}th{color:var(--soft);font-size:14px}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--blue)}.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+@media(max-width:480px){table{font-size:14px}td,th{padding-right:6px}}tbody th{color:var(--ink);font-size:inherit;width:46%}
