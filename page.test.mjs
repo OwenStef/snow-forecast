@@ -308,9 +308,19 @@ run('a later day never shows the rating of today', async open => {
   const next = zoneOf(4, at(30)); next.zones[1].from = at(6); const q = await open(`#donner-pass/${day(1)}`, { clock, data: { avalanche: next } }); await q.locator('.avy .av.a4').waitFor();
   assert.ok((await q.textContent('.avy')).includes(' for ' + new Date(day(1) + 'T12:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' })));
 });
+run('the Backcountry tab: cat and heli skiing, British Columbia first', async open => {
+  for (const width of [320, 390, 1200]) {
+    const p = await open('#backcountry', { width }); await p.h1('Find a touring spot'); await p.click('[data-cats]'); assert.ok(await p.locator('#cats h2').evaluate(x => x.getBoundingClientRect().top < 200));
+    assert.match(await p.locator('#cats .st').first().textContent(), /^Kootenays14 to choose from/);
+    await p.click('.ops:has-text("Kootenays") summary'); const lodge = p.locator('.op', { hasText: 'Island Lake Lodge' }); assert.match(await lodge.textContent(), /Cat skiing, Fernie.*Dec 11 to Apr 5.*Forecast: Fernie, 3 miles away/); assert.equal(await lodge.locator('a').getAttribute('href'), 'https://www.islandlakelodge.com/catskiing');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`);
+    await p.click('[data-kind=heli]'); assert.equal(await p.locator('.op', { hasText: 'Island Lake Lodge' }).count(), 0); assert.ok(await p.locator('.op', { hasText: 'Stellar' }).isVisible(), 'the area stays open');
+    await p.fill('#find', 'chatter'); assert.match(await p.locator('#found .op').textContent(), /^Chatter Creek/); await p.fill('#find', 'fernie'); await p.click('.op [data-go=fernie]'); await p.h1('Fernie'); assert.deepEqual(p.errors, []);
+  }
+});
 run('the Backcountry tab: states, search, stars, and back to the same state', async open => {
   const p = await open('#backcountry', { prefs: { fav: ['kirkwood', 'tony-grove'], region: 'tahoe' } }); await p.h1('Find a touring spot');
-  await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st').count(), 17);
+  await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st:not(.ops)').count(), 17);
   await p.click('.st:has-text("Montana") summary'); await p.click('.ln[data-go=mount-ellis]'); await p.h1('Mount Ellis'); assert.ok(await p.locator('nav a[href="#backcountry"][aria-current]').count());
   await p.click('[data-back]'); await p.locator('.st[open]', { hasText: 'Montana' }).waitFor(); assert.ok(await p.locator('.ln[data-go=mount-ellis]').isVisible());
   await p.fill('#find', 'MT'); assert.equal(await p.locator('#found .ln').count(), 12); await p.fill('#find', 'moab'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'La Sal Mountains'); await p.fill('#find', 'tuckerman'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'Tuckerman Ravine');
@@ -464,7 +474,7 @@ run('old Snowpack links open the outlook at the snow on the ground', async open 
 run('Backcountry regions keep their own order and hiding, and ski regions keep theirs', async open => {
   const p = await open('#regions', { prefs: { regions: { order: ['utah', 'bc-utah', 'tahoe'], off: ['bc-alaska', 'midwest'] } } }); await p.click('[data-edit="1"]'); assert.equal(await p.locator('li[data-id^="bc-"]').count(), 0); await p.click('[data-reset=regions]');
   assert.deepEqual((await p.prefs()).regions, { order: ['bc-utah'], off: ['bc-alaska'] });
-  await p.goto(base + '#backcountry'); await p.locator('.st').first().waitFor(); assert.match(await p.locator('.st').first().textContent(), /^Utah/); assert.equal(await p.locator('.st:has-text("Alaska")').count(), 0);
+  await p.goto(base + '#backcountry'); await p.locator('.st:not(.ops)').first().waitFor(); assert.match(await p.locator('.st:not(.ops)').first().textContent(), /^Utah/); assert.equal(await p.locator('.st:not(.ops):has-text("Alaska")').count(), 0);
 });
 run('a tap on the widget connects it, and later stars follow by themselves', async open => {
   const accounts = { users: {}, docs: {} }, code = 'k'.repeat(28), p = await open('#widget/' + code, { prefs: { fav: ['alta', 'kirkwood'] }, accounts });
