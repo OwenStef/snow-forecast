@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { files, read, run } from './public/pit/model.mjs'; import { kind, layers, weak, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -44,3 +44,21 @@ test('the model runs, gives sunny and shady slopes different snow, and reaches t
   const top = p => p.T.at(-1); assert.ok(top(north) < top(south), `${top(north)} ${top(south)}`); assert.ok(layers(north).some(l => 'FD'.includes(l.kind)));
 });
 test('its license and the way to rebuild it are kept beside it', () => { assert.match(readFileSync('public/pit/LICENSE-SNOWPACK.txt', 'utf8'), /LESSER GENERAL PUBLIC LICENSE/); const c = readFileSync('public/pit/SOURCE.md', 'utf8').match(/[0-9a-f]{40}/)[0]; assert.ok(readFileSync('snowpack/build.sh', 'utf8').includes(c)); assert.ok(files({ lat: 1, lon: 1, elev: 1 }, { t: [0], ta: [0], rh: [1], vw: [0], dw: [0], iswr: [0], ilwr: [0], psum: [0] }).out['/io.ini'].includes('NUMBER_SLOPES = 9')); });
+
+test('sunny slopes run at half their steepness, on the side the sun is on', () => {
+  assert.deepEqual([0, 45, 90, 135, 180, 225, 270, 315].map(z => tilt(40, z, 40)), [40, 40, 40, 20, 20, 20, 40, 40]); assert.deepEqual([0, 45, 135, 180, 315].map(z => tilt(40, z, -40)), [20, 20, 40, 40, 20]);
+  const { out } = files({ lat: 40, lon: -106, elev: 3000 }, forcing(raw(3), [], 3000, 0), { angle: 40 }); assert.match(out['/in/P1.sno'], /SlopeAngle = 40\n/); assert.match(out['/in/P5.sno'], /SlopeAngle = 20\n/); assert.match(out['/in/P.sno'], /SlopeAngle = 0\n/);
+});
+test('thin snow is stretched, deep snow is left alone, and more snow never comes out thinner', () => {
+  assert.equal(stretch(5), 1); near(stretch(40), 1.35, .001); assert.equal(stretch(150), 1); for (let h = 1; h < 300; h++) assert.ok((h + 1) * stretch(h + 1) > h * stretch(h));
+  assert.deepEqual(deeper([{ top: 0, bottom: 10, kind: 'N' }, { at: 10, top: 10, bottom: 20 }], 1.2), [{ top: 0, bottom: 12, kind: 'N' }, { at: 12, top: 12, bottom: 24 }]);
+});
+test('the map and the pit page offer the same places', () => {
+  const canPit = Function('return ' + readFileSync('public/maps.js', 'utf8').match(/const canPit = (.+);/)[1])();
+  for (let lat = 30.25; lat < 73; lat += .5) for (let lng = -172.25; lng < -99; lng += .5) assert.equal(canPit({ lat, lng }), !!place(lat, lng), `${lat}, ${lng}`);
+  const at = { us: [39.68, -105.88], interior: [51.25, -117.9], rockies: [51.4, -116.2], coast: [50.06, -122.9], alaska: [61.1, -149.7] }; for (const [k, p] of Object.entries(at)) assert.equal(place(...p), k);
+  assert.equal(place(58.3, -134.4), 'alaska'); assert.equal(place(46, 7.7), null); assert.equal(here('us'), ''); assert.match(here('alaska'), /no better than a guess/); assert.doesNotMatch(here('rockies'), /no better/);
+});
+test('the pit page reads the center’s problems through avalanche.js, at the version the site uses', () => {
+  const v = f => readFileSync(f, 'utf8').match(/avalanche\.js\?v=\d+/)[0]; assert.equal(v('public/pit/index.html'), v('public/index.html'));
+});
