@@ -24,9 +24,11 @@ test('layers are named the way an observer would, from what the model says about
   const p = make(1, .3, 30, 440); p.g[10] = 772; const k = observe(p, at).kinds; assert.equal(k.length, 20); assert.ok(k.every((c, i) => c !== 'C' || i === 10)); assert.ok(layers(p).every(l => k.includes(l.kind)));
   assert.equal(observe({ h: [] }, at).kinds, undefined); assert.ok(observe(make(1, .3, 30, 440), { ...at, lat: 61, lon: -149, aspect: null }).kinds.every(c => KINDS[c]));
 });
-test('a weak layer needs soft persistent grains under harder snow', () => {
-  const p = { t: 0, h: [20, 25, 60, 80], g: [440, 550, 330, 110, 0], hard: [3, 1, 3, 1], gs: [1, 2, .3, .5], rho: [250, 220, 250, 80], T: [-1, -2, -4, -8], age: [60, 50, 20, 1] }, L = layers(p);
-  assert.deepEqual(L.map(l => [l.top, l.bottom, l.kind]), [[0, 20, 'N'], [20, 55, 'R'], [55, 60, 'D'], [60, 80, 'F']]); assert.deepEqual(weak(L).map(l => l.top), [55]); assert.deepEqual(layers({ h: [] }), []);
+test('the weak layers listed are old surfaces from the longest dry spells, the softer first', () => {
+  const p = { t: 0, h: [20, 25, 60, 80], g: [440, 550, 330, 110, 0], hard: [3, 1, 3, 1], gs: [1, 2, .3, .5], sp: [.2, .1, .6, .5], rho: [250, 220, 250, 80], T: [-1, -2, -4, -8], age: [60, 50, 20, 1] }, L = layers(p);
+  assert.deepEqual(L.map(l => [l.top, l.bottom, l.kind]), [[0, 20, 'N'], [20, 55, 'R'], [55, 60, 'D'], [60, 80, 'F']]); const [first, second] = weak(p, L);
+  assert.equal(first.kind, 'D'); assert.equal(Math.round(first.dry), 30); assert.equal(first.buried, 20); assert.ok(Math.abs(first.at - second.at) > 20); assert.ok(weak(p, L, 9).every(w => w.at >= 8));
+  assert.deepEqual(layers({ h: [] }), []); assert.deepEqual(weak({ h: [] }), []);
 });
 test('the model runs, gives sunny and shady slopes different snow, and reaches the last day', { timeout: 120000 }, async () => {
   const Snowpack = (await import('./public/pit/snowpack.mjs')).default, w = forcing(raw(45), [station(45, d => d % 10 === 5 ? 1.2 : 0)], 3000, 0);

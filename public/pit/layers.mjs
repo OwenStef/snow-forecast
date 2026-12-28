@@ -18,19 +18,23 @@ export function layers(p) {
   }
   return out;
 }
-const PERSISTENT = 'FDS';
-// Buried weak layers: soft persistent grains with harder snow above them, the clearest first. Neighbors up to 2 cm apart
-// join into one entry of at most 25 cm. Two are listed: on the tuning pits a longer list found more only by covering more of the snow.
-export function weak(list, most = 2) {
-  const found = list.flatMap((l, i) => {
-    if (!i || !PERSISTENT.includes(l.kind) || l.top < 8 || l.hard > 2.6 && l.kind !== 'S') return [];
-    const above = Math.max(...list.slice(Math.max(0, i - 3), i).map(x => x.hard));
-    return [{ ...l, score: above - l.hard + .5 * Math.min(l.size, 3) + ({ S: 1.5, D: .5 }[l.kind] ?? 0) }];
-  }).sort((a, b) => b.score - a.score), out = [];
-  for (const l of found) {
-    const t = out.find(x => l.top <= x.bottom + 2 && l.bottom >= x.top - 2 && Math.max(l.bottom, x.bottom) - Math.min(l.top, x.top) <= 25);
-    if (!t) { out.push(l); continue; }
-    t.top = Math.min(t.top, l.top); t.bottom = Math.max(t.bottom, l.bottom); t.age = Math.min(t.age, l.age); t.oldest = Math.max(t.oldest, l.oldest);
+// Old snow surfaces most likely to matter: where the longest dry spells ended under new snow, softer snow first. Dry spells are when
+// facets, surface hoar and crusts form, and the next storm buries them. On pits it was not tuned on this found the layer
+// observers marked as a concern as often as always naming the same two depths, and looking for soft facets did worse than that.
+// Each entry: { at [cm down], dry [days], buried [days ago], and the layer there }. The clearest first.
+export function weak(p, list = layers(p), most = 2) {
+  const n = p?.h?.length ?? 0; if (n < 3 || !list.length) return [];
+  const H = p.h[n - 1], top = p.h.map(x => H - x), hard = p.hard.slice(0, n).map(Math.abs), at = i => Math.min(n - 1, Math.max(0, i)), near = Math.max(10, .1 * H), found = [], out = [];
+  for (let i = 0; i < n; i++) {
+    let dry = 0, buried = 0, soft = 9; for (const k of [-1, 0, 1]) { const a = p.age[at(i - k)], b = p.age[at(i + 1 - k)]; if (a - b > dry) { dry = a - b; buried = b; } }
+    for (let k = 0; k < n; k++) if (Math.abs(top[k] - top[i]) <= 5) soft = Math.min(soft, hard[k]);
+    found.push({ i, dry, buried, score: Math.log1p(dry) - .6 * soft });
   }
-  return out.slice(0, most);
+  // Looked at in 100 steps from the top, so that thin layers count as little as they would in a pit.
+  const steps = Array.from({ length: 100 }, (_, k) => { const d = (k + .5) / 100 * H; let i = n - 1; while (i > 0 && top[i - 1] <= d) i--; return { at: d, ...found[i] }; }).filter(s => s.at >= 8);
+  while (out.length < most) {
+    const s = steps.filter(s => out.every(o => Math.abs(o.at - s.at) > 2 * near)).reduce((a, b) => a && a.score >= b.score ? a : b, null); if (!s) break;
+    out.push({ ...list.find(l => s.at <= l.bottom) ?? list.at(-1), at: s.at, dry: s.dry, buried: s.buried });
+  }
+  return out;
 }

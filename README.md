@@ -117,6 +117,7 @@ The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a s
 - **Weather:** ECMWF's 9 km hourly model since October 1, from Open-Meteo. Its normal address goes back about 90 days. After that the page asks its archive, `historical-forecast-api.open-meteo.com`.
 - **Snow and temperature:** `forcing.mjs` takes how much fell from up to 3 SNOTEL stations within 25 km, and when it fell from the weather model. `stations.json` lists the stations. Snow a station reports on a dry day waits for wet hours, because drizzle on sunny days stops SNOWPACK.
 - **Layer names:** `observer.mjs` turns SNOWPACK's numbers for each layer into the grain type an observer would most likely write. It was fitted on 600 pits, because SNOWPACK calls about twice as much of the snow facets as pits do. Fit it again after any change to the model or its inputs.
+- **Weak layers:** `weak()` in `layers.mjs` lists the two old surfaces that ended the longest dry spells, softer snow first. Rules for depth, load, crusts and thin snow added nothing on the tuning pits.
 - **Not handled:** wind loading, shade from terrain and trees, and past avalanches.
 - **Safety:** it is an estimate and says so first, links to the avalanche center for that point, gives no rating and never says a slope is safe. How it did against real pits is in `tested.mjs`. Change the model or its inputs only if it does better on pits it wasn't tuned on.
 
