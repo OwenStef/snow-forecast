@@ -1,15 +1,15 @@
-// The route page: a line drawn on a map or read from a GPX file, split into stretches by the way the ground faces and by height, with the snowpack
-// modeled for each. route.html#saved/ID opens a saved one. It never colors or ranks a stretch, because the model can't say which one is safer.
+// The route page: a line drawn on a map or read from a GPX file, the few points on or above it that path.mjs picks, and the snowpack modeled at each.
+// People can remove, move and add points. route.html#saved/ID opens a saved one. It never colors or ranks a point, because the model can't say which one is safer.
 import { stations, hourly, map as daily, gaugesFor, forcing } from './weather.mjs';
 import { daily as days } from './surfaces.mjs';
 import { observe } from './observer.mjs';
 import { place } from './places.mjs';
 import { make, side } from './view.mjs';
 import { forecasters, told } from './center.mjs';
-import { SIDES, LONGEST, heights, walk, split, climb, length, apart } from './path.mjs';
+import { SIDES, LONGEST, STEEP, ground, around, lie, walk, choose, climb, length, apart } from './path.mjs';
 import { find } from './saved.mjs';
 import { saver } from './shelf.mjs';
-const $ = id => document.getElementById(id), E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), ANGLE = 35, DRAFT = 'storm-route';
+const $ = id => document.getElementById(id), E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), DRAFT = 'storm-route', MOST = 8, ASIDE = 2;
 const NAMES = { N: 'North', NE: 'Northeast', E: 'East', SE: 'Southeast', S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest', flat: 'Gentle ground' };
 let CM = false; try { const u = localStorage.getItem('storm-units'); CM = u ? /cm|metric/i.test(u) : !/^en-US/i.test(navigator.language); } catch {}
 const deep = cm => CM ? `${Math.round(cm)} cm` : `${Math.round(cm / 2.54)}″`, tall = m => CM ? Math.round(m / 10) * 10 : Math.round(m * 3.28084 / 50) * 50, high = m => tall(m).toLocaleString('en-US') + (CM ? ' m' : ' ft'), far = km => CM ? `${km.toFixed(1)} km` : `${(km / 1.609344).toFixed(1)} mi`;
@@ -27,16 +27,16 @@ async function chart() {
   const north = L.tileLayer('https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}', { className: 'topo', attribution: '<a href="https://open.canada.ca/en/open-government-licence-canada">Natural Resources Canada</a>' });
   const under = () => { const [on, off] = canada() ? [north, us] : [us, north]; off.remove(); on.addTo(m); };
   drawn = L.layerGroup().addTo(m); pins = L.layerGroup().addTo(m); m.on('moveend', under);
-  m.on('click', e => { if (route || busy) return; const p = e.latlng.wrap(), q = [+p.lat.toFixed(5), +p.lng.toFixed(5)]; if (!place(...q)) return tell('This works only in the western US, western Canada and Alaska, where the model was tested.'); if (length([...line, q]) > LONGEST) return tell(`A route can be up to ${far(LONGEST)} long.`); line.push(q); draft(); });
+  m.on('click', e => { if (busy) return; const p = e.latlng.wrap(), q = [+p.lat.toFixed(5), +p.lng.toFixed(5)]; if (route) return add(q); if (!place(...q)) return tell('This works only in the western US, western Canada and Alaska, where the model was tested.'); if (length([...line, q]) > LONGEST) return tell(`A route can be up to ${far(LONGEST)} long.`); line.push(q); draft(); });
   const at = location.hash.match(/^#(-?[\d.]+),(-?[\d.]+)$/);
   if (line.length > 1) m.fitBounds(line, { padding: [30, 30], maxZoom: 15 }); else if (at) m.setView([+at[1], +at[2]], 13); else if (line[0]) m.setView(line[0], 14); else m.setView([42.5, -113], 5);
   under(); ink();
 }
 const tell = t => { $('facts').textContent = t; };
 function ink() {
-  if (!m) return; drawn.clearLayers(); pins.clearLayers(); $('map').classList.toggle('drawing', !route);
+  if (!m) return; drawn.clearLayers(); pins.clearLayers(); $('map').classList.add('drawing');
   if (line.length > 1) { L.polyline(line, { color: '#fff', weight: 8, opacity: .85, interactive: false }).addTo(drawn); L.polyline(line, { color: '#1a66c2', weight: 4, interactive: false }).addTo(drawn); }
-  if (route) route.parts.forEach((p, i) => L.marker(p.at, { icon: L.divIcon({ className: 'n', html: i + 1, iconSize: [28, 28] }), title: `${i + 1}: ${NAMES[p.side]}` }).on('click', () => pick(i, true)).addTo(pins));
+  if (route) route.points.forEach((p, i) => { const k = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'n', html: i + 1, iconSize: [30, 30] }), title: `Point ${i + 1}`, draggable: !busy, autoPan: true }).on('click', () => open(i, true)).on('dragend', () => { const q = k.getLatLng().wrap(); move(i, [q.lat, q.lng]); }).addTo(pins); });
   else line.forEach((p, i) => L.circleMarker(p, { radius: i && i < line.length - 1 ? 4 : 7, color: '#fff', weight: 2, fillColor: '#0c2036', fillOpacity: 1, interactive: false }).addTo(pins));
 }
 function draft() {
@@ -59,57 +59,79 @@ $('gpx').onchange = async e => {
   line = P; draft(); m?.fitBounds(line, { padding: [30, 30], maxZoom: 15 }); if (all.length > 1) tell(`${far(length(P))}, the longest of ${all.length} tracks in the file.`);
 };
 
-// --- The model: one run for each band of height, two at a time, with only the aspects the route crosses there
+// --- The points. The ground around the line is kept while the page is open, and so is the weather.
+let land = null, sky = null;
+const terrain = async () => { const k = JSON.stringify(line); if (land?.k !== k) land = { k, h: await ground(around(line, ASIDE + .2)) }; return land.h; };
+async function find_() {
+  if (busy || line.length < 2) return; busy = true; $('build').disabled = true;
+  try {
+    step('Reading the ground on and above your line.', 30); const h = await terrain(), P = walk(line, h), { picks, steep, covered } = choose(P, h), { up, down } = climb(P), every = Math.max(1, Math.ceil(P.length / 160));
+    route = { v: 1, line, km: P.at(-1).km, up, down, steep, covered, shape: P.filter((_, i) => i % every === 0 || i === P.length - 1).map(p => [p.km, Math.round(p.z)]), points: picks }; $('wait').hidden = true; busy = false; show(null);
+  } catch (e) { route = null; $('bar').hidden = true; $('step').textContent = `The ground could not be read. ${e.message ?? e}`; }
+  finally { busy = false; $('build').disabled = false; }
+}
+// Any change starts a new, unsaved copy. When the snow in it is hours old, every point is modeled again, so that all of them share one day's weather.
+function changed() { if (location.hash) history.replaceState(null, '', location.pathname); if (Date.now() - route.made > 6 * 36e5) { for (const p of route.points) delete p.report; delete route.made; delete route.problems; sky = null; } show(null); }
+async function here(q) {
+  const near = walk(line, () => 0).reduce((a, p) => { const d = apart(q, [p.lat, p.lon]); return d < a.d ? { d, km: p.km } : a; }, { d: 1e9 }); if (near.d > ASIDE) { tell(`Pick a point within ${far(ASIDE)} of your line.`); return null; }
+  if (!place(...q)) { tell('That is outside the places where the model was tested.'); return null; }
+  try { const l = lie(await terrain(), ...q); return { lat: q[0], lon: q[1], z: l.z, slope: l.slope, side: l.side, km: near.km, own: true }; } catch (e) { tell(e.message); return null; }
+}
+const order = () => route.points.sort((a, b) => a.km - b.km);
+async function add(q) { if (route.points.length >= MOST) return tell(`${MOST} points is the most. Remove one first.`); const r = route, p = await here(q); if (!p || route !== r) return; r.points = [...r.points, p]; order(); changed(); }
+async function move(i, q) { const r = route, p = await here(q); if (route !== r) return; if (!p) return ink(); r.points = r.points.map((x, k) => k === i ? p : x); order(); changed(); }
+
+// --- The model: one run for each point, two at a time, on flat ground and the way the point faces
 function run(job) {
   return new Promise((ok, no) => { const w = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { w.terminate(); data.error ? no(new Error(data.error)) : ok(data.profiles); }; w.onerror = e => { w.terminate(); no(new Error(e.message || 'The model could not start.')); }; w.postMessage(job); });
 }
+// The steepness the model gets: the map's, in the range slopes slide at. Flat ground is modeled flat.
+const angle = p => Math.min(45, Math.max(30, Math.round(p.slope / 5) * 5));
 async function build() {
-  if (busy || line.length < 2) return; busy = true; $('build').disabled = true; let creep;
+  const r = route, queue = r?.points.filter(p => !p.report) ?? []; if (busy || !queue.length) return; busy = true; show(null); let creep;
   try {
-    step('Reading the ground under your line.', 5); const P = await walk(line, heights()), { bands, parts } = split(P), mid = P[P.length >> 1], tz = Math.round(mid.lon / 15);
-    step('Getting this winter’s weather and SNOTEL readings.', 12);
-    const own = bands.map((elev, b) => { const mine = parts.filter(p => p.band === b), long = mine.sort((x, y) => y.to - y.from - x.to + x.from)[0]; return { elev, b, sides: [...new Set(mine.map(p => p.side))].filter(s => s !== 'flat'), at: long && P[(long.from + long.to) >> 1] }; }).filter(b => b.at);
-    const [raw, near, warned, maps] = await Promise.all([hourly(mid.lat, mid.lon), fetch('stations.json').then(r => r.json()).then(l => stations(l, mid.lat, mid.lon)).catch(() => []), forecasters(mid.lat, mid.lon).catch(() => null), Promise.all(own.map(b => daily(b.at.lat, b.at.lon, b.elev)))]);
-    let n = 25, done = 0; const say = () => step(`Building the snowpack hour by hour since October 1. ${done} of ${own.length} heights done. This can take a few minutes on a phone. Keep the page open.`, n); say(); creep = setInterval(() => { n += (25 + 70 * (done + .9) / own.length - n) * .02; $('bar').value = n; }, 500);
-    const reports = {}, queue = own.map((b, i) => ({ ...b, map: maps[i] })).sort((a, b) => b.sides.length - a.sides.length);
+    const mid = r.line[r.line.length >> 1], tz = Math.round(mid[1] / 15), all = queue.length; step('Getting this winter’s weather and SNOTEL readings.', 8);
+    sky ??= await Promise.all([hourly(...mid), fetch('stations.json').then(x => x.json()).then(l => stations(l, ...mid)).catch(() => []), forecasters(...mid).catch(() => null)]); const [raw, near, warned] = sky;
+    let n = 20, done = 0; const say = () => step(`Building the snowpack hour by hour since October 1. ${done} of ${all} points done. This can take a few minutes on a phone. Keep the page open.`, n); say(); creep = setInterval(() => { n += (20 + 75 * (done + .9) / all - n) * .02; $('bar').value = n; }, 500);
     const next = async () => {
-      for (let b; b = queue.shift();) {
-        const point = { lat: b.at.lat, lon: b.at.lon, elev: b.elev }, weather = forcing(raw, gaugesFor(b.map, near, raw, point.lat, point.lon, tz), b.elev, tz), got = await run({ point, weather, options: { start: 1 / 3, angle: ANGLE, slopes: b.sides.map(s => SIDES.indexOf(s) * 45) } });
-        const all = Object.fromEntries(['flat', ...b.sides].map((s, i) => [s, got[i]])); for (const [s, p] of Object.entries(all)) observe(p, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45 });
-        reports[b.b] = make(all, { ...point, angle: ANGLE, place: place(point.lat, point.lon), stations: near, map: b.map, days: days(weather, tz), tz }); done++; n = Math.max(n, 25 + 70 * done / own.length); say();
+      for (let p; p = queue.shift();) {
+        const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
+        const P = flat ? { flat: got[0] } : { flat: got[0], [p.side]: got[1] }; for (const [s, x] of Object.entries(P)) observe(x, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45 });
+        p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz }); done++; n = Math.max(n, 20 + 75 * done / all); say();
       }
     };
-    await Promise.all([next(), next()]);
-    const { up, down } = climb(P), every = Math.max(1, Math.ceil(P.length / 160));
-    route = { v: 1, made: Date.now(), line, km: P.at(-1).km, up, down, shape: P.filter((_, i) => i % every === 0 || i === P.length - 1).map(p => [p.km, Math.round(p.z)]), reports, problems: warned,
-      parts: parts.map(p => { const w = P.slice(p.from, p.to + 1), z = w.map(q => q.z), c = w[w.length >> 1]; return { side: p.side, band: p.band, from: w[0].km, to: P[Math.min(P.length - 1, p.to + 1)].km, low: Math.min(...z), high: Math.max(...z), at: [c.lat, c.lon] }; }) };
-    $('wait').hidden = true; show(null);
-  } catch (e) { $('wait').hidden = false; $('bar').hidden = true; $('step').textContent = `The route could not be modeled. ${e.message ?? e}`; }
-  finally { clearInterval(creep); busy = false; $('build').disabled = false; }
+    await Promise.all([next(), next()]); r.made ??= Date.now(); r.problems = warned; $('wait').hidden = true;
+  } catch (e) { queue.length = 0; $('bar').hidden = true; $('step').textContent = `The snow could not be modeled. ${e.message ?? e}`; }
+  finally { clearInterval(creep); busy = false; show(null); }
 }
-$('build').onclick = build;
+$('build').onclick = find_;
 
 // --- What it found
 const profile = r => {
   const W = innerWidth < 700 ? 380 : 900, H = 130, x0 = 8, zs = r.shape.map(s => s[1]), lo = Math.min(...zs), hi = Math.max(...zs), X = k => x0 + k / r.km * (W - 2 * x0), Y = z => 34 + (1 - (z - lo) / Math.max(50, hi - lo)) * (H - 44), over = k => Y(r.shape.reduce((a, s) => Math.abs(s[0] - k) < Math.abs(a[0] - k) ? s : a)[1]);
-  return `<div class="profile"><svg viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Height along the route, from ${high(zs[0])} to ${high(zs.at(-1))}"><path d="M${X(0)} ${H}${r.shape.map(s => `L${X(s[0]).toFixed(1)} ${Y(s[1]).toFixed(1)}`).join('')}L${X(r.km)} ${H}Z" fill="var(--fill)" stroke="var(--blue)" stroke-width="2"/>${r.parts.slice(1).map(p => `<path d="M${X(p.from).toFixed(1)} ${over(p.from).toFixed(1)}V${H}" stroke="var(--soft)" stroke-dasharray="2 3"/>`).join('')}${r.parts.map((p, i) => { const k = (p.from + p.to) / 2; return X(p.to) - X(p.from) < 16 ? '' : `<text x="${X(k).toFixed(1)}" y="${(over(k) - 8).toFixed(1)}" text-anchor="middle">${i + 1}</text>`; }).join('')}<text class="soft" x="${x0}" y="${H + 16}">${high(zs[0])}</text><text class="soft" x="${W - x0}" y="${H + 16}" text-anchor="end">${far(r.km)}, ${high(zs.at(-1))}</text></svg></div>`;
+  return `<div class="profile"><svg viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Height along the route, from ${high(zs[0])} to ${high(zs.at(-1))}"><path d="M${X(0)} ${H}${r.shape.map(s => `L${X(s[0]).toFixed(1)} ${Y(s[1]).toFixed(1)}`).join('')}L${X(r.km)} ${H}Z" fill="var(--fill)" stroke="var(--blue)" stroke-width="2"/>${r.points.map((p, i) => `<path d="M${X(p.km).toFixed(1)} ${over(p.km).toFixed(1)}V${H}" stroke="var(--soft)" stroke-dasharray="2 3"/><text x="${X(p.km).toFixed(1)}" y="${(over(p.km) - 8).toFixed(1)}" text-anchor="middle">${i + 1}</text>`).join('')}<text class="soft" x="${x0}" y="${H + 16}">${high(zs[0])}</text><text class="soft" x="${W - x0}" y="${H + 16}" text-anchor="end">${far(r.km)}, ${high(zs.at(-1))}</text></svg></div>`;
 };
-const gist = (r, p) => { const s = r.reports[p.band].sides[p.side]; return !s || s.depth < 5 ? 'The model has almost no snow here.' : `About ${deep(s.depth)} of snow. ${s.weak.length ? `Most likely weak layers ${s.weak.map(w => deep(w.at)).join(', ')} down.` : 'The model shows no weak layer. That does not mean there is none.'}`; };
-function pick(i, scroll) {
-  const b = $('out').querySelectorAll('.part')[i], on = b.getAttribute('aria-expanded') !== 'true' || scroll, p = route.parts[i];
-  b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; if (on && !b.nextElementSibling.innerHTML) b.nextElementSibling.innerHTML = side(route.reports[p.band], p.side); if (scroll) b.scrollIntoView({ block: 'start', behavior: 'smooth' });
+const gist = p => { const s = p.report.sides[p.side]; return !s || s.depth < 5 ? 'The model has almost no snow here.' : `About ${deep(s.depth)} of snow. ${s.weak.length ? `Most likely weak layers ${s.weak.map(w => deep(w.at)).join(', ')} down.` : 'The model shows no weak layer. That does not mean there is none.'}`; };
+const why = p => p.own ? 'You put this point here.' : p.top ? 'The highest part of your line.' : [p.cross >= .025 && `Your line crosses steep ground facing this way for ${far(Math.max(.1, p.cross))}.`, p.under >= .025 && `Steep ground facing this way is above your line for ${far(Math.max(.1, p.under))}, up to ${high(p.rise)} higher.`].filter(Boolean).join(' ');
+function open(i, on) {
+  const b = $('out').querySelectorAll('.part')[i], x = b?.nextElementSibling, p = route.points[i]; if (!b) return; on ||= b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); x.hidden = !on;
+  if (on && !x.innerHTML) { x.innerHTML = `${p.report ? side(p.report, p.side) : '<p>Not modeled yet.</p>'}<div class="ctl"><button data-drop>Remove this point</button><a href="./#${p.lat.toFixed(4)},${p.lon.toFixed(4)}">All 8 aspects here ›</a></div>`; x.querySelector('[data-drop]').onclick = () => { if (!busy) { route.points = route.points.filter(q => q !== p); changed(); } }; }
+  if (on) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function show(id) {
-  const r = route, mid = r.line[r.line.length >> 1]; line = r.line; $('plan').hidden = $('build').hidden = true; $('problems').innerHTML = told(r.problems, r.made);
+  const r = route, mid = r.line[r.line.length >> 1], left = r.points.filter(p => !p.report).length, n = r.points.length, done = n && !left; line = r.line; $('plan').hidden = $('build').hidden = true; $('problems').innerHTML = r.problems ? told(r.problems, r.made) : '';
   $('facts').textContent = `${far(r.km)}, climbing ${high(r.up)} and dropping ${high(r.down)}.`;
-  $('out').innerHTML = `<div id="save"></div>${profile(r)}<h2>Stretch by stretch</h2><p class="s">A new stretch starts where the ground turns to face another way, or gets much higher or lower. Slopes are modeled at ${ANGLE}°, whatever the real steepness. The list is in the order you reach them, not by danger.</p>
-    <ol class="parts">${r.parts.map((p, i) => `<li><button class="part" aria-expanded="false"><i>${i + 1}</i><b>${NAMES[p.side]}, ${tall(p.low) === tall(p.high) ? high(p.low) : `${tall(p.low).toLocaleString('en-US')} to ${high(p.high)}`}</b><span class="s">${far(p.from)} to ${far(p.to)}. ${gist(r, p)}</span></button><div hidden></div></li>`).join('')}</ol>
-    <p class="s">Not in it: snow moved by wind, shade from ridges and trees, slopes above and beside the line, and how steep the ground is. Heights: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> on AWS, with data from USGS and others. Model: SNOWPACK by SLF, run on your device. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, ECMWF, CC BY 4.0. Stations: USDA NRCS SNOTEL.${[...new Set(Object.values(r.reports).map(q => q.map?.name).filter(Boolean))].map(n => ` Rain and snow: ${E(n)}.`).join('')}</p>
-    <div class="ctl"><button id="edit">Change the line</button><button id="fresh">Model it again with today’s weather</button></div>`;
-  $('out').querySelectorAll('.part').forEach((b, i) => { b.onclick = () => pick(i); });
-  const back = go => { route = null; $('out').hidden = true; $('problems').innerHTML = ''; $('plan').hidden = false; if (location.hash) history.replaceState(null, '', location.pathname); draft(); if (go) build(); };
-  $('edit').onclick = () => back(); $('fresh').onclick = () => back(true);
-  saver($('save'), { id, kind: 'route', lat: mid[0], lon: mid[1], data: () => r, saved: x => history.replaceState(null, '', '#saved/' + x) });
+  $('out').innerHTML = `${done ? '<div id="save"></div>' : ''}${profile(r)}<h2>${n === 1 ? 'The point' : `The ${n || 'missing'} points`} to look at</h2>
+    <p>${r.steep ? `We picked points where steep ground touches your line or sits above it. They stand for ${far(r.covered)} of the ${far(r.steep)} where that is so.` : '<b>We found no steep ground on or above your line.</b> The map misses some, so look for yourself.'} Tap the map to add a point, or drag one to move it.</p>
+    <ol class="parts">${r.points.map((p, i) => `<li><button class="part" aria-expanded="false"><i>${i + 1}</i><b>${NAMES[p.side]}, ${high(p.z)}${p.side === 'flat' ? '' : `, about ${Math.round(p.slope)}° on the map`}</b><span class="s">${why(p)}${p.report ? ` ${gist(p)}` : ''}</span></button><div hidden></div></li>`).join('')}</ol>
+    ${left ? `<button id="model" class="big"${busy ? ' disabled' : ''}>Model the snow at ${left === n ? n === 1 ? 'this point' : `these ${n} points` : left === 1 ? 'the new point' : `the ${left} new points`}</button>` : ''}
+    <div class="ctl"><button id="edit"${busy ? ' disabled' : ''}>Change the line</button>${done && Date.now() - r.made > 6 * 36e5 ? '<button id="fresh">Model it again with today’s weather</button>' : ''}</div>
+    <p class="s">Numbers follow your line and say nothing about danger. Steep here means ${STEEP}° or more on the map, on the line, or uphill within 2,000 ft of it and facing it. In a check at 12 places in the western US, that found 92% of the ground of 30° or more. Maps of Canada and Alaska are coarser and were not checked. Longer slides can start farther away.</p>
+    <p class="s">Not in it: snow moved by wind, and shade from ridges and trees. Heights: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> on AWS, with data from USGS and others.${done ? ` Model: <a href="https://www.slf.ch/en/services-and-products/snowpack/">SNOWPACK</a> by SLF, run on your device. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, ECMWF, CC BY 4.0. Stations: USDA NRCS SNOTEL.${[...new Map(r.points.map(p => p.report.map).filter(x => x?.name).map(x => [x.name, x])).values()].map(x => ` Rain and snow: ${E(x.name)}${x.credit ? `, ${E(x.credit)}` : ''}${x.link ? `, ${E(new URL(x.link).host)}` : ''}${x.read ? `, read ${E(x.read)}` : ''}.`).join('')}` : ''}</p>`;
+  $('out').querySelectorAll('.part').forEach((b, i) => { b.onclick = () => open(i); }); if (left) $('model').onclick = build;
+  $('edit').onclick = () => { route = null; sky = null; $('out').hidden = $('wait').hidden = true; $('problems').innerHTML = ''; $('plan').hidden = false; if (location.hash) history.replaceState(null, '', location.pathname); draft(); };
+  if ($('fresh')) $('fresh').onclick = () => { changed(); build(); };
+  if (done) saver($('save'), { id, kind: 'route', lat: mid[0], lon: mid[1], data: () => r, saved: x => history.replaceState(null, '', '#saved/' + x) });
   $('out').hidden = false; ink();
 }
 function start() {

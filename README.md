@@ -171,6 +171,15 @@ The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a s
 - **Not handled:** wind loading, shade from terrain and trees, and past avalanches.
 - **Safety:** it is an estimate and says so first, links to the avalanche center for that point, gives no rating and never says a slope is safe. How it did against 1,145 real pits, scored once on winters and places it wasn't set up on, is in `tested.mjs`. Those pits are now used, so a later change needs new ones for a fair score. Change the model or its inputs only if it does better on pits it wasn't tuned on.
 
+## Saved reports and routes
+
+- **Saved:** a saved report is a frozen copy of what the page showed, about 25 KB, because the model and the weather change. `saved.mjs` keeps it on the device and in the account (ACCOUNTS.md), and `shelf.mjs` draws the save box and the list.
+- **Routes:** `pit/route.html` takes a line drawn on the map or a GPX file, up to 16 km. `choose()` in `path.mjs` picks up to 5 points and the page says why each was picked. People can remove, move and add points, 8 at most.
+- **How points are picked:** steep ground the line crosses, and steep ground within 600 m above it that faces it, at least 20° up from the line, with no ridge between. It is grouped by aspect and 250 m of height. The groups that touch the most of the line come first, and the highest part of the line is added when nothing stands for it.
+- **Steep means 25° or more on the free tiles**, because they read too gentle. Against 5 m elevation data (3DEP) at 12 places in the western US, slope over 40 m at that limit found 92% of the ground of 30° or more. 67% of what it found was really 30° or more, and 90% was 25° or more. Canada and Alaska were not checked.
+- **Requests:** hourly weather and stations are asked once for the whole route, at its middle, and the daily rain and snow map once a point. The reader's browser asks for everything.
+- **What a route must not do:** color, rank or score a point, or say one is safe. Finding no steep ground is not the same as there being none.
+
 ## Without signal
 
 `public/sw.js` keeps the page, your region, your favorites' regions and anything you opened. The internet always comes first: the saved copy is used when it fails, or takes over 4 seconds. The page then says how old the forecast is, in large type. Avalanche ratings go when they expire, by the phone's own clock. The same file shows storm alerts. The account, alerts and widget pages are never saved.

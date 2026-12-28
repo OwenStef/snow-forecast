@@ -34,20 +34,26 @@ export async function open(path, { width = 390, asked = [], fail = false } = {})
 }
 const gpx = (...lons) => ({ name: 'line.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(`<gpx><trk><trkseg>${lons.map(o => `<trkpt lat="${LAT}" lon="${o}"/>`).join('')}</trkseg></trk></gpx>`) });
 
-test('a line over a ridge is modeled on both sides, saved, and opened again without weather', { skip, timeout: 180000 }, async () => {
+const list = page => page.locator('.part').allTextContents();
+test('the site picks points, people change them, and the snow is modeled there, saved, and opened again without weather', { skip, timeout: 180000 }, async () => {
   const { page, context, errors, asked } = await open('route.html#39.68,-105.88'); await page.waitForSelector('#map .leaflet-tile-pane', { state: 'attached' });
   await page.mouse.click(100, 500); await page.mouse.click(200, 540); assert.match(await page.textContent('#facts'), /so far/); await page.click('#undo'); await page.click('#undo'); assert.ok(await page.isHidden('#build'));
-  await page.setInputFiles('#gpx', gpx(TOP - .008, TOP, TOP + .008)); await page.click('#build'); await page.waitForSelector('.part', { timeout: 150000 });
-  assert.equal(asked.filter(h => h === 'api.open-meteo.com').length, 1, 'one request for weather, whatever the number of heights');
-  const words = await page.locator('.part').allTextContents(); assert.ok(words.some(w => /West/.test(w)) && words.some(w => /East/.test(w)), words.join()); assert.ok(words.every(w => /of snow\./.test(w)), words.join());
-  await page.locator('.part').first().click(); assert.ok((await page.locator('.parts div').first().innerHTML()).length > 20);
+  await page.setInputFiles('#gpx', gpx(TOP - .006, TOP, TOP + .006)); await page.click('#build'); await page.waitForSelector('.part');
+  let words = await list(page); assert.ok(words.some(w => /West/.test(w)) && words.some(w => /East/.test(w)), words.join()); assert.ok(words.every(w => /crosses steep ground|above your line/.test(w)), words.join()); assert.ok(!asked.includes('api.open-meteo.com'), 'no weather before the points are agreed');
+  const n = words.length; await page.locator('.part').first().click(); await page.click('[data-drop]'); await page.waitForFunction(n => document.querySelectorAll('.part').length === n - 1, n);
+  while ((await list(page)).length > 2) { const k = (await list(page)).length; await page.locator('.part').first().click(); await page.locator('[data-drop]').first().click(); await page.waitForFunction(k => document.querySelectorAll('.part').length === k - 1, k); }
+  await page.click('#model'); await page.waitForSelector('#save button', { timeout: 150000 }); words = await list(page); assert.ok(words.every(w => /of snow\./.test(w)), words.join());
+  const had = words.length, box = await page.locator('#map').boundingBox(); await page.locator('#map').click({ position: { x: box.width / 2, y: box.height / 2 + 60 } }); await page.waitForFunction(() => /You put this point here/.test(document.querySelector('.parts').textContent)); assert.match(await page.textContent('#model'), /the new point/); assert.ok(!await page.$('#save'));
+  await page.click('#model'); await page.waitForSelector('#save button', { timeout: 150000 }); words = await list(page); assert.equal(words.length, had + 1);
+  assert.equal(asked.filter(h => h === 'api.open-meteo.com').length, 1, 'one request for weather, whatever the number of points');
+  await page.locator('.part').first().click(); assert.ok((await page.locator('.parts div').first().innerHTML()).length > 50);
   assert.match(await page.textContent('.caution'), /does not say whether a route is safe/); assert.doesNotMatch(await page.textContent('#out'), /\bsafe\b|low danger|good to go/i);
   await page.fill('#save input', 'Ridge lap'); await page.click('#save button'); await page.waitForFunction(() => /this device only/.test(document.querySelector('#save').textContent)); const url = page.url(); assert.match(url, /#saved\/[a-z0-9]+$/);
-  const before = asked.length, again = await context.newPage(); await again.goto(url); await again.waitForSelector('.part'); assert.deepEqual(await again.locator('.part').allTextContents(), words); assert.equal(await again.inputValue('#save input'), 'Ridge lap'); assert.ok(!asked.slice(before).includes('api.open-meteo.com'));
+  const before = asked.length, again = await context.newPage(); await again.clock.setFixedTime(NOW); await again.goto(url); await again.waitForSelector('.part'); assert.deepEqual(await list(again), words); assert.equal(await again.inputValue('#save input'), 'Ridge lap'); assert.ok(!asked.slice(before).includes('api.open-meteo.com'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(errors, []); await context.close();
 });
 test('a file that is too long, elsewhere or empty is refused, and a failed run says why', { skip, timeout: 60000 }, async () => {
   const { page, context, errors } = await open('route.html', { fail: true }), facts = () => page.textContent('#facts'), put = async (f, w) => { await page.setInputFiles('#gpx', f); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('#facts').textContent), w); };
   await put(gpx(TOP, TOP + .5), 'The most this can do'); await put(gpx(7, 7.01), 'leaves the western US'); await put(gpx(), 'no track'); await put(gpx(TOP - .004, TOP + .004), 'so far'); assert.match(await facts(), /mi/);
-  await page.click('#build'); await page.waitForFunction(() => /could not be modeled.*limit/.test(document.querySelector('#step').textContent)); assert.ok(await page.isEnabled('#build')); assert.deepEqual(errors, []); await context.close();
+  await page.click('#build'); await page.click('#model'); await page.waitForFunction(() => /could not be modeled.*limit/.test(document.querySelector('#step').textContent)); assert.ok(await page.isEnabled('#model')); assert.deepEqual(errors, []); await context.close();
 });

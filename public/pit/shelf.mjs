@@ -6,6 +6,8 @@ const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 
 export const link = e => e.kind === 'route' ? `route.html#saved/${e.id}` : `./#saved/${e.id}`;
 // Where the saved ones are, in words. Only 'account' may promise other devices.
 export const held = () => S.state === 'account' ? 'Saved to your account and on this device. It opens without signal too.' : S.state === 'device' ? 'Saved on this device only. <a href="../account.html">Sign in</a> to have it on your others.' : S.state === 'waiting' ? 'Saved on this device. It goes to your account when there is a connection.' : 'Saved on this device only, for now. Your account can’t hold reports yet.';
+// Signing in from here comes back here.
+document.addEventListener('click', e => { if (e.target.closest?.('a[href="../account.html"]')) try { sessionStorage.setItem('next', 'pit/' + location.pathname.split('/').pop().replace('index.html', '') + (/^#saved\/[a-z0-9]+$/.test(location.hash) ? location.hash : '')); } catch {} });
 // The nearest place we forecast makes a better first name than two numbers.
 export async function near(lat, lon) {
   try {

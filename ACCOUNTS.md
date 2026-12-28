@@ -24,6 +24,10 @@ Firebase uses that address for every kind of account email, so `reset.html` pass
 Every `localStorage` key that starts with `snow-` (except `snow-account`) is saved to the account,
 so a new option is synced as long as it is stored through the app's `LS` helper.
 
+## Saved snowpack reports and routes
+
+`public/pit/saved.mjs` keeps each saved report or route on the device under `storm-saved-ID`, and in Firestore at `users/{uid}/saved/{id}` when the person is signed in. This needs the `saved` part of `firestore.rules`: paste the file into Firestore Database > Rules and publish. Until then they stay on the device and the page says so. Deleting an account deletes them from Firestore first.
+
 ## Storm alerts
 
 `alerts.html` lets a signed-in person choose a snow total. `alerts.mjs` runs after each refresh and sends web push notifications straight to Apple, Google or Mozilla, which is free. On an iPhone they work only from the Home Screen (iOS 16.4 or later).

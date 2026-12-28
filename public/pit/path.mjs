@@ -1,6 +1,6 @@
-// A route on the ground: heights along a line, which way the slope under it faces, and the stretches that need their own modeled snow.
-// Heights come from the free Terrain Tiles on AWS (about 10 m in the lower 48, coarser in Canada and Alaska). They are good enough for the way a
-// slope faces. They read steep ground too gentle, so nothing here is shown as a steepness.
+// A route on the ground: heights along a line and around it, and the few points where modeling the snow says the most.
+// Heights come from the free Terrain Tiles on AWS (about 10 m in the lower 48, coarser in Canada and Alaska). They read steep ground too gentle, so
+// ground counts as steep from 25 degrees here. Against 5 m elevation data at 12 places in the western US that found 92% of the ground of 30 degrees or more.
 export const SIDES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 export const LONGEST = 16, Z = 14, STEP = .025;
 const R = Math.PI / 180, URL_ = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
@@ -13,43 +13,55 @@ async function picture(x, y) {
   const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data;
 }
-// height(lat, lon) in meters, from tiles fetched once. tile(x, y) gives a tile's 256 x 256 RGBA values.
-export function heights(tile = picture) {
-  const got = new Map(), load = (x, y) => { const k = x + '/' + y; if (!got.has(k)) got.set(k, Promise.resolve(tile(x, y)).catch(e => { got.delete(k); throw e; })); return got.get(k); };
-  const at = async (x, y) => { const d = await load(x >> 8, y >> 8), i = ((y & 255) * 256 + (x & 255)) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
-  return async (lat, lon) => {
-    const [x, y] = pixel(lat, lon), a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, [p, q, r, s] = await Promise.all([at(a, b), at(a + 1, b), at(a, b + 1), at(a + 1, b + 1)]);
-    return (p * (1 - u) + q * u) * (1 - v) + (r * (1 - u) + s * u) * v;
-  };
+// The ground in a box [south, west, north, east], with every tile it needs loaded: height(lat, lon) in meters. tile(x, y) gives a tile's 256 x 256 RGBA values.
+export async function ground([s, w, n, e], tile = picture) {
+  const [x0, y0] = pixel(n, w).map(v => Math.floor(v) >> 8), [x1, y1] = pixel(s, e).map(v => Math.floor(v) + 1 >> 8), T = new Map(), jobs = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) jobs.push(Promise.resolve(tile(x, y)).then(d => T.set(x + '/' + y, d)));
+  await Promise.all(jobs);
+  const at = (x, y) => { const d = T.get((x >> 8) + '/' + (y >> 8)), i = ((y & 255) * 256 + (x & 255)) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
+  return (lat, lon) => { const [x, y] = pixel(lat, lon), a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v; };
 }
-// A point every 25 m: { lat, lon, km, z, north, east }, where north and east are how fast the ground rises that way over 80 m.
-export async function walk(line, height) {
+export const REACH = .6, around = (line, km = REACH + .1) => { const a = line.map(p => p[0]), o = line.map(p => p[1]), d = km / 111.2, e = d / Math.cos(Math.max(...a.map(Math.abs)) * R); return [Math.min(...a) - d, Math.min(...o) - e, Math.max(...a) + d, Math.max(...o) + e]; };
+// The slope at a point, over 40 m, and the side it faces over 80 m. Under 10 degrees it counts as flat, because which way it faces says little.
+export function lie(height, lat, lon) {
+  const g = m => { const s = m / 111200, e = s / Math.cos(lat * R); return [(height(lat + s, lon) - height(lat - s, lon)) / 2 / m, (height(lat, lon + e) - height(lat, lon - e)) / 2 / m]; }, deg = ([n, e]) => Math.atan(Math.hypot(n, e)) / R;
+  const near = g(20), wide = g(40), slope = deg(near), way = Math.atan2(-wide[1], -wide[0]); return { lat, lon, z: height(lat, lon), slope, way, side: slope < 10 ? 'flat' : SIDES[Math.round(way / R / 45 + 8) % 8] };
+}
+// A point every 25 m along the line, each with its place in km.
+export function walk(line, height) {
   const P = []; let km = 0;
-  for (let i = 0; i < line.length - 1; i++) { const [a, b] = [line[i], line[i + 1]], d = apart(a, b), n = Math.max(1, Math.round(d / STEP)); for (let k = i ? 1 : 0; k <= n; k++) P.push({ lat: a[0] + (b[0] - a[0]) * k / n, lon: a[1] + (b[1] - a[1]) * k / n, km: km + d * k / n }); km += d; }
-  const s = 40 / 111200;
-  await Promise.all(P.map(async p => {
-    const e = s / Math.cos(p.lat * R), [z, n, o, r, l] = await Promise.all([[0, 0], [s, 0], [-s, 0], [0, e], [0, -e]].map(([a, b]) => height(p.lat + a, p.lon + b)));
-    p.z = z; p.north = (n - o) / 80; p.east = (r - l) / 80;
-  }));
+  for (let i = 0; i < line.length - 1; i++) { const [a, b] = [line[i], line[i + 1]], d = apart(a, b), n = Math.max(1, Math.round(d / STEP)); for (let k = i ? 1 : 0; k <= n; k++) P.push({ ...lie(height, a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), km: km + d * k / n }); km += d; }
   return P;
 }
-// Ground under 10 degrees on this map counts as flat, because which way it faces says little.
-const facing = (n, e) => Math.hypot(n, e) < Math.tan(10 * R) ? 'flat' : SIDES[Math.round(Math.atan2(-e, -n) / R / 45 + 8) % 8];
-// Splits the walk into stretches: { side, band, from, to [places in P] }. A band is a slice of height that gets its own weather, at most `most` of them.
-export function split(P, { least = .12, tall = 250, most = 4 } = {}) {
-  const zs = P.map(p => p.z), low = Math.min(...zs), high = Math.max(...zs), n = Math.min(most, Math.max(1, Math.ceil((high - low) / tall))), size = (high - low) / n || 1;
-  const bands = Array.from({ length: n }, (_, i) => low + size * (i + .5));
-  // Averaged over 100 m of the line, so that one gully or boulder field does not make a stretch of its own.
-  const S = P.map((_, i) => { const w = P.slice(Math.max(0, i - 2), i + 3); return { side: facing(w.reduce((s, p) => s + p.north, 0) / w.length, w.reduce((s, p) => s + p.east, 0) / w.length), band: Math.min(n - 1, Math.floor((zs[i] - low) / size)) }; });
-  const run = []; S.forEach((s, i) => { const l = run.at(-1); if (l && l.side === s.side && l.band === s.band) l.to = i; else run.push({ ...s, from: i, to: i }); });
-  // The shortest stretch joins its longer neighbor until all are long enough to matter on the ground.
-  const long = r => P[Math.min(P.length - 1, r.to + 1)].km - P[r.from].km;
-  while (run.length > 1) {
-    let k = 0; for (let i = 1; i < run.length; i++) if (long(run[i]) < long(run[k])) k = i; if (long(run[k]) >= least) break;
-    const a = run[k - 1], b = run[k + 1], to = !a ? b : !b ? a : long(a) >= long(b) ? a : b; to.from = Math.min(to.from, run[k].from); to.to = Math.max(to.to, run[k].to); run.splice(k, 1);
-    for (let i = run.length - 1; i > 0; i--) if (run[i].side === run[i - 1].side && run[i].band === run[i - 1].band) { run[i - 1].to = run[i].to; run.splice(i, 1); }
+// Snow differs most by the way a slope faces and by height, and it slides on steep ground. So this looks for steep ground the line crosses, and steep ground
+// above it that faces it and could reach it: within 600 m, and at least 20 degrees up from the line. It sorts that by side and 250 m of height, and keeps the
+// groups that touch the most of the line. A point stands for its group. Gives { picks: [{ lat, lon, z, slope, side, km, cross [km], under [km], rise [m], top }], steep [km], covered [km] }.
+export const STEEP = 25;
+export function choose(P, height, most = 5) {
+  const G = new Map(), all = new Set(), group = c => { const k = c.side + Math.floor(c.z / 250); if (!G.has(k)) G.set(k, { cross: new Set(), under: new Set(), on: [], above: new Map(), rise: 0 }); return G.get(k); };
+  P.forEach((p, i) => { if (p.slope >= STEEP) { const g = group(p); g.cross.add(i); g.on.push(i); all.add(i); } });
+  const cell = .03 / 111.2, c = Math.cos(P[0].lat * R), n = Math.floor(REACH / .03), seen = new Map();
+  P.forEach((p, i) => {
+    if (i % 2) return; const a = Math.round(p.lat / cell), o = Math.round(p.lon / cell * c);
+    for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
+      const k = (a + y) * 1e7 + o + x; if (x * x + y * y > n * n || x * x + y * y < 2) continue;
+      let q = seen.get(k); if (!q) { q = lie(height, (a + y) * cell, (o + x) * cell / c); seen.set(k, q); } if (q.slope < STEEP) continue;
+      const north = (p.lat - q.lat) * 111200, east = (p.lon - q.lon) * 111200 * c, d = Math.hypot(north, east), rise = q.z - p.z; if (rise < d * .364) continue;
+      if (Math.cos(q.way - Math.atan2(east, north)) < .5) continue;
+      if ([.25, .5, .75].some(t => height(q.lat + (p.lat - q.lat) * t, q.lon + (p.lon - q.lon) * t) > q.z)) continue; // a ridge in between
+      const g = group(q); for (const j of [i, i + 1]) if (j < P.length) { g.under.add(j); all.add(j); } g.rise = Math.max(g.rise, rise); const h = g.above.get(k) ?? { q, n: 0, i }; h.n++; g.above.set(k, h);
+    }
+  });
+  const km = s => s.size * STEP, picks = [], got = new Set(), good = s => -Math.abs(Math.min(s, 45) - 38);
+  const sorted = [...G.values()].map(g => ({ ...g, score: km(new Set([...g.cross, ...g.under])) + km(g.cross) / 2 })).filter(g => g.score >= .05).sort((a, b) => b.score - a.score);
+  for (const g of sorted) {
+    let at, i; if (g.on.length) { i = g.on.reduce((a, b) => good(P[b].slope) > good(P[a].slope) ? b : a); at = P[i]; } else { const b = [...g.above.values()].reduce((a, b) => b.n * 10 + good(b.q.slope) > a.n * 10 + good(a.q.slope) ? b : a); at = b.q; i = b.i; }
+    if (picks.length >= most || picks.some(p => p.side === at.side && Math.abs(p.z - at.z) < 150)) continue;
+    for (const j of [...g.cross, ...g.under]) got.add(j); picks.push({ lat: at.lat, lon: at.lon, z: at.z, slope: at.slope, side: at.side, km: P[i].km, cross: km(g.cross), under: km(g.under), rise: g.rise });
   }
-  return { bands, parts: run };
+  // The highest part of the line, where most snow falls, when nothing above stands for it
+  const t = P.reduce((a, b) => b.z > a.z ? b : a); if (picks.length < most && !picks.some(p => Math.abs(p.z - t.z) < 150)) picks.push({ lat: t.lat, lon: t.lon, z: t.z, slope: t.slope, side: t.side, km: t.km, cross: 0, under: 0, rise: 0, top: true });
+  return { picks: picks.sort((a, b) => a.km - b.km), steep: km(all), covered: km(got) };
 }
-// Feet climbed and dropped, ignoring ripples under 5 m that come from the map and not the ground.
+// Climbed and dropped, ignoring ripples under 5 m that come from the map and not the ground.
 export function climb(P) { let up = 0, down = 0, at = P[0].z; for (const { z } of P) { if (z - at > 5) { up += z - at; at = z; } else if (at - z > 5) { down += at - z; at = z; } } return { up, down }; }
