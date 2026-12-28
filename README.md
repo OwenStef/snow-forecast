@@ -38,7 +38,7 @@ Sugarloaf (6 lifts) and Sunday River (7 lifts) also have a chance, from lift sta
 
 Direction: at Sugarloaf, southwest wind holds Skyline and Whiffletree at lower gusts than northwest wind. At Sunday River nearly all holds come with northwest and north wind, but the gust forecast already carries that. Added to our gust, direction did not pass at either place.
 
-**Where holds show.** Ski areas in `HOLDS` or `CHANCE` get a "Lift wind holds" row on their page: the worst day and its lifts in one line, then each day with a lift at 20% or more, and one line for the calm days. Opening a day lists its lifts. Seven or more lifts at risk are counted, not named. Without a chance, the row gives the days of the warning. The Weather row mentions holds only when someone has hidden this row. A new place in `CHANCE` needs no change to the page.
+**Where holds show.** Ski areas in `HOLDS` or `CHANCE` get a "Lift wind holds" row on their page: the worst day and its lifts in one line, with other days named only when a lift is at 40% or more, then each day with a lift at 20% or more, and one line for the calm days. Opening a day lists its lifts. Seven or more lifts at risk are counted, not named. Without a chance, the row gives the days of the warning. The Weather row mentions holds only when someone has hidden this row. A new place in `CHANCE` needs no change to the page.
 
 ## Storm times and day pages
 
