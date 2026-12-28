@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Browser tests</title><style>body{margin:0;font:13px/1.4 system-ui}#stage{height:844px;overflow:hidden}iframe{border:0;display:block}pre{white-space:pre-wrap;margin:8px}</style></head><body><p id="state">Starting</p><pre id="out"></pre><div id="stage"></div>
+<script>globalThis.__ROOT=new URL('.',location.href).href;globalThis.process={env:{},versions:{},argv:[],platform:'browser',on(){}};globalThis.global=globalThis;</script>
+<script type="module">
+const q=new URLSearchParams(location.search),B=(await import('./buffer.js')).Buffer;globalThis.Buffer=B;
+await import('./'+(q.get('s')||'page')+'.tests.js');const{T,b,a}=globalThis.__tests,from=+(q.get('from')||0),to=+(q.get('to')||T.length),only=q.get('only'),out=document.getElementById('out'),state=document.getElementById('state');let pass=0,bad=[];
+for(const f of b)await f();const t0=performance.now();
+for(let i=from;i<Math.min(to,T.length);i++){const t=T[i];if(only&&!t.name.includes(only))continue;state.textContent=`Running ${i} of ${T.length}`;let err;
+ for(let k=0;k<(+q.get('tries')||1);k++){err=null;try{await Promise.race([t.f(),new Promise((_,no)=>setTimeout(()=>no(Error('test took over 40 s')),40000))])}catch(e){err=e}document.getElementById('stage').textContent='';if(!err)break}
+ if(err){bad.push(i);out.textContent+=`FAIL ${i} ${t.name}\n     ${String(err?.message||err).slice(0,420)}\n`}else pass++}
+state.textContent=`FINISHED pass ${pass} fail ${bad.length} of ${T.length} in ${Math.round((performance.now()-t0)/1000)} s. Failed: ${bad.join()}`;
+</script></body></html>

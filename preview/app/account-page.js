@@ -6,7 +6,7 @@ const run=async f=>{say('');try{await f()}catch(e){show();say(e.message)}};
 const form=$('signin')||$('signup'),go=form.querySelector('button');
 function show(){const s=A.session();$('out').hidden=!!s&&!!$('in');if($('in')){$('in').hidden=!s;if(s)$('who').textContent='Signed in as '+s.email+'.';calm()}}
 // Back to the page of the app you came from
-try{const h=sessionStorage.getItem('storm-at');if(h)for(const a of document.querySelectorAll('a[href="./"]'))a.href='./#'+encodeURIComponent(h)}catch{}
+try{const h=sessionStorage.getItem('storm-at');if(h)for(const a of document.querySelectorAll('a[href="./"]')){a.href='./#'+encodeURIComponent(h);if(h==='settings'&&a.textContent.startsWith('‹'))a.textContent='‹ Back to settings'}}catch{}
 const home=()=>document.querySelector('a[href^="./"]').href;
 let busy=false;
 form.addEventListener('submit',e=>{e.preventDefault();if(busy)return;run(async()=>{

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="../../../preamble.js"></script><script src="../../../ctx.js"></script><meta charset="utf-8"><title>Sign in · Storm Sense</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22395f">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="account.css?v=2"></head><body>
+<main>
+<p><a href="./">‹ Back to the forecast</a></p>
+<section id="out">
+<nav class="tabs"><a href="signup.html">Create account</a><a href="account.html" aria-current="page">Sign in</a></nav>
+<h1>Sign in</h1>
+<p>An account keeps your favorites and layout the same on every device. The app works without one.</p>
+<form id="signin" method="post" data-what="signInWithPassword">
+<label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<button class="main" type="submit">Sign in</button>
+</form>
+<button type="button" id="reset">Forgot password</button>
+</section>
+<section id="in" hidden>
+<h1>Your account</h1>
+<p id="who"></p>
+<p>Your favorites, their order, your page layout and your settings save by themselves. Sign in on another device to see them there.</p>
+<a class="main" href="./">Done</a>
+<p class="al"><a href="alerts.html">Set up storm alerts</a></p>
+<button type="button" id="leave">Sign out</button>
+<button type="button" id="delete">Delete account</button>
+</section>
+<p id="say" role="status"></p>
+</main>
+<script src="account.js?v=5"></script><script src="alerts.js"></script><script src="account-page.js?v=7"></script>
+</body></html>

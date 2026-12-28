@@ -19,6 +19,8 @@ $('all').addEventListener('click',e=>run(e.target,()=>A.off(true)));
 $('limit').addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b,()=>A.limit(+b.dataset.n))});
 // account.html comes back here after a sign-in that started here.
 for(const a of document.querySelectorAll('.next'))a.addEventListener('click',()=>sessionStorage.setItem('next','alerts.html'));
+// Back to the settings when they led here
+try{if(sessionStorage.getItem('storm-at')==='settings'){$('back').href='./#settings';$('back').textContent='‹ Back to settings'}}catch{}
 A.setup.then(s=>show(!!s));
 addEventListener('visibilitychange',()=>A.setup.then(s=>show(!!s)));
 }

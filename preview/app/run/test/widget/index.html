@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head><script src="../../../../preamble.js"></script><script src="../../../../ctx.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storm Sense widget for iPhone</title>
+<meta name="description" content="Storm Sense: put the 5-day snow forecast for your ski area on your iPhone's Home Screen.">
+<link rel="icon" href="../icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1524);--ink:light-dark(#0c2036,#eef5fc);--soft:light-dark(#50657d,#a4b9ce);--line:light-dark(#e3eaf1,#1c3047);--blue:light-dark(#1a66c2,#7cbcf7);--on:light-dark(#fff,#0a1524)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:28px 20px 60px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 8px}.s{color:var(--soft)}
+a{color:var(--blue)}
+.demo{display:block;width:100%;height:auto;border-radius:24px;margin:22px 0}
+ol{list-style:none;padding:0;margin:0;counter-reset:n}
+li{counter-increment:n;padding:18px 0 18px 44px;border-top:1px solid var(--line);position:relative}
+li::before{content:counter(n);position:absolute;left:0;top:18px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:15px}
+h2{font-size:18px;line-height:28px;margin:0 0 4px}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
+select,button{font:inherit;width:100%;min-height:48px;border-radius:12px;padding:0 14px}
+select{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{border:0;background:var(--blue);color:var(--on);font-weight:600;margin-top:10px}
+textarea{width:100%;height:120px;margin-top:10px;font:13px ui-monospace,monospace}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+fieldset{border:0;padding:0;margin:22px 0 14px}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
+.way{display:grid;grid-template-columns:22px 1fr;gap:0 12px;align-items:start;margin:0 0 8px;padding:14px;border:1px solid var(--line);border-radius:14px;font-size:17px;cursor:pointer}
+.way input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--blue)}.way .s{display:block;font-weight:400;font-size:15px}.way:has(:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#starred{margin-top:10px}#names{display:inline;width:auto;min-height:44px;margin:0;padding:0;background:none;color:var(--blue);text-decoration:underline}#starred span{display:block}
+button:disabled{opacity:.6}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Storm Sense on your iPhone</h1>
+<p>A widget with the snow expected at your favorite ski areas over the next 5 days. It shows your favorites and nothing else.</p>
+<p>You copy one block of text here and paste it into an app. You don't have to read or change it, and it takes about 5 minutes.</p>
+<svg class="demo" viewBox="0 0 342 162" role="img" aria-label="Example of the medium widget: a 5-day snow total, a snow stake and the snow for each day">
+<rect width="342" height="162" fill="#8cc4f5"/><rect x="141" y="48" width="12" height="70" rx="3" fill="#c92a1e"/><path d="M141 57h12M141 66h12M141 75h12" stroke="#fff" stroke-width="2"/>
+<path d="M0 118H103C127 118 123 81 140 81H154C164 81 162 118 175 118H181V110q0-6 6-6h9q6 0 6 6V118H210V77q0-6 6-6h9q6 0 6 6V118H268V106q0-6 6-6h9q6 0 6 6V118H297V89q0-6 6-6h9q6 0 6 6V118H342V162H0Z" fill="#e4f1fd"/>
+<g fill="#0c2036" font-family="system-ui,sans-serif" font-size="13"><text x="20" y="34" font-size="15" font-weight="600">Your favorite</text><text x="20" y="69" font-size="34" font-weight="700">38″</text><text x="20" y="92" font-size="15" opacity=".8">Next 5 days</text><text x="20" y="138" opacity=".8">Example</text>
+<g text-anchor="middle" font-weight="600"><text x="191" y="99">5</text><text x="220" y="66">16</text><text x="249" y="113">0</text><text x="278" y="95">6</text><text x="307" y="78">11</text></g>
+<g text-anchor="middle" opacity=".8"><text x="191" y="138">Fri</text><text x="220" y="138">Sat</text><text x="249" y="138">Sun</text><text x="278" y="138">Mon</text><text x="307" y="138">Tue</text></g></g></svg>
+<label for="area">What it shows</label><select id="area"><option value="">Loading…</option></select><p class="s" id="trouble" role="status"></p>
+<p class="s" id="starred" hidden>Already have the widget? <button type="button" id="names">Copy my favorites</button><span role="status"></span></p>
+<fieldset><legend>Set it up with</legend>
+<label class="way"><input type="radio" name="way" value="scriptable" checked><span>Scriptable<span class="s">Free, with no account. Needs iOS 17 or newer.</span></span></label>
+<label class="way"><input type="radio" name="way" value="claude"><span>Claude<span class="s">For Claude Pro, Max or Ultra. No extra app, and more to see in the large size. Needs iOS 26.4 or newer.</span></span></label></fieldset>
+<section id="way-scriptable">
+<ol>
+<li><h2>Get Scriptable</h2><p>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a> from the App Store and open it once. Then come back to this page.</p></li>
+<li><h2>Copy the widget</h2><button data-copy="snow-forecast.js" data-label="Copy the widget" disabled>Loading…</button><p class="s" role="status"></p></li>
+<li><h2>Paste it into Scriptable</h2><p>In Scriptable, tap + to make a new script. Touch and hold the empty page, then tap Paste. Tap the title to rename it to Storm Sense, then tap Done.</p></li>
+<li><h2>Add the widget</h2><p>Touch and hold your Home Screen, tap Edit, then Add Widget (or + on older iPhones). Find Scriptable and add the small, medium or large size.</p></li>
+<li><h2>Choose the script</h2><p>Touch and hold the new widget, tap Edit Widget, and set Script to Storm Sense.</p></li>
+</ol>
+<h2 style="margin-top:20px">Good to know</h2>
+<p>Tap the widget to open your ski area on Storm Sense.</p>
+<p>Star or unstar ski areas on Storm Sense, and the widget follows within about an hour. The small and medium sizes show your first favorite, and the large size lists them.</p>
+<p>To show something else in one widget, touch and hold it, tap Edit Widget, and type ski areas under Parameter with commas between them.</p>
+<p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Scriptable there.</p>
+</section>
+<section id="way-claude" hidden>
+<ol>
+<li><h2>Copy the request</h2><p>It holds the finished widget, so Claude doesn't have to design one.</p><button data-copy="claude-request.txt" data-label="Copy the request" disabled>Loading…</button><p class="s" role="status"></p></li>
+<li><h2>Send it to Claude</h2><p>Update the Claude app, start a new chat with the newest Opus or Sonnet model, then paste and send. Claude takes a few minutes to check and make the widget. This counts toward your plan's usage.</p></li>
+<li><h2>Allow the forecasts</h2><p>Open the widget's card in the chat. If it shows Review or Allow, tap it, so that the widget can read forecasts from owenstef.github.io.</p></li>
+<li><h2>Add the widget</h2><p>Touch and hold your Home Screen, tap Edit, then Add Widget. Find Claude and add Widgets in the size you want.</p></li>
+<li><h2>Choose Storm Sense</h2><p>Touch and hold the new widget, tap Edit Widget, and choose Storm Sense.</p></li>
+</ol>
+<h2 style="margin-top:20px">Good to know</h2>
+<p>Tap the middle of the widget to open your ski area on Storm Sense. A tap at the edge, or on the Lock Screen, opens Claude instead.</p>
+<p>Star or unstar ski areas on Storm Sense, and the widget follows within about an hour. The small and medium sizes show your first favorite, and the large size lists them.</p>
+<p>To show something else in one widget, touch and hold it, tap Edit Widget, and type ski areas under Location with commas between them.</p>
+<p>It also works on the Lock Screen: touch and hold the Lock Screen, tap Customize, and add Claude's Widgets there.</p>
+</section>
+<p>Want a notification before a big storm instead? <a href="../alerts.html">Set up storm alerts</a>.</p>
+<p class="s">The amounts are the average of several weather models at mid-mountain, from the <a href="../">Storm Sense app</a>. iPhone decides when widgets update, usually about once an hour. This is not an official forecast.</p>
+</main>
+<script src="../widget-link.js"></script>
+<script>
+{
+const area=document.getElementById('area'),ways=[...document.querySelectorAll('[name=way]')],buttons=[...document.querySelectorAll('[data-copy]')];
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r});
+const show=way=>ways.forEach(w=>{w.checked=w.value===way;document.getElementById('way-'+w.value).hidden=!w.checked});
+const clear=()=>{document.querySelectorAll('textarea').forEach(t=>t.remove());buttons.forEach(b=>b.nextElementSibling.textContent='')};
+if(location.hash==='#claude')show('claude');
+ways.forEach(w=>w.addEventListener('change',()=>{clear();show(w.value);history.replaceState(null,'','#'+w.value)}));
+area.addEventListener('change',()=>{clear();document.getElementById('trouble').textContent=''});
+get('../data/regions.json').then(r=>r.json()).then(all=>{
+ const regions=all.filter(g=>!g.touring);
+ const option=(text,value,region)=>{const o=new Option(text,value);o.dataset.region=region;return o};
+ area.replaceChildren(...regions.map(g=>{const o=document.createElement('optgroup');o.label=g.name;
+  o.append(...g.resorts.map(r=>option(r.name,r.name,g.id)));return o}));
+
+ // The ski areas starred on the site in this browser, in the visitor's own order
+ let fav=[];try{fav=JSON.parse(localStorage.getItem('snow-prefs')).fav||[]}catch{}
+ const areas=regions.flatMap(g=>g.resorts.map(r=>({...r,region:g.id}))),mine=fav.map(id=>areas.find(r=>r.id===id)).filter(Boolean),some=mine.slice(0,12);
+ // The ski area you came from on the site, then your favorites
+ const asked=new URLSearchParams(location.search).get('area'),from=areas.find(r=>r.id===asked);
+ const none=new Option('Choose a ski area','');area.prepend(none);area.selectedIndex=0;
+ if(from)area.value=from.name;
+ area.addEventListener('change',()=>{const r=areas.find(r=>r.name===area.value);history.replaceState(null,'',(r?'?area='+r.id:location.pathname)+location.hash)});
+ if(!mine.length)return;none.remove();
+ const o=option(`My favorites (${mine.length>12?`first 12 of ${mine.length}`:mine.length})`,some.map(r=>r.name).join(', '),mine[0].region);
+ area.prepend(o);if(!from)area.selectedIndex=0;
+ o.dataset.mine=1;
+ const box=document.getElementById('starred'),said=box.querySelector('span');box.hidden=false;
+ document.getElementById('names').addEventListener('click',async()=>{const text=fit(o.value);
+  try{await navigator.clipboard.writeText(text);said.textContent='Copied. Touch and hold your widget, tap Edit Widget, and paste under Location (Claude) or Parameter (Scriptable).'}
+  catch{said.textContent='Copy this text: '+text}
+  if(text!==o.value)said.textContent+=' Only the first '+text.split(', ').length+' fit.'});
+}).catch(()=>{document.getElementById('trouble').textContent='The list of ski areas could not be loaded. Reload this page to pick yours.';area.options[0].text='Not loaded'});
+// Edit Widget takes 100 characters, so later favorites are left out
+const fit=list=>{const names=list.split(', ');while(names.join(', ').length>100)names.pop();return names.join(', ')};
+// Puts the chosen ski area into the copied text
+const fill={
+ 'snow-forecast.js':(text,o)=>(o.dataset.code?text.replace(/^const LINK = .*$/m,`const LINK = "${o.dataset.code}";`):text).replace(/^const AREA = .*$/m,()=>`const AREA = ${JSON.stringify(o.value)};`),
+ 'claude-request.txt':(text,o)=>{
+  // Claude's own check cannot read the stars, so it only sees the picture that asks for them. That one never changes with the
+  // day, and the check refuses a "clock" row for it. With a ski area filled in the days do move on, and the row has to stay.
+  if(o.dataset.code)return text.replace('const CODE = ""',`const CODE = "${o.dataset.code}"`).replace(/ *\{\s*"kind": "clock"[^}]*\},\n/,'');
+  return text.replace(/(location: \{ title: "Location", type: "text", default: )""/,(_,a)=>a+JSON.stringify(fit(o.value)))},
+};
+buttons.forEach(b=>{
+ const name=b.dataset.copy,said=b.nextElementSibling;let text='';
+ get(name).then(r=>r.text()).then(t=>{text=t;b.disabled=false;b.textContent=b.dataset.label}).catch(()=>{b.textContent='Could not load. Reload the page.'});
+ b.addEventListener('click',async()=>{
+  clear();const o=area.selectedOptions[0];if(!o.value){const t=document.getElementById('trouble');t.textContent='Choose a ski area here first. Then tap Copy again.';area.focus();area.scrollIntoView({block:'center'});return}
+  // Tapping Copy is what saves your stars for the widget, so that it follows them from then on. Looking at this page saves nothing.
+  // If saving fails or takes too long, the widget gets today's favorites by name. The clipboard takes a promise, because an iPhone
+  // allows copying only straight after a tap.
+  let full='';const ready=(o.dataset.mine&&!o.dataset.code?Promise.race([StormWidget.own(),new Promise(ok=>setTimeout(ok,5000))]).catch(()=>null):Promise.resolve()).then(code=>{if(code)o.dataset.code=code;return full=fill[name](text,o)});
+  b.disabled=true;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/plain':ready.then(t=>new Blob([t],{type:'text/plain'}))})]);const claude=name==='claude-request.txt'&&!o.dataset.code,n=o.value.split(', ').length,k=fit(o.value).split(', ').length,cut=claude&&o.text.startsWith('My favorites')&&k<n;
+   said.textContent=`Copied for ${cut?`your first ${k} favorites, which is as many as fit`:o.text}. Now open ${name==='claude-request.txt'?'Claude':'Scriptable'}.`}
+  catch{await ready;clear();const t=document.createElement('textarea');t.readOnly=true;t.value=full;t.setAttribute('aria-label','Text to copy');said.after(t);t.select();said.textContent='Copying was blocked. Select all of this text and copy it.'}
+  b.disabled=false;
+ });
+});
+}
+</script>
+</body>
+</html>

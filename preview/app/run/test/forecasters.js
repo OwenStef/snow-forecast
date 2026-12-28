@@ -1,0 +1,56 @@
+// People and local offices who write the forecast themselves, and the places each one covers. Links only: never copy their words, photos or numbers.
+// Each page was opened in December 2026, and had been written that month. Check them every October, and take out anyone who has stopped.
+// A place is listed only where the writer says they cover it. Nobody for a place means no row on its page.
+// Left out on purpose: the Weather Service and the avalanche centers' danger ratings, which have their own sections, and OpenSnow, which is paid.
+// about = our own words, one line. paid = what costs money, if anything does.
+(() => {
+const LIST = [
+  { name: 'Tahoe Mountain Weather', url: 'https://www.tahoemountainweather.com/', about: 'Steven Byrne, for skiers and backcountry travelers in the Tahoe Sierra',
+    places: 'palisades-tahoe alpine-meadows northstar heavenly kirkwood sierra-at-tahoe sugar-bowl boreal donner-ski-ranch soda-springs tahoe-donner royal-gorge truckee homewood mt-rose diamond-peak bear-valley donner-pass castle-peak tamarack-peak mount-tallac carson-pass ebbetts-pass jakes-peak echo-peak waterhouse-peak' },
+  { name: 'The Mammoth Snowman', url: 'https://www.mammothsnowman.com/mammoth-mountain-weather-forecast/', about: 'Steve Taylor, on Mammoth Mountain and the Eastern Sierra',
+    places: 'mammoth-mountain june-mountain mammoth-lakes-basin rock-creek bishop-creek convict-lake june-lake' },
+  { name: 'Ben’s Weather', url: 'https://www.bensweather.com/', about: 'A written summary for Big Bear and the Southern California mountains',
+    places: 'big-bear-mountain snow-valley mountain-high mount-baldy' },
+  { name: 'Weather West', url: 'https://weatherwest.com/', about: 'Climate scientist Daniel Swain, on the bigger pattern across California. Not a daily forecast',
+    places: 'palisades-tahoe alpine-meadows northstar heavenly kirkwood sierra-at-tahoe sugar-bowl boreal donner-ski-ranch soda-springs tahoe-donner royal-gorge truckee homewood mammoth-mountain june-mountain bear-valley dodge-ridge china-peak mt-shasta-ski-park big-bear-mountain snow-valley mountain-high donner-pass castle-peak mount-tallac carson-pass ebbetts-pass sonora-pass matterhorn-peak tioga-pass mammoth-lakes-basin rock-creek bishop-creek mount-shasta-avalanche-gulch lassen-peak jakes-peak echo-peak virginia-lakes convict-lake june-lake waterhouse-peak onion-valley mount-baldy' },
+  { name: 'The Gorge Is My Gym', url: 'https://thegorgeismygym.com/forecast/', about: 'Temira, with a snow forecast for Mount Hood and its ski areas',
+    places: 'mt-hood-meadows timberline mt-hood-skibowl mount-hood-south-side tilly-jane' },
+  { name: 'Northwest Avalanche Center weather', url: 'https://nwac.us/mountain-weather-forecast/', about: 'Its forecasters’ mountain weather for the Olympics, Cascades and Mount Hood, by zone',
+    places: 'crystal-mountain stevens-pass snoqualmie alpental mt-baker white-pass mission-ridge mt-hood-meadows timberline mt-hood-skibowl artist-point washington-pass skyline-lake commonwealth-basin blewett-pass mount-rainier-paradise mount-st-helens hurricane-ridge mount-hood-south-side mount-adams-south-climb bullion-basin tilly-jane chinook-pass alpental-valley' },
+  { name: 'Cliff Mass', url: 'https://cliffmass.blogspot.com/', about: 'A weather blog on Washington and Oregon. Not a daily forecast',
+    places: 'mt-bachelor mt-hood-meadows timberline anthony-lakes crystal-mountain stevens-pass snoqualmie alpental mt-baker white-pass mission-ridge hoodoo willamette-pass mt-ashland mt-hood-skibowl mt-spokane degrees-north bluewood artist-point washington-pass skyline-lake commonwealth-basin blewett-pass mount-rainier-paradise mount-st-helens hurricane-ridge mount-hood-south-side tumalo-mountain crater-lake-rim mccully-basin broken-top mount-bailey mount-adams-south-climb bullion-basin tilly-jane anthony-lakes-backcountry santiam-pass mount-thielsen chinook-pass alpental-valley' },
+  { name: 'Erin Yost', url: 'https://erinyost.substack.com/archive', about: 'A meteorologist, on western Montana and the passes along the Idaho border',
+    places: 'lookout-pass montana-snowbowl whitefish blacktail-mountain lost-trail saint-regis-basin lolo-pass lost-trail-pass gash-point jewel-basin marias-pass' },
+  { name: 'MountainWeather', url: 'https://www.mountainweather.com/jackson-hole/jackson-hole-forecast/', about: 'Meteorologist Jim Woodmencey’s company in Jackson, on Jackson Hole and the Tetons',
+    places: 'jackson-hole snow-king grand-targhee teton-pass grand-teton-national-park teton-canyon' },
+  { name: 'Wasatch Weather Weenies', url: 'https://wasatchweatherweenies.blogspot.com/', about: 'Professor Jim Steenburgh, on snow and storms in the Wasatch and Bear River ranges. Not a daily forecast',
+    places: 'alta snowbird brighton solitude park-city deer-valley snowbasin powder-mountain sundance beaver-mountain nordic-valley tony-grove ben-lomond butler-fork cardiff-pass white-pine-canyon timpanogos franklin-basin grizzly-gulch days-fork mill-creek-canyon' },
+  { name: 'SnowAlarm', url: 'https://snowalarm.com/', about: 'Mike Weissbluth, on Steamboat Springs',
+    places: 'steamboat buffalo-pass rabbit-ears-pass' },
+  { name: 'Aspen Weather', url: 'https://aspenweather.net/', about: 'Cory Gates and Ryan Boudreau, on Aspen and Snowmass', paid: 'Needs a paid subscription after a short trial',
+    places: 'aspen-snowmass aspen-mountain aspen-highlands ashcroft' },
+  { name: 'Durango Weather Guy', url: 'https://www.durangoweatherguy.com/', about: 'Jeff Givens, on Durango and the San Juan Mountains',
+    places: 'telluride purgatory wolf-creek silverton-mountain red-mountain-pass coal-bank-pass molas-pass lizard-head-pass ophir wolf-creek-pass-co' },
+  { name: 'BoulderCAST', url: 'https://bouldercast.com/', about: 'A Boulder team, on the Front Range and the mountains west of it', paid: 'The weekly outlook is free. Daily posts need a paid plan',
+    places: 'eldora winter-park loveland arapahoe-basin keystone breckenridge copper-mountain brainard-lake berthoud-pass loveland-pass hidden-valley-co bear-lake jones-pass saint-marys-glacier east-portal guanella-pass' },
+  { name: 'Mad River Glen weather', url: 'https://madriverglenweather.blogspot.com/', about: 'Joshua Fox, on the Mad River Valley and Vermont’s mountains',
+    places: 'mad-river-glen sugarbush' },
+  { name: 'Mount Washington Observatory', url: 'https://mountwashington.org/weather/', about: 'Its own forecasts for the high summits and the valley, twice a day',
+    places: 'wildcat attitash bretton-woods cannon tuckerman-ravine gulf-of-slides ammonoosuc-ravine doublehead baldface-glade maple-villa-glade' },
+  { name: 'Hudson Valley Weather', url: 'https://www.hudsonvalleyweather.com/', about: 'A local team, on the Hudson Valley and the Catskills',
+    places: 'hunter-mountain windham belleayre mountain-creek' },
+  { name: 'EPAWA', url: 'https://epawaweather.com/', about: 'A forecast video and regional pages for eastern Pennsylvania', paid: 'The county text forecast is paid',
+    places: 'blue-mountain-pa camelback elk-mountain' },
+  { name: 'The Fearless Canaan Weatherman', url: 'https://thefearlesscanaanweatherman.substack.com/', about: 'On the Canaan Valley and the high country around it',
+    places: 'timberline-mountain' },
+  { name: 'Avalanche Canada weather', url: 'https://www.avalanche.ca/weather/forecast', about: 'A daily mountain weather forecast for British Columbia and the Alberta Rockies',
+    places: 'whistler-blackcomb revelstoke kicking-horse fernie red-mountain big-white sun-peaks whitewater silverstar panorama kimberley cypress-mountain mount-washington apex-mountain lake-louise banff-sunshine mt-norquay nakiska marmot-basin castle-mountain' },
+  { name: 'Niseko Avalanche Institute', url: 'https://www.niseko.ne.jp/en/niseko-avalanche-report', about: 'A daily report on wind, snow and avalanches around Niseko, in English',
+    places: 'niseko-united' },
+  { name: 'PowderGuide WeatherBlog', url: 'https://powderguide.com/en/magazine/wetterblog', about: 'Forecasts for freeriders in the Alps, strongest on Austria, translated from German',
+    places: 'st-anton lech-zurs ischgl solden obergurgl stubai-glacier mayrhofen hintertux kitzbuhel saalbach kitzsteinhorn bad-gastein obertauern schladming garmisch-classic zugspitze' },
+  { name: 'La Meteo por Joseba', url: 'https://www.nevasport.com/lameteoporjoseba/', about: 'Snow forecasts for the Pyrenees, in Spanish',
+    places: 'grandvalira pal-arinsal ordino-arcalis baqueira-beret formigal cerler' },
+].map(f => ({ ...f, places: f.places.split(' ') }));
+globalThis.Forecasters = { LIST, near: id => LIST.filter(f => f.places.includes(id)) };
+})();
