@@ -13,13 +13,13 @@ export async function pick(box) {
   box.innerHTML = `<p>Tap a slope and a snow model builds the layers there since October 1, for all 8 aspects. It works in the western US, western Canada and Alaska.</p>
     <div class="ctl"><input id="find" type="search" placeholder="Find a ski area or touring spot" aria-label="Find a ski area or touring spot" autocomplete="off"><button id="me">Use my location</button></div><ul id="found"></ul><p id="say" class="s" role="status"></p><div id="tap"></div>`;
   const say = t => { box.querySelector('#say').textContent = t; };
-  // The search works even when the map does not load: a result opens its point.
-  let spots = null, L = null;
+  // A result waits for the map. When the map cannot load, it opens its own point, so the search still works.
+  let spots = null, L = null; const loading = ready();
   const read = async name => (await fetch(`../data/${name}.json`)).json(), names = async () => {
     if (spots) return spots; const [all, touring] = await Promise.all([read('regions'), read('spots').then(d => d.spots, () => ({}))]);
     return spots = all.flatMap(g => g.resorts.map(r => ({ name: r.name, area: g.name, lat: r.lat ?? touring[r.id]?.lat, lon: r.lon ?? touring[r.id]?.lon }))).filter(r => r.lat != null && place(r.lat, r.lon));
   };
-  const look = (lat, lon, zoom = 13) => { if (map) { map.closePopup(); map.setView([lat, lon], zoom); say('Now tap the slope you want.'); box.querySelector('#tap').scrollIntoView({ block: 'nearest' }); } else location.hash = `${lat.toFixed(4)},${lon.toFixed(4)}`; };
+  const look = async (lat, lon, zoom = 13) => { if (!map) say('Loading the map.'); await loading.catch(() => {}); if (map) { map.closePopup(); map.setView([lat, lon], zoom); say('Now tap the slope you want.'); box.querySelector('#tap').scrollIntoView({ block: 'nearest' }); } else location.hash = `${lat.toFixed(4)},${lon.toFixed(4)}`; };
   const find = box.querySelector('#find'), found = box.querySelector('#found');
   find.oninput = async () => {
     const q = plain(find.value.trim()); if (q.length < 2) { found.innerHTML = ''; return; }
@@ -30,7 +30,7 @@ export async function pick(box) {
     if (!navigator.geolocation) return say('This browser cannot share your location.'); say('Finding where you are.');
     navigator.geolocation.getCurrentPosition(({ coords: c }) => place(c.latitude, c.longitude) ? look(c.latitude, c.longitude, 14) : say('You are outside the places where the model was tested.'), () => say('Your location could not be read. Search or use the map instead.'), { timeout: 15000 });
   };
-  try { L = await ready(); } catch (e) { say(e.message); return; }
+  try { L = await loading; } catch (e) { say(e.message); return; }
   const el = box.querySelector('#tap'); el.classList.add('on');
   map = L.map(el, { minZoom: 3, maxZoom: 16 }); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   // The same maps as the Map tab: USGS in the US, Canada's own north of the border.
