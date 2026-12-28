@@ -379,12 +379,12 @@
         light(); return { moved: light, stop() { tiles?.remove(); card.removeEventListener('click', click); } };
       },
 
-      // --- The modeled snowpack at any point in the western US, western Canada and Alaska. The Snowpack tab does the work.
+      // --- The modeled snowpack at any point where place() allows it. The Snowpack tab does the work.
       pit() {
         // The same places as place() in pit/places.mjs
-        const canPit = ({ lat: a, lng: o }) => a > 31 && a <= 49 && o > -126 && o < -102 || a > 49 && a <= 60 && o > -141 && o < -112 || a > 50 && a < 72 && o > -170 && o < -141;
-        const say = () => { card.innerHTML = `<p><b>${m.getZoom() < 10 ? 'Zoom in, then tap a slope.' : 'Tap a slope.'}</b> A snow model builds the layers since October 1 for all 8 aspects.</p><p class="ms">This is a test of a computer estimate, not a real pit. Never use it to judge whether a slope is safe.</p>`; };
-        say(); return { moved: say, tap: ll => { ll = ll.wrap(); return canPit(ll) ? `<b>Modeled snowpack</b><br>${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}<a href="pit/#${ll.lat.toFixed(4)},${ll.lng.toFixed(4)}">Build it ›</a>` : 'This works only in the western US, western Canada and Alaska, the places where we tested it on real pits.'; } };
+        const canPit = ({ lat: a, lng: o }) => a > 31 && a <= 49 && o > -126 && o < -102 || a > 49 && a <= 60 && o > -141 && o < -112 || a > 50 && a < 72 && o > -170 && o < -141 || a > 58 && a < 71.5 && o > 4.5 && o < 31.5 || a < -30 && a > -56 && o > -74 && o < -68 || a < -35 && a > -38.5 && o > 146 && o < 149.5 || a < -38 && a > -47.5 && o > 166 && o < 179;
+        const say = () => { card.innerHTML = `<p><b>${m.getZoom() < 10 ? 'Zoom in, then tap a slope.' : 'Tap a slope.'}</b> A snow model builds the layers since the start of winter for all 8 aspects.</p><p class="ms">This is a test of a computer estimate, not a real pit. Never use it to judge whether a slope is safe.</p>`; };
+        say(); return { moved: say, tap: ll => { ll = ll.wrap(); return canPit(ll) ? `<b>Modeled snowpack</b><br>${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}<a href="pit/#${ll.lat.toFixed(4)},${ll.lng.toFixed(4)}">Build it ›</a>` : 'This works only in the western US, western Canada, Alaska, Scandinavia, New Zealand, Australia and the southern Andes, the places where we tested it on real pits.'; } };
       },
 
       // --- Which way each slope faces, anywhere in the world

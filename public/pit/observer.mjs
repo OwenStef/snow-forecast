@@ -5,11 +5,13 @@
 // It was fitted on real pits. WEIGHTS has one row per number, a column for each class (a softmax), then hardness and log of size in mm.
 // Fit it again if the model changes.
 import { kind } from './layers.mjs';
+import { KIND, spot } from './far.mjs';
 const CLASSES = 'NRXFDSCM', DAY = 864e5, { log1p, log, min, max, abs } = Math, clamp = (x, a, b) => min(b, max(a, x));
 // Observers mark a crust in only about 1 in 10 of the places where the model has one, and theirs are a few cm thick where the model's can
 // fill half the pit. So each block of model crust that this step gives at least this chance keeps one crust this thick [cm], where the
 // chance is best, and the rest gets its next best grain type. Real crusts are about pencil hard.
 const CRUST = .07, THICK = 3, FIRM = 3.5;
+// place.air, from beyond() in far.mjs, asks for the grain types learned far from the western US.
 // profile = one entry of read() in model.mjs. place = { lat, lon, elev, aspect in degrees, or null on flat ground }. Adds profile.kinds and
 // replaces hard and gs. grain keeps the model's grain size, which weak() was tested with.
 export function observe(p, place) {
@@ -17,7 +19,7 @@ export function observe(p, place) {
   const H = p.h[n - 1], top = p.h.map(x => H - x), bot = p.h.map((_, i) => H - (i ? p.h[i - 1] : 0)), hard = p.hard.slice(0, n).map(abs), T = p.T.slice(-n), age = p.age, own = p.g.slice(0, n).map(kind);
   const d = new Date(p.t), first = place.lat < 0 ? 3 : 9, y = d.getUTCFullYear() - (d.getUTCMonth() < first), s = clamp((p.t - Date.UTC(y, first, 1)) / DAY / 100, .6, 2.1), a = place.aspect * Math.PI / 180, flat = place.aspect == null;
   // Outside the places and months it learned from, it uses the nearest it knows.
-  const lon = (clamp(place.lon, -123, -104) + 112) / 6, lat = (clamp(abs(place.lat), 35, 49) - 42) / 4, north = flat ? 0 : Math.cos(a) * (place.lat < 0 ? -1 : 1), // toward the shady side
+  const free = (p.t - Date.UTC(y, first, 1)) / DAY / 100, lon = (clamp(place.lon, -123, -104) + 112) / 6, lat = (clamp(abs(place.lat), 35, 49) - 42) / 4, north = flat ? 0 : Math.cos(a) * (place.lat < 0 ? -1 : 1), // toward the shady side
     east = flat ? 0 : Math.sin(a), high = (clamp(place.elev, 1200, 3900) - 2800) / 500;
   const most = (v, i, j, none) => { let m = -Infinity; for (let k = max(0, i); k < min(n, j); k++) m = max(m, v[k]); return m === -Infinity ? none : m; }, at = i => clamp(i, 0, n - 1);
   let water = 0, slab = 0, thick = 0; const kinds = new Array(n), firm = new Array(n), wide = new Array(n), crust = new Array(n);
@@ -30,7 +32,8 @@ export function observe(p, place) {
     const x = [1, z, z * z, z ** 3, log1p(z * H / 20), log1p((1 - z) * H / 20), s, z * s, north, z * north, east, lon, z * lon, lat, z * lat, high,
       ...[...CLASSES].map(c => +(own[i] === c)), dry, load, load ** 2, soft / 3, log(max(big, .1)) - log(max(small, .1)), over / 3, (over - h) / 3, dry * size, dry * load,
       sp, sp ** 2, size, size ** 2, rho, rho ** 2, h / 3, old / 3, (old / 3) ** 2, T[i] / 10, up / 3, down / 3, (up - h) / 3, sp * size, old * size / 3];
-    const says = c => WEIGHTS[0][c] + x.reduce((sum, v, k) => sum + v * WEIGHTS[k + 1][c], 0), score = [...CLASSES].map((_, c) => says(c)), m = max(...score), e = score.map(v => Math.exp(v - m)), all = e.reduce((q, v) => q + v, 0);
+    const away = place.air && [...x.slice(0, 6), free, z * free, ...x.slice(8, 11), ...spot(z, H, place.air), ...x.slice(16)];
+    const says = c => WEIGHTS[0][c] + x.reduce((sum, v, k) => sum + v * WEIGHTS[k + 1][c], 0), score = [...CLASSES].map((_, c) => away ? away.reduce((sum, v, k) => sum + v * KIND[k + 1][c], KIND[0][c]) : says(c)), m = max(...score), e = score.map(v => Math.exp(v - m)), all = e.reduce((q, v) => q + v, 0);
     crust[i] = own[i] === 'C' && e[6] / all >= CRUST ? e[6] / all : 0; e[6] = -1; kinds[i] = CLASSES[e.indexOf(max(...e))];
     firm[i] = clamp(says(8), .7, 6); wide[i] = clamp(Math.exp(says(9)), .1, 10);
     slab += hard[i] * (th + 1e-6); thick += th + 1e-6;

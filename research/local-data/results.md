@@ -100,7 +100,7 @@ See results-pits-elsewhere-final.txt. Depth from a pit is a hard test, because w
 Snow water at 13 SNOTEL stations, each hidden in turn, winters 2023-24 to 2025-26, 124 readings (typical miss, average miss capped at 100%): stations as now 39%, 48%; without 4% per 100 m 34%, 49%; adjusted by the nearest station's own snow 21%, 31% (95% for the change: miss -41 to +4 points, average -32 to -4). In the first version of this test, with 14 stations, ECMWF's own water missed by 65%.
 Depth in 47 pits near 3 stations, full model: as now 30%, 48%; adjusted 27%, 40%; stations for temperature only 41%, 48%; no stations 35%, 48%; without 4% 33%, 42%. The 19 pits from the final score: as now 134%, adjusted 68%.
 
-# Round 2 outside the lower 48, December 28 (choosing pits only, final score still running)
+# Round 2 outside the lower 48, December 28 
 - 1,208 new choosing pits run, 2,351 in all. Coastal BC, 279 new pits: types 55%, depth misses 28%, first weak layer 50% per marked layer. Another winter's pit there: 40%, 35%. Best fixed depth: 47%.
 - BC snow pillows as a check on the four weather models, 116 survey courses: typical miss 21.0% to 20 to 21% on the winters used to choose, average miss no better. Left out.
 - Grain types learned again (far.mjs), share matched on squares left out: Alps and nearby 31% to 55%, Iceland 40% to 59%, Alaska 53% to 59%, Southern Hemisphere 44% to 49%, Scandinavia 50% to 51%, coastal BC 55% to 55%, BC interior 65% to 62%, Rockies 66% to 67%. Used outside Canada only.
@@ -108,3 +108,9 @@ Depth in 47 pits near 3 stations, full model: as now 30%, 48%; adjusted 27%, 40%
 - Depth: Switzerland 17%, France 20%. Northern Spain 30% too shallow, Bulgaria 41%, Australia 57%. At Spencers Creek (Snowy Hydro's readings, 2017 to 2024) the model had 41% of the depth, and at Three Mile Dam, 1,460 m, about the right amount. With 2.2 times the snow the miss at Spencers Creek is 15%, and in 23 Australian pits 35%. The site code uses 2.4, between the two tested (2.2 and 2.6).
 - Always guessing a region's typical depth does about as well on pits as the model does. Pits are dug where snow is a handy depth, so this says little about places with thin or deep snow.
 - Slope: pit depths fit straight down, not square to the slope (power -0.51, -0.79 to -0.02, 1,828 pits).
+
+## Final score of round 2, once, 588 locked pits (results-round2-final.txt)
+"page" is the site at pull request 56, "new" is far.mjs with a new way of picking weak layers. Grain types: 51% to 58% overall, +6.8 points, give or take 1.0. South +16, northern Spain +38, Scandinavia +5, Alaska +2, and 17 pits in Switzerland, France, Austria and Italy -12. The new weak layer picks: 56% against 58% before, so they were dropped.
+Pull request 58 changed the weak layer order after that. The page shows the same locked pits run through it, with nothing chosen from them: first weak layer 52% interior BC, 65% Rockies, 38% coast, 74% Alaska, 50% Scandinavia, 48% south.
+Against the bar in PROTOCOL.md: interior BC, Alaska and the Southern Hemisphere pass everything. The Rockies, coastal BC and Scandinavia pass on types and depth only. The Alps group (82 pits, 55 from northern Spain) passed on paper, but stays closed because of the 17 pits from the Alps proper.
+These 588 pits are now used. 398 of locked-round2.json are not.

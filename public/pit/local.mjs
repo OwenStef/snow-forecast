@@ -71,6 +71,12 @@ export async function local(lat, lon, elev, from, now = Date.now(), tz = Math.ro
   } catch {} // the models can still answer
   return models(lat, lon, elev, from, now, tz);
 }
+// The weather model has far too little rain and snow in Australia's high country: at Spencers Creek it left 40% of the measured snow over 8
+// winters, and at 1,460 m, at Three Mile Dam, about the right amount. So there it gets more, up to 2.4 times from 1,600 m up.
+export function wetter(raw, lat, lon, elev) {
+  if (!(lat < -33 && lat > -44 && lon > 140 && lon < 155 && elev > 1400)) return raw;
+  const by = 1 + 1.4 * Math.min(1, (elev - 1400) / 200); return { ...raw, p: raw.p.map(x => x * by), ...(raw.sn && { sn: raw.sn.map(x => x * by) }) };
+}
 // NOAA's own estimate of the snow on the ground today, on a 1 km map of the lower 48 and southern Canada: { swe [mm of water], depth [cm] } or null.
 const NOAA = 'https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer/identify?';
 export async function noaa(lat, lon) {

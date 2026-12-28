@@ -40,7 +40,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 | [wind-test](wind-test/results.md) | Which wind forecast is closer, and can it predict lift holds? | **Used:** [chances](wind-test/results-chance.md) and [warnings](wind-test/results-lifts.md) where records allow. [More mountains](wind-test/results-more-mountains.md) lists those that failed |
 | [powderbench](powderbench/README.md) | How do we compare with other forecasts? | Over four weeks, western totals and big days were closer than most, but the average day was not. Snow outside the West ran too high, which led to pull request 59 |
 | [pit-model](pit-model/PROTOCOL.md) | Can a snow model find layers by aspect? | **Used** in the Snowpack tab. On 1,145 pits kept aside, its first pick found 60% of marked weak layers, against 48% for the best fixed depth |
-| [local-data](local-data/results.md) | What replaces SNOTEL where there is none, and does the pit model work elsewhere? | **Used:** PRISM in the lower 48, four weather models in western Canada. Much weaker outside North America |
+| [local-data](local-data/results.md) | What replaces SNOTEL where there is none, and does the pit model work elsewhere? | **Used:** PRISM in the lower 48, four weather models in western Canada. New grain types outside the lower 48, scored on 588 pits kept aside: the Snowpack tab now covers Scandinavia, New Zealand, Australia and the southern Andes too. The Alps are still closed |
 | [finer-terrain](finer-terrain/PROTOCOL.md) | Does a finer map read slopes better? | **Used** for the Snowpack tab, routes and the aspect layer. It still reads steep slopes as too gentle, so the site shows no steepness layer |
 | [wind-snow](wind-snow/PROTOCOL.md) | Can wind tell which slopes are loaded? | **Not used.** Every version scored below the 0.70 set beforehand on the main test |
 | [weather-models](weather-models/results-hrrr-analysis-winters.txt) | Which HRRR hours can be trusted for snow? | Hours 7 to 12 came closest to the gauges. The first hours miss a lot of mountain snow. Not used yet |
@@ -52,7 +52,6 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 
 ## Still running
 
-- **Snowpack outside the lower 48.** Branch `claude/project-thread-ubthlq` is **not finished, please don't merge it**. Its final score on 595 pits kept aside is running.
 - **New snow pits.** 30,318 from Norway, Austria and nearby are cleaned and split, see [new-pits](new-pits/README.md). The snowpack model has not learned from them yet.
 - **Other regions on Open-Meteo's own program,** after Tahoe's trial ends on December 29.
 
@@ -65,7 +64,7 @@ To do later:
 ## Before you use these files
 
 - **The scripts show the method. Most won't run as they are.** They have paths from the machines they ran on and need data they download. `snowpack-correction.md` is the exception and has steps.
-- **Some early results were replaced.** In `terrain-wind/`, the files with `fair` in the name replace the water and joint ones without it. In `pit-model/`, `results/` stops before the later rounds, and `PROTOCOL.md` has the newest numbers. In `local-data/`, `results-pits-elsewhere-final.txt` is from before pull requests 46, 47 and 56, and `elsewhere/weights.json` and `fitG.npz` are a first version.
+- **Some early results were replaced.** In `terrain-wind/`, the files with `fair` in the name replace the water and joint ones without it. In `pit-model/`, `results/` stops before the later rounds, and `PROTOCOL.md` has the newest numbers. In `local-data/`, `results-pits-elsewhere-final.txt` is from before pull requests 46, 47 and 56, and `elsewhere/weights.json` and `fitG.npz` (now `public/pit/far.mjs`) are a first version.
 - **A winter that has been scored is no longer a fair test.** Each `PROTOCOL.md` says which ones were used.
 
 ## What was left out on purpose

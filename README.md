@@ -131,7 +131,7 @@ Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces 
 
 ## Snowpack tab
 
-The Snowpack tab is `pit/`, a page of its own with the site's tab bar. It starts with a map, a search and your location (`pick.mjs`), and the map's Snowpack layer leads to it too. `pit/#LAT,LON` builds a snowpack for flat ground and 8 aspects at any point in the western US, western Canada and Alaska. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`). The tab bar is written in both `index.html` files, so change them together.
+The Snowpack tab is `pit/`, a page of its own with the site's tab bar. It starts with a map, a search and your location (`pick.mjs`), and the map's Snowpack layer leads to it too. `pit/#LAT,LON` builds a snowpack for flat ground and 8 aspects at any point in the western US, western Canada, Alaska, Scandinavia, New Zealand, Australia and the southern Andes. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`). The tab bar is written in both `index.html` files, so change them together.
 
 - **Name:** the model is SNOWPACK, by SLF. The page credits it and says that this tab is not an SLF product. Keep both.
 - **Report:** `view.mjs` turns the model's output into one plain object, `make()`, and draws it, `side()`. A stored report can be drawn again with `open()` in `page.mjs`, without the model. `center.mjs` finds the avalanche center and its problems.
@@ -176,16 +176,20 @@ The Snowpack tab is `pit/`, a page of its own with the site's tab bar. It starts
 
   Written positions can be 100 m off and aspect is written to the nearest 45°, so part of each miss is the pit's. It still reads steep ground too gentle, so never use it to say that a slope is under 30°.
 - **Which way depth is measured:** SNOWPACK writes heights straight down (it divides by the cosine of the slope). SnowPilot's files have no field for it, and only one of the notes in them says square to the slope. If pits were square to the slope, their depth against the model would shrink with the cosine of the angle. On 1,944 pits the fitted power of the cosine is 0.01 (-0.30 to 0.34), where 0 is straight down and 1 is square, so most look straight down, though steeper pits may also simply be dug in deeper or thinner spots. If all were square, the depth miss on 471 pits kept aside would be 28% instead of 22%, and with `stretch()` 21% instead of 16%. Layer types and weak layers are compared by their share of the depth, so they do not change, and the 171 hand surveys are probed straight down.
-- **Where it is offered:** `places.mjs` holds the places and what the page says about each. `maps.js` has the same limits. Every place outside the lower 48 was scored once, on pits picked at random, before the two changes above:
+- **Where it is offered:** `places.mjs` holds the places and what the page says about each. `maps.js` has the same limits. Every place outside the lower 48 was scored on 82 to 85 pits picked at random, kept aside and never used to set anything up. The guess for weak layers always names one share of the depth, the one that did best on other pits from there. Another winter = a pit from the same region and month in another winter.
 
-  | | Pits | Depth, typical miss | Layer types | First weak layer | 60% of the way down |
-  |---|---|---|---|---|---|
-  | Interior British Columbia | 80 | 27% | 60% | 51% | 26% |
-  | Canadian Rockies | 80 | 27% | 67% | 65% | 44% |
-  | Coastal and northern British Columbia | 80 | 30% | 54% | 38% | 45% |
-  | Alaska | 80 | 43% | 49% | 45% | 42% |
+  | | Depth, typical miss | Another winter | Layer types | Another winter | First weak layer | Guess | Pits with a marked layer |
+  |---|---|---|---|---|---|---|---|
+  | Interior British Columbia | 27% | 28% | 62% | 54% | 52% | 42% | 52 |
+  | Canadian Rockies | 32% | 33% | 67% | 54% | 65% | 67% | 49 |
+  | Coastal and northern British Columbia | 32% | 35% | 56% | 40% | 38% | 50% | 24 |
+  | Alaska | 24% | 37% | 55% | 43% | 74% | 26% | 34 |
+  | Scandinavia | 31% | 35% | 53% | 39% | 50% | 61% | 44 |
+  | Southern Hemisphere | 33% | 40% | 54% | 37% | 48% | 31% | 29 |
 
-  The Alps, Scandinavia, Iceland, Japan, the East and the Southern Hemisphere were tried too. The first weak layer was no better than the guess there, so the map does not offer them.
+  A place opens when layer types and depth both beat the other winter. The page says so plainly where the weak layers do not beat the guess. The Alps, Spain, Iceland, Japan and the East are not offered. In 17 pits from the Alps the new layer types below matched 31%, against 44% without them.
+- **Grain types far from the US:** `far.mjs` holds the grain types learned again on 2,350 pits from outside the lower 48, used in Alaska, Scandinavia and south of the equator. It knows how warm the last month was, because observers there often write melted grains, which `observer.mjs` never does. On the pits above it raised the match from 38% to 54% in the south, 49% to 53% in Scandinavia and 53% to 55% in Alaska. Southern Canada keeps `observer.mjs`, which was as good. A new way of picking weak layers looked better on the learning pits and no better on these, so it was left out.
+- **Australia:** the weather model has far too little snow in the high country, 41% of the depth at Spencers Creek over 8 winters of Snowy Hydro's readings. `wetter()` in `local.mjs` gives up to 2.4 times as much from 1,600 m up, and nothing extra below 1,400 m, where it was about right.
 - **Professionals' reports:** in 28 published reports that give a date, a place and the depth of the layer they worried about, the first pick was at that depth in 13, one of three in 19. The fixed guess got 3, and three fixed depths 15.
 - **Extreme cold:** `T_CRAZY_MIN` in `model.mjs` stops SNOWPACK from giving up when a clear night near -35 C cools the snow surface past its own limit.
 - **Not handled:** wind loading, shade from terrain and trees, and past avalanches.
