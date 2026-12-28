@@ -3067,12 +3067,35 @@ run("a later day never shows the rating of today", async (open2) => {
   await q.locator(".avy .av.a4").waitFor();
   shim_assert_default.ok((await q.textContent(".avy")).includes(" for " + (/* @__PURE__ */ new Date(day(1) + "T12:00Z")).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" })));
 });
+run("the Backcountry tab: cat and heli skiing, British Columbia first", async (open2) => {
+  for (const width of [320, 390, 1200]) {
+    const p = await open2("#backcountry", { width });
+    await p.h1("Find a touring spot");
+    await p.click("[data-cats]");
+    shim_assert_default.ok(await p.locator("#cats h2").evaluate((x) => x.getBoundingClientRect().top < 200));
+    shim_assert_default.match(await p.locator("#cats .st").first().textContent(), /^Kootenays14 to choose from/);
+    await p.click('.ops:has-text("Kootenays") summary');
+    const lodge = p.locator(".op", { hasText: "Island Lake Lodge" });
+    shim_assert_default.match(await lodge.textContent(), /Cat skiing, Fernie.*Dec 11 to Apr 5.*Forecast: Fernie, 3 miles away/);
+    shim_assert_default.equal(await lodge.locator("a").getAttribute("href"), "https://www.islandlakelodge.com/catskiing");
+    shim_assert_default.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`);
+    await p.click("[data-kind=heli]");
+    shim_assert_default.equal(await p.locator(".op", { hasText: "Island Lake Lodge" }).count(), 0);
+    shim_assert_default.ok(await p.locator(".op", { hasText: "Stellar" }).isVisible(), "the area stays open");
+    await p.fill("#find", "chatter");
+    shim_assert_default.match(await p.locator("#found .op").textContent(), /^Chatter Creek/);
+    await p.fill("#find", "fernie");
+    await p.click(".op [data-go=fernie]");
+    await p.h1("Fernie");
+    shim_assert_default.deepEqual(p.errors, []);
+  }
+});
 run("the Backcountry tab: states, search, stars, and back to the same state", async (open2) => {
   const p = await open2("#backcountry", { prefs: { fav: ["kirkwood", "tony-grove"], region: "tahoe" } });
   await p.h1("Find a touring spot");
   await p.locator(".row [data-go=tony-grove]").waitFor();
   shim_assert_default.equal(await p.locator(".row [data-go=kirkwood]").count(), 0);
-  shim_assert_default.equal(await p.locator(".st").count(), 17);
+  shim_assert_default.equal(await p.locator(".st:not(.ops)").count(), 17);
   await p.click('.st:has-text("Montana") summary');
   await p.click(".ln[data-go=mount-ellis]");
   await p.h1("Mount Ellis");
@@ -3536,9 +3559,9 @@ run("Backcountry regions keep their own order and hiding, and ski regions keep t
   await p.click("[data-reset=regions]");
   shim_assert_default.deepEqual((await p.prefs()).regions, { order: ["bc-utah"], off: ["bc-alaska"] });
   await p.goto(base + "#backcountry");
-  await p.locator(".st").first().waitFor();
-  shim_assert_default.match(await p.locator(".st").first().textContent(), /^Utah/);
-  shim_assert_default.equal(await p.locator('.st:has-text("Alaska")').count(), 0);
+  await p.locator(".st:not(.ops)").first().waitFor();
+  shim_assert_default.match(await p.locator(".st:not(.ops)").first().textContent(), /^Utah/);
+  shim_assert_default.equal(await p.locator('.st:not(.ops):has-text("Alaska")').count(), 0);
 });
 run("a tap on the widget connects it, and later stars follow by themselves", async (open2) => {
   const accounts = { users: {}, docs: {} }, code = "k".repeat(28), p = await open2("#widget/" + code, { prefs: { fav: ["alta", "kirkwood"] }, accounts });
@@ -4073,6 +4096,9 @@ run("the settings open and save when no forecast can be loaded", async (open2) =
   const p = await open2("", { data: { regions: 500, tahoe: 500 } });
   await p.h1("could not be loaded");
   await settings(p);
+  await p.click("[data-done]");
+  await p.h1("could not be loaded");
+  await settings(p);
   await p.click("[data-units=metric]");
   await p.locator("[data-units=metric][aria-pressed=true]").waitFor();
   await p.click("[data-set=start][data-v=fav]");
@@ -4100,6 +4126,17 @@ run("the account and alerts pages lead back to the settings, and from there to t
   await p.h1("Settings");
   await p.click("[data-done]");
   await p.h1("Kirkwood");
+  const q = await open2("#kirkwood");
+  await q.h1("Kirkwood");
+  await q.click("[data-row=storm]");
+  await q.locator("#p-storm").waitFor();
+  await settings(q);
+  await q.goto(base + "account.html");
+  await q.click('a[href="./#settings"]');
+  await q.h1("Settings");
+  await q.click("[data-done]");
+  await q.h1("Kirkwood");
+  await q.locator("#p-storm").waitFor();
 });
 run("moving a row says where it is now", async (open2) => {
   const p = await open2("#settings/areas");
