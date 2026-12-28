@@ -2,7 +2,7 @@
 .maps{--sea:light-dark(#cfe0ee,#0b1c30);--edge:light-dark(#33485f,#c3d3e3);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);height:calc(100dvh - 138px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:560px;background:var(--bg);font:15px/1.4 Barlow,system-ui,sans-serif}
 .mside{display:contents}.mpick{grid-row:1;display:grid;grid-template-columns:repeat(12,1fr);gap:6px;padding:4px max(12px,env(safe-area-inset-left)) 8px}
 .mpick button{min-height:44px;padding:0 2px;border-radius:14px;background:var(--fill);font-size:15px;white-space:nowrap}.mpick b{font-weight:600}.mpick span{display:none}.mpick [aria-pressed=true]{background:light-dark(#1a66c2,#7cbcf7);color:light-dark(#fff,#0a1524)}
-.mpick button{grid-column:span 3}.mpick button:nth-child(-n+3){grid-column:span 4}
+.mpick button{grid-column:span 3}
 .mmap{grid-row:2;position:relative;z-index:0;background:light-dark(#f4f6f8,#16273b)!important;font:inherit}.mcard{grid-row:3;padding:10px max(16px,env(safe-area-inset-left)) 12px;min-height:128px}
 .mtell{position:absolute;z-index:900;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 110px);padding:7px 14px;border-radius:10px;background:var(--bg,Canvas);color:var(--ink);font-size:14px;text-align:center;box-shadow:0 1px 6px rgb(0 0 0/.3);pointer-events:none}.mtell:empty{display:none}
 .mcard p{margin:0}.mcard .ms{color:var(--soft);font-size:13px;margin-top:5px}.mnote:empty{display:none}
