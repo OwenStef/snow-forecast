@@ -140,3 +140,14 @@ Forecasters name a layer by the day it was buried and the weather that made it. 
 - A note's date can be the day a crust formed, not the day it was buried, so some of the misses are not misses.
 - Weather words: cold (mean under -5 C) came before 63% of dated facets and hoar, 41% of crusts and 33% of rain crusts. Air above 1 C came before 80% of rain crusts and 53% of all listed layers. The model had rain before only 13% of the rain crusts, so the page never says rain or thaw made a layer. It gives the temperatures and mentions rain when there was some.
 - The 65 dated Mores Creek layers used by the season chart test were not in this check: what we have for them is the day of the report and a depth, not a burial date.
+
+## Two weather errors (Dec 28)
+- Rain at -8 C: when the weather model has a day almost dry, its snow share came out as 0, and snow that gauges measured that day became rain. 1,284 days in 300 pits (4.3 per pit, 1.1% of all water), 57 after the fix. Now the air temperature counts as 0.3 mm of the model's water. Found because a burial date said "with some rain" at 32 F or colder.
+- Sky heat: overcast .976 to .88, from the snowpack physics work (research/snowpack-physics), which found the snow melting 11 days early at SNOTEL stations.
+- On 600 tuning pits (depth miss before the stretch, first pick, lean of the depth): today 19.0%, 66.8%, -6%. Rain fix 18.8, 67.0, -5. Both 18.2, 63.9, +4. Both without the 12% added to PRISM 17.9, 67.3, -2. The 12% had been making up for the heat, so it is gone.
+- Real steepness on sunny slopes, again: layer types -2.4 points (0.9 either way) on 357 pits and depth worse. Half stays.
+- Refits: the naming step learned again on 1,199 pits got 65.0% in cross-validation, and on 646 other pits it was no better than the old weights at the same share of crusts. The stretch learned again changed the miss by 0.1 points. Both stay as they were.
+- Crust cutoff: less false melt means fewer model crusts, so the cutoff goes from 7.5 to 10.5% by side to 5% on every side.
+- Not used to choose: results/weather-errors.txt. Depth from 3.9% too shallow to 1.1% too deep, average log miss .218 to .208, typical miss the same at 16%. Layer types +0.6 (0.5 either way), sunny slopes +2.0 (1.1), hardness a little better, base -2.1 (2.1). First pick unchanged, one of three about +1. On the tuning pits layer types changed by -0.4 (0.5), so the gain in types is small and unsure.
+- These pits have all been scored before. locked-round3.json is still unread.
+- Outside the western US only the rain fix applies. far.mjs was learned with the old sky and needs new runs first. Swiss and Finnish stations agree with .88 (research/local-data).

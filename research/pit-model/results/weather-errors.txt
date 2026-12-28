@@ -1,0 +1,50 @@
+
+tuning 599 pits
+layer types that match                   before 69.0 after 68.6 change -0.4 (0.5 either way)
+crust in the top meter, yes or no        before 64.3 after 62.1 change -2.2 (3.8 either way)
+facets or depth hoar at the base         before 82.0 after 81.5 change -0.5 (2.3 either way)
+depth, typical miss without stretch, %   before 18.6 after 18.0
+pits with a crust, north                real 40 before 36 after 33 (n 283)
+pits with a crust, east or west         real 51 before 47 after 53 (n 162)
+pits with a crust, south                real 77 before 68 after 64 (n 154)
+real    buried crusts a pit 1.03, with facets on a side 71%, new snow right under one in 9.2% of pits
+before  buried crusts a pit 1.37, with facets on a side 84%, new snow right under one in 0.5% of pits
+after   buried crusts a pit 1.39, with facets on a side 85%, new snow right under one in 0.7% of pits
+
+not used to choose 703 pits
+layer types that match                   before 65.0 after 65.6 change +0.6 (0.5 either way)
+crust in the top meter, yes or no        before 64.3 after 65.1 change +0.9 (3.4 either way)
+facets or depth hoar at the base         before 78.8 after 76.7 change -2.1 (2.1 either way)
+depth, typical miss without stretch, %   before 19.6 after 17.6
+pits with a crust, north                real 47 before 48 after 40 (n 342)
+pits with a crust, east or west         real 50 before 57 after 50 (n 173)
+pits with a crust, south                real 70 before 72 after 68 (n 188)
+real    buried crusts a pit 0.99, with facets on a side 86%, new snow right under one in 7.8% of pits
+before  buried crusts a pit 1.61, with facets on a side 87%, new snow right under one in 0.6% of pits
+after   buried crusts a pit 1.52, with facets on a side 90%, new snow right under one in 0.6% of pits
+
+Depth on the 944 pits not used to choose, with and without the thin snow stretch
+before
+all none               n944 median miss 0.191 mean |log| 0.263 bias -0.133
+all old stretch        n944 median miss 0.161 mean |log| 0.218 bias -0.039
+Oct-Feb none           n813 median miss 0.195 mean |log| 0.266 bias -0.147
+Oct-Feb old stretch    n813 median miss 0.161 mean |log| 0.216 bias -0.041
+Mar on none            n131 median miss 0.170 mean |log| 0.243 bias -0.051
+Mar on old stretch     n131 median miss 0.170 mean |log| 0.229 bias -0.035
+fit [ 0.13  -0.317] 0.2097
+after
+all none               n944 median miss 0.175 mean |log| 0.228 bias -0.064
+all old stretch        n944 median miss 0.163 mean |log| 0.208 bias +0.011
+Oct-Feb none           n813 median miss 0.176 mean |log| 0.230 bias -0.072
+Oct-Feb old stretch    n813 median miss 0.162 mean |log| 0.207 bias +0.011
+Mar on none            n131 median miss 0.162 mean |log| 0.215 bias +0.003
+Mar on old stretch     n131 median miss 0.169 mean |log| 0.211 bias +0.017
+fit [ 0.074 -0.248] 0.2042
+
+Weak layer picks and hardness, before then after, on the same three sets
+vf0         303 raw depth miss 0.191 bias -0.06 centred 0.184 | stretched miss 0.168 bias +0.00 | types 0.663 +0.000±0.000 | hardness 0.794 | first 0.703 +0.000±0.000 three 0.931
+vf1         303 raw depth miss 0.180 bias +0.01 centred 0.182 | stretched miss 0.177 bias +0.06 | types 0.666 +0.003±0.008 | hardness 0.777 | first 0.696 -0.007±0.030 three 0.924
+wf0         574 raw depth miss 0.201 bias -0.15 centred 0.164 | stretched miss 0.162 bias -0.05 | types 0.634 +0.000±0.000 | hardness 0.796 | first 0.721 +0.000±0.000 three 0.930
+wf1         574 raw depth miss 0.170 bias -0.07 centred 0.157 | stretched miss 0.156 bias +0.00 | types 0.641 +0.008±0.007 | hardness 0.784 | first 0.723 +0.002±0.024 three 0.953
+sf0         179 raw depth miss 0.225 bias -0.16 centred 0.178 | stretched miss 0.174 bias -0.05 | types 0.609 +0.000±0.000 | hardness 0.892 | first 0.726 +0.000±0.000 three 0.933
+sf1         179 raw depth miss 0.194 bias -0.07 centred 0.176 | stretched miss 0.157 bias -0.00 | types 0.629 +0.020±0.011 | hardness 0.871 | first 0.743 +0.017±0.036 three 0.955
