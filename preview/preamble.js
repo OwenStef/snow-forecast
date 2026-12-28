@@ -11,7 +11,7 @@ const wrap=(S,P)=>{const ks=()=>Array.from({length:S.length},(_,i)=>S.key(i)).fi
 const L=window.localStorage,T=window.sessionStorage;
 Object.defineProperty(window,'localStorage',{value:wrap(L,P),configurable:true});Object.defineProperty(window,'sessionStorage',{value:wrap(T,'pv:'+(o.user||'me')+':'),configurable:true});
 if(o.seed&&!localStorage.getItem('pv-seeded')){localStorage.setItem('pv-seeded','1');for(const k in o.seed)localStorage.setItem(k,JSON.stringify(o.seed[k]))}
-addEventListener('storage',e=>{if(e.key?.startsWith(P)){e.stopImmediatePropagation();dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),newValue:e.newValue,oldValue:e.oldValue}))}else if(e.key)e.stopImmediatePropagation()},true);
+addEventListener('storage',e=>{if(!e.isTrusted)return;if(e.key?.startsWith(P)){e.stopImmediatePropagation();dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),newValue:e.newValue,oldValue:e.oldValue}))}else if(e.key)e.stopImmediatePropagation()},true);
 const real=window.fetch.bind(window),say=(s,b,h)=>Promise.resolve(new Response(JSON.stringify(b),{status:s,headers:{'Content-Type':'application/json',...h}})),LIVE='https://owenstef.github.io/snow-forecast/';
 const docs=()=>JSON.parse(localStorage.getItem('pvdoc')||'null');
 window.fetch=async(u,i={})=>{const s=String(u.url||u);
