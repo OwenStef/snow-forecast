@@ -241,24 +241,31 @@ function skiDays(blend, wx, feet, mid, base, last = 6) {
 // The day's strongest gust (6 AM to 6 PM, mph, with every model counted the same: `even`) from which lifts often go on hold, for the ski areas where that
 // held up. Set on last winter's lift status, then checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day
 // before, with 5 false alarms on 79 other days, and about as well up to 5 days ahead. On the mountain it blows far harder than these numbers.
-// Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work.
+// Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work. Big Sky has a chance below instead.
 const HOLDS = { 'palisades-tahoe': 29, 'mammoth-mountain': 34, heavenly: 36, kirkwood: 31, 'deer-valley': 28 };
 const mayHold = (id, gust, i) => gust != null && i <= 5 && gust >= (HOLDS[id] ?? Infinity);
 // The chance of a wind hold between 8 AM and 3:30 PM, from `steady`, the average of the hourly gusts from 6 AM to 6 PM. For each curve: mid = the
 // gust where the chance is half of `top`, k = how fast it climbs, top = the most it says. Only for places where, on days left out of the tuning, it
-// beat the warning above. That was Palisades Tahoe (2 or more lifts, 413 days in three winters) and 17 of its lifts. The strongest gust, wind speed,
+// beat the warning above, or the usual rate where there is no warning. That was Palisades Tahoe (2 or more lifts, 413 days in three winters) and 19 of its lifts. The strongest gust, wind speed,
 // direction, wind near 10,000 ft, each single model and the Weather Service's wind were tried too. None made it clearly better.
-// Sugarloaf (2020-21 and 2021-22) and Sunday River (2020-21 to 2023-24) have older records, from before our gust was kept. Their curves use that gust
-// worked out from NOAA's GFS forecast for the same day (it follows ours at r = 0.93). last = the last day, 0 to 5, a lift's chance passed on real
-// forecasts, where that is less than 5. days = the same for the whole place: Sugarloaf ends with day 4, because Timberline, its first lift to be held, does. Sunday River's Jordan 8 uses only its own records, not those of the lift it replaced.
-// seen = the records show each lift once or twice a day, so a short hold can be missing from them.
+// The eastern areas share one steepness and ceiling for `any`, fitted on nine mountains together: that beat separate ones. Their records check each lift
+// about every 30 minutes (November 2025 on). Sugarloaf and Sunday River also use older winters, checked once or twice a day, for how their lifts compare.
+// last = the last day, 0 to 5, a lift's chance passed on real forecasts, where that is less than 5. days = the same for the whole place.
+// closed: Whistler's records say whether an upper lift opened at all that day, not why. So it is the chance that a lift stays closed, never a wind hold.
 const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k: 0.355, top: 0.759, lifts: {
-  Palisades: { Emigrant: 19.1, Solitude: 25.4, Belmont: 27.3, 'Siberia Express': 28.3, 'Big Blue Express': 29.3, 'Wa She Shu': 31.3, 'Shirley Lake Express': 31.4, 'Gold Coast Express': 31.9, Funitel: 33.2 },
+  Palisades: { Emigrant: 19.1, 'Base to Base Gondola': 20.4, 'Aerial Tram': 25, Solitude: 25.4, Belmont: 27.3, 'Siberia Express': 28.3, 'Big Blue Express': 29.3, 'Wa She Shu': 31.3, 'Shirley Lake Express': 31.4, 'Gold Coast Express': 31.9, Funitel: 33.2 },
   Alpine: { 'Summit Express': 24.5, 'Alpine Bowl': 24.8, Lakeview: 26.5, Scott: 26.9, Yellow: 31.4, Roundhouse: 35.8, 'Treeline Cirque': 37, Subway: 37.9 } } },
-  sugarloaf: { seen: true, any: { mid: 37.4, k: 0.145, top: 1 }, k: 0.169, top: 1, days: 4, last: { 'King Pine': 3, 'Double Runner East': 2 }, lifts: {
-    All: { Timberline: 27.3, 'King Pine': 34.5, Skyline: 36.4, Whiffletree: 38.9, 'Double Runner East': 45.3, SuperQuad: 46.6 } } },
-  'sunday-river': { seen: true, any: { mid: 35.1, k: 0.194, top: 1 }, k: 0.181, top: 1, lifts: {
-    All: { 'White Heat Quad': 35.2, 'Aurora Quad': 37.6, Chondola: 37.7, 'Jordan 8': 38.9, 'Barker 6': 40.2, 'Spruce Peak Triple': 41.1, 'White Cap Quad': 48.2 } } } };
+  sugarloaf: { any: { mid: 22.4, k: 0.188, top: 0.815 }, k: 0.16, top: 0.877, days: 4, last: { 'King Pine': 3, 'Double Runner East': 2 }, lifts: {
+    All: { Timberline: 15.8, 'King Pine': 24.2, Skyline: 25.9, Whiffletree: 29.9, SuperQuad: 34.7, 'Double Runner East': 36.6 } } },
+  'sunday-river': { any: { mid: 26.4, k: 0.188, top: 0.815 }, k: 0.173, top: 0.889, lifts: {
+    All: { 'White Heat Quad': 28.3, 'Aurora Quad': 29.8, Chondola: 30.2, 'Jordan 8': 33.6, 'Spruce Peak Triple': 34.1, 'Barker 6': 34.7 } } },
+  stowe: { any: { mid: 27.9, k: 0.188, top: 0.815 }, k: 0.236, top: 0.759, lifts: {
+    All: { 'Mansfield Gondola': 24.3, 'Sensation Quad': 25.2, 'Sunny Spruce Quad': 25.5, 'FourRunner Quad': 26.2 } } },
+  stratton: { any: { mid: 29.6, k: 0.188, top: 0.815 }, k: 0.27, top: 0.823, lifts: { All: { Gondola: 25.7, 'Snow Bowl Express': 26.5 } } },
+  // Big Sky's steepness and ceiling for `any` come from 22 mountains fitted together. On its own records alone it did not pass.
+  'big-sky': { any: { mid: 25.4, k: 0.181, top: 0.776 }, k: 0.089, top: 0.774, lifts: { All: { 'Shedhorn 4': 33.1, 'Lone Peak Tram': 39.3 } } },
+  'whistler-blackcomb': { closed: true, any: { mid: 19.3, k: 0.408, top: 0.829 }, k: 0.373, top: 0.905, lifts: {
+    All: { Symphony: 18.6, Peak: 19.1, Harmony: 20.3, '7th Heaven': 21.2, Crystal: 25.5 } } } };
 // How far the forecast of that gust is off (standard deviation, mph) 0 to 5 days ahead, measured in fall 2026. The chance is averaged over
 // that spread, so it moves toward the middle for days further out.
 const OFF = [1.2, 1.7, 2.6, 3.6, 5, 6.7], SPREAD = [[-1.6, 0.112], [-0.8, 0.236], [0, 0.304], [0.8, 0.236], [1.6, 0.112]];
@@ -268,7 +275,7 @@ const holdChance = (id, steady, i) => {
   return { any: p(c.any.mid, c.any.k, c.any.top), lifts: Object.entries(c.lifts).map(([side, l]) => [side, Object.entries(l).filter(([name]) => i <= (c.last?.[name] ?? 5)).map(([name, mid]) => [name, p(mid, c.k, c.top)])]) };
 };
 // The words for it. null = no chance worked out here, so the warning applies instead.
-const holdWord = (id, steady, i) => { const c = holdChance(id, steady, i); return c && (c.any < 17.5 ? '' : `${percent(c.any)} chance of lift wind holds`); };
+const holdWord = (id, steady, i) => { const c = holdChance(id, steady, i); return c && (c.any < 17.5 ? '' : `${percent(c.any)} chance ${CHANCE[id].closed ? 'that upper lifts stay closed' : 'of lift wind holds'}`); };
 const windWord = (g, u, hold, chance) => chance != null && g != null ? [`${g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? 'windy' : 'very windy'}${g < 40 && !chance ? '' : `, gusts ${u.wind(g)}`}`, chance].filter(Boolean).join(', ') : hold ? `${g < 40 ? 'breezy' : g < 55 ? 'windy' : 'very windy'}, gusts ${u.wind(g)}, lifts may go on hold` : g == null ? '' : g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? `windy, gusts ${u.wind(g)}` : `very windy, gusts ${u.wind(g)}, lifts may close`;
 const US = { snow: v => (v < 1 ? v.toFixed(1) : String(Math.round(v))) + '″', wind: g => g + ' mph', temp: t => t + '°F' };
 // id = the ski area, for its own wind limit. Without one, only very strong gusts mention the lifts.

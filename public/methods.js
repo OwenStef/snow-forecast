@@ -7,8 +7,12 @@
 // How far each lift hold chance has been tested, by place. A new place in CHANCE (extras.js) needs a line here, and a test fails without one.
 const HOLD_TESTS = {
   'palisades-tahoe': 'It was tested on 413 days in three winters, always on weeks left out of the tuning. Days given a 50 to 70% chance had holds on 35 of 47. Days given under 10% had them on 1 of 157.',
-  sugarloaf: 'It was tested on lift records from 308 days in winters 2020-21 and 2021-22, always on weeks left out of the tuning. When a lift got a 50 to 70% chance, it was held on 22 of 46 days. Under 5%, on 15 of 709. The chances have not been checked against holds since then.',
-  'sunday-river': 'It was tested on lift records from 500 days in four winters, always on weeks left out of the tuning. When a lift got a 50 to 70% chance, it was held on 40 of 63 days. Under 5%, on 28 of 2,034. The records end in spring 2024.',
+  sugarloaf: 'It was tested on 120 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 22 of 32. Days given under 10% had them on none of 19. In December 2026 it ran high: no day had two lifts held.',
+  'sunday-river': 'It was tested on 108 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 6 of 10. Days given under 10% had them on 5 of 48. In December 2026 it ran high: 1 day in 20 had two lifts held.',
+  stowe: 'It was tested on 147 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 7 of 10. Days given under 10% had them on 3 of 77.',
+  stratton: 'It was tested on 152 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 13 of 20. Days given under 10% had them on 2 of 63.',
+  'big-sky': 'It was tested on 121 days since January 2026, always on weeks left out of the tuning. Days given 50% or more had holds on 10 of 15. Days given under 10% had them on 4 of 46.',
+  'whistler-blackcomb': 'It was tested on 594 days in winters 2016-17 to 2020-21 and since November 2025, always on weeks left out of the tuning. Days given 50% or more had two or more upper lifts closed on 19 of 30. Days given under 10% had that on 11 of 384. Last winter it ran low: it said about 10 such days and there were 17 out of 98.',
 };
 // Which models count more in the average, for the region on the screen.
 function average(d) {
@@ -82,14 +86,14 @@ const LIST = {
     tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas.' : '',
     misses: 'At windy stations in the West this fall, the average ran too low on the windiest days.', more: ['holds', 'line'] }) },
   holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance }) => {
-    const at = r && holds[r.id], given = r && chance;
+    const at = r && holds[r.id], given = r && chance, shut = r?.id === 'whistler-blackcomb';
     if (given) return {
       lead: `The chance comes from our wind forecast and past lift records at ${r.name}.`,
       how: [
-        'We average the forecast gusts from 6 AM to 6 PM, with every model counted the same, then look up how often lifts were held on past days with that much wind.',
+        'We average the forecast gusts from 6 AM to 6 PM, with every model counted the same, then look up how often lifts were ' + (shut ? 'closed' : 'held') + ' on past days with that much wind.',
         'The chance also allows for how far off the wind forecast usually is. So it moves toward the middle for days further out.',
         'Each lift has its own number, because some stand in more wind than others.',
-        r.id === 'palisades-tahoe' ? 'A hold counts if it came between 8 AM and 3:30 PM, even a short one.' : 'The records there show each lift once or twice a day, so short holds can be missing.',
+        shut ? 'It counts days when a lift never opened, once it had opened for the season. The records do not say why, so snow, visibility and avalanche work are in there too.' : 'A hold counts if it came between 8 AM and 3:30 PM, even a short one.',
       ],
       tested: HOLD_TESTS[r.id], misses: 'Wind direction was tried and did not clearly make it better. It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     if (at) return {
@@ -98,7 +102,7 @@ const LIST = {
       tested: 'Across five ski areas from December 8 to 27, 2026, it caught 15 of 21 days with two or more lifts on hold the day before, with 5 false alarms on 79 other days.',
       misses: 'It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     return {
-      lead: 'At Palisades Tahoe, Sugarloaf and Sunday River we give the chance that lifts go on wind hold, worked out from the gust forecast and two to four winters of lift records.',
+      lead: 'At Palisades Tahoe, Sugarloaf, Sunday River, Stowe, Stratton and Big Sky we give the chance that lifts go on wind hold, worked out from the gust forecast and past lift records. At Whistler Blackcomb it is the chance that upper lifts stay closed all day.',
       how: ['At Mammoth, Heavenly, Kirkwood and Deer Valley, “lifts may go on hold” shows when gusts pass a number set on each one’s own lift records.', `Everywhere else we have not tested a number. “Lifts may close” shows only for gusts of ${u.mph(55)} or more.`],
       misses: 'None of this uses live lift status.', more: ['weather'] }; } },
   ground: { name: 'Snow on the ground', brief: ({ d }) => d?.region === 'bc-new-england' ? {

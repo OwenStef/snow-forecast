@@ -3,7 +3,7 @@ import { forcing } from './public/pit/forcing.mjs'; import { files, read, run } 
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
-const station = (days, gain) => { const out = {}; let fall = 0; for (let d = 0; d <= days; d++) { out[new Date(T0 + d * DAY).toISOString().slice(0, 10)] = { fall, water: fall, avg: 17.6 }; fall += gain(d); } return { km: 3, elev: 3000, days: out }; };
+const station = (days, gain) => { const out = {}; let fall = 0; for (let d = 0; d <= days; d++) { fall += gain(d); out[new Date(T0 + d * DAY).toISOString().slice(0, 10)] = { fall, water: fall, avg: 17.6 }; } return { km: 3, elev: 3000, days: out }; };
 const sum = a => a.reduce((x, y) => x + y, 0), near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 
 test('the station decides how much snow falls, and the weather model decides when', () => {
