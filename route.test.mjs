@@ -1,16 +1,15 @@
 // Draws a route in a real browser and runs the snow model along it, on made-up weather and a made-up mountain. Needs Playwright, and is skipped without it.
 import test, { after, before } from 'node:test'; import assert from 'node:assert/strict';
-import { createServer } from 'node:http'; import { createRequire } from 'node:module'; import { crc32, deflateSync } from 'node:zlib'; import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http'; import { createRequire } from 'node:module'; import { readFile } from 'node:fs/promises';
+import { heightTile } from './samples.mjs';
 let playwright; try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
 const skip = playwright ? false : 'Playwright is not installed', TYPE = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', png: 'image/png', wasm: 'application/wasm', json: 'application/json' };
 const TOP = -105.88, LAT = 39.68, NOW = Date.UTC(2026, 9, 25, 18), HOUR = 36e5;
 // A ridge running north to south: the west side faces west and the east side east, 25 degrees each.
 const rise = lon => 3500 - Math.abs(lon - TOP) * 111200 * Math.cos(LAT * Math.PI / 180) * Math.tan(25 * Math.PI / 180);
-const tiles = new Map(), tile = x => {
-  if (tiles.has(x)) return tiles.get(x);
-  const row = Buffer.alloc(1 + 512 * 3); for (let i = 0; i < 512; i++) { const v = rise((x * 512 + i + .5) / (512 * 2 ** 13) * 360 - 180) + 32768; row[1 + i * 3] = v >> 8; row[2 + i * 3] = v & 255; row[3 + i * 3] = Math.floor(v % 1 * 256); }
-  const part = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(b.length + 8); o.writeUInt32BE(d.length); b.copy(o, 4); o.writeUInt32BE(crc32(b), b.length + 4); return o; }, head = Buffer.alloc(13); head.writeUInt32BE(512); head.writeUInt32BE(512, 4); head[8] = 8; head[9] = 2;
-  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', deflateSync(Buffer.concat(Array(512).fill(row)))), part('IEND', Buffer.alloc(0))]); tiles.set(x, png); return png;
+const tiles = new Map(), tile = (z, x) => {
+  if (tiles.has(z + '/' + x)) return tiles.get(z + '/' + x);
+  const row = Array.from({ length: 512 }, (_, i) => rise((x * 512 + i + .5) / (512 * 2 ** z) * 360 - 180)), t = heightTile(i => row[i]); tiles.set(z + '/' + x, t); return t;
 };
 function weather(u) {
   const q = u.searchParams, a = Date.parse(q.get('start_date')), n = (Date.parse(q.get('end_date')) - a) / HOUR + 24, on = f => Array.from({ length: n }, (_, i) => f(i)), wet = i => (i / 24 | 0) % 6 === 2, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI));
@@ -27,7 +26,7 @@ export async function open(path, { width = 390, asked = [], fail = false } = {})
   const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'en-US', timezoneId: 'America/Denver', serviceWorkers: 'block' });
   await context.route(u => u.hostname !== '127.0.0.1', r => {
     const u = new URL(r.request().url()), headers = { 'access-control-allow-origin': '*' }; asked.push(u.hostname);
-    if (u.hostname === 'tiles.mapterhorn.com') return r.fulfill({ headers, contentType: 'image/png', body: tile(+u.pathname.split('/').at(-2)) });
+    if (u.hostname === 'tiles.mapterhorn.com') return r.fulfill({ headers, contentType: 'image/webp', body: tile(...u.pathname.split('/').slice(1, 3).map(Number)) });
     if (u.pathname.endsWith('/elevation')) return r.fulfill({ headers, json: { elevation: [3400, 3345, 3455, 3400, 3400] } }); if (u.hostname === 'api.open-meteo.com') return fail ? r.fulfill({ status: 429, headers, json: { error: true, reason: 'Daily API request limit exceeded.' } }) : r.fulfill({ headers, json: weather(u) }); return r.abort();
   });
   const page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.clock.setFixedTime(NOW); await page.goto(base + path); return { page, context, errors, asked };

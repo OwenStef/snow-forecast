@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -81,10 +81,10 @@ test('the map colors each slope by the way it faces, and flat ground not at all'
   assert.equal(new Set(WAYS.map(w => w[2])).size, 8);
 });
 // Tiles of a made-up slope: height rises north and east by so many meters per meter, near 40 N, 106 W
-const tiles = (north, east, { missing = false, noise = 0 } = {}) => async (z, x, y) => {
+const tiles = (north, east, { missing = false } = {}) => async (z, x, y) => {
   if (missing && z === Z) return null;
   const d = new Uint8ClampedArray(SIZE * SIZE * 4), n = SIZE * 2 ** z, M = 111195, c = Math.cos(40 * Math.PI / 180);
-  for (let j = 0; j < SIZE; j++) { const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y * SIZE + j + .5) / n))) * 180 / Math.PI; for (let i = 0; i < SIZE; i++) { const lon = (x * SIZE + i + .5) / n * 360 - 180, h = Math.round((3000 + (lat - 40) * M * north + (lon + 106) * M * c * east + 32768) * 256), k = (j * SIZE + i) * 4; d[k] = (h >> 16) + (noise && (i * 7 + j) % noise === 0 ? 1 : 0); d[k + 1] = h >> 8 & 255; d[k + 2] = h & 255; } }
+  for (let j = 0; j < SIZE; j++) { const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y * SIZE + j + .5) / n))) * 180 / Math.PI; for (let i = 0; i < SIZE; i++) { const lon = (x * SIZE + i + .5) / n * 360 - 180, h = Math.round((3000 + (lat - 40) * M * north + (lon + 106) * M * c * east + 32768) * 256), k = (j * SIZE + i) * 4; d[k] = (h >> 16); d[k + 1] = h >> 8 & 255; d[k + 2] = h & 255; } }
   return d;
 };
 test('the ground gives height, steepness and the way it faces, across tile edges and from the coarser map', async () => {
@@ -95,8 +95,8 @@ test('the ground gives height, steepness and the way it faces, across tile edges
   const m = 2 ** Z, x = Math.floor(74 / 360 * m), lon = x / m * 360 - 180, y = Math.round((.5 - Math.asinh(Math.tan(40 * Math.PI / 180)) / 2 / Math.PI) * m), lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / m))) * 180 / Math.PI;
   for (const missing of [false, true]) { const asked = new Set(), t = tiles(-.7, 0, { missing }), g = await point(lat, lon, (...a) => { asked.add(a.join()); return t(...a); }); near(g.slope, 35, .5); assert.ok([...asked].filter(k => k.startsWith(Z)).length === 4, [...asked].join(' ')); }
 });
-test('a browser that changes the colors, or a map that does not answer, gives the old 90 m grid', async () => {
-  await assert.rejects(point(40, -106, tiles(-.7, 0, { noise: 50 })), /changes the map/); await assert.rejects(point(40, -106, async () => null), /no map/);
+test('a map that does not answer gives the old 90 m grid', async () => {
+  await assert.rejects(point(40, -106, async () => null), /no map/);
   const was = globalThis.fetch; globalThis.fetch = async u => { assert.match(String(u), /elevation\?/); return { ok: true, json: async () => ({ elevation: [3000, 2937, 3063, 3000, 3000] }) }; };
   try { const g = await ground(40, -106, async () => { throw new Error('off'); }); assert.equal(g.elev, 3000); near(g.slope, 35, .1); near(g.aspect, 0, .1); } finally { globalThis.fetch = was; }
 });
@@ -119,4 +119,13 @@ test('coarse grains under light snow move an old surface up, and the drawn grain
   assert.ok(lead(make(3, 200)) > 1.5 * lead(make(1, 200)));
   assert.deepEqual(all({ ...make(3, 200), grain: [1, 1, 1, .5] }), all(make(1, 200)));
   assert.deepEqual(observe(make(2, 200), { lat: 44, lon: -115, elev: 2300, aspect: 0 }).grain, [1, 2, 1, .5]);
+});
+test('a lossless WebP picture is read exactly, and a broken one is refused', () => {
+  // Two 70 x 60 pictures saved by libwebp, one of smooth ground with noise and one of a few flat colors, and what went into them
+  const hills = 'UklGRnQCAABXRUJQVlA4TGcCAAAvRcAOALmM6H8MhAQJ/79rjgnof/IidZSgoG0bpuYPvDsEIkJh2zZIOoZHoisfqk0f06Ciw+CjBxe4B4OGbcPE5897SRoE1wA6DACAaDJm27Zt27Zt/h9CgoRgcIrDNpIU6Z7/mJnv8o/yYXs3goEJaEk4ctvIkSan3VMVXW9QQPTQ/1d6o3f0wE/yom/k4wCHJKIxSnBKMpLTApW4IjVtaIs63JOBjmhCM17ISje04wMLCL3oP3q5ubq7eaAnfpE39VHAFwpEJKYJSnEmlcsUtEQVrkmj1mp0qMcDGelkNJsseCUb3dFhdwI8EqAjgI8QcmSDOhLQR4A5QtgjG9yRgD8CwhEiHtmQ3mf7OUB+avnnBso70/+PRX2zx+bH0B6kD/0M+rou+EcwdjXxOhVzczdt6hTWXqp2PQN7TdWy8+AsKVv3r7grO++gf+FtJO/CEvgL8vYi7Q+MYC7rxhIJxzvtyDVEw6SdiYT4pfm/T5DMJN25Julox228n742skniFsYOzXWKfCBuIfUQqHYUfVG3xkrZ33HY+z5Wp6jaiTqWGvW2NqoAmq6wW++PB2mbOwjmYB3s3+1hd0LXTBjLnrqNJeh7gliC1TGR1t+PMTS5y571zycytrYfysEy5Nr8T51iaiWIJZilSJi3lBHX5n/rFEuHH8pBa9dk7ewgMB+UEe/Hhv7F1ogfyOQiYOzY2HnYdzjQEUcHkMkudJTze/vN80HW7P3Q7Nr+hOs770Cym42Fkh13gznZ7aXe7w6MZ18Xs0Tez/1qPR+0ja6tv+oU32fejbNK1ig1KhL+qbTJ+zYqEgMA', few = 'UklGRmYAAABXRUJQVlA4TFkAAAAvRcAOALkyRPQ/wCiSJEUpa/2/2tjCMV8QZNuGer8TbA5CkQMyDHeh8w8EgABACgAQAEHlwKFyIKgcJKgcuFA5EARcJsoAzOyWLpiQWWzmLhTdCo7Kb+bXAAA=';
+  for (const [file, rgb] of [[hills, (x, y) => [128 + Math.floor(x * y / 900), Math.floor((x * x + y * 3) / 4) % 256, (x * 37 + y * y) % 256]], [few, (x, y) => [(Math.floor(x / 9) + Math.floor(y / 7)) % 3 * 90, Math.floor(x / 5) % 2 * 200, 7]]]) {
+    const p = webp(Buffer.from(file, 'base64')); assert.deepEqual([p.width, p.height], [70, 60]); const want = []; for (let y = 0; y < 60; y++) for (let x = 0; x < 70; x++) want.push(...rgb(x, y), 255); assert.deepEqual([...p.data], want);
+    assert.throws(() => webp(Buffer.from(file, 'base64').subarray(0, 60)), /not a lossless WebP/);
+  }
+  assert.throws(() => webp(Buffer.from('<html>not a picture at all</html>')), /not a lossless WebP/);
 });

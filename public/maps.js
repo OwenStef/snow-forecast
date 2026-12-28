@@ -39,13 +39,13 @@
   const RUNS = false;
   const LAYERS = [
     ['radar', 'Radar', 'Snow and rain now, the last 3 hours and the next 18'],
+    ['aspect', 'Aspect', 'Which way each slope faces, in color'],
     ['snow', 'Forecast', 'Forecast snow at every ski area, day by day'],
     ['depth', 'Snow depth', 'How deep the snow on the ground is now'],
     ['warn', 'Warnings', 'Winter weather warnings from each country\'s weather service'],
     ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
     ['sat', 'Satellite', 'What the ground and clouds looked like from space'],
     ['pit', 'Snowpack', 'A test: tap a point to model its snow layers on each aspect'],
-    ['aspect', 'Aspect', 'Which way each slope faces, when you zoom in'],
     // Waits for OpenSnowMap's permission to use its map here. Set RUNS to true to show it.
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
@@ -390,10 +390,15 @@
       // --- Which way each slope faces, anywhere in the world
       aspect() {
         cite('Aspect: <a href="https://mapterhorn.com/attribution">Mapterhorn, open data of many countries</a>');
-        let tiles, S, T, off = false;
-        const say = () => { if (S) card.innerHTML = m.getZoom() < S.NEAR ? '<p><b>Zoom in to a mountain</b> to see which way its slopes face.</p>' : `<div class="mkey aspect">${S.SIDES.map(([k, n, c]) => `<span><i style="background:${c};opacity:.6"></i>${n}</span>`).join("")}</div><p class="ms">Colors show only the way a slope faces, not how steep or safe it is. No color means the map can't tell, not that the ground is gentle. Read the avalanche forecast before you go.</p>`; };
-        Promise.all([import('./pit/shade.mjs'), import('./pit/terrain.mjs')]).then(([s, t]) => { if (off) return; S = s; T = t; tiles = s.aspects(L, { pane: 'data' }).addTo(m); tiles.on('tileerror', () => cover('Some of the map of the ground did not load.')); say(); }, () => { card.innerHTML = '<p>This layer could not be loaded.</p>'; });
-        return { moved: say, stop() { off = true; tiles?.remove(); }, tap: ll => {
+        let tiles, S, T, off = false, from, named = '';
+        const say = () => { if (S) card.innerHTML = m.getZoom() < S.NEAR ? '<p><b>Zoom in to a mountain</b> to see which way its slopes face.</p>' : `${named ? `<p>Showing <b>${E(named)}</b>. Drag the map to look elsewhere.</p>` : ''}<div class="mkey aspect">${S.SIDES.map(([k, n, c]) => `<span><i style="background:${c};opacity:.6"></i>${n}</span>`).join("")}</div><p class="ms">Colors show only the way a slope faces, not how steep or safe it is. No color means the map can't tell, not that the ground is gentle. Read the avalanche forecast before you go.</p>`; };
+        // Leaflet finishes a zoom it has started even after setView(), so this waits for it.
+        const still = () => m._animatingZoom ? new Promise(ok => m.once('zoomend', () => setTimeout(ok))) : 0;
+        Promise.all([import('./pit/shade.mjs'), import('./pit/terrain.mjs')]).then(async x => { await still(); return x; }).then(([s, t]) => { if (off) return; S = s; T = t;
+          // Zoomed out there is nothing to see, so it goes to the nearest place, a starred one first, and back again when another layer is picked.
+          if (m.getZoom() < s.NEAR) { const c = m.getCenter(), far = r => Math.hypot(r.lat - c.lat, (r.lon - c.lng) * Math.cos(c.lat * Math.PI / 180)), mine = all.filter(r => own.has(r.id)), to = o.at ?? (mine.length ? mine : all).reduce((a, b) => !a || far(b) < far(a) ? b : a, null); if (to) { from = [c, m.getZoom()]; named = to.name; m.setView([to.lat, to.lon], 13, { animate: false }); } }
+          tiles = s.aspects(L, { pane: 'data' }).addTo(m); tiles.on('tileerror', () => cover('Some of the map of the ground did not load.')); say(); }, () => { card.innerHTML = '<p>This layer could not be loaded.</p>'; });
+        return { moved: say, stop() { off = true; tiles?.remove(); if (from && m.getZoom() >= S.NEAR) m.setView(...from, { animate: false }); }, tap: ll => {
           ll = ll.wrap(); if (!T || m.getZoom() < S.NEAR) return 'Zoom in, then tap a slope.'; const id = 'a' + Date.now(), at = `${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}`;
           T.point(ll.lat, ll.lng).then(g => { const e = document.getElementById(id); if (e) e.innerHTML = `<b>${g.slope < S.FLAT ? 'Too flat on the map to say' : `Faces ${S.SIDES[Math.round(g.aspect / 45) % 8][1].toLowerCase()}`}</b><br>${o.metric ? `${Math.round(g.elev)} m` : `${(Math.round(g.elev * 3.28084 / 10) * 10).toLocaleString('en-US')} ft`}<br>${at}`; }, () => { const e = document.getElementById(id); if (e) e.textContent = 'The map of the ground did not load.'; });
           return `<span id="${id}">Reading the ground.<br>${at}</span>`; } };
