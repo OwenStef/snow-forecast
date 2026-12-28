@@ -7,5 +7,5 @@ for(const f of b)await f();const t0=performance.now();
 for(let i=from;i<Math.min(to,T.length);i++){const t=T[i];if(only&&!t.name.includes(only)||q.get('ids')&&!q.get('ids').split(',').includes(String(i)))continue;state.textContent=`Running ${i} of ${T.length}`;let err;
  for(let k=0;k<(+q.get('tries')||1);k++){err=null;try{await Promise.race([t.f(),new Promise((_,no)=>setTimeout(()=>no(Error('test took over 40 s')),40000))])}catch(e){err=e}document.getElementById('stage').textContent='';if(!err)break}
  if(err){bad.push(i);out.textContent+=`FAIL ${i} ${t.name}\n     ${String(err?.message||err).slice(0,420)}\n`}else pass++}
-state.textContent=`FINISHED pass ${pass} fail ${bad.length} of ${T.length} in ${Math.round((performance.now()-t0)/1000)} s. Failed: ${bad.join()}`;
+state.textContent=`ALLDONE pass ${pass} fail ${bad.length} of ${T.length} in ${Math.round((performance.now()-t0)/1000)} s. Failed: ${bad.join()}`;
 </script></body></html>
