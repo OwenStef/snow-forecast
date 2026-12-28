@@ -1,0 +1,4 @@
+last
+near, same aspect (ceiling)        n145 match 0.657 | depth miss 17 rel 0.18 | weak hit 0.88 chance 0.52 n131 listed 1.7 | crust 0.70 base 0.76
+near, opposite aspect              n67 match 0.673 | depth miss 15 rel 0.15 | weak hit 0.79 chance 0.57 n56 listed 1.9 | crust 0.58 base 0.82
+other winter (simple guess)        n425 match 0.552 | depth miss 30 rel 0.28 | weak hit 0.61 chance 0.48 n346 listed 1.5 | crust 0.56 base 0.66

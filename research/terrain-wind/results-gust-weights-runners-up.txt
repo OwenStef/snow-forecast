@@ -1,0 +1,42 @@
+
+NBM x10
+late fall day 1  all             miss -4.9% | 45 mph skill 0.218 -> 0.238 (change -0.017 to +0.047) | miss on strong days -5.0%
+late fall day 1  near ski areas  miss -2.2% | 45 mph skill 0.170 -> 0.217 (change +0.010 to +0.081) | miss on strong days -1.9%
+late fall day 1  exposed         miss -5.8% | 45 mph skill 0.165 -> 0.220 (change +0.019 to +0.097) | miss on strong days -7.8%
+last winter      all             miss -3.5% | 45 mph skill 0.297 -> 0.287 (change -0.019 to -0.002) | miss on strong days +0.1%
+last winter      near ski areas  miss -2.5% | 45 mph skill 0.248 -> 0.257 (change -0.010 to +0.032) | miss on strong days -1.3%
+last winter      exposed         miss -5.6% | 45 mph skill 0.178 -> 0.212 (change +0.018 to +0.055) | miss on strong days -6.7%
+late fall day 2  all             miss -5.0% | 45 mph skill 0.180 -> 0.207 (change +0.007 to +0.048) | miss on strong days -6.1%
+late fall day 2  near ski areas  miss -2.1% | 45 mph skill 0.158 -> 0.194 (change +0.004 to +0.074) | miss on strong days -3.2%
+late fall day 2  exposed         miss -5.6% | 45 mph skill 0.155 -> 0.198 (change -0.007 to +0.093) | miss on strong days -8.3%
+late fall day 3  all             miss -3.7% | 45 mph skill 0.151 -> 0.190 (change +0.025 to +0.049) | miss on strong days -5.0%
+late fall day 3  near ski areas  miss +0.2% | 45 mph skill 0.135 -> 0.171 (change -0.001 to +0.076) | miss on strong days -0.4%
+late fall day 3  exposed         miss -4.2% | 45 mph skill 0.125 -> 0.171 (change -0.003 to +0.102) | miss on strong days -6.6%
+
+snow weights
+late fall day 1  all             miss -3.5% | 45 mph skill 0.218 -> 0.241 (change +0.005 to +0.040) | miss on strong days -4.0%
+late fall day 1  near ski areas  miss -2.1% | 45 mph skill 0.170 -> 0.200 (change +0.003 to +0.063) | miss on strong days -2.4%
+late fall day 1  exposed         miss -4.0% | 45 mph skill 0.165 -> 0.197 (change +0.016 to +0.054) | miss on strong days -6.3%
+last winter      all             miss -4.9% | 45 mph skill 0.297 -> 0.322 (change +0.021 to +0.029) | miss on strong days -4.7%
+last winter      near ski areas  miss -3.8% | 45 mph skill 0.248 -> 0.275 (change +0.012 to +0.045) | miss on strong days -4.3%
+last winter      exposed         miss -4.7% | 45 mph skill 0.178 -> 0.205 (change +0.018 to +0.038) | miss on strong days -6.5%
+late fall day 2  all             miss -2.2% | 45 mph skill 0.180 -> 0.184 (change -0.009 to +0.014) | miss on strong days -1.9%
+late fall day 2  near ski areas  miss -1.7% | 45 mph skill 0.158 -> 0.165 (change -0.011 to +0.027) | miss on strong days -1.8%
+late fall day 2  exposed         miss -2.6% | 45 mph skill 0.155 -> 0.173 (change +0.003 to +0.035) | miss on strong days -3.9%
+late fall day 3  all             miss -1.7% | 45 mph skill 0.151 -> 0.158 (change -0.001 to +0.014) | miss on strong days -1.3%
+late fall day 3  near ski areas  miss -0.9% | 45 mph skill 0.135 -> 0.133 (change -0.020 to +0.018) | miss on strong days -0.5%
+late fall day 3  exposed         miss -2.3% | 45 mph skill 0.125 -> 0.139 (change -0.010 to +0.041) | miss on strong days -3.3%
+
+fitted
+late fall day 1  all             miss -4.4% | 45 mph skill 0.218 -> 0.239 (change +0.004 to +0.035) | miss on strong days -4.6%
+late fall day 1  near ski areas  miss -2.3% | 45 mph skill 0.170 -> 0.207 (change +0.010 to +0.070) | miss on strong days -3.5%
+late fall day 1  exposed         miss -5.6% | 45 mph skill 0.165 -> 0.198 (change +0.015 to +0.058) | miss on strong days -7.5%
+last winter      all             miss -4.6% | 45 mph skill 0.297 -> 0.304 (change +0.003 to +0.012) | miss on strong days -3.0%
+last winter      near ski areas  miss -3.6% | 45 mph skill 0.248 -> 0.278 (change +0.015 to +0.049) | miss on strong days -4.1%
+last winter      exposed         miss -6.0% | 45 mph skill 0.178 -> 0.208 (change +0.020 to +0.043) | miss on strong days -7.5%
+late fall day 2  all             miss -4.0% | 45 mph skill 0.180 -> 0.183 (change -0.010 to +0.014) | miss on strong days -3.0%
+late fall day 2  near ski areas  miss -2.6% | 45 mph skill 0.158 -> 0.189 (change +0.008 to +0.064) | miss on strong days -3.5%
+late fall day 2  exposed         miss -4.8% | 45 mph skill 0.155 -> 0.177 (change +0.000 to +0.048) | miss on strong days -5.3%
+late fall day 3  all             miss -3.5% | 45 mph skill 0.151 -> 0.157 (change -0.002 to +0.012) | miss on strong days -2.9%
+late fall day 3  near ski areas  miss -1.6% | 45 mph skill 0.135 -> 0.144 (change -0.008 to +0.029) | miss on strong days -2.3%
+late fall day 3  exposed         miss -4.4% | 45 mph skill 0.125 -> 0.137 (change -0.012 to +0.041) | miss on strong days -4.6%

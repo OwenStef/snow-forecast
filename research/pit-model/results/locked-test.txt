@@ -1,0 +1,62 @@
+1145 scored 2 without a result
+fixed depths           1: found 0.479 (0.443 to 0.509) covers 0.259 top 0.333 (0.307 to 0.357) 1555
+fixed depths           2: found 0.738 (0.687 to 0.778) covers 0.506 top 0.551 (0.508 to 0.585) 1555
+fixed depths           3: found 0.926 (0.910 to 0.938) covers 0.717 top 0.828 (0.805 to 0.849) 1555
+new                    1: found 0.595 (0.569 to 0.628) covers 0.251 top 0.458 (0.424 to 0.507) 1555
+                         more than fixed: found 0.116 (0.081 to 0.169) top 0.125 (0.084 to 0.185)
+new                    2: found 0.814 (0.795 to 0.835) covers 0.479 top 0.654 (0.625 to 0.694) 1555
+                         more than fixed: found 0.077 (0.034 to 0.134) top 0.103 (0.052 to 0.178)
+new                    3: found 0.909 (0.894 to 0.924) covers 0.652 top 0.770 (0.741 to 0.801) 1555
+                         more than fixed: found -0.017 (-0.033 to 0.001) top -0.059 (-0.096 to -0.012)
+live now               1: found 0.568 (0.544 to 0.599) covers 0.246 top 0.411 (0.373 to 0.465) 1555
+live now               2: found 0.800 (0.778 to 0.827) covers 0.466 top 0.615 (0.575 to 0.664) 1555
+live now               3: found 0.800 (0.780 to 0.823) covers 0.466 top 0.615 (0.575 to 0.663) 1555
+== all 648: depth miss 0.213 bias -0.170 within 25% 0.58 | types 0.594 (0.573 to 0.619) | crust 0.657 (0.614 to 0.697) always 0.56 | base 0.628 (0.560 to 0.709) always 0.63 | hardness 0.767 snowpack 1.248
+   own better than opposite in 0.66, by +0.075;   than flat 0.58, by +0.030
+== north 364: depth miss 0.219 bias -0.173 within 25% 0.58 | types 0.623 (0.595 to 0.649) | crust 0.629 (0.579 to 0.675) always 0.50 | base 0.668 (0.600 to 0.744) always 0.63 | hardness 0.738 snowpack 1.164
+   own better than opposite in 0.82, by +0.156;   than flat 0.69, by +0.070
+== east 119: depth miss 0.179 bias -0.166 within 25% 0.64 | types 0.579 (0.542 to 0.622) | crust 0.681 (0.591 to 0.772) always 0.55 | base 0.538 (0.416 to 0.682) always 0.61 | hardness 0.756 snowpack 1.291
+   own better than opposite in 0.70, by +0.040;   than flat 0.59, by +0.017
+== south 122: depth miss 0.213 bias -0.141 within 25% 0.59 | types 0.542 (0.501 to 0.580) | crust 0.746 (0.674 to 0.817) always 0.71 | base 0.607 (0.500 to 0.723) always 0.66 | hardness 0.877 snowpack 1.420
+   own better than opposite in 0.23, by -0.093;   than flat 0.26, by -0.058
+== west 43: depth miss 0.305 bias -0.180 within 25% 0.44 | types 0.546 (0.482 to 0.610) | crust 0.581 (0.432 to 0.732) always 0.67 | base 0.605 (0.447 to 0.750) always 0.63 | hardness 0.736 snowpack 1.350
+   own better than opposite in 0.40, by -0.036;   than flat 0.51, by -0.012
+== coast 68: depth miss 0.266 bias -0.196 within 25% 0.46 | types 0.565 (0.528 to 0.613) | crust 0.676 (0.571 to 0.825) always 0.75 | base 0.838 (0.726 to 0.952) always 0.85 | hardness 0.812 snowpack 1.023
+   own better than opposite in 0.66, by +0.055;   than flat 0.57, by +0.031
+== colorado 276: depth miss 0.206 bias -0.170 within 25% 0.61 | types 0.640 (0.602 to 0.671) | crust 0.667 (0.605 to 0.721) always 0.54 | base 0.667 (0.546 to 0.768) always 0.76 | hardness 0.782 snowpack 1.254
+   own better than opposite in 0.71, by +0.096;   than flat 0.58, by +0.024
+== other 304: depth miss 0.212 bias -0.156 within 25% 0.59 | types 0.559 (0.531 to 0.583) | crust 0.645 (0.564 to 0.708) always 0.61 | base 0.546 (0.495 to 0.631) always 0.63 | hardness 0.744 snowpack 1.288
+   own better than opposite in 0.61, by +0.060;   than flat 0.58, by +0.036
+
+==== with a real pit nearby: 289
+fixed depths           1: found 0.543 (0.487 to 0.586) covers 0.259 top 0.384 (0.335 to 0.433) 422
+fixed depths           2: found 0.841 (0.788 to 0.887) covers 0.510 top 0.628 (0.562 to 0.681) 422
+fixed depths           3: found 0.948 (0.932 to 0.969) covers 0.729 top 0.844 (0.807 to 0.880) 422
+new                    1: found 0.550 (0.488 to 0.616) covers 0.256 top 0.379 (0.330 to 0.463) 422
+                         more than fixed: found 0.007 (-0.057 to 0.089) top -0.005 (-0.056 to 0.077)
+new                    2: found 0.832 (0.781 to 0.887) covers 0.496 top 0.628 (0.579 to 0.711) 422
+                         more than fixed: found -0.009 (-0.046 to 0.058) top 0.000 (-0.061 to 0.107)
+new                    3: found 0.936 (0.919 to 0.958) covers 0.684 top 0.754 (0.703 to 0.816) 422
+                         more than fixed: found -0.012 (-0.036 to 0.015) top -0.090 (-0.146 to -0.021)
+live now               1: found 0.545 (0.501 to 0.617) covers 0.246 top 0.351 (0.303 to 0.451) 422
+live now               2: found 0.806 (0.775 to 0.844) covers 0.478 top 0.569 (0.517 to 0.649) 422
+live now               3: found 0.806 (0.777 to 0.847) covers 0.478 top 0.569 (0.516 to 0.655) 422
+nearby pit             1: found 0.573 (0.525 to 0.639) covers 0.249 top 0.448 (0.396 to 0.528) 422
+nearby pit             2: found 0.685 (0.626 to 0.753) covers 0.317 top 0.543 (0.492 to 0.626) 422
+nearby pit             3: found 0.713 (0.653 to 0.777) covers 0.335 top 0.569 (0.516 to 0.644) 422
+== model, these pits 127: depth miss 0.173 bias -0.124 within 25% 0.65 | types 0.597 (0.561 to 0.645) | crust 0.646 (0.583 to 0.721) always 0.61 | base 0.638 (0.539 to 0.767) always 0.79 | hardness 0.760 snowpack 1.296
+   own better than opposite in 0.62, by +0.062;   than flat 0.62, by +0.041
+nearby pit 127: depth 0.176 types 0.669 crust 0.622 base 0.803 hardness 0.851
+1859 depth 0.3006993006993007 {'ty': np.float64(0.533), 'd': np.float64(0.371), 'c': np.float64(0.556), 'b': np.float64(0.632), 'h': np.float64(1.032)}
+surface hoar layers 110
+F 1143 [0.60979878 0.91076115]
+D 302 [0.55960265 0.91721854]
+S 110 [0.54545455 0.86363636]
+listed that were marked 0.4959901295496607
+all 1145 1 model 0.69 fixed 0.565
+all 1145 2 model 0.872 fixed 0.776
+all 1145 3 model 0.935 fixed 0.943
+near 289 1 model 0.685 fixed 0.661
+near 289 2 model 0.9 fixed 0.893
+near 289 3 model 0.962 fixed 0.983
+nearby 0.6920415224913494

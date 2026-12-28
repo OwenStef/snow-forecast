@@ -1,0 +1,92 @@
+HIGH
+T1 25-26                   2.58->2.38 -7.9% (-8.4 -7.3) bias -1.6->-1.3 over 8F off 3.0->2.4%
+T1 fall day 1              2.19->2.16 -1.7% (-2.4 -1.0) bias -0.9->-1.0 over 8F off 1.3->1.2%
+T1 fall day 2              2.34->2.34 -0.1% (-1.1 +0.9) bias -1.0->-1.1 over 8F off 1.5->1.4%
+T1 fall day 3              2.53->2.55 +0.9% (-0.3 +1.9) bias -1.1->-1.3 over 8F off 1.9->1.9%
+T2 25-26                   2.58->2.20 -14.7% (-17.0 -12.3) bias -1.6->+0.3 over 8F off 3.0->1.7%
+T2 fall day 1              2.19->2.05 -6.4% (-9.4 -3.0) bias -0.9->+0.6 over 8F off 1.3->1.1%
+T2 fall day 2              2.34->2.16 -7.6% (-10.6 -4.3) bias -1.0->+0.4 over 8F off 1.5->1.3%
+T2 fall day 3              2.53->2.33 -7.8% (-11.0 -4.5) bias -1.1->+0.3 over 8F off 1.9->1.6%
+T3 25-26                   2.58->2.26 -12.4% (-15.1 -9.5) bias -1.6->+0.5 over 8F off 3.0->1.7%
+T3 fall day 1              2.19->2.12 -3.3% (-6.7 +0.6) bias -0.9->+0.9 over 8F off 1.3->1.2%
+T3 fall day 2              2.33->2.21 -5.4% (-8.9 -1.5) bias -0.9->+0.7 over 8F off 1.5->1.4%
+T3 fall day 3              2.53->2.37 -6.3% (-10.3 -2.5) bias -1.1->+0.6 over 8F off 1.9->1.7%
+T4 25-26                   2.58->2.35 -9.0% (-12.3 -5.4) bias -1.6->+1.0 over 8F off 3.0->1.7%
+T4 fall day 1              2.19->2.13 -2.9% (-6.0 +0.8) bias -0.9->+0.7 over 8F off 1.3->1.4%
+T4 fall day 2              2.34->2.49 +6.5% (+1.1 +13.1) bias -1.0->+1.0 over 8F off 1.5->2.1%
+T4 fall day 3              2.53->2.66 +5.2% (-0.6 +11.5) bias -1.1->+0.8 over 8F off 1.9->2.7%
+LOW
+T1 25-26                   3.40->2.86 -15.8% (-16.4 -15.1) bias -0.8->+0.2 over 8F off 7.8->4.8%
+T1 fall day 1              3.25->2.93 -10.0% (-10.6 -9.3) bias +0.2->+0.5 over 8F off 6.9->5.0%
+T1 fall day 2              3.38->3.07 -9.2% (-10.0 -8.2) bias +0.1->+0.6 over 8F off 7.6->5.6%
+T1 fall day 3              3.49->3.21 -8.0% (-9.0 -7.0) bias +0.1->+0.7 over 8F off 8.1->6.3%
+T2 25-26                   3.40->2.87 -15.5% (-16.2 -14.7) bias -0.8->+0.3 over 8F off 7.8->4.9%
+T2 fall day 1              3.25->2.94 -9.5% (-10.2 -8.7) bias +0.2->+0.6 over 8F off 6.9->5.1%
+T2 fall day 2              3.38->3.09 -8.6% (-9.5 -7.5) bias +0.1->+0.7 over 8F off 7.6->5.7%
+T2 fall day 3              3.49->3.23 -7.4% (-8.5 -6.4) bias +0.1->+0.8 over 8F off 8.1->6.4%
+T3 25-26                   3.40->2.71 -20.3% (-21.5 -19.2) bias -0.8->+0.0 over 8F off 7.8->3.6%
+T3 fall day 1              3.26->2.70 -17.1% (-18.7 -15.2) bias +0.2->+0.3 over 8F off 7.0->3.5%
+T3 fall day 2              3.38->2.83 -16.2% (-17.9 -14.5) bias +0.1->+0.4 over 8F off 7.6->4.1%
+T3 fall day 3              3.49->2.98 -14.7% (-16.6 -13.1) bias +0.1->+0.4 over 8F off 8.2->4.7%
+T4 25-26                   3.40->2.56 -24.7% (-26.2 -23.3) bias -0.8->-0.4 over 8F off 7.8->2.7%
+T4 fall day 1              3.25->2.66 -18.3% (-20.6 -15.7) bias +0.2->-0.7 over 8F off 6.9->3.0%
+T4 fall day 2              3.38->2.81 -16.7% (-18.7 -14.5) bias +0.1->-0.5 over 8F off 7.6->3.7%
+T4 fall day 3              3.49->2.96 -15.1% (-17.1 -12.8) bias +0.1->-0.5 over 8F off 8.1->4.5%
+h rounded 24-25            3.01->2.78 -7.4% (-8.0 -6.8) bias -2.1->-1.9 over 8F off 5.6->4.5%
+h rounded 25-26            2.58->2.38 -7.6% (-8.1 -7.1) bias -1.6->-1.3 over 8F off 3.0->2.4%
+h rounded fall day 1       2.19->2.16 -1.5% (-2.2 -0.9) bias -0.9->-1.0 over 8F off 1.3->1.2%
+h rounded fall day 2       2.34->2.34 +0.0% (-1.0 +1.0) bias -1.0->-1.2 over 8F off 1.5->1.4%
+h rounded fall day 3       2.53->2.56 +1.0% (-0.1 +2.1) bias -1.1->-1.3 over 8F off 1.9->1.9%
+h rounded fall day 4       2.92->2.96 +1.4% (-0.0 +2.8) bias -1.6->-1.7 over 8F off 3.3->3.4%
+h rounded fall day 5       3.26->3.35 +2.9% (+1.0 +4.9) bias -1.8->-1.9 over 8F off 5.2->5.4%
+h rounded fall day 6       3.76->3.96 +5.2% (+2.8 +7.5) bias -2.0->-2.2 over 8F off 8.7->9.8%
+h rounded fall day 7       4.51->4.66 +3.4% (+0.9 +6.2) bias -2.6->-2.7 over 8F off 14.8->16.2%
+l rounded 24-25            3.70->3.09 -16.7% (-17.3 -16.0) bias -1.1->+0.2 over 8F off 9.8->6.4%
+l rounded 25-26            3.40->2.87 -15.7% (-16.3 -15.0) bias -0.8->+0.2 over 8F off 7.8->4.8%
+l rounded fall day 1       3.25->2.93 -9.9% (-10.5 -9.2) bias +0.2->+0.5 over 8F off 6.9->5.1%
+l rounded fall day 2       3.38->3.07 -9.1% (-9.9 -8.1) bias +0.1->+0.6 over 8F off 7.6->5.6%
+l rounded fall day 3       3.49->3.21 -7.9% (-8.9 -6.9) bias +0.1->+0.7 over 8F off 8.1->6.3%
+l rounded fall day 4       3.67->3.35 -8.8% (-10.2 -7.4) bias -0.3->+0.5 over 8F off 9.2->7.0%
+l rounded fall day 5       3.83->3.57 -6.7% (-8.5 -4.7) bias -0.1->+0.7 over 8F off 10.4->8.4%
+l rounded fall day 6       4.14->3.94 -5.0% (-7.4 -2.4) bias -0.0->+0.8 over 8F off 12.7->11.2%
+l rounded fall day 7       4.41->4.27 -3.0% (-5.9 -0.0) bias +0.2->+1.1 over 8F off 14.6->14.0%
+l today 3.086 [(np.float64(3.0221542839922333), 14, 8, 0.5), (np.float64(3.024731697357959), 30, 8, 0.5), (np.float64(3.0258734111971677), 7, 8, 0.5), (np.float64(3.026892869180382), 3, 8, 0.25)]
+l 25-26            2.87->2.83 -1.1% (-1.5 -0.8) over 8F 4.8->4.6%
+l fall day 1       2.93->2.89 -1.3% (-1.8 -0.7) over 8F 5.1->4.7%
+l fall day 2       3.07->3.03 -1.4% (-2.0 -0.7) over 8F 5.6->5.4%
+l fall day 3       3.21->3.17 -1.3% (-2.0 -0.7) over 8F 6.3->6.1%
+h today 3.005 [(np.float64(2.475509172859571), 14, 8, 0.75), (np.float64(2.476287776679565), 7, 8, 0.75), (np.float64(2.480358804858165), 3, 8, 0.75), (np.float64(2.487662244376785), 30, 8, 0.75)]
+h 25-26            2.58->2.23 -13.6% (-15.1 -12.0) over 8F 3.0->2.0%
+h fall day 1       2.19->2.05 -6.6% (-8.1 -4.8) over 8F 1.3->1.1%
+h fall day 2       2.34->2.21 -5.6% (-7.2 -4.0) over 8F 1.5->1.3%
+h fall day 3       2.53->2.39 -5.5% (-7.1 -3.8) over 8F 1.9->1.6%
+TMIN weights 24-25 all               n91411 3.67->3.06 -16.6% (-16.9 -16.1) bias -0.1->+0.3 over 8F off 10.5->6.3%
+TMIN weights 24-25 near ski          n26298 3.71->3.09 -16.7% (-17.3 -16.1) bias -0.3->+0.2 over 8F off 10.7->6.7%
+TMIN weights 25-26 all               n87746 3.90->3.30 -15.4% (-15.8 -15.1) bias +0.3->+0.7 over 8F off 12.4->7.6%
+TMIN weights 25-26 near ski          n25545 3.83->3.27 -14.5% (-15.0 -14.0) bias +0.5->+0.9 over 8F off 12.1->8.1%
+TMIN weights fall day 1 all          n54183 3.74->3.40 -9.2% (-9.8 -8.7) bias +1.0->+1.0 over 8F off 11.0->8.4%
+TMIN weights fall day 1 near ski     n18167 3.83->3.51 -8.3% (-9.1 -7.6) bias +1.6->+1.6 over 8F off 11.9->9.8%
+TMIN weights fall day 2 all          n53609 3.86->3.55 -8.1% (-8.6 -7.6) bias +1.0->+1.1 over 8F off 11.7->9.2%
+TMIN weights fall day 2 near ski     n17978 3.90->3.64 -6.6% (-7.3 -5.9) bias +1.6->+1.7 over 8F off 12.2->10.5%
+TMIN weights fall day 3 all          n53032 3.97->3.66 -7.6% (-8.2 -7.1) bias +1.0->+1.1 over 8F off 12.3->9.7%
+TMIN weights fall day 3 near ski     n17786 4.00->3.76 -6.2% (-6.9 -5.5) bias +1.6->+1.7 over 8F off 12.8->10.8%
+TMAX equal +1.0 24-25 all            n91409 3.15->2.75 -12.9% (-13.4 -12.3) bias -2.1->-1.1 over 8F off 5.2->3.7%
+TMAX equal +1.0 24-25 near ski       n26297 3.25->2.94 -9.5% (-10.2 -8.7) bias -1.9->-0.9 over 8F off 5.8->4.4%
+TMAX weights +1.6 24-25 all          n91409 3.15->2.45 -22.5% (-23.6 -21.2) bias -2.1->-0.3 over 8F off 5.2->2.8%
+TMAX weights +1.6 24-25 near ski     n26297 3.25->2.67 -18.0% (-19.4 -16.7) bias -1.9->-0.1 over 8F off 5.8->3.6%
+TMAX equal +1.0 25-26 all            n87731 3.42->2.91 -15.0% (-15.5 -14.5) bias -2.5->-1.5 over 8F off 5.6->4.1%
+TMAX equal +1.0 25-26 near ski       n25534 3.47->3.03 -12.7% (-13.3 -12.1) bias -2.3->-1.3 over 8F off 5.7->4.2%
+TMAX weights +1.6 25-26 all          n87731 3.42->2.51 -26.6% (-27.6 -25.6) bias -2.5->-0.6 over 8F off 5.6->3.1%
+TMAX weights +1.6 25-26 near ski     n25534 3.47->2.65 -23.7% (-24.8 -22.6) bias -2.3->-0.4 over 8F off 5.7->3.2%
+TMAX equal +1.0 fall day 1 all       n54151 3.00->2.63 -12.6% (-13.7 -11.5) bias -1.9->-0.9 over 8F off 3.5->2.8%
+TMAX equal +1.0 fall day 1 near ski  n18151 2.97->2.69 -9.5% (-10.7 -8.3) bias -1.5->-0.5 over 8F off 3.5->2.8%
+TMAX weights +1.6 fall day 1 all     n54151 3.00->2.44 -18.9% (-21.0 -16.6) bias -1.9->-0.2 over 8F off 3.5->2.5%
+TMAX weights +1.6 fall day 1 near ski n18151 2.97->2.54 -14.5% (-16.8 -12.0) bias -1.5->+0.2 over 8F off 3.5->2.7%
+TMAX equal +1.0 fall day 2 all       n53574 3.20->2.82 -12.1% (-13.2 -10.9) bias -2.0->-1.0 over 8F off 4.3->3.3%
+TMAX equal +1.0 fall day 2 near ski  n17960 3.14->2.85 -9.3% (-10.5 -7.9) bias -1.6->-0.6 over 8F off 4.1->3.3%
+TMAX weights +1.6 fall day 2 all     n53574 3.20->2.61 -18.6% (-20.7 -16.4) bias -2.0->-0.3 over 8F off 4.3->2.9%
+TMAX weights +1.6 fall day 2 near ski n17960 3.14->2.68 -14.6% (-16.9 -12.1) bias -1.6->+0.0 over 8F off 4.1->3.0%
+TMAX equal +1.0 fall day 3 all       n52999 3.39->3.00 -11.7% (-12.8 -10.5) bias -2.1->-1.1 over 8F off 5.5->4.0%
+TMAX equal +1.0 fall day 3 near ski  n17770 3.30->3.00 -9.1% (-10.4 -7.8) bias -1.8->-0.8 over 8F off 5.2->3.9%
+TMAX weights +1.6 fall day 3 all     n52999 3.39->2.80 -17.6% (-19.7 -15.1) bias -2.1->-0.5 over 8F off 5.5->3.5%
+TMAX weights +1.6 fall day 3 near ski n17770 3.30->2.84 -13.9% (-16.4 -11.2) bias -1.8->-0.1 over 8F off 5.2->3.6%

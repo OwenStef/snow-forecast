@@ -1,0 +1,42 @@
+2025 dry quantiles {0.5: 0.06, 0.75: 0.1, 0.9: 0.15, 0.95: 0.21, 0.99: 0.58, 1.0: 0.77}
+               n   dry     rh   cr  ncold                       NAME STATE
+STATION                                                                   
+USI0000K4S1  133  0.77  83.71  NaN      0            GOLD BEACH MUNI    OR
+USI0000K4V0   59  0.14  92.66  1.0     10    RANGELY GENERAL AIRPORT    CO
+USI0000KU52  288  0.59  70.66  0.0     31                BEAVER MUNI    UT
+USW00000422   50  0.42  87.06  0.0     22             WILKERSON PASS    CO
+USW00000469  782  0.67  97.46  1.0     61  PIERCE COUNTY AP THUN FLD    WA
+USW00003038  238  0.29  68.18  0.0    155             RED CLIFF PASS    CO
+USW00023012   82  0.65  89.71  0.0      8           DENVER LOWRY AFB    CO
+USW00023054   74  0.04  63.67  0.0     27          LAS VEGAS MUNI AP    NM
+USW00024057  279  0.41  71.46  0.0     48                 RAWLINS AP    WY
+2026 dry quantiles {0.5: 0.05, 0.75: 0.08, 0.9: 0.15, 0.95: 0.2, 0.99: 0.47, 1.0: 0.99}
+               n   dry     rh    cr  ncold                       NAME STATE
+STATION                                                                    
+USI0000KU52  811  0.77  63.85  0.00     30                BEAVER MUNI    UT
+USW00000469  401  0.47  98.38  1.00      8  PIERCE COUNTY AP THUN FLD    WA
+USW00023012   29  0.45  87.94  0.00      1           DENVER LOWRY AFB    CO
+USW00024160  163  0.12  94.63  0.55     11        WALLA WALLA RGNL AP    WA
+USW00093144   70  0.99  99.88   NaN      0             VISALIA MUNIAP    CA
+USW00094240   95  0.48  96.25  1.00      1              QUILLAYUTE AP    WA
+outlier limit 0.25920734038486043 dropped 12 {'USW00024106': 'MTN HOME AFB', 'USI0000K4S1': 'GOLD BEACH MUNI', 'USW00000469': 'PIERCE COUNTY AP THUN FLD', 'USW00003038': 'RED CLIFF PASS', 'USW00093034': 'HOBBS FAA', 'USW00023012': 'DENVER LOWRY AFB', 'USW00024172': 'LOVELOCK DERBY FLD AP', 'USI0000KU52': 'BEAVER MUNI', 'USI0000K4V0': 'RANGELY GENERAL AIRPORT', 'USW00000422': 'WILKERSON PASS', 'USW00093144': 'VISALIA MUNIAP', 'USW00024057': 'RAWLINS AP'} hours 4850
+protocol                    2025 n=52504 AIR=85.93 WET=87.90 NBM=88.41 LINE=83.07 WLINE=87.45 WET-AIR [1.36 2.59] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-3.2), 'WET': np.float64(2.1), 'NBM': np.float64(2.9)}
+protocol                    2026 n=37472 AIR=87.38 WET=88.13 NBM=88.94 LINE=85.45 WLINE=87.63 WET-AIR [0.02 1.48] months WET 3/6 NBM 5/6 drift {'AIR': np.float64(-0.8), 'WET': np.float64(4.1), 'NBM': np.float64(5.0)}
+protocol                    2027 n=15148 AIR=88.63 WET=89.45 NBM=89.31 LINE=85.44 WLINE=88.68 WET-AIR [0.26 1.4 ] months WET 2/2 NBM 2/2 drift {'AIR': np.float64(-1.8), 'WET': np.float64(1.0), 'NBM': np.float64(-0.1)}
+faulty stations out         2025 n=50124 AIR=86.42 WET=88.67 NBM=89.13 LINE=83.38 WLINE=88.20 WET-AIR [1.65 2.91] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-3.6), 'WET': np.float64(1.5), 'NBM': np.float64(2.4)}
+faulty stations out         2026 n=35680 AIR=87.45 WET=88.92 NBM=89.73 LINE=85.34 WLINE=88.37 WET-AIR [0.79 2.15] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-1.4), 'WET': np.float64(3.0), 'NBM': np.float64(4.0)}
+faulty stations out         2027 n=14470 AIR=88.67 WET=89.51 NBM=89.29 LINE=85.38 WLINE=88.80 WET-AIR [0.28 1.41] months WET 2/2 NBM 2/2 drift {'AIR': np.float64(-2.2), 'WET': np.float64(0.5), 'NBM': np.float64(-0.5)}
+only Beaver out             2025 n=52216 AIR=85.99 WET=88.15 NBM=88.64 LINE=83.10 WLINE=87.69 WET-AIR [1.55 2.79] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-3.3), 'WET': np.float64(1.8), 'NBM': np.float64(2.7)}
+only Beaver out             2026 n=36661 AIR=87.39 WET=88.87 NBM=89.68 LINE=85.36 WLINE=88.30 WET-AIR [0.78 2.21] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-1.2), 'WET': np.float64(3.2), 'NBM': np.float64(4.2)}
+only Beaver out             2027 n=15148 AIR=88.63 WET=89.45 NBM=89.31 LINE=85.44 WLINE=88.68 WET-AIR [0.26 1.4 ] months WET 2/2 NBM 2/2 drift {'AIR': np.float64(-1.8), 'WET': np.float64(1.0), 'NBM': np.float64(-0.1)}
+hours with dry models out   2025 n=48296 AIR=86.52 WET=88.87 NBM=89.39 LINE=83.50 WLINE=88.42 WET-AIR [1.74 3.02] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-3.5), 'WET': np.float64(1.0), 'NBM': np.float64(2.0)}
+hours with dry models out   2026 n=34572 AIR=87.92 WET=89.43 NBM=90.19 LINE=85.78 WLINE=88.89 WET-AIR [0.81 2.19] months WET 6/6 NBM 6/6 drift {'AIR': np.float64(-1.3), 'WET': np.float64(2.6), 'NBM': np.float64(3.7)}
+hours with dry models out   2027 n=13773 AIR=89.56 WET=90.10 NBM=89.92 LINE=86.33 WLINE=89.47 WET-AIR [-0.01  1.12] months WET 2/2 NBM 2/2 drift {'AIR': np.float64(-1.5), 'WET': np.float64(0.5), 'NBM': np.float64(-0.4)}
+--- SNOTEL by month, both winters together
+m            11      12      1       2       3       4 
+AIR      0.1533  0.1396  0.1721  0.1575  0.1695  0.2026
+WET      0.1466  0.1334  0.1686  0.1548  0.1679  0.2071
+WET-NBM  0.1497  0.1375  0.1714  0.1554  0.1694  0.2124
+{'AIR': np.float64(0.0849), 'WET': np.float64(0.0853), 'WET-NBM': np.float64(0.0907)}
+3 2026 CI [-0.0046  0.0087] by TMAX>45F share 0.11 {'cool': [np.float64(0.1955), np.float64(0.1963)], 'warm': [np.float64(0.1343), np.float64(0.14)]}
+4 2026 CI [0.0007 0.0113] by TMAX>45F share 0.14 {'cool': [np.float64(0.2029), np.float64(0.2074)], 'warm': [np.float64(0.168), np.float64(0.181)]}

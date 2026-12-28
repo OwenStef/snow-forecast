@@ -1,0 +1,6 @@
+2020 0-9999 m n105 new snow water Dec-Feb: miss 15% within a third 79% lean -7%  3-day match r 0.94  water measured for 65% of new snow depth
+2020 0-1400 m n39 new snow water Dec-Feb: miss 21% within a third 79% lean -9%  3-day match r 0.94  water measured for 50% of new snow depth
+2020 1400-3000 m n66 new snow water Dec-Feb: miss 15% within a third 79% lean -6%  3-day match r 0.95  water measured for 67% of new snow depth
+2021 0-9999 m n99 new snow water Dec-Feb: miss 25% within a third 62% lean +18%  3-day match r 0.84  water measured for 58% of new snow depth
+2021 0-1400 m n35 new snow water Dec-Feb: miss 23% within a third 63% lean +15%  3-day match r 0.82  water measured for 52% of new snow depth
+2021 1400-3000 m n64 new snow water Dec-Feb: miss 27% within a third 61% lean +20%  3-day match r 0.86  water measured for 59% of new snow depth

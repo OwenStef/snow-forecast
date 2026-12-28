@@ -1,0 +1,117 @@
+fresh r4/fresh 487 scored 13 stopped early
+
+== all: 487 pits, 1 with no modeled snow, 102 stations
+depth miss 21 cm, 19%, bias -2 cm; within 25% 63%
+match 0.564 (0.544 to 0.583) n486
+better than opp 0.080 (0.060 to 0.102) n480 share better 0.66
+better than flat 0.029 (0.019 to 0.039) n486 share better 0.59
+weak found 0.749 (0.700 to 0.798) n499 random depths 0.510 gain 0.239 (0.200 to 0.282) n499 same grain too 0.38
+   F found 0.745 (0.688 to 0.797) n345 random 0.50 named same 0.30
+   D found 0.857 (0.781 to 0.931) n112 random 0.52 named same 0.77
+   S found 0.500 (0.359 to 0.643) n42 random 0.53 named same 0.00
+   if asked for opp found 0.704 random 0.472
+   if asked for flat found 0.737 random 0.503
+listed is in pit 0.697 (0.646 to 0.743) n922 random 0.592 per pit 1.90
+crust right 0.613 (0.565 to 0.659) n486 pits have 0.56 model 0.69 always-guess 0.56 | when pit has it, model has 0.77; when not 0.59
+base right 0.609 (0.564 to 0.658) n486 pits have 0.66 model 0.52 always-guess 0.66 | when pit has it, model has 0.60; when not 0.37
+
+== Coast: 59 pits, 0 with no modeled snow, 18 stations
+depth miss 33 cm, 28%, bias +7 cm; within 25% 42%
+match 0.506 (0.463 to 0.557) n59
+better than opp 0.071 (0.017 to 0.132) n57 share better 0.65
+better than flat 0.031 (0.002 to 0.064) n59 share better 0.58
+weak found 0.700 (0.481 to 0.875) n30 random depths 0.430 gain 0.270 (0.055 to 0.420) n30 same grain too 0.40
+   F found 0.640 (0.428 to 0.833) n25 random 0.42 named same 0.44
+   if asked for opp found 0.393 random 0.294
+   if asked for flat found 0.600 random 0.391
+listed is in pit 0.318 (0.188 to 0.430) n88 random 0.268 per pit 1.49
+crust right 0.610 (0.471 to 0.742) n59 pits have 0.80 model 0.75 always-guess 0.80 | when pit has it, model has 0.72; when not 0.83
+base right 0.712 (0.565 to 0.857) n59 pits have 0.31 model 0.08 always-guess 0.69 | when pit has it, model has 0.17; when not 0.05
+
+== Colorado: 184 pits, 1 with no modeled snow, 34 stations
+depth miss 21 cm, 20%, bias -9 cm; within 25% 64%
+match 0.595 (0.570 to 0.620) n183
+better than opp 0.074 (0.050 to 0.103) n182 share better 0.67
+better than flat 0.031 (0.017 to 0.044) n183 share better 0.64
+weak found 0.764 (0.678 to 0.843) n250 random depths 0.523 gain 0.241 (0.170 to 0.310) n250 same grain too 0.39
+   F found 0.739 (0.641 to 0.834) n157 random 0.51 named same 0.22
+   D found 0.883 (0.822 to 0.967) n77 random 0.54 named same 0.82
+   S found 0.438 (0.176 to 0.615) n16 random 0.54 named same 0.00
+   if asked for opp found 0.756 random 0.504
+   if asked for flat found 0.736 random 0.513
+listed is in pit 0.856 (0.818 to 0.896) n362 random 0.723 per pit 1.98
+crust right 0.607 (0.505 to 0.693) n183 pits have 0.43 model 0.63 always-guess 0.57 | when pit has it, model has 0.78; when not 0.52
+base right 0.678 (0.615 to 0.747) n183 pits have 0.87 model 0.66 always-guess 0.87 | when pit has it, model has 0.69; when not 0.43
+
+== Other interior: 244 pits, 0 with no modeled snow, 50 stations
+depth miss 20 cm, 17%, bias -1 cm; within 25% 66%
+match 0.555 (0.525 to 0.582) n244
+better than opp 0.087 (0.055 to 0.123) n241 share better 0.66
+better than flat 0.026 (0.011 to 0.042) n244 share better 0.56
+weak found 0.740 (0.689 to 0.789) n219 random depths 0.506 gain 0.234 (0.190 to 0.282) n219 same grain too 0.36
+   F found 0.767 (0.709 to 0.819) n163 random 0.51 named same 0.34
+   D found 0.774 (0.576 to 0.960) n31 random 0.47 named same 0.71
+   S found 0.520 (0.348 to 0.714) n25 random 0.52 named same 0.00
+   if asked for opp found 0.684 random 0.457
+   if asked for flat found 0.758 random 0.507
+listed is in pit 0.646 (0.591 to 0.694) n472 random 0.553 per pit 1.93
+crust right 0.619 (0.567 to 0.673) n244 pits have 0.61 model 0.72 always-guess 0.61 | when pit has it, model has 0.78; when not 0.62
+base right 0.533 (0.489 to 0.595) n244 pits have 0.59 model 0.53 always-guess 0.59 | when pit has it, model has 0.55; when not 0.49
+
+== North (NW N NE): 255 pits, 0 with no modeled snow, 77 stations
+depth miss 21 cm, 19%, bias -3 cm; within 25% 63%
+match 0.578 (0.553 to 0.602) n255
+better than opp 0.161 (0.132 to 0.189) n249 share better 0.84
+better than flat 0.063 (0.048 to 0.077) n255 share better 0.75
+weak found 0.747 (0.681 to 0.806) n265 random depths 0.511 gain 0.236 (0.182 to 0.288) n265 same grain too 0.34
+   F found 0.732 (0.653 to 0.803) n179 random 0.50 named same 0.25
+   D found 0.895 (0.803 to 0.981) n57 random 0.52 named same 0.79
+   S found 0.552 (0.370 to 0.739) n29 random 0.54 named same 0.00
+   if asked for opp found 0.633 random 0.439
+   if asked for flat found 0.732 random 0.493
+listed is in pit 0.708 (0.647 to 0.766) n479 random 0.581 per pit 1.88
+crust right 0.580 (0.520 to 0.642) n255 pits have 0.50 model 0.64 always-guess 0.50 | when pit has it, model has 0.72; when not 0.56
+base right 0.659 (0.598 to 0.720) n255 pits have 0.65 model 0.59 always-guess 0.65 | when pit has it, model has 0.69; when not 0.40
+
+== East: 103 pits, 0 with no modeled snow, 48 stations
+depth miss 21 cm, 17%, bias -4 cm; within 25% 63%
+match 0.572 (0.543 to 0.600) n103
+better than opp 0.048 (0.032 to 0.069) n103 share better 0.74
+better than flat 0.017 (0.005 to 0.030) n103 share better 0.62
+weak found 0.736 (0.640 to 0.821) n106 random depths 0.526 gain 0.210 (0.110 to 0.302) n106 same grain too 0.39
+   F found 0.711 (0.593 to 0.816) n76 random 0.51 named same 0.29
+   D found 0.870 (0.739 to 1.000) n23 random 0.56 named same 0.83
+   S found 0.571 (0.143 to 0.857) n7 random 0.56 named same 0.00
+   if asked for opp found 0.792 random 0.500
+   if asked for flat found 0.755 random 0.528
+listed is in pit 0.707 (0.606 to 0.784) n205 random 0.605 per pit 1.99
+crust right 0.680 (0.584 to 0.773) n103 pits have 0.56 model 0.63 always-guess 0.56 | when pit has it, model has 0.78; when not 0.44
+base right 0.612 (0.495 to 0.722) n103 pits have 0.68 model 0.64 always-guess 0.68 | when pit has it, model has 0.69; when not 0.55
+
+== South (SE S SW): 99 pits, 0 with no modeled snow, 41 stations
+depth miss 20 cm, 19%, bias +3 cm; within 25% 67%
+match 0.525 (0.488 to 0.559) n99
+better than opp -0.048 (-0.069 to -0.019) n99 share better 0.28
+better than flat -0.030 (-0.044 to -0.013) n99 share better 0.26
+weak found 0.745 (0.660 to 0.831) n94 random depths 0.493 gain 0.251 (0.177 to 0.344) n94 same grain too 0.43
+   F found 0.783 (0.681 to 0.871) n69 random 0.49 named same 0.39
+   D found 0.750 (0.630 to 0.929) n20 random 0.50 named same 0.65
+   if asked for opp found 0.745 random 0.511
+   if asked for flat found 0.681 random 0.501
+listed is in pit 0.645 (0.529 to 0.733) n183 random 0.581 per pit 1.85
+crust right 0.636 (0.526 to 0.738) n99 pits have 0.68 model 0.84 always-guess 0.68 | when pit has it, model has 0.85; when not 0.81
+base right 0.535 (0.431 to 0.647) n99 pits have 0.62 model 0.31 always-guess 0.62 | when pit has it, model has 0.38; when not 0.21
+
+== West: 30 pits, 1 with no modeled snow, 21 stations
+depth miss 30 cm, 26%, bias +1 cm; within 25% 45%
+match 0.549 (0.496 to 0.611) n29
+better than opp -0.055 (-0.088 to -0.022) n29 share better 0.17
+better than flat -0.030 (-0.052 to -0.012) n29 share better 0.21
+weak found 0.824 (0.655 to 0.947) n34 random depths 0.500 gain 0.323 (0.167 to 0.437) n34 same grain too 0.50
+   F found 0.857 (0.688 to 1.000) n21 random 0.52 named same 0.38
+   D found 0.833 (0.625 to 1.000) n12 random 0.48 named same 0.75
+   if asked for opp found 0.853 random 0.520
+   if asked for flat found 0.882 random 0.508
+listed is in pit 0.745 (0.609 to 0.868) n55 random 0.687 per pit 1.90
+crust right 0.586 (0.414 to 0.742) n29 pits have 0.69 model 0.83 always-guess 0.69 | when pit has it, model has 0.80; when not 0.89
+base right 0.414 (0.222 to 0.607) n29 pits have 0.86 model 0.28 always-guess 0.86 | when pit has it, model has 0.32; when not 0.00

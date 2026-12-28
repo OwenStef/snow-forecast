@@ -1,0 +1,109 @@
+fall models ['ecmwf_ifs025', 'ncep_gfs025', 'ncep_nbm_conus', 'ncep_hrrr_conus', 'dwd_icon_global_native', 'ukmo_global_deterministic_10km', 'meteofrance_arpege_world025', 'cma_grapes_global', 'cmc_gem_gdps_15km']
+
+=== fall, day 1
+exposed, all West                      n= 1073 days= 92 measured  25.4 | NWS miss   6.7 bias  -4.4 | avg miss   6.2 bias  -3.8 | NWS-avg +0.53 [+0.3,+0.8] NWS closer  40% avg closer  51%
+   either forecast 45+                 n=   57 days= 27 measured  51.6 | NWS miss  10.6 bias  -2.7 | avg miss   9.6 bias  -5.4 | NWS-avg +0.96 [-1.2,+3.4] NWS closer  47% avg closer  53%
+   exposed, all West 55 mph nws: caught 4 of 27, false alarms 5
+   exposed, all West 55 mph avg: caught 6 of 27, false alarms 2
+   NWS 55+, average under 55: 6 place-days on 6 days; NWS 59, average 45, measured 51 (range 40-60); measured 55+ on 2; NWS closer on 3
+exposed, Tahoe                         n=  176 days= 92 measured  21.7 | NWS miss   5.7 bias  -3.4 | avg miss   3.7 bias  -0.1 | NWS-avg +1.99 [+1.2,+2.8] NWS closer  29% avg closer  63%
+   either forecast 45+                 n=    9 days=  7 measured  43.7 | NWS miss   8.8 bias  +6.3 | avg miss   5.6 bias  +2.0 | NWS-avg +3.22 [-4.0,+12.6] NWS closer  56% avg closer  44%
+   exposed, Tahoe 55 mph nws: caught 0 of 1, false alarms 2
+   exposed, Tahoe 55 mph avg: caught 0 of 1, false alarms 1
+   NWS 55+, average under 55: 2 place-days on 2 days; NWS 62, average 46, measured 50 (range 49-50); measured 55+ on 0; NWS closer on 0
+exposed, not Tahoe                     n=  897 days= 92 measured  26.1 | NWS miss   6.9 bias  -4.6 | avg miss   6.6 bias  -4.5 | NWS-avg +0.25 [-0.0,+0.5] NWS closer  42% avg closer  49%
+   either forecast 45+                 n=   48 days= 24 measured  53.1 | NWS miss  10.9 bias  -4.4 | avg miss  10.4 bias  -6.8 | NWS-avg +0.53 [-1.3,+2.7] NWS closer  46% avg closer  54%
+   exposed, not Tahoe 55 mph nws: caught 4 of 26, false alarms 3
+   exposed, not Tahoe 55 mph avg: caught 6 of 26, false alarms 1
+   NWS 55+, average under 55: 4 place-days on 4 days; NWS 57, average 44, measured 52 (range 40-60); measured 55+ on 2; NWS closer on 3
+other stations, all West               n= 6160 days= 92 measured  19.5 | NWS miss   6.0 bias  -1.2 | avg miss   5.5 bias  -0.0 | NWS-avg +0.52 [+0.4,+0.7] NWS closer  38% avg closer  50%
+   either forecast 45+                 n=  186 days= 37 measured  40.0 | NWS miss  13.7 bias  +8.3 | avg miss  12.0 bias  +4.4 | NWS-avg +1.63 [-0.2,+3.4] NWS closer  41% avg closer  51%
+   other stations, all West 55 mph nws: caught 6 of 43, false alarms 26
+   other stations, all West 55 mph avg: caught 2 of 43, false alarms 9
+   NWS 55+, average under 55: 27 place-days on 13 days; NWS 61, average 45, measured 41 (range 11-78); measured 55+ on 4; NWS closer on 5
+other stations, Tahoe                  n=  907 days= 92 measured  17.6 | NWS miss   7.7 bias  +1.4 | avg miss   7.7 bias  +3.3 | NWS-avg -0.01 [-0.6,+0.6] NWS closer  48% avg closer  44%
+   either forecast 45+                 n=   59 days= 14 measured  33.6 | NWS miss  19.7 bias +16.0 | avg miss  16.2 bias +10.5 | NWS-avg +3.59 [-0.9,+8.1] NWS closer  32% avg closer  59%
+   other stations, Tahoe 55 mph nws: caught 2 of 9, false alarms 14
+   other stations, Tahoe 55 mph avg: caught 1 of 9, false alarms 0
+   NWS 55+, average under 55: 15 place-days on 8 days; NWS 62, average 45, measured 34 (range 11-55); measured 55+ on 1; NWS closer on 1
+-- each exposed station, and Tahoe ones
+0CO Berthoud Pass*                     n=   83 days= 83 measured  37.8 | NWS miss  13.8 bias -13.2 | avg miss  12.2 bias -12.0 | NWS-avg +1.63 [+0.8,+2.5] NWS closer  36% avg closer  59%
+518SNTL Heavenly SNOTEL                n=   92 days= 92 measured  12.6 | NWS miss  14.1 bias +13.7 | avg miss   9.5 bias  +9.4 | NWS-avg +4.61 [+3.0,+6.1] NWS closer  29% avg closer  66%
+784SNTL Palisades Tahoe SNOTEL         n=   92 days= 92 measured  24.7 | NWS miss   8.4 bias  -2.1 | avg miss   5.1 bias  -2.8 | NWS-avg +3.28 [+2.1,+4.5] NWS closer  15% avg closer  78%
+BHCU1 Brian Head 2S *                  n=   58 days= 58 measured  27.8 | NWS miss   6.9 bias  -5.7 | avg miss   6.8 bias  -6.3 | NWS-avg +0.13 [-0.9,+1.2] NWS closer  36% avg closer  50%
+C99 Dakota Hills*                      n=   72 days= 72 measured  33.3 | NWS miss   8.1 bias  -4.7 | avg miss   8.5 bias  -5.0 | NWS-avg -0.40 [-1.6,+0.8] NWS closer  50% avg closer  46%
+CCU RED CLIFF PASS (CDOT)*             n=   87 days= 87 measured  26.2 | NWS miss   6.6 bias  -4.9 | avg miss   4.3 bias  -2.4 | NWS-avg +2.26 [+1.5,+3.0] NWS closer  24% avg closer  72%
+CD027 Hwy 80 at Donner Summit          n=   87 days= 87 measured  34.5 | NWS miss  11.9 bias -11.7 | avg miss  12.1 bias -12.1 | NWS-avg -0.15 [-0.8,+0.5] NWS closer  39% avg closer  38%
+CD029 Hwy 50 at Echo Summit            n=   58 days= 58 measured   8.9 | NWS miss   8.0 bias  +7.7 | avg miss  15.6 bias +15.6 | NWS-avg -7.65 [-9.2,-6.2] NWS closer  98% avg closer   2%
+CD030 Hwy 267 at Brockway Summ         n=   20 days= 20 measured  12.0 | NWS miss   3.4 bias  -1.3 | avg miss   8.5 bias  +8.5 | NWS-avg -5.18 [-7.9,-2.6] NWS closer  80% avg closer  20%
+CD031 Hwy 267 at Truckee Bypas         n=   85 days= 85 measured  11.9 | NWS miss   4.2 bias  +2.6 | avg miss   7.1 bias  +7.1 | NWS-avg -2.91 [-3.6,-2.1] NWS closer  82% avg closer  13%
+CD033 Hwy 80 at Truckee Scales         n=   31 days= 31 measured  17.1 | NWS miss   4.0 bias  -1.9 | avg miss   3.8 bias  +3.1 | NWS-avg +0.24 [-1.3,+2.0] NWS closer  48% avg closer  48%
+CD041 Hwy 28 at Dollar                 n=   69 days= 69 measured   5.6 | NWS miss  10.6 bias +10.6 | avg miss  14.3 bias +14.3 | NWS-avg -3.68 [-5.0,-2.2] NWS closer  80% avg closer  17%
+CPW WOLF CREEK PASS (CDOT)*            n=   72 days= 72 measured  29.3 | NWS miss   8.0 bias  -5.3 | avg miss   7.0 bias  -5.8 | NWS-avg +0.99 [-0.0,+2.0] NWS closer  42% avg closer  53%
+CRII1 Oakley 17 WSW - Cotton R*        n=   86 days= 86 measured  31.0 | NWS miss   6.1 bias  -2.7 | avg miss   8.2 bias  -7.6 | NWS-avg -2.01 [-3.0,-0.9] NWS closer  69% avg closer  20%
+FLEI1 FLECK SUMMIT RAWS*               n=   91 days= 91 measured  18.5 | NWS miss   5.2 bias  -4.0 | avg miss   3.8 bias  -2.5 | NWS-avg +1.38 [+0.8,+1.9] NWS closer  20% avg closer  66%
+HMDC1 Homewood RAWS*                   n=   85 days= 85 measured  21.2 | NWS miss   6.3 bias  -2.7 | avg miss   4.0 bias  +1.0 | NWS-avg +2.26 [+1.1,+3.7] NWS closer  33% avg closer  60%
+KNXN2 Incline Village - Knox 2         n=   91 days= 91 measured  16.4 | NWS miss   5.5 bias  +0.6 | avg miss   5.8 bias  +4.4 | NWS-avg -0.21 [-1.5,+1.0] NWS closer  49% avg closer  46%
+LVYN2 LITTLE VALLEY WRCC RAWS          n=   87 days= 87 measured  22.5 | NWS miss   6.5 bias  -2.1 | avg miss   4.9 bias  -2.3 | NWS-avg +1.59 [+0.6,+2.6] NWS closer  26% avg closer  60%
+MMTC1 MOUNT TOM RAWS*                  n=   88 days= 88 measured  21.8 | NWS miss   5.2 bias  -2.9 | avg miss   4.3 bias  -2.0 | NWS-avg +0.89 [+0.1,+1.6] NWS closer  34% avg closer  56%
+OHOI1 OHIO GULCH RAWS*                 n=   92 days= 92 measured  17.9 | NWS miss   5.2 bias  -4.2 | avg miss   5.2 bias  -4.4 | NWS-avg +0.02 [-0.5,+0.6] NWS closer  46% avg closer  41%
+PHYM8 PORPHYRY PEAK RAWS*              n=   88 days= 88 measured  21.2 | NWS miss   4.6 bias  -1.5 | avg miss   5.4 bias  +3.8 | NWS-avg -0.78 [-1.8,+0.2] NWS closer  50% avg closer  43%
+PNTM8 Point Six RAWS*                  n=   80 days= 80 measured  26.8 | NWS miss   6.8 bias  -2.2 | avg miss   8.3 bias  -7.4 | NWS-avg -1.58 [-2.8,-0.3] NWS closer  62% avg closer  34%
+RWBC1 Meyers - Baron RAWS              n=   69 days= 69 measured  14.4 | NWS miss   4.7 bias  +2.0 | avg miss   4.9 bias  +4.6 | NWS-avg -0.23 [-1.4,+0.9] NWS closer  48% avg closer  43%
+SKYN2 Zephyr Cove - Skyland RA         n=   91 days= 91 measured  15.5 | NWS miss   5.0 bias  +0.7 | avg miss   4.1 bias  +3.0 | NWS-avg +0.99 [-0.1,+2.1] NWS closer  45% avg closer  44%
+TADC1 Truckee - Tahoe Donner R*        n=   91 days= 91 measured  22.2 | NWS miss   5.2 bias  -4.0 | avg miss   3.5 bias  -1.1 | NWS-avg +1.74 [+1.0,+2.5] NWS closer  25% avg closer  66%
+TVL SOUTH LAKE TAHOE AP                n=   35 days= 35 measured  28.2 | NWS miss   8.4 bias  -4.0 | avg miss   4.8 bias  -3.1 | NWS-avg +3.57 [+1.9,+5.3] NWS closer  14% avg closer  80%
+
+=== fall, day 2
+exposed, all West                      n= 1060 days= 91 measured  25.4 | NWS miss   7.2 bias  -5.6 | avg miss   6.6 bias  -4.4 | NWS-avg +0.58 [+0.3,+0.9] NWS closer  38% avg closer  51%
+   either forecast 45+                 n=   46 days= 22 measured  53.7 | NWS miss  11.1 bias  -6.6 | avg miss  10.5 bias  -7.2 | NWS-avg +0.68 [-1.6,+3.1] NWS closer  43% avg closer  54%
+   exposed, all West 55 mph nws: caught 4 of 27, false alarms 3
+   exposed, all West 55 mph avg: caught 2 of 27, false alarms 1
+   NWS 55+, average under 55: 6 place-days on 6 days; NWS 57, average 47, measured 59 (range 40-82); measured 55+ on 4; NWS closer on 4
+exposed, Tahoe                         n=  174 days= 91 measured  21.6 | NWS miss   6.2 bias  -4.9 | avg miss   4.1 bias  -0.5 | NWS-avg +2.09 [+1.3,+2.9] NWS closer  25% avg closer  65%
+   either forecast 45+                 n=    9 days=  6 measured  48.1 | NWS miss   8.1 bias  -2.6 | avg miss   6.6 bias  -0.6 | NWS-avg +1.56 [-3.1,+5.6] NWS closer  33% avg closer  56%
+   exposed, Tahoe 55 mph nws: caught 0 of 1, false alarms 1
+   exposed, Tahoe 55 mph avg: caught 0 of 1, false alarms 0
+   NWS 55+, average under 55: 1 place-days on 1 days; NWS 57, average 54, measured 41 (range 41-41); measured 55+ on 0; NWS closer on 0
+exposed, not Tahoe                     n=  886 days= 91 measured  26.1 | NWS miss   7.4 bias  -5.8 | avg miss   7.1 bias  -5.2 | NWS-avg +0.29 [+0.0,+0.5] NWS closer  40% avg closer  49%
+   either forecast 45+                 n=   37 days= 19 measured  55.1 | NWS miss  11.9 bias  -7.6 | avg miss  11.4 bias  -8.8 | NWS-avg +0.47 [-2.2,+3.1] NWS closer  46% avg closer  54%
+   exposed, not Tahoe 55 mph nws: caught 4 of 26, false alarms 2
+   exposed, not Tahoe 55 mph avg: caught 2 of 26, false alarms 1
+   NWS 55+, average under 55: 5 place-days on 5 days; NWS 57, average 46, measured 62 (range 40-82); measured 55+ on 4; NWS closer on 4
+other stations, all West               n= 6088 days= 91 measured  19.4 | NWS miss   6.0 bias  -2.1 | avg miss   5.6 bias  -0.6 | NWS-avg +0.39 [+0.3,+0.5] NWS closer  39% avg closer  50%
+   either forecast 45+                 n=  130 days= 31 measured  40.1 | NWS miss  14.2 bias  +7.4 | avg miss  11.9 bias  +5.7 | NWS-avg +2.35 [+1.2,+3.8] NWS closer  34% avg closer  62%
+   other stations, all West 55 mph nws: caught 6 of 43, false alarms 14
+   other stations, all West 55 mph avg: caught 2 of 43, false alarms 8
+   NWS 55+, average under 55: 16 place-days on 10 days; NWS 61, average 48, measured 43 (range 17-78); measured 55+ on 4; NWS closer on 3
+other stations, Tahoe                  n=  894 days= 91 measured  17.5 | NWS miss   7.7 bias  +0.3 | avg miss   7.8 bias  +2.9 | NWS-avg -0.13 [-0.6,+0.4] NWS closer  48% avg closer  45%
+   either forecast 45+                 n=   49 days= 11 measured  32.9 | NWS miss  20.0 bias +16.9 | avg miss  16.5 bias +12.7 | NWS-avg +3.47 [+1.9,+5.7] NWS closer  27% avg closer  69%
+   other stations, Tahoe 55 mph nws: caught 2 of 9, false alarms 8
+   other stations, Tahoe 55 mph avg: caught 1 of 9, false alarms 1
+   NWS 55+, average under 55: 9 place-days on 6 days; NWS 63, average 49, measured 34 (range 17-56); measured 55+ on 1; NWS closer on 0
+-- each exposed station, and Tahoe ones
+0CO Berthoud Pass*                     n=   82 days= 82 measured  37.8 | NWS miss  13.8 bias -13.4 | avg miss  13.1 bias -12.7 | NWS-avg +0.79 [-0.0,+1.7] NWS closer  41% avg closer  46%
+518SNTL Heavenly SNOTEL                n=   91 days= 91 measured  12.5 | NWS miss  12.4 bias +11.7 | avg miss   8.9 bias  +8.8 | NWS-avg +3.49 [+2.1,+4.9] NWS closer  33% avg closer  63%
+784SNTL Palisades Tahoe SNOTEL         n=   91 days= 91 measured  24.6 | NWS miss   8.6 bias  -4.2 | avg miss   5.2 bias  -3.5 | NWS-avg +3.40 [+2.6,+4.2] NWS closer   9% avg closer  82%
+BHCU1 Brian Head 2S *                  n=   57 days= 57 measured  27.6 | NWS miss   7.6 bias  -7.2 | avg miss   7.5 bias  -7.1 | NWS-avg +0.05 [-0.9,+1.0] NWS closer  32% avg closer  46%
+C99 Dakota Hills*                      n=   71 days= 71 measured  33.2 | NWS miss   8.9 bias  -5.7 | avg miss   8.9 bias  -6.1 | NWS-avg +0.05 [-1.3,+1.3] NWS closer  46% avg closer  51%
+CCU RED CLIFF PASS (CDOT)*             n=   86 days= 86 measured  26.3 | NWS miss   6.3 bias  -4.6 | avg miss   4.9 bias  -3.2 | NWS-avg +1.39 [+0.7,+2.1] NWS closer  26% avg closer  57%
+CD027 Hwy 80 at Donner Summit          n=   86 days= 86 measured  34.4 | NWS miss  12.7 bias -12.6 | avg miss  12.5 bias -12.5 | NWS-avg +0.13 [-0.5,+0.7] NWS closer  40% avg closer  48%
+CD029 Hwy 50 at Echo Summit            n=   57 days= 57 measured   8.9 | NWS miss   8.5 bias  +8.1 | avg miss  15.8 bias +15.8 | NWS-avg -7.29 [-8.3,-6.3] NWS closer  98% avg closer   0%
+CD030 Hwy 267 at Brockway Summ         n=   19 days= 19 measured  12.0 | NWS miss   3.2 bias  -1.4 | avg miss   7.9 bias  +7.9 | NWS-avg -4.68 [-7.4,-2.1] NWS closer  74% avg closer  26%
+CD031 Hwy 267 at Truckee Bypas         n=   84 days= 84 measured  11.8 | NWS miss   3.8 bias  +2.1 | avg miss   7.3 bias  +7.2 | NWS-avg -3.51 [-4.3,-2.6] NWS closer  87% avg closer  11%
+CD033 Hwy 80 at Truckee Scales         n=   30 days= 30 measured  16.9 | NWS miss   4.7 bias  -2.6 | avg miss   4.0 bias  +3.0 | NWS-avg +0.78 [-1.2,+2.6] NWS closer  47% avg closer  53%
+CD041 Hwy 28 at Dollar                 n=   68 days= 68 measured   5.5 | NWS miss   9.1 bias  +9.0 | avg miss  14.0 bias +14.0 | NWS-avg -4.88 [-5.9,-3.8] NWS closer  88% avg closer   9%
+CPW WOLF CREEK PASS (CDOT)*            n=   71 days= 71 measured  29.4 | NWS miss   8.2 bias  -6.0 | avg miss   7.7 bias  -6.4 | NWS-avg +0.56 [-0.3,+1.4] NWS closer  41% avg closer  48%
+CRII1 Oakley 17 WSW - Cotton R*        n=   85 days= 85 measured  31.1 | NWS miss   6.9 bias  -4.8 | avg miss   9.0 bias  -8.4 | NWS-avg -2.08 [-3.0,-1.2] NWS closer  75% avg closer  19%
+FLEI1 FLECK SUMMIT RAWS*               n=   90 days= 90 measured  18.4 | NWS miss   5.9 bias  -5.2 | avg miss   4.0 bias  -2.8 | NWS-avg +1.89 [+1.3,+2.4] NWS closer  18% avg closer  73%
+HMDC1 Homewood RAWS*                   n=   84 days= 84 measured  21.1 | NWS miss   6.8 bias  -4.7 | avg miss   4.3 bias  +0.6 | NWS-avg +2.42 [+1.3,+3.6] NWS closer  30% avg closer  63%
+KNXN2 Incline Village - Knox 2         n=   90 days= 90 measured  16.4 | NWS miss   5.7 bias  -0.3 | avg miss   6.1 bias  +4.1 | NWS-avg -0.38 [-1.4,+0.6] NWS closer  51% avg closer  49%
+LVYN2 LITTLE VALLEY WRCC RAWS          n=   86 days= 86 measured  22.4 | NWS miss   7.0 bias  -4.5 | avg miss   5.1 bias  -3.0 | NWS-avg +1.88 [+1.1,+2.6] NWS closer  21% avg closer  60%
+MMTC1 MOUNT TOM RAWS*                  n=   87 days= 87 measured  21.7 | NWS miss   6.2 bias  -4.7 | avg miss   4.5 bias  -1.6 | NWS-avg +1.74 [+0.9,+2.7] NWS closer  24% avg closer  68%
+OHOI1 OHIO GULCH RAWS*                 n=   91 days= 91 measured  17.8 | NWS miss   5.2 bias  -4.9 | avg miss   5.3 bias  -4.8 | NWS-avg -0.09 [-0.5,+0.3] NWS closer  40% avg closer  40%
+PHYM8 PORPHYRY PEAK RAWS*              n=   87 days= 87 measured  21.1 | NWS miss   5.2 bias  -2.8 | avg miss   5.3 bias  +2.9 | NWS-avg -0.07 [-1.2,+1.0] NWS closer  44% avg closer  48%
+PNTM8 Point Six RAWS*                  n=   79 days= 79 measured  26.8 | NWS miss   8.2 bias  -5.0 | avg miss   9.5 bias  -8.7 | NWS-avg -1.35 [-2.4,-0.3] NWS closer  57% avg closer  37%
+RWBC1 Meyers - Baron RAWS              n=   68 days= 68 measured  14.3 | NWS miss   5.2 bias  +1.8 | avg miss   5.0 bias  +4.4 | NWS-avg +0.18 [-0.9,+1.3] NWS closer  49% avg closer  43%
+SKYN2 Zephyr Cove - Skyland RA         n=   90 days= 90 measured  15.4 | NWS miss   5.3 bias  +0.0 | avg miss   4.2 bias  +2.6 | NWS-avg +1.16 [+0.2,+2.2] NWS closer  41% avg closer  51%
+TADC1 Truckee - Tahoe Donner R*        n=   90 days= 90 measured  22.1 | NWS miss   5.7 bias  -5.1 | avg miss   3.9 bias  -1.6 | NWS-avg +1.79 [+1.0,+2.5] NWS closer  21% avg closer  67%
+TVL SOUTH LAKE TAHOE AP                n=   34 days= 34 measured  28.1 | NWS miss   8.1 bias  -5.8 | avg miss   4.9 bias  -3.9 | NWS-avg +3.17 [+1.8,+4.5] NWS closer  24% avg closer  76%

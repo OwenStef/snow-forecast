@@ -1,0 +1,15 @@
+Alaska, 1,036 pits, all (no width was picked here). 'usgs' is the US government's 5 m map.
+1036 fit; zooms {12: 6, 13: 1025, 14: 5} height gap usgs-mapterhorn 0.4223607464903125
+today    slope med 6.4 mean 8.3 bias -5.3 30+ 0.24 aspect med 25 in45 0.72
+aws      slope med 5.8 mean 7.6 bias -3.4 30+ 0.39 aspect med 23 in45 0.75
+map 10   slope med 5.3 mean 7.2 bias -2.3 30+ 0.47 aspect med 24 in45 0.75
+map 20   slope med 5.4 mean 7.1 bias -2.4 30+ 0.47 aspect med 24 in45 0.76
+map 30   slope med 5.4 mean 7.1 bias -2.5 30+ 0.46 aspect med 24 in45 0.76
+map 50   slope med 5.6 mean 7.2 bias -2.9 30+ 0.43 aspect med 23 in45 0.76
+map 80   slope med 5.7 mean 7.3 bias -3.5 30+ 0.36 aspect med 23 in45 0.75
+map 120  slope med 5.9 mean 7.6 bias -4.2 30+ 0.32 aspect med 24 in45 0.75
+usgs 10  slope med 5.6 mean 7.5 bias -2.5 30+ 0.48 aspect med 24 in45 0.73
+usgs 20  slope med 5.4 mean 7.4 bias -2.6 30+ 0.48 aspect med 24 in45 0.74
+usgs 30  slope med 5.5 mean 7.4 bias -2.8 30+ 0.46 aspect med 23 in45 0.74
+usgs 50  slope med 5.6 mean 7.5 bias -3.3 30+ 0.43 aspect med 23 in45 0.75
+usgs 80  slope med 5.7 mean 7.6 bias -3.9 30+ 0.36 aspect med 23 in45 0.74

@@ -1,0 +1,32 @@
+locked pits in file 0
+pits 1500 {'no': 624, 'previous': 539, 'yes': 337} places 542
+with wind 1500
+           mean  size
+side                 
+lee       0.252   706
+side      0.219   448
+windward  0.176   346
+wind_loading    no  previous   yes
+side                              
+lee           0.35      0.40  0.25
+side          0.44      0.34  0.22
+windward      0.51      0.31  0.18
+Q1 gap 0.076 [0.027 0.121]
+           mean                  size                
+side        lee  side windward    lee   side windward
+wmax                                                 
+(0, 10]    0.21  0.17     0.15  329.0  245.0    217.0
+(10, 15]   0.27  0.25     0.24  230.0  159.0     95.0
+(15, 20]   0.31  0.35     0.19  124.0   37.0     32.0
+(20, 25]   0.26  0.67     0.00   19.0    6.0      2.0
+(25, 100]  0.50  1.00      NaN    4.0    1.0      NaN
+gap at peak wind 0 15 1264 0.061 [0.014 0.113]
+gap at peak wind 15 100 236 0.135 [-0.014  0.268]
+Q2 AUC yes v no wmax 0.621 [0.575 0.659]
+Q2 AUC yes v no gmax 0.633 [0.595 0.671]
+Q2 AUC yes v no lee 0.586 [0.549 0.623]
+Q2 AUC yes v no load 0.627 [0.591 0.662]
+AUC by winter, load {2018: 0.61, 2019: 0.57, 2020: 0.6, 2021: 0.55, 2022: 0.54, 2023: 0.66, 2024: 0.66, 2025: 0.71}
+aspect alone: yes share {'E': 0.26, 'N': 0.23, 'NE': 0.2, 'NW': 0.24, 'S': 0.19, 'SE': 0.23, 'SW': 0.28, 'W': 0.17}
+/mnt/project-files/wind-snow/scripts/loaded.py:45: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  d.drop(columns=['lat','lon']).round(3).to_csv(C+'/../loaded.csv',index=False)

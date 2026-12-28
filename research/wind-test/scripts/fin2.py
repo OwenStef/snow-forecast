@@ -1,0 +1,6 @@
+from loaf import *
+S1=pd.read_pickle('sl/fin.pkl'); B=pd.read_pickle('sr/fin.pkl'); B=B[~((B.lift=='Jordan Express')&(B.day<'2022-12-08'))]
+print('SUGARLOAF'); shared(S1,['Timberline','Skyline','King Pine','Whiffletree','SuperQuad','Double Runner East']); L=['Aurora Peak Quad','Barker','Chondola','Jordan Express','White Heat Quad','Spruce Peak Triple','White Cap Quad']; print('SUNDAY RIVER'); shared(B,L); table(B,L,'')
+# as the site computes it: mean over the forecast error spread, 2023-24 winter with the site's own gust, curves from earlier winters only
+b=pd.read_pickle('sr/fin.pkl'); e=pd.read_pickle('me/steady.pkl'); b=b[b.lift.isin(L)]; b['w']=(b.day>'2023-08'); tr=b[~b.w]; te=b[b.w].reset_index(drop=True); I=lambda q:np.array([[x==l for l in L] for x in q.lift],float); m=LR(C=3.).fit(np.c_[I(tr),tr.G/10],tr.y); p=m.predict_proba(np.c_[I(te),te.G/10])[:,1]; u=te.lift.map(tr.groupby('lift').y.mean()).values
+print('2023-24 only, never fitted: held',te.y.sum(),'said',p.sum().round(1),'skill',round(1-ll(te.y,p).sum()/ll(te.y,u).sum(),2),'beats usual',boot(ll(te.y,u)-ll(te.y,p),te.wk.values)); k=pd.cut(p,[0,.1,.3,.5,.7,1]); print(pd.DataFrame(dict(p=p,y=te.y)).groupby(k).agg(n=('y','size'),held=('y','sum'),said=('p','mean')).round(2).T.to_string())

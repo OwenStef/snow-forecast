@@ -1,0 +1,89 @@
+hold days / days by our average gust, winter + December
+palisades    [0, 20):2/73 [20, 25):2/32 [25, 30):6/23 [30, 35):8/12 [35, 40):4/6 [40, 45):4/6 [45, 100):6/11
+mammoth      [0, 20):3/103 [20, 25):4/27 [25, 30):5/17 [30, 35):4/9 [35, 40):9/12 [40, 45):2/5 [45, 100):7/8
+heavenly     [0, 20):1/74 [20, 25):0/16 [25, 30):1/12 [30, 35):2/14 [35, 40):4/8 [40, 45):4/4 [45, 100):9/14
+kirkwood     [0, 20):5/60 [20, 25):3/17 [25, 30):1/11 [30, 35):8/14 [35, 40):5/10 [40, 45):3/5 [45, 100):5/7
+deervalley   [0, 20):0/79 [20, 25):1/25 [25, 30):4/15 [30, 35):4/9 [35, 40):3/3 [40, 45):0/0 [45, 100):0/1
+crystal      [0, 20):1/63 [20, 25):1/19 [25, 30):3/26 [30, 35):2/14 [35, 40):1/12 [40, 45):1/4 [45, 100):1/2
+jacksonhole  [0, 20):2/55 [20, 25):2/23 [25, 30):3/14 [30, 35):1/6 [35, 40):3/10 [40, 45):1/1 [45, 100):5/5
+bigsky       [0, 20):3/46 [20, 25):5/30 [25, 30):2/14 [30, 35):3/14 [35, 40):4/11 [40, 45):3/5 [45, 100):1/1
+northstar    [0, 20):3/72 [20, 25):0/19 [25, 30):3/16 [30, 35):1/8 [35, 40):0/3 [40, 45):0/4 [45, 100):3/10
+keystone     [0, 20):0/18 [20, 25):0/22 [25, 30):0/25 [30, 35):0/29 [35, 40):1/27 [40, 45):3/12 [45, 100):5/12
+breckenridge [0, 20):0/13 [20, 25):0/19 [25, 30):5/27 [30, 35):2/38 [35, 40):0/29 [40, 45):4/17 [45, 100):3/17
+parkcity     [0, 20):11/81 [20, 25):9/26 [25, 30):1/11 [30, 35):2/8 [35, 40):3/4 [40, 45):2/3 [45, 100):0/0
+snowbird     [0, 20):14/82 [20, 25):3/31 [25, 30):3/17 [30, 35):2/7 [35, 40):2/3 [40, 45):0/2 [45, 100):0/0
+steamboat    [0, 20):2/64 [20, 25):0/41 [25, 30):0/18 [30, 35):0/12 [35, 40):3/4 [40, 45):4/6 [45, 100):0/1
+copper       [0, 20):0/15 [20, 25):0/19 [25, 30):2/25 [30, 35):1/35 [35, 40):0/15 [40, 45):1/4 [45, 100):1/8
+
+by direction of wind near 10,000 ft (N=315-45 ...), our average 20 to 35 mph
+palisades    {'N': '2/5', 'E': '3/10', 'S': '4/22', 'W': '7/30'}
+mammoth      {'N': '1/6', 'E': '1/4', 'S': '4/17', 'W': '7/26'}
+heavenly     {'N': '0/1', 'E': '1/6', 'S': '1/13', 'W': '1/22'}
+kirkwood     {'N': '1/3', 'E': '1/8', 'S': '6/15', 'W': '4/16'}
+deervalley   {'N': '0/2', 'E': '0/0', 'S': '2/9', 'W': '7/38'}
+crystal      {'N': '0/4', 'E': '0/0', 'S': '1/8', 'W': '5/47'}
+jacksonhole  {'N': '0/0', 'E': '0/0', 'S': '1/7', 'W': '5/36'}
+bigsky       {'N': '1/3', 'E': '0/0', 'S': '4/17', 'W': '5/38'}
+
+left-out weeks: AUC and log loss
+palisades    NWS dir x speed: 0.82/0.442 | speed: 0.83/0.428 | speed+cos/sin: 0.82/0.437 | speed+east: 0.83/0.429 | speed x dir: 0.82/0.439
+mammoth      NWS dir x speed: 0.86/0.330 | speed: 0.88/0.339 | speed+cos/sin: 0.87/0.347 | speed+east: 0.87/0.345 | speed x dir: 0.86/0.352
+heavenly     NWS dir x speed: 0.90/0.268 | speed: 0.93/0.254 | speed+cos/sin: 0.91/0.261 | speed+east: 0.92/0.257 | speed x dir: 0.89/0.272
+kirkwood     NWS dir x speed: 0.72/0.503 | speed: 0.76/0.480 | speed+cos/sin: 0.73/0.493 | speed+east: 0.73/0.492 | speed x dir: 0.72/0.504
+deervalley   NWS dir x speed: 0.91/0.187 | speed: 0.93/0.201 | speed+cos/sin: 0.91/0.196 | speed+east: 0.93/0.201 | speed x dir: 0.91/0.187
+crystal      NWS dir x speed: 0.83/0.166 | speed: 0.49/0.209 | speed+cos/sin: 0.58/0.209 | speed+east: 0.49/0.208 | speed x dir: 0.70/0.195
+jacksonhole  NWS dir x speed: 0.84/0.346 | speed: 0.84/0.341 | speed+cos/sin: 0.84/0.346 | speed+east: 0.84/0.341 | speed x dir: 0.83/0.351
+bigsky       NWS dir x speed: 0.69/0.470 | speed: 0.72/0.454 | speed+cos/sin: 0.68/0.465 | speed+east: 0.72/0.454 | speed x dir: 0.69/0.468
+
+one cutoff for all
+five that name wind 30 winter 50/77 false 71 of 564 | Dec 13/16 false 14 of 80
+five that name wind 35 winter 34/77 false 34 of 564 | Dec 10/16 false 12 of 80
+five that name wind 40 winter 18/77 false 21 of 564 | Dec 8/16 false 3 of 80
+five that name wind 45 winter 12/77 false 11 of 564 | Dec 4/16 false 1 of 80
+five that name wind 55 winter 2/77 false 3 of 564 | Dec 1/16 false 0 of 80
+Heavenly+Kirkwood 30 winter 33/41 false 36 of 185 | Dec 7/10 false 3 of 30
+Heavenly+Kirkwood 35 winter 24/41 false 17 of 185 | Dec 6/10 false 2 of 30
+Heavenly+Kirkwood 40 winter 16/41 false 8 of 185 | Dec 6/10 false 2 of 30
+Heavenly+Kirkwood 45 winter 9/41 false 7 of 185 | Dec 5/10 false 0 of 30
+Heavenly+Kirkwood 55 winter 3/41 false 2 of 185 | Dec 0/10 false 0 of 30
+Tahoe 30 winter 59/78 false 67 of 403 | Dec 11/15 false 7 of 65
+Tahoe 35 winter 38/78 false 36 of 403 | Dec 10/15 false 6 of 65
+Tahoe 40 winter 25/78 false 24 of 403 | Dec 10/15 false 6 of 65
+Tahoe 45 winter 16/78 false 18 of 403 | Dec 7/15 false 2 of 65
+Tahoe 55 winter 3/78 false 4 of 403 | Dec 0/15 false 0 of 65
+palisades lifts>= 1 days 49 AUC avg 0.89 w700 0.87 {30: '30/49 fa 7', 35: '19/49 fa 4', 40: '14/49 fa 3', 45: '9/49 fa 3'}
+mammoth lifts>= 1 days 46 AUC avg 0.89 w700 0.83 {30: '27/46 fa 8', 35: '22/46 fa 3', 40: '12/46 fa 3', 45: '7/46 fa 1'}
+palisades lifts>= 5 days 19 AUC avg 0.93 w700 0.91 {30: '18/19 fa 19', 35: '12/19 fa 11', 40: '9/19 fa 8', 45: '6/19 fa 6'}
+mammoth lifts>= 5 days 18 AUC avg 0.91 w700 0.9 {30: '13/18 fa 22', 35: '11/18 fa 14', 40: '7/18 fa 8', 45: '4/18 fa 4'}
+
+ palisades
+Aerial Tram                        held 16/159 AUC speed 0.94 | median forecast gust on held days 41, other days 20 | held days with east wind 6%, other days 25% | rate at 25-40: east 1/14, west/south 6/58
+Bailey's Beach                     held 11/144 AUC speed 0.95 | median forecast gust on held days 38, other days 20 | held days with east wind 0%, other days 25% | rate at 25-40: east 0/13, west/south 6/54
+Base to Base Gondola to Alpine     held 24/112 AUC speed 0.90 | median forecast gust on held days 31, other days 16 | held days with east wind 17%, other days 25% | rate at 25-40: east 3/9, west/south 13/35
+Base to Base Gondola to Palisades  held 24/112 AUC speed 0.86 | median forecast gust on held days 30, other days 16 | held days with east wind 25%, other days 23% | rate at 25-40: east 4/9, west/south 12/35
+Belmont                            held  9/140 AUC speed 0.94 | median forecast gust on held days 41, other days 20 | held days with east wind 0%, other days 23% | rate at 25-40: east 0/12, west/south 4/53
+Big Blue Express                   held 10/147 AUC speed 0.98 | median forecast gust on held days 45, other days 20 | held days with east wind 0%, other days 25% | rate at 25-40: east 0/13, west/south 2/54
+Emigrant                           held 10/ 75 AUC speed 0.85 | median forecast gust on held days 30, other days 17 | held days with east wind 40%, other days 25% | rate at 25-40: east 4/8, west/south 4/22
+Funitel                            held 10/155 AUC speed 0.98 | median forecast gust on held days 45, other days 20 | held days with east wind 0%, other days 26% | rate at 25-40: east 0/14, west/south 1/57
+Gold Coast Express                 held  8/155 AUC speed 0.98 | median forecast gust on held days 45, other days 20 | held days with east wind 0%, other days 26% | rate at 25-40: east 0/14, west/south 1/57
+Headwall Express                   held  9/ 83 AUC speed 0.92 | median forecast gust on held days 32, other days 17 | held days with east wind 22%, other days 24% | rate at 25-40: east 2/7, west/south 4/26
+Mountain Meadow                    held 11/147 AUC speed 0.94 | median forecast gust on held days 38, other days 20 | held days with east wind 0%, other days 25% | rate at 25-40: east 0/13, west/south 6/54
+Scott                              held 11/ 84 AUC speed 0.95 | median forecast gust on held days 41, other days 17 | held days with east wind 0%, other days 25% | rate at 25-40: east 0/7, west/south 5/25
+Shirley Lake Express               held 12/155 AUC speed 0.96 | median forecast gust on held days 43, other days 20 | held days with east wind 8%, other days 26% | rate at 25-40: east 1/14, west/south 3/57
+Siberia Express                    held 14/155 AUC speed 0.85 | median forecast gust on held days 37, other days 20 | held days with east wind 36%, other days 23% | rate at 25-40: east 4/14, west/south 2/57
+Solitude                           held 14/130 AUC speed 0.93 | median forecast gust on held days 36, other days 20 | held days with east wind 21%, other days 24% | rate at 25-40: east 3/12, west/south 7/51
+Summit Express                     held 10/111 AUC speed 0.97 | median forecast gust on held days 45, other days 17 | held days with east wind 20%, other days 23% | rate at 25-40: east 2/9, west/south 1/35
+
+ mammoth
+Broadway Express 1                 held 12/181 AUC speed 0.89 | median forecast gust on held days 39, other days 17 | held days with east wind 0%, other days 24% | rate at 25-40: east 0/8, west/south 7/57
+Chair 12                           held 12/169 AUC speed 0.91 | median forecast gust on held days 39, other days 17 | held days with east wind 0%, other days 23% | rate at 25-40: east 0/7, west/south 7/53
+Chair 13                           held 11/152 AUC speed 0.89 | median forecast gust on held days 34, other days 17 | held days with east wind 0%, other days 23% | rate at 25-40: east 0/6, west/south 9/50
+Chair 14                           held 22/152 AUC speed 0.89 | median forecast gust on held days 33, other days 16 | held days with east wind 9%, other days 23% | rate at 25-40: east 2/6, west/south 16/50
+Chair 23                           held 28/166 AUC speed 0.87 | median forecast gust on held days 33, other days 17 | held days with east wind 11%, other days 25% | rate at 25-40: east 2/8, west/south 17/51
+Cloud Nine Express 9               held 12/ 93 AUC speed 0.90 | median forecast gust on held days 31, other days 15 | held days with east wind 8%, other days 25% | rate at 25-40: east 1/5, west/south 9/23
+Face Lift Express 3                held  8/179 AUC speed 0.88 | median forecast gust on held days 35, other days 18 | held days with east wind 0%, other days 23% | rate at 25-40: east 0/8, west/south 5/57
+High 5 Express                     held 11/159 AUC speed 0.92 | median forecast gust on held days 39, other days 17 | held days with east wind 0%, other days 25% | rate at 25-40: east 0/8, west/south 9/53
+Panorama Lower                     held 16/181 AUC speed 0.92 | median forecast gust on held days 39, other days 17 | held days with east wind 0%, other days 25% | rate at 25-40: east 0/8, west/south 9/57
+Panorama Upper                     held 31/181 AUC speed 0.81 | median forecast gust on held days 30, other days 17 | held days with east wind 23%, other days 23% | rate at 25-40: east 4/8, west/south 17/57
+Roller Coaster Express 4           held  9/173 AUC speed 0.94 | median forecast gust on held days 43, other days 17 | held days with east wind 0%, other days 23% | rate at 25-40: east 0/7, west/south 4/54
+Stump Alley Express 2              held  9/181 AUC speed 0.93 | median forecast gust on held days 40, other days 17 | held days with east wind 0%, other days 24% | rate at 25-40: east 0/8, west/south 5/57

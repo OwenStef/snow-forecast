@@ -1,0 +1,31 @@
+id,name,region,area,elev,dem_ft,tpi_m,pct_below,lat,lon,net,tz,kind,exposed,resort
+palisades-tahoe,Palisades Tahoe,tahoe,Palisades Tahoe,7605.0,,,,39.191,-120.255,,America/Los_Angeles,area,,palisades
+northstar,Northstar,tahoe,Northstar,7470.0,,,,39.256,-120.129,,America/Los_Angeles,area,,northstar
+heavenly,Heavenly,tahoe,Heavenly,8161.0,,,,38.929,-119.907,,America/Los_Angeles,area,,heavenly
+kirkwood,Kirkwood,tahoe,Kirkwood,8800.0,,,,38.672,-120.072,,America/Los_Angeles,area,,kirkwood
+mammoth-mountain,Mammoth Mountain,california,Mammoth Mountain,9503.0,,,,37.64,-119.03,,America/Los_Angeles,area,,mammoth
+june-mountain,June Mountain,california,June Mountain,8818.0,,,,37.75,-119.075,,America/Los_Angeles,area,,junemountain
+crystal-mountain,Crystal Mountain,northwest,Crystal Mountain,5706.0,,,,46.93,-121.49,,America/Los_Angeles,area,,crystal
+stevens-pass,Stevens Pass,northwest,Stevens Pass,4953.0,,,,47.742,-121.09,,America/Los_Angeles,area,,stevenspass
+snowbird,Snowbird,utah,Snowbird,9380.0,,,,40.568,-111.655,,America/Denver,area,,snowbird
+solitude,Solitude,utah,Solitude,9012.0,,,,40.612,-111.598,,America/Denver,area,,solitude
+park-city,Park City,utah,Park City,8400.0,,,,40.645,-111.53,,America/Denver,area,,parkcity
+deer-valley,Deer Valley,utah,Deer Valley,8070.0,,,,40.62,-111.488,,America/Denver,area,,deervalley
+vail,Vail,colorado,Vail,9845.0,,,,39.62,-106.365,,America/Denver,area,,vail
+beaver-creek,Beaver Creek,colorado,Beaver Creek,9770.0,,,,39.58,-106.518,,America/Denver,area,,beavercreek
+breckenridge,Breckenridge,colorado,Breckenridge,11299.0,,,,39.475,-106.085,,America/Denver,area,,breckenridge
+keystone,Keystone,colorado,Keystone,10844.0,,,,39.585,-105.94,,America/Denver,area,,keystone
+copper-mountain,Copper Mountain,colorado,Copper Mountain,11013.0,,,,39.48,-106.16,,America/Denver,area,,copper
+steamboat,Steamboat,colorado,Steamboat,8734.0,,,,40.46,-106.765,,America/Denver,area,,steamboat
+aspen-mountain,Aspen Mountain,colorado,Aspen Mountain,9579.0,,,,39.165,-106.82,,America/Denver,area,,aspenmountain
+crested-butte,Crested Butte,colorado,Crested Butte,10769.0,,,,38.89,-106.945,,America/Denver,area,,crestedbutte
+aspen-highlands,Aspen Highlands,colorado,Aspen Highlands,9858.0,,,,39.165,-106.86,,America/Denver,area,,aspenhighlands
+jackson-hole,Jackson Hole,rockies,Jackson Hole,8381.0,,,,43.595,-110.86,,America/Denver,area,,jacksonhole
+big-sky,Big Sky,rockies,Big Sky,8983.0,,,,45.28,-111.43,,America/Denver,area,,bigsky
+alpine-meadows,Alpine Meadows,x,Alpine Meadows,7736.0,,,,39.17,-120.24,,America/Los_Angeles,area,,alpine
+sierra-at-tahoe,Sierra-at-Tahoe,x,Sierra-at-Tahoe,7746.0,,,,38.795,-120.085,,America/Los_Angeles,area,,sierra
+mt-bachelor,Mt. Bachelor,x,Mt. Bachelor,7382.5,,,,43.99,-121.685,,America/Los_Angeles,area,,bachelor
+mt-hood-meadows,Mt. Hood Meadows,x,Mt. Hood Meadows,5911.5,,,,45.335,-121.672,,America/Los_Angeles,area,,meadows
+timberline,Timberline,x,Timberline,6540.0,,,,45.325,-121.71,,America/Los_Angeles,area,,timberline
+telluride,Telluride,x,Telluride,10937.5,,,,37.92,-107.835,,America/Denver,area,,telluride
+winter-park,Winter Park,x,Winter Park,10530.0,,,,39.885,-105.765,,America/Denver,area,,winterpark

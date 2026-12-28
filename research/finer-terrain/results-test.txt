@@ -1,0 +1,75 @@
+9943 pits, 7978 with a height that fits
+
+All: 3983 pits, 1529 of 30 degrees or more
+today, 90 m   slope miss median  7.4 mean  9.0 bias  -7.1 | 30+ called 30+  21% false   5% | aspect miss median 23.4, within 22.5  49%, 45  76%, over 90   7%
+AWS tiles     slope miss median  6.0 mean  7.6 bias  -5.0 | 30+ called 30+  35% false   8% | aspect miss median 20.8, within 22.5  53%, 45  80%, over 90   6%
+finer, 10 m   slope miss median  5.1 mean  7.2 bias  -3.0 | 30+ called 30+  48% false  13% | aspect miss median 21.5, within 22.5  52%, 45  78%, over 90   6%
+finer, 20 m   slope miss median  5.0 mean  7.1 bias  -3.2 | 30+ called 30+  46% false  12% | aspect miss median 20.7, within 22.5  53%, 45  79%, over 90   6%
+finer, 30 m   slope miss median  5.0 mean  7.0 bias  -3.4 | 30+ called 30+  45% false  11% | aspect miss median 20.3, within 22.5  54%, 45  79%, over 90   6%
+finer, 50 m   slope miss median  5.2 mean  7.1 bias  -3.9 | 30+ called 30+  42% false  10% | aspect miss median 20.3, within 22.5  54%, 45  80%, over 90   6%
+finer, 80 m   slope miss median  5.5 mean  7.3 bias  -4.6 | 30+ called 30+  37% false   9% | aspect miss median 20.4, within 22.5  54%, 45  80%, over 90   6%
+finer, 120 m  slope miss median  6.0 mean  7.7 bias  -5.5 | 30+ called 30+  31% false   7% | aspect miss median 20.8, within 22.5  53%, 45  80%, over 90   6%
+
+Finer data (zoom 14): 3342 pits, 1236 of 30 degrees or more
+today, 90 m   slope miss median  7.4 mean  9.0 bias  -7.2 | 30+ called 30+  20% false   5% | aspect miss median 23.3, within 22.5  49%, 45  77%, over 90   7%
+AWS tiles     slope miss median  5.9 mean  7.5 bias  -4.9 | 30+ called 30+  35% false   7% | aspect miss median 20.4, within 22.5  54%, 45  80%, over 90   5%
+finer, 10 m   slope miss median  4.9 mean  7.1 bias  -2.7 | 30+ called 30+  50% false  13% | aspect miss median 21.3, within 22.5  52%, 45  78%, over 90   6%
+finer, 20 m   slope miss median  4.8 mean  6.9 bias  -3.0 | 30+ called 30+  48% false  11% | aspect miss median 20.5, within 22.5  54%, 45  79%, over 90   6%
+finer, 30 m   slope miss median  4.9 mean  6.9 bias  -3.2 | 30+ called 30+  47% false  11% | aspect miss median 19.8, within 22.5  54%, 45  79%, over 90   6%
+finer, 50 m   slope miss median  5.1 mean  6.9 bias  -3.7 | 30+ called 30+  43% false   9% | aspect miss median 19.7, within 22.5  55%, 45  80%, over 90   6%
+finer, 80 m   slope miss median  5.4 mean  7.2 bias  -4.5 | 30+ called 30+  37% false   8% | aspect miss median 20.1, within 22.5  54%, 45  80%, over 90   5%
+finer, 120 m  slope miss median  6.1 mean  7.6 bias  -5.5 | 30+ called 30+  30% false   6% | aspect miss median 20.6, within 22.5  54%, 45  80%, over 90   5%
+
+No finer data: 641 pits, 293 of 30 degrees or more
+today, 90 m   slope miss median  7.0 mean  8.9 bias  -6.8 | 30+ called 30+  25% false   6% | aspect miss median 23.5, within 22.5  49%, 45  74%, over 90   9%
+AWS tiles     slope miss median  6.6 mean  8.5 bias  -5.1 | 30+ called 30+  34% false  14% | aspect miss median 23.3, within 22.5  49%, 45  76%, over 90   7%
+finer, 10 m   slope miss median  6.0 mean  8.0 bias  -4.4 | 30+ called 30+  39% false  16% | aspect miss median 22.8, within 22.5  49%, 45  77%, over 90   7%
+finer, 20 m   slope miss median  5.9 mean  7.9 bias  -4.4 | 30+ called 30+  38% false  16% | aspect miss median 22.9, within 22.5  50%, 45  77%, over 90   7%
+finer, 30 m   slope miss median  5.9 mean  7.9 bias  -4.5 | 30+ called 30+  38% false  16% | aspect miss median 22.9, within 22.5  50%, 45  77%, over 90   7%
+finer, 50 m   slope miss median  6.0 mean  7.9 bias  -4.7 | 30+ called 30+  37% false  15% | aspect miss median 23.2, within 22.5  49%, 45  77%, over 90   7%
+finer, 80 m   slope miss median  6.0 mean  7.9 bias  -5.1 | 30+ called 30+  34% false  12% | aspect miss median 22.5, within 22.5  50%, 45  77%, over 90   7%
+finer, 120 m  slope miss median  6.0 mean  8.1 bias  -5.7 | 30+ called 30+  32% false  11% | aspect miss median 21.8, within 22.5  51%, 45  78%, over 90   7%
+
+Western US: 1912 pits, 711 of 30 degrees or more
+today, 90 m   slope miss median  7.1 mean  8.7 bias  -6.7 | 30+ called 30+  23% false   4% | aspect miss median 22.9, within 22.5  49%, 45  77%, over 90   7%
+AWS tiles     slope miss median  5.0 mean  6.5 bias  -3.8 | 30+ called 30+  42% false   8% | aspect miss median 19.5, within 22.5  56%, 45  82%, over 90   5%
+finer, 10 m   slope miss median  4.0 mean  6.0 bias  -1.6 | 30+ called 30+  58% false  13% | aspect miss median 19.4, within 22.5  55%, 45  80%, over 90   5%
+finer, 20 m   slope miss median  3.9 mean  5.9 bias  -1.8 | 30+ called 30+  56% false  12% | aspect miss median 18.7, within 22.5  58%, 45  81%, over 90   5%
+finer, 30 m   slope miss median  4.0 mean  5.8 bias  -2.1 | 30+ called 30+  55% false  11% | aspect miss median 18.0, within 22.5  58%, 45  82%, over 90   5%
+finer, 50 m   slope miss median  4.1 mean  5.9 bias  -2.7 | 30+ called 30+  51% false  10% | aspect miss median 18.0, within 22.5  58%, 45  82%, over 90   5%
+finer, 80 m   slope miss median  4.6 mean  6.3 bias  -3.6 | 30+ called 30+  43% false   8% | aspect miss median 18.8, within 22.5  57%, 45  82%, over 90   5%
+finer, 120 m  slope miss median  5.4 mean  6.9 bias  -4.7 | 30+ called 30+  35% false   6% | aspect miss median 19.5, within 22.5  55%, 45  82%, over 90   5%
+
+Canada: 458 pits, 235 of 30 degrees or more
+today, 90 m   slope miss median  7.4 mean  9.4 bias  -7.2 | 30+ called 30+  21% false  11% | aspect miss median 27.9, within 22.5  45%, 45  71%, over 90   9%
+AWS tiles     slope miss median  7.3 mean  8.6 bias  -5.3 | 30+ called 30+  32% false  13% | aspect miss median 24.1, within 22.5  47%, 45  71%, over 90   9%
+finer, 10 m   slope miss median  6.4 mean  8.3 bias  -3.6 | 30+ called 30+  42% false  17% | aspect miss median 24.9, within 22.5  46%, 45  72%, over 90   9%
+finer, 20 m   slope miss median  6.5 mean  8.2 bias  -3.7 | 30+ called 30+  40% false  16% | aspect miss median 24.8, within 22.5  46%, 45  71%, over 90   8%
+finer, 30 m   slope miss median  6.5 mean  8.2 bias  -3.8 | 30+ called 30+  39% false  15% | aspect miss median 24.7, within 22.5  46%, 45  72%, over 90   8%
+finer, 50 m   slope miss median  6.7 mean  8.2 bias  -4.2 | 30+ called 30+  35% false  13% | aspect miss median 23.8, within 22.5  47%, 45  73%, over 90   8%
+finer, 80 m   slope miss median  6.7 mean  8.4 bias  -4.9 | 30+ called 30+  29% false  13% | aspect miss median 23.8, within 22.5  48%, 45  72%, over 90   7%
+finer, 120 m  slope miss median  7.1 mean  8.7 bias  -5.8 | 30+ called 30+  26% false  12% | aspect miss median 24.3, within 22.5  47%, 45  74%, over 90   8%
+
+Elsewhere: 972 pits, 290 of 30 degrees or more
+today, 90 m   slope miss median  8.2 mean  9.5 bias  -8.0 | 30+ called 30+  14% false   4% | aspect miss median 22.8, within 22.5  49%, 45  80%, over 90   5%
+AWS tiles     slope miss median  7.2 mean  8.8 bias  -6.9 | 30+ called 30+  22% false   5% | aspect miss median 21.5, within 22.5  51%, 45  81%, over 90   5%
+finer, 10 m   slope miss median  7.0 mean  8.6 bias  -4.6 | 30+ called 30+  37% false  11% | aspect miss median 23.1, within 22.5  49%, 45  77%, over 90   6%
+finer, 20 m   slope miss median  6.9 mean  8.4 bias  -4.9 | 30+ called 30+  34% false   9% | aspect miss median 22.4, within 22.5  50%, 45  78%, over 90   6%
+finer, 30 m   slope miss median  6.9 mean  8.3 bias  -5.1 | 30+ called 30+  33% false   9% | aspect miss median 22.0, within 22.5  51%, 45  78%, over 90   6%
+finer, 50 m   slope miss median  6.5 mean  8.2 bias  -5.5 | 30+ called 30+  31% false   8% | aspect miss median 21.3, within 22.5  52%, 45  80%, over 90   5%
+finer, 80 m   slope miss median  6.6 mean  8.3 bias  -6.1 | 30+ called 30+  30% false   6% | aspect miss median 20.8, within 22.5  52%, 45  80%, over 90   5%
+finer, 120 m  slope miss median  7.0 mean  8.6 bias  -6.8 | 30+ called 30+  22% false   5% | aspect miss median 21.2, within 22.5  53%, 45  81%, over 90   5%
+
+All again: 3983 pits, 1529 of 30 degrees or more
+today, 90 m   slope miss median  7.4 mean  9.0 bias  -7.1 | 30+ called 30+  21% false   5% | aspect miss median 23.4, within 22.5  49%, 45  76%, over 90   7%
+AWS tiles     slope miss median  6.0 mean  7.6 bias  -5.0 | 30+ called 30+  35% false   8% | aspect miss median 20.8, within 22.5  53%, 45  80%, over 90   6%
+finer, 10 m   slope miss median  5.1 mean  7.2 bias  -3.0 | 30+ called 30+  48% false  13% | aspect miss median 21.5, within 22.5  52%, 45  78%, over 90   6%
+finer, 20 m   slope miss median  5.0 mean  7.1 bias  -3.2 | 30+ called 30+  46% false  12% | aspect miss median 20.7, within 22.5  53%, 45  79%, over 90   6%
+finer, 30 m   slope miss median  5.0 mean  7.0 bias  -3.4 | 30+ called 30+  45% false  11% | aspect miss median 20.3, within 22.5  54%, 45  79%, over 90   6%
+finer, 50 m   slope miss median  5.2 mean  7.1 bias  -3.9 | 30+ called 30+  42% false  10% | aspect miss median 20.3, within 22.5  54%, 45  80%, over 90   6%
+finer, 80 m   slope miss median  5.5 mean  7.3 bias  -4.6 | 30+ called 30+  37% false   9% | aspect miss median 20.4, within 22.5  54%, 45  80%, over 90   6%
+finer, 120 m  slope miss median  6.0 mean  7.7 bias  -5.5 | 30+ called 30+  31% false   7% | aspect miss median 20.8, within 22.5  53%, 45  80%, over 90   6%
+
+finer less today, 95% range: mean slope miss, aspect within 45 (points), 30+ found (points)
+[-1.92  3.34 24.72] [[-2.14  2.15 21.96]
+ [-1.68  4.51 27.55]]

@@ -1,0 +1,69 @@
+readings 205056 valid 143403 windy readings (>10 m/s) valid 0.81 calm 0.9
+Lac Blanc to 2024-03-31 23:50:00
+hours 24078
+         n  wind  drift  flux
+win                          
+2011  1798  5.32   0.14  0.98
+2012  2224  5.82   0.15  1.69
+2013  2122  6.83   0.23  2.80
+2014  1532  6.34   0.22  3.74
+2015  1912  7.15   0.22  2.98
+2016  2466  5.40   0.18  1.58
+2017  2733  6.05   0.18  1.88
+2018  1496  5.87   0.23  2.86
+2019  1741  5.54   0.21  3.04
+2020  1549  6.50   0.24  3.12
+2021  1942  6.15   0.21  1.52
+2022  2563  5.78   0.16  1.77
+          hours  drift03  drift1  drift3  mean_flux  share_of_snow_moved  share_of_hours  hours_depth_not_rising  drift1_depth_not_rising
+mph                                                                                                                                      
+[0, 5)     5424    0.025   0.004   0.000      0.026                0.003           0.225                    4439                    0.002
+[5, 10)    6060    0.097   0.048   0.012      0.160                0.018           0.252                    4899                    0.016
+[10, 15)   3906    0.189   0.115   0.041      0.431                0.031           0.162                    2960                    0.063
+[15, 20)   2792    0.295   0.184   0.074      0.817                0.042           0.116                    2079                    0.119
+[20, 25)   2213    0.486   0.324   0.172      1.780                0.073           0.092                    1623                    0.262
+[25, 30)   1725    0.740   0.578   0.373      4.648                0.149           0.072                    1241                    0.526
+[30, 35)   1072    0.888   0.812   0.633     10.653                0.212           0.045                     802                    0.803
+[35, 40)    524    0.935   0.905   0.821     20.615                0.201           0.022                     403                    0.896
+[40, 80)    360    0.953   0.922   0.872     40.496                0.271           0.015                     237                    0.928
+exponent of flux on wind, hourly 15+ mph, bin means: 4.32
+share moved in top 1,5,10% hours [np.float64(0.35), np.float64(0.73), np.float64(0.88)]
+fresh, no thaw   {Interval(0, 10, closed='left'): '0.09 (1886)', Interval(10, 15, closed='left'): '0.25 (867)', Interval(15, 20, closed='left'): '0.33 (668)', Interval(20, 25, closed='left'): '0.45 (623)', Interval(25, 30, closed='left'): '0.72 (560)', Interval(30, 40, closed='left'): '0.95 (545)', Interval(40, 80, closed='left'): '0.93 (124)'}
+fresh, thawed    {Interval(0, 10, closed='left'): '0.07 (334)', Interval(10, 15, closed='left'): '0.17 (211)', Interval(15, 20, closed='left'): '0.30 (144)', Interval(20, 25, closed='left'): '0.45 (139)', Interval(25, 30, closed='left'): '0.60 (135)', Interval(30, 40, closed='left'): '0.78 (118)', Interval(40, 80, closed='left'): '0.89 (27)'}
+old, no thaw     {Interval(0, 10, closed='left'): '0.01 (3822)', Interval(10, 15, closed='left'): '0.07 (1061)', Interval(15, 20, closed='left'): '0.14 (700)', Interval(20, 25, closed='left'): '0.31 (556)', Interval(25, 30, closed='left'): '0.59 (432)', Interval(30, 40, closed='left'): '0.86 (463)', Interval(40, 80, closed='left'): '0.95 (123)'}
+old, thawed      {Interval(0, 10, closed='left'): '0.00 (3819)', Interval(10, 15, closed='left'): '0.03 (1066)', Interval(15, 20, closed='left'): '0.06 (763)', Interval(20, 25, closed='left'): '0.11 (538)', Interval(25, 30, closed='left'): '0.33 (378)', Interval(30, 40, closed='left'): '0.69 (322)', Interval(40, 80, closed='left'): '0.91 (46)'}
+fit 11023 test 11801
+flux>= 1 A 10.5 skill 0.505 right 1460 missed 830 false 602 gain 0.0 [0. 0.]
+flux>= 1 B (np.float64(13.0), 0.3, 0) skill 0.525 right 1427 missed 863 false 430 gain 0.02 [-0.018  0.049]
+flux>= 1 C (np.float64(7.5), np.float64(11.5), np.float64(1.0)) skill 0.514 right 1552 missed 738 false 729 gain 0.009 [-0.013  0.03 ]
+flux>= 1 D (np.float64(0.38), array([-6.34,  0.21,  4.14, -2.89, -1.44,  5.06, -0.47, -2.87])) skill 0.535 right 1569 missed 721 false 645 gain 0.03 [0.003 0.049]
+flux>= 0.3 A 7.5 skill 0.526 right 2307 missed 771 false 1312 gain 0.0 [0. 0.]
+flux>= 0.3 B (np.float64(10.5), 0.3, 0.005) skill 0.568 right 2142 missed 936 false 695 gain 0.042 [0.026 0.06 ]
+flux>= 0.3 C (np.float64(6.5), np.float64(8.5), np.float64(3.0)) skill 0.576 right 2198 missed 880 false 741 gain 0.05 [0.013 0.082]
+flux>= 0.3 D (np.float64(0.34), array([-5.15,  0.09,  3.99, -3.04, -1.52,  4.46, -0.69, -2.46])) skill 0.573 right 2308 missed 770 false 950 gain 0.047 [0.016 0.071]
+flux>= 3 A 12.25 skill 0.469 right 896 missed 567 false 446 gain 0.0 [0. 0.]
+flux>= 3 B (np.float64(13.0), 0.3, 0.01) skill 0.517 right 1032 missed 431 false 535 gain 0.047 [0.03  0.064]
+flux>= 3 C (np.float64(11.0), np.float64(12.0), np.float64(1.0)) skill 0.502 right 989 missed 474 false 507 gain 0.033 [0.022 0.051]
+flux>= 3 D (np.float64(0.28), array([-7.65,  0.23,  4.43, -2.47, -1.18,  4.5 , -0.26, -2.42])) skill 0.521 right 1067 missed 396 false 585 gain 0.052 [0.035 0.069]
+Gotschnagrat hours 907             f       w
+count  907.00  907.00
+mean     0.32    1.33
+std      2.20    3.37
+min      0.00    0.00
+25%      0.00    0.00
+50%      0.00    0.00
+75%      0.00    0.58
+max     37.21   29.87
+cut 10.5 skill 0.222 right 12 missed 25 false 17
+cut 7.3 skill 0.213 right 16 missed 21 false 38
+          size  mean  <lambda_0>
+w                               
+(-1, 2]    756  0.01        0.00
+(2, 4]      55  0.75        0.15
+(4, 6]      26  1.35        0.19
+(6, 8]      20  1.62        0.35
+(8, 10]     18  1.56        0.22
+(10, 12]     9  0.12        0.00
+(12, 40]    23  6.23        0.52
+hourly peak gust (Lac Blanc) / mean wind (Col, 10 m) 1.18
+{Interval(0, 45, closed='left'): 0.44, Interval(45, 90, closed='left'): 0.0, Interval(90, 135, closed='left'): 0.01, Interval(135, 180, closed='left'): 0.15, Interval(180, 225, closed='left'): 0.24, Interval(225, 270, closed='left'): 0.04, Interval(270, 315, closed='left'): 0.0, Interval(315, 360, closed='left'): 0.11}

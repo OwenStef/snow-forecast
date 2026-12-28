@@ -1,0 +1,2 @@
+import sys; sys.argv=['x']; src=open('/tmp/w/py/pack4.py').read().replace("('wsub',)","('more',)").replace("json.load(open(f'/tmp/w/{f}.json'))","[p for p in json.load(open(f'/tmp/w/{f}.json')) if os.path.exists(f\"/tmp/w/ifs/{idx(p['lat'],p['lon'])}_{p['y']}.npz\")]")
+src=src.replace("json.dump(dict(pit","raw['sn']=r(np.nan_to_num(z['snowfall_water_equivalent']),2) if 'snowfall_water_equivalent' in z else None; json.dump(dict(pit"); exec(src)

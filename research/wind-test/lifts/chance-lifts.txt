@@ -1,0 +1,87 @@
+                             sum  size
+resort    lf                          
+heavenly  gondola             16   144
+          sky                 19   112
+kirkwood  10wall              40   122
+          11reut              15   123
+          2caplescrest        16   104
+          4sunrise            20   102
+          6cornice            19   124
+mammoth   14                  22   152
+          23                  28   167
+          panoramalower       16   182
+          panoramaupper       31   182
+palisades alpinebowl          17    84
+          baileysbeach        42   300
+          basetobasegondola   97   322
+          belmont             39   280
+          bigblue             39   293
+          emigrant            57   193
+          funitel             29   341
+          goldcoast           32   339
+          granitechief        35   232
+          headwall            38   214
+          lakeview            34   143
+          mountainmeadow      48   306
+          roundhouse          21   277
+          scott               46   215
+          shirleylake         33   323
+          siberia             38   314
+          solitude            40   234
+          subway              15   276
+          summit              57   285
+          tram                67   369
+          treelinecirque      18   319
+          washeshu            24   234
+          yellow              18   184
+palisades all lifts: chance 63.6 warn 82.5 usual 122.3 beats warn 1.0 | with direction 66.0 vs 65.2 0.2605
+lift                   holds/days | chance warn usual | beats warn, usual | sum said vs seen | Dec holds/days said, chance warn usual
+alpinebowl              17/ 83 | 103 140 170 | 0.99 0.96 | 18 vs 17 | 0/1 0.0, 0 6 43
+baileysbeach            41/283 | 54 77 125 | 0.99 1.00 | 39 vs 41 | 1/17 2.3, 75 43 63
+basetobasegondola       94/302 | 92 97 216 | 0.79 1.00 | 84 vs 94 | 3/20 4.0, 47 41 154
+belmont                 37/260 | 69 79 124 | 0.92 1.00 | 38 vs 37 | 2/20 2.8, 47 50 92
+bigblue                 36/273 | 50 78 116 | 1.00 1.00 | 34 vs 36 | 3/20 2.5, 19 59 128
+emigrant                57/192 | 148 172 212 | 1.00 1.00 | 60 vs 57 | 0/1 0.0, 1 26 89
+funitel                 25/321 | 43 60 73 | 0.99 1.00 | 28 vs 25 | 4/20 1.8, 74 113 175
+goldcoast               30/319 | 43 67 86 | 1.00 1.00 | 31 vs 30 | 2/20 2.1, 49 58 90
+granitechief            34/212 | 80 98 136 | 0.98 1.00 | 36 vs 34 | 1/20 2.8, 75 45 60
+headwall                36/210 | 81 83 144 | 0.57 1.00 | 37 vs 36 | 2/4 1.5, 400 374 357
+lakeview                34/143 | 67 91 186 | 0.99 1.00 | 31 vs 34 | -
+mountainmeadow          47/286 | 65 82 139 | 0.99 1.00 | 45 vs 47 | 1/20 2.9, 76 52 61
+roundhouse              20/257 | 26 60 73 | 1.00 1.00 | 19 vs 20 | 1/20 1.6, 35 38 48
+scott                   43/204 | 76 103 170 | 1.00 1.00 | 41 vs 43 | 3/11 2.3, 20 58 202
+shirleylake             30/303 | 51 71 90 | 0.99 1.00 | 32 vs 30 | 3/20 2.2, 22 77 130
+siberia                 35/294 | 72 86 106 | 0.97 1.00 | 37 vs 35 | 3/20 2.6, 19 71 128
+solitude                40/231 | 71 86 145 | 0.96 1.00 | 39 vs 40 | 0/3 0.8, 196 98 30
+subway                  14/256 | 25 47 52 | 1.00 1.00 | 15 vs 14 | 1/20 1.3, 34 39 48
+summit                  54/265 | 109 131 165 | 1.00 1.00 | 57 vs 54 | 3/20 3.2, 28 58 131
+tram                    66/352 | 66 81 154 | 0.99 1.00 | 63 vs 66 | 1/17 2.5, 75 51 72
+treelinecirque          17/299 | 30 47 54 | 0.98 0.99 | 19 vs 17 | 1/20 1.4, 34 38 48
+washeshu                22/223 | 54 70 90 | 0.97 0.99 | 24 vs 22 | 2/11 2.0, 80 94 155
+yellow                  17/182 | 54 72 86 | 0.94 0.96 | 20 vs 17 | 1/2 0.7, 35 249 414
+palisades PASS 17 ['alpinebowl', 'belmont', 'bigblue', 'emigrant', 'funitel', 'goldcoast', 'lakeview', 'roundhouse', 'scott', 'shirleylake', 'siberia', 'solitude', 'subway', 'summit', 'treelinecirque', 'washeshu', 'yellow']
+k 0.355 cap 0.759 {'alpinebowl': np.float64(24.8), 'belmont': np.float64(27.3), 'bigblue': np.float64(29.3), 'emigrant': np.float64(19.1), 'funitel': np.float64(33.2), 'goldcoast': np.float64(31.9), 'lakeview': np.float64(26.5), 'roundhouse': np.float64(35.8), 'scott': np.float64(26.9), 'shirleylake': np.float64(31.4), 'siberia': np.float64(28.3), 'solitude': np.float64(25.4), 'subway': np.float64(37.9), 'summit': np.float64(24.5), 'treelinecirque': np.float64(37.0), 'washeshu': np.float64(31.3), 'yellow': np.float64(31.4)}
+      (0.0, 0.05]  (0.05, 0.1]  (0.1, 0.2]  (0.2, 0.3]  (0.3, 0.5]  (0.5, 0.7]  (0.7, 1.0]
+n         2881.00       180.00      202.00      104.00      185.00      227.00      326.00
+said         0.01         0.07        0.15        0.24        0.39        0.62        0.75
+held         0.01         0.06        0.16        0.27        0.36        0.59        0.71
+mammoth all lifts: chance 96.9 warn 104.4 usual 122.9 beats warn 0.8945 | with direction 97.5 vs 96.9 0.459
+lift                   holds/days | chance warn usual | beats warn, usual | sum said vs seen | Dec holds/days said, chance warn usual
+14                      18/132 | 98 107 121 | 0.85 0.82 | 20 vs 18 | 4/20 3.6, 112 139 164
+23                      25/147 | 106 113 144 | 0.74 0.95 | 24 vs 25 | 3/20 4.0, 117 162 128
+panoramalower           15/162 | 63 68 86 | 0.84 0.91 | 16 vs 15 | 1/20 2.2, 86 90 50
+panoramaupper           27/162 | 122 131 142 | 0.79 0.78 | 30 vs 27 | 4/20 4.1, 163 176 161
+mammoth PASS 0 []
+heavenly all lifts: chance 62.1 warn 56.7 usual 112.6 beats warn 0.2535 | with direction 63.1 vs 62.1 0.4175
+lift                   holds/days | chance warn usual | beats warn, usual | sum said vs seen | Dec holds/days said, chance warn usual
+gondola                 13/124 | 75 68 96 | 0.21 0.86 | 16 vs 13 | 3/20 2.8, 43 51 129
+sky                     14/ 92 | 45 41 135 | 0.37 1.00 | 12 vs 14 | 5/20 2.8, 125 134 196
+heavenly PASS 0 []
+kirkwood all lifts: chance 133.9 warn 131.6 usual 152.1 beats warn 0.342 | with direction 135.2 vs 133.9 0.2765
+lift                   holds/days | chance warn usual | beats warn, usual | sum said vs seen | Dec holds/days said, chance warn usual
+10wall                  34/102 | 227 228 231 | 0.55 0.60 | 35 vs 34 | 6/20 6.2, 186 187 211
+11reut                  12/103 | 98 99 106 | 0.52 0.76 | 13 vs 12 | 3/20 2.5, 122 110 128
+2caplescrest            13/ 88 | 110 100 131 | 0.19 0.91 | 13 vs 13 | 3/16 2.4, 211 172 154
+4sunrise                16/ 86 | 138 123 156 | 0.09 0.85 | 17 vs 16 | 4/16 2.9, 189 173 191
+6cornice                16/104 | 95 104 135 | 0.86 0.99 | 15 vs 16 | 3/20 2.7, 122 108 128
+kirkwood PASS 0 []
