@@ -74,7 +74,12 @@ test('lows lean on their better models, through the last day that was checked', 
 });
 test('daytime highs are raised where that was checked, and nights are not', () => {
   const by = { ncep_nbm_conus: Array(BLOCKS).fill(30), jma_gsm: Array(BLOCKS).fill(20) }, g = highs(by, 'west');
-  assert.ok(g[0] > 29.6 && g[12] > 29.6); assert.equal(g[1], 25); assert.equal(g[14], 25); assert.equal(highs({ a: Array(BLOCKS).fill(null) }, 'west')[0], null);
+  assert.ok(g[0] > 29.6 && g[12] > 29.6); assert.equal(g[1], 25);
+  // In the West a wide gap between high and low raises the high more, through day 5. Elsewhere, and later, the same amount goes on every day.
+  const flat = highs(by, 'west', Array(BLOCKS).fill(24)), clear = highs(by, 'west', Array.from({ length: BLOCKS }, (_, b) => b % 2 ? 0 : 20));
+  assert.ok(flat[0] < g[0] && clear[0] > g[0] + 0.8 && clear[8] === clear[0]); assert.equal(clear[10], g[10]); assert.equal(highs(by, 'west', Array(BLOCKS).fill(null))[0], g[0]);
+  assert.equal(highs(by, 'northeast', Array(BLOCKS).fill(0))[0], highs(by, 'northeast')[0]);
+  assert.equal(g[14], 25); assert.equal(highs({ a: Array(BLOCKS).fill(null) }, 'west')[0], null);
   for (const id of ['canada-bc', 'canada-alberta', null]) assert.equal(highs(by, id)[0], 25, id);
   assert.ok(highs(by, 'northeast')[8] > 26); assert.equal(highs(by, 'northeast')[10], 25);
   const air = Object.fromEntries(REGIONS.map(g => [g.id, g.air])); assert.deepEqual([air.vermont, air['bc-new-england'], air['bc-utah'], air['canada-east'], air.hokkaido, air['bc-alaska']], ['northeast', 'northeast', 'west', null, null, 'alaska']);
