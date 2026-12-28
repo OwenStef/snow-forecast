@@ -45,6 +45,7 @@ test('at Snowbird and Park City new snow raises the chance of lift holds, and no
   for (const id of ['snowbird', 'park-city']) { assert.ok(any(id, 15, 0) < 20 && any(id, 15, 12) > 60, id); assert.equal(X.holdChance(id, 30, 1), null); assert.match(X.holdWord(id, 20, 1, 12), /% chance of lift holds$/); }
   assert.deepEqual(X.holdChance('snowbird', 20, 2, 5).lifts[0][1].map(l => l[0]), ['Baldy', 'Mineral Basin']); assert.deepEqual(X.holdChance('snowbird', 20, 3, 5).lifts[0][1].map(l => l[0]), ['Mineral Basin']);
   assert.deepEqual(X.holdChance('park-city', 20, 1, 5).lifts, [['All', []]]);
+  assert.ok(any('kirkwood', 15, 0) < 15 && any('kirkwood', 25, 10) > 60); assert.equal(X.holdChance('kirkwood', 25, 1, 5).lifts[0][1].length, 5); assert.ok(X.mayHold('kirkwood', 40, 1), 'the warning still stands in when the snow is not known');
   assert.equal(any('stowe', 25, 12), any('stowe', 25, 0), 'elsewhere snow changes nothing');
 });
 test('the snow before each day comes from earlier copies once its hours have passed', () => {
