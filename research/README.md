@@ -1,0 +1,86 @@
+# What has been done so far
+
+An overview for anyone joining, as of **December 28, 2026**. The site's own code and rules are explained in the [main README](../README.md). This folder holds the tests behind them, including the ones that failed, so nobody has to repeat them.
+
+Most folders have the same parts: `PROTOCOL.md` (rules, most of them written before scoring), `results.md` or `results-*.txt` (what came out) and `scripts/`.
+
+## Start here
+
+| If you want to | Read |
+|---|---|
+| Find something to work on | [open-items.md](open-items.md), then "Still running" below |
+| Make the forecasts better | [outside-projects.md](outside-projects.md): other people's projects, data and methods, ranked, with what to try first |
+| Add snow data, avalanche ratings or road status | [data-sources.md](data-sources.md): addresses, terms and traps |
+| Know what already failed | "What was tested" below, and [early-tests.md](early-tests.md) for December 25 to 27 |
+
+## What is on the site
+
+| Area | What was built | Pull requests |
+|---|---|---|
+| Layout | Short answers that open in place, desktop layout, settings behind a cog, briefs on how each number is worked out | 1, 5, 14, 28, 31 |
+| Finding places | Nearby towns and old names, season passes, Near me | 2, 8, 15 |
+| Map | Radar, forecast snow, snow depth, warnings, storm odds, satellite and slope aspect | 10, 17, 25, 55 |
+| Forecast numbers | Better weights for snow, gusts, highs and lows, snow level, snow type in words | 9, 16, 20, 35, 43, 44, 50, 59 |
+| Lift holds | A chance or a warning at 13 ski areas, and two areas' own limits | 24, 30, 32 to 34, 37, 38, 41, 42, 48 |
+| Backcountry | Touring spot links, station snowpack, local forecasters, cat and heli skiing | 4, 11, 19, 27 |
+| Snowpack tab | A modeled snowpack for 8 aspects at any point in the areas it covers, saved reports and routes | 36, 39, 45 to 47, 49, 51 to 54, 56 to 58 |
+| The rest | Chain controls, last winter beside this one, fresher alerts, Bavaria's avalanche ratings, password reset | 12, 13, 21, 23, 29, 40 |
+| Forecast source | Tahoe runs on Open-Meteo's own program, with checks | 3 |
+
+## What was tested
+
+| Folder | Question | Outcome |
+|---|---|---|
+| [early-tests.md](early-tests.md) | Which models are best, and do simple corrections help? The first tests, in the West, Alaska, Japan and Europe | **Used:** western weights and Alaska's 70% cut. Everything else failed |
+| [forecast-backtest](forecast-backtest/results.md) | Are the model weights right in every region? | **Used** on day 1 in British Columbia and Alaska. The western weights held up on two unseen winters. Corrections to storm odds and to big, wet storms failed |
+| [terrain-wind](terrain-wind/results.md) | Can terrain and station history make wind, temperature and snow closer? | **Used:** gust, high and low weights, and less snow near freezing in the Northeast, Mid-Atlantic and Midwest. **Not used:** terrain in gusts, station corrections for snow, strong-gust boosts and others |
+| [snowpack-correction](snowpack-correction.md) | Can measured snowpack correct snow totals? | **Not used.** No clear win. Worth one retest after this season |
+| [wet-bulb-test](wet-bulb-test/results.md) | Does humidity tell rain from snow better? | **Used** for the snow level line only. It failed for snow totals |
+| [snow-words](snow-words/results.md) | Can we say what the snow will feel like? | **Used** in the US without Alaska. No forecast is called blower |
+| [wind-test](wind-test/results.md) | Which wind forecast is closer, and can it predict lift holds? | **Used:** [chances](wind-test/results-chance.md) and [warnings](wind-test/results-lifts.md) where records allow. [More mountains](wind-test/results-more-mountains.md) lists those that failed |
+| [powderbench](powderbench/README.md) | How do we compare with other forecasts? | Over four weeks, western totals and big days were closer than most, but the average day was not. Snow outside the West ran too high, which led to pull request 59 |
+| [pit-model](pit-model/PROTOCOL.md) | Can a snow model find layers by aspect? | **Used** in the Snowpack tab. On 1,145 pits kept aside, its first pick found 60% of marked weak layers, against 48% for the best fixed depth |
+| [local-data](local-data/results.md) | What replaces SNOTEL where there is none, and does the pit model work elsewhere? | **Used:** PRISM in the lower 48, four weather models in western Canada. New grain types outside the lower 48, scored on 588 pits kept aside: the Snowpack tab now covers Scandinavia, New Zealand, Australia and the southern Andes too. The Alps are still closed |
+| [finer-terrain](finer-terrain/PROTOCOL.md) | Does a finer map read slopes better? | **Used** for the Snowpack tab, routes and the aspect layer. It still reads steep slopes as too gentle, so the site shows no steepness layer |
+| [wind-snow](wind-snow/PROTOCOL.md) | Can wind tell which slopes are loaded? | **Not used.** Every version scored below the 0.70 set beforehand on the main test |
+| [weather-models](weather-models/results-hrrr-analysis-winters.txt) | Which HRRR hours can be trusted for snow? | Hours 7 to 12 came closest to the gauges. The first hours miss a lot of mountain snow. Not used yet |
+| [snow-science](snow-science/snow-science-for-better-forecasts.md) | What do published studies and forecasters say? | Reading, ranked ideas, and small tests |
+| [professional-reports](professional-reports/README.md) | Do simple dry-spell rules find the weak layer? | **Not used.** Guessing the usual depth did better |
+| [forecast-source.md](forecast-source.md) | Can the site stop depending on the daily call limit? | **Used** for Tahoe. The plan for the other regions is in the file |
+| [feature-ideas](feature-ideas/ideas.md) | What do skiers wish for? | Most of the list is now built |
+| [tester-kit](tester-kit/guide.md) | Where do first-time visitors get stuck? | The guide and browser driver used for simulated visitors |
+
+## Still running
+
+- **New snow pits.** 30,318 from Norway, Austria and nearby are cleaned and split, see [new-pits](new-pits/README.md). The snowpack model has not learned from them yet.
+- **Other regions on Open-Meteo's own program,** after Tahoe's trial ends on December 29.
+
+To do later:
+
+- From December 31: score the December 28 to 30 storm with [wind-test/storm-check](wind-test/storm-check/README.md).
+- With January to March 2027 storms: retest the near misses in `terrain-wind/results.md`, and run the PowderBench comparison again.
+- `pit-model/locked-round3.json` lists 337 pits nobody has scored. Please don't use them for tuning.
+
+## Before you use these files
+
+- **The scripts show the method. Most won't run as they are.** They have paths from the machines they ran on and need data they download. `snowpack-correction.md` is the exception and has steps.
+- **Some early results were replaced.** In `terrain-wind/`, the files with `fair` in the name replace the water and joint ones without it. In `pit-model/`, `results/` stops before the later rounds, and `PROTOCOL.md` has the newest numbers. In `local-data/`, `results-pits-elsewhere-final.txt` is from before pull requests 46, 47 and 56, and `elsewhere/weights.json` and `fitG.npz` (now `public/pit/far.mjs`) are a first version.
+- **A winter that has been scored is no longer a fair test.** Each `PROTOCOL.md` says which ones were used.
+
+## What was left out on purpose
+
+This repo is public, so these are not in it. Ask the project owner if you need them.
+
+| Left out | Why | Where it comes from |
+|---|---|---|
+| Snow pits (layers, places, observers) | Reuse terms not confirmed | [SnowPilot](https://snowpilot.org). The `locked` files here hold only pit numbers |
+| Professionals' snowpack reports, and scripts built on them | They belong to their authors | Only the scores are here |
+| New snow pits from regObs and LAWIS | They belong to their observers, and LAWIS names no license | [new-pits](new-pits/README.md) has the scripts and counts |
+| Lift status records | The archives state no licence | [ski-run-scraper](https://github.com/jacobschulman/ski-run-scraper), [tahoe-lift-rulebook](https://github.com/evmonaha880/tahoe-lift-rulebook), [sugarloaf](https://github.com/abkfenris/sugarloaf), [SundayRiverConditions](https://github.com/abkfenris/SundayRiverConditions) |
+| Hourly drifting snow at Col du Lac Blanc, France | Terms not checked, and large | The CRYOBSCLIM observatory's files, read by `wind-snow/scripts/drift.py` |
+| Station-day wind tables and terrain for 2,000 stations | Large | Made by `wind-test/scripts/` and `terrain-wind/scripts/wind/` |
+| Preview pictures | Large, and the site itself is newer | |
+
+## Data credits
+
+Open-Meteo (CC BY 4.0) and the weather services behind it. NOAA HRRR data processed by dynamical.org (CC BY 4.0). USDA NRCS SNOTEL. NOAA NBM, NDFD, GHCN and SNODAS. CoCoRaHS (CC BY 4.0). Iowa Environmental Mesonet. PRISM Group, Oregon State University, https://prism.oregonstate.edu, read December 2026. SLF (CC BY 4.0). GeoSphere Austria (CC BY 4.0). Province of British Columbia (Open Government Licence - British Columbia). Mapterhorn terrain. Each folder says which it used.

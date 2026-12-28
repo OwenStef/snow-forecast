@@ -32,8 +32,8 @@ for (const g of REGIONS) {
     const { hours, evening, ...d } = await build(g, { ...common, ownOnly: extra }, m => console.error(m), extra ? null : WEST.includes(g.id) ? track : GAUGES.some(x => x.region === g.id) ? others : null);
     if (extra && !common.program.works()) throw new Error("kept the last forecast, because Open-Meteo's own program failed");
     Object.assign(evenings, evening);
-    // A forecast made with another scale or other weights is not a fair "before" for what changed.
-    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale && !!old?.leans === d.leans ? old : null, d.made);
+    // A forecast made with another scale, snow rule or weights is not a fair "before" for what changed.
+    d.past = Extras.keepPast((old?.scale ?? 1) === d.scale && !!old?.thaw === !!d.thaw && !!old?.leans === d.leans ? old : null, d.made);
     for (const r of d.resorts) if (Extras.CHANCE[r.id]?.any.snow) r.wx.before = Extras.snowBefore(d, r.id);
     await writeFile(file, JSON.stringify(d));
     await writeFile(new URL(`hours-${g.id}.json`, dir), JSON.stringify(hours));

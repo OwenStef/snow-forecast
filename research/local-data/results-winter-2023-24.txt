@@ -1,0 +1,13 @@
+courses 349 surveys 570 stations 760
+weather model alone    miss 26.0%  capped mean 29.6%  within a third 64%  lean -20%
+M0                     miss 19.1%  capped mean 26.1%  within a third 73%  lean -8%
+M0 x1.09               miss 19.8%  capped mean 26.8%  within a third 74%  lean +1%
+M1 with melt 1         miss 17.7%  capped mean 22.3%  within a third 78%  lean -8%
+M1                     miss 16.6%  capped mean 21.6%  within a third 81%  lean -4%
+M2                     miss 17.5%  capped mean 22.0%  within a third 80%  lean -2%
+M1 minus M0 miss [-4.3 -0.4] mean [-6.3 -2.9]
+M2 minus M1 miss [-1.   2.3] mean [-0.3  1.1]
+M0 minus weather model alone miss [-10.4  -3.8] mean [-6.1 -0.9]
+winter mean -30 to -5 C n241 ['weather model alone: 23/26', 'M0: 14/19', 'M0 x1.09: 15/21', 'M1 with melt 1: 14/18', 'M1: 14/18', 'M2: 13/18']
+winter mean -5 to -2 C n204 ['weather model alone: 30/33', 'M0: 21/27', 'M0 x1.09: 22/28', 'M1 with melt 1: 18/23', 'M1: 19/23', 'M2: 18/23']
+winter mean -2 to 20 C n125 ['weather model alone: 28/31', 'M0: 29/37', 'M0 x1.09: 25/36', 'M1 with melt 1: 25/30', 'M1: 23/27', 'M2: 22/27']

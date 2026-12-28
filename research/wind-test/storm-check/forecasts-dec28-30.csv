@@ -1,0 +1,613 @@
+id,name,kind,region,exposed,day,nws,avg,ecmwf_ifs025,ncep_gfs025,ncep_nbm_conus,ncep_hrrr_conus,dwd_icon_global_native,ukmo_global_deterministic_10km,meteofrance_arpege_world025,cma_grapes_global,cmc_gem_gdps_15km
+UTAFC,SR-92 at MP 12 American Fork Can,station,utah,False,2026-12-28,18,16,13,7,18,24.0,32,6,16,19,8
+UTAFC,SR-92 at MP 12 American Fork Can,station,utah,False,2026-12-29,17,17,17,13,18,,37,6,22,17,8
+UTAFC,SR-92 at MP 12 American Fork Can,station,utah,False,2026-12-30,18,22,28,18,22,,49,11,30,12,9
+CO162,0.5 mi E of Vail - RTR,station,colorado,False,2026-12-28,30,24,40,4,26,30.0,30,21,9,35,21
+CO162,0.5 mi E of Vail - RTR,station,colorado,False,2026-12-29,19,18,18,4,19,,19,15,8,33,25
+CO162,0.5 mi E of Vail - RTR,station,colorado,False,2026-12-30,22,23,40,6,27,,15,15,12,47,24
+UTWLC,White Pine - Little Cottonwood C,station,utah,False,2026-12-28,21,18,19,4,18,32.0,32,13,15,19,7
+UTWLC,White Pine - Little Cottonwood C,station,utah,False,2026-12-29,19,25,28,11,20,,47,17,19,33,23
+UTWLC,White Pine - Little Cottonwood C,station,utah,False,2026-12-30,33,33,40,15,35,,63,27,22,37,25
+CO155,0.6 mi E of CO-91 Copper Mtn,station,colorado,False,2026-12-28,14,13,11,6,15,10.0,23,13,11,21,6
+CO155,0.6 mi E of CO-91 Copper Mtn,station,colorado,False,2026-12-29,22,18,17,12,20,,20,16,12,27,19
+CO155,0.6 mi E of CO-91 Copper Mtn,station,colorado,False,2026-12-30,15,20,19,13,22,,28,13,20,36,13
+UTALC,Alta - Little Cottonwood Canyon ,station,utah,False,2026-12-28,28,16,19,4,19,33.0,22,15,11,19,6
+UTALC,Alta - Little Cottonwood Canyon ,station,utah,False,2026-12-29,21,22,28,11,20,,29,14,17,33,20
+UTALC,Alta - Little Cottonwood Canyon ,station,utah,False,2026-12-30,34,30,40,15,33,,40,32,19,37,23
+TCTM8,TIMBERCREST RAWS,station,rockies,False,2026-12-28,16,16,24,14,14,7.0,20,23,12,22,10
+TCTM8,TIMBERCREST RAWS,station,rockies,False,2026-12-29,13,18,18,20,12,,19,18,18,21,20
+TCTM8,TIMBERCREST RAWS,station,rockies,False,2026-12-30,15,26,27,23,15,,28,18,30,34,32
+CO159,1.7 mi W of EJMT - Upper RTR,station,colorado,False,2026-12-28,16,15,12,7,15,17.0,20,9,18,24,13
+CO159,1.7 mi W of EJMT - Upper RTR,station,colorado,False,2026-12-29,21,18,12,17,19,,18,17,13,30,21
+CO159,1.7 mi W of EJMT - Upper RTR,station,colorado,False,2026-12-30,16,23,19,23,20,,29,12,23,39,18
+CO158,2.4 mi E of Silverthorne,station,colorado,False,2026-12-28,14,13,12,4,13,14.0,23,16,9,12,10
+CO158,2.4 mi E of Silverthorne,station,colorado,False,2026-12-29,19,15,10,4,18,,20,16,8,24,19
+CO158,2.4 mi E of Silverthorne,station,colorado,False,2026-12-30,13,18,20,6,19,,28,16,12,31,15
+ITD87,D6 - Lost Trail Pass ,station,rockies,False,2026-12-28,22,18,28,13,23,15.0,28,6,14,17,15
+ITD87,D6 - Lost Trail Pass ,station,rockies,False,2026-12-29,16,16,25,11,17,,21,6,21,19,11
+ITD87,D6 - Lost Trail Pass ,station,rockies,False,2026-12-30,21,22,30,13,22,,27,15,19,29,20
+CO118,070E217 US 6 LOVELAND PASS,station,colorado,False,2026-12-28,6,9,10,5,6,9.0,20,10,6,13,3
+CO118,070E217 US 6 LOVELAND PASS,station,colorado,False,2026-12-29,11,18,23,15,11,,31,11,15,26,13
+CO118,070E217 US 6 LOVELAND PASS,station,colorado,False,2026-12-30,10,17,20,9,11,,38,12,14,26,9
+UTONM,SR-224 at MP 3 Ontario Mine ,station,utah,False,2026-12-28,21,18,17,13,19,27.0,24,13,15,22,14
+UTONM,SR-224 at MP 3 Ontario Mine ,station,utah,False,2026-12-29,21,21,25,14,20,,25,13,19,35,19
+UTONM,SR-224 at MP 3 Ontario Mine ,station,utah,False,2026-12-30,29,28,37,20,31,,36,23,22,38,20
+UTBTN,SR-190 at MP 16 Brighton ,station,utah,False,2026-12-28,21,17,18,9,20,33.0,22,15,11,19,6
+UTBTN,SR-190 at MP 16 Brighton ,station,utah,False,2026-12-29,21,20,17,9,21,,29,14,17,33,20
+UTBTN,SR-190 at MP 16 Brighton ,station,utah,False,2026-12-30,32,27,18,10,34,,40,32,19,37,23
+TALPE,ALPENTAL EXIT ,station,northwest,False,2026-12-28,30,31,28,17,28,30.0,65,18,39,33,19
+TALPE,ALPENTAL EXIT ,station,northwest,False,2026-12-29,30,32,28,13,29,,62,34,33,26,27
+TALPE,ALPENTAL EXIT ,station,northwest,False,2026-12-30,18,25,21,11,20,,62,17,25,23,24
+TWHIT,White Pass ,station,northwest,False,2026-12-28,30,24,26,8,31,19.0,47,12,27,27,22
+TWHIT,White Pass ,station,northwest,False,2026-12-29,31,25,29,12,30,,44,20,21,25,22
+TWHIT,White Pass ,station,northwest,False,2026-12-30,21,26,24,14,25,,40,28,26,38,17
+NFFI1,N. FORK RAWS,station,idaho,False,2026-12-28,18,10,11,7,8,6.0,10,9,14,15,8
+NFFI1,N. FORK RAWS,station,idaho,False,2026-12-29,11,10,9,6,10,,12,10,9,18,8
+NFFI1,N. FORK RAWS,station,idaho,False,2026-12-30,13,14,17,5,12,,12,20,18,23,9
+UTNOS,US-89 at MP 490 North Sink ,station,utah,False,2026-12-28,18,12,9,5,17,12.0,22,9,10,15,7
+UTNOS,US-89 at MP 490 North Sink ,station,utah,False,2026-12-29,21,21,13,16,19,,32,20,8,31,26
+UTNOS,US-89 at MP 490 North Sink ,station,utah,False,2026-12-30,21,25,28,17,23,,40,22,12,37,24
+OD131,Century Dr EB at MP 21.11 ,station,northwest,False,2026-12-28,37,42,34,40,39,46.0,75,30,36,40,36
+OD131,Century Dr EB at MP 21.11 ,station,northwest,False,2026-12-29,43,41,37,37,41,,80,37,30,30,36
+OD131,Century Dr EB at MP 21.11 ,station,northwest,False,2026-12-30,24,36,34,40,27,,55,32,26,45,33
+LVYN2,LITTLE VALLEY WRCC RAWS,station,tahoe,False,2026-12-28,24,36,34,50,25,41.0,49,20,36,28,39
+LVYN2,LITTLE VALLEY WRCC RAWS,station,tahoe,False,2026-12-29,47,38,42,42,47,,57,20,27,36,34
+LVYN2,LITTLE VALLEY WRCC RAWS,station,tahoe,False,2026-12-30,49,52,45,50,54,,80,54,37,50,45
+MTBDC,Bridger Canyon MT-86 MP 16.7,station,rockies,False,2026-12-28,15,11,14,5,14,9.0,24,11,7,9,6
+MTBDC,Bridger Canyon MT-86 MP 16.7,station,rockies,False,2026-12-29,17,14,23,7,16,,23,9,11,15,11
+MTBDC,Bridger Canyon MT-86 MP 16.7,station,rockies,False,2026-12-30,18,18,25,8,18,,23,17,17,21,16
+SODC2,SODA CRK RAWS,station,colorado,False,2026-12-28,13,13,10,8,13,12.0,23,13,14,17,10
+SODC2,SODA CRK RAWS,station,colorado,False,2026-12-29,16,15,6,13,15,,20,16,8,25,19
+SODC2,SODA CRK RAWS,station,colorado,False,2026-12-30,10,19,11,21,16,,28,13,14,33,15
+CO070,Vail Pass (34),station,colorado,False,2026-12-28,15,16,15,7,15,13.0,32,9,11,27,13
+CO070,Vail Pass (34),station,colorado,False,2026-12-29,23,20,17,19,21,,25,11,12,31,21
+CO070,Vail Pass (34),station,colorado,False,2026-12-30,16,26,26,29,23,,47,10,20,37,19
+SCTI1,SCOUT MOUNTAIN RAWS,station,idaho,False,2026-12-28,16,14,12,12,17,27.0,18,9,9,13,10
+SCTI1,SCOUT MOUNTAIN RAWS,station,idaho,False,2026-12-29,15,19,19,15,19,,22,18,18,21,20
+SCTI1,SCOUT MOUNTAIN RAWS,station,idaho,False,2026-12-30,22,32,36,38,33,,29,29,26,36,26
+ITD29,D4 - Wood River ,station,idaho,False,2026-12-28,15,15,23,19,11,14.0,14,11,22,20,5
+ITD29,D4 - Wood River ,station,idaho,False,2026-12-29,8,11,11,11,8,,13,8,15,16,4
+ITD29,D4 - Wood River ,station,idaho,False,2026-12-30,11,17,20,21,11,,14,17,20,22,9
+MTBSK,Big Sky Road MT-64 MP 7.2,station,rockies,False,2026-12-28,18,19,16,15,17,12.0,38,16,20,25,13
+MTBSK,Big Sky Road MT-64 MP 7.2,station,rockies,False,2026-12-29,22,25,24,11,21,,37,15,28,34,29
+MTBSK,Big Sky Road MT-64 MP 7.2,station,rockies,False,2026-12-30,29,35,32,27,26,,50,27,39,41,35
+UT224,SR-224 at Meadows Drive ,station,utah,False,2026-12-28,15,14,9,11,15,25.0,11,12,10,19,11
+UT224,SR-224 at Meadows Drive ,station,utah,False,2026-12-29,17,19,20,11,16,,23,15,14,33,20
+UT224,SR-224 at Meadows Drive ,station,utah,False,2026-12-30,23,25,30,17,24,,24,21,18,43,21
+UTNOD,North Ogden Divide ,station,utah,False,2026-12-28,16,14,11,9,13,23.0,23,11,8,21,5
+UTNOD,North Ogden Divide ,station,utah,False,2026-12-29,14,17,10,9,13,,32,13,18,26,15
+UTNOD,North Ogden Divide ,station,utah,False,2026-12-30,18,24,13,8,21,,40,27,24,34,23
+CD027,Hwy 80 at Donner Summit,station,tahoe,False,2026-12-28,39,43,30,40,39,45.0,60,39,40,44,46
+CD027,Hwy 80 at Donner Summit,station,tahoe,False,2026-12-29,44,44,44,39,45,,53,41,42,49,37
+CD027,Hwy 80 at Donner Summit,station,tahoe,False,2026-12-30,53,52,61,54,51,,63,49,43,57,37
+MTLPS,Lookout Pass I-90 MP 0.2 ,station,idaho,False,2026-12-28,13,14,16,7,13,17.0,23,13,18,17,2
+MTLPS,Lookout Pass I-90 MP 0.2 ,station,idaho,False,2026-12-29,10,15,16,4,10,,20,13,17,22,19
+MTLPS,Lookout Pass I-90 MP 0.2 ,station,idaho,False,2026-12-30,10,16,16,7,11,,21,21,19,17,15
+ODT03,OR58 EB at Willamette Pass MP62.,station,northwest,False,2026-12-28,33,38,37,47,33,43.0,31,47,33,39,31
+ODT03,OR58 EB at Willamette Pass MP62.,station,northwest,False,2026-12-29,32,37,45,44,32,,40,39,26,35,34
+ODT03,OR58 EB at Willamette Pass MP62.,station,northwest,False,2026-12-30,22,30,36,38,24,,25,30,27,42,18
+LGS,Logan Summit ,station,utah,False,2026-12-28,18,14,9,5,17,24.0,26,13,10,15,7
+LGS,Logan Summit ,station,utah,False,2026-12-29,21,21,13,16,19,,37,20,8,31,26
+LGS,Logan Summit ,station,utah,False,2026-12-30,21,26,28,17,23,,45,25,12,37,24
+MYP,MONARCH PASS (CDOT),station,colorado,False,2026-12-28,19,17,15,5,20,18.0,39,13,11,21,11
+MYP,MONARCH PASS (CDOT),station,colorado,False,2026-12-29,23,22,24,17,23,,27,17,15,29,28
+MYP,MONARCH PASS (CDOT),station,colorado,False,2026-12-30,26,28,24,27,29,,46,22,18,36,22
+CO102,Steamboat Springs (5),station,colorado,False,2026-12-28,7,6,4,4,8,4.0,11,4,5,11,4
+CO102,Steamboat Springs (5),station,colorado,False,2026-12-29,8,6,3,3,7,,11,6,4,15,3
+CO102,Steamboat Springs (5),station,colorado,False,2026-12-30,7,8,5,4,7,,10,6,6,19,5
+UT3,PARLEYS SUMMIT ,station,utah,False,2026-12-28,16,14,12,9,13,25.0,19,9,10,18,9
+UT3,PARLEYS SUMMIT ,station,utah,False,2026-12-29,15,17,13,12,14,,21,9,14,32,21
+UT3,PARLEYS SUMMIT ,station,utah,False,2026-12-30,16,23,26,15,19,,24,15,18,39,25
+ITDA7,D1 - Lookout Pass ,station,idaho,False,2026-12-28,11,13,16,7,12,17.0,17,14,11,17,2
+ITDA7,D1 - Lookout Pass ,station,idaho,False,2026-12-29,10,14,16,4,9,,15,14,13,22,19
+ITDA7,D1 - Lookout Pass ,station,idaho,False,2026-12-30,10,14,16,7,10,,15,20,13,17,15
+518SNTL,Heavenly SNOTEL,station,tahoe,False,2026-12-28,59,49,46,44,31,61.0,80,48,43,44,46
+518SNTL,Heavenly SNOTEL,station,tahoe,False,2026-12-29,53,43,45,34,40,,62,38,43,46,35
+518SNTL,Heavenly SNOTEL,station,tahoe,False,2026-12-30,53,58,58,54,52,,72,65,58,58,48
+BPNC1,BIG PINES RAWS,station,california,False,2026-12-28,8,23,22,11,17,49.0,28,19,16,25,20
+BPNC1,BIG PINES RAWS,station,california,False,2026-12-29,13,19,15,10,21,,42,18,16,21,12
+BPNC1,BIG PINES RAWS,station,california,False,2026-12-30,22,30,17,13,36,,60,42,17,38,13
+CO100,Aspen (10),station,colorado,False,2026-12-28,10,9,8,4,10,4.0,13,15,10,17,3
+CO100,Aspen (10),station,colorado,False,2026-12-29,15,14,12,15,14,,13,12,10,30,10
+CO100,Aspen (10),station,colorado,False,2026-12-30,8,14,15,8,11,,15,14,16,31,3
+TVL,SOUTH LAKE TAHOE AP,station,tahoe,False,2026-12-28,26,39,40,43,39,50.0,46,22,36,30,43
+TVL,SOUTH LAKE TAHOE AP,station,tahoe,False,2026-12-29,40,32,41,39,41,,28,8,27,35,34
+TVL,SOUTH LAKE TAHOE AP,station,tahoe,False,2026-12-30,47,47,52,48,51,,53,34,37,57,46
+RWBC1,Meyers - Baron RAWS,station,tahoe,False,2026-12-28,21,40,40,43,41,57.0,46,22,36,33,43
+RWBC1,Meyers - Baron RAWS,station,tahoe,False,2026-12-29,41,32,41,39,44,,28,8,27,34,34
+RWBC1,Meyers - Baron RAWS,station,tahoe,False,2026-12-30,51,46,52,48,53,,53,34,37,48,46
+CRVC1,CRESTVIEW FIRE STATION,station,california,False,2026-12-28,22,28,21,19,33,24.0,20,28,36,34,36
+CRVC1,CRESTVIEW FIRE STATION,station,california,False,2026-12-29,33,30,26,24,35,,25,32,26,40,33
+CRVC1,CRESTVIEW FIRE STATION,station,california,False,2026-12-30,46,39,49,62,47,,17,43,20,35,41
+KTET,Teton Pass WYO 22 west of Jackso,station,rockies,False,2026-12-28,11,11,9,2,14,16.0,22,6,8,13,6
+KTET,Teton Pass WYO 22 west of Jackso,station,rockies,False,2026-12-29,14,20,19,20,14,,27,11,18,30,17
+KTET,Teton Pass WYO 22 west of Jackso,station,rockies,False,2026-12-30,19,20,26,13,18,,32,17,18,21,14
+MTKIH,Kings Hill US_89 MP 28.5,station,rockies,False,2026-12-28,21,19,16,10,21,28.0,37,18,8,19,16
+MTKIH,Kings Hill US_89 MP 28.5,station,rockies,False,2026-12-29,26,28,21,29,24,,39,33,19,34,28
+MTKIH,Kings Hill US_89 MP 28.5,station,rockies,False,2026-12-30,26,30,21,28,27,,43,35,24,31,33
+FWSC1,Fawnskin,station,california,False,2026-12-28,25,24,22,15,22,38.0,41,14,22,29,17
+FWSC1,Fawnskin,station,california,False,2026-12-29,21,24,25,9,21,,56,16,23,23,17
+FWSC1,Fawnskin,station,california,False,2026-12-30,18,25,17,10,24,,59,22,18,34,14
+BPFC1,BIG PINE FLAT RAWS,station,california,False,2026-12-28,26,25,32,15,20,50.0,27,15,22,29,17
+BPFC1,BIG PINE FLAT RAWS,station,california,False,2026-12-29,26,22,24,9,23,,43,13,23,23,17
+BPFC1,BIG PINE FLAT RAWS,station,california,False,2026-12-30,19,23,23,10,24,,46,18,18,34,14
+DCRNV,Deer Creek,station,southwest,False,2026-12-28,22,29,33,17,22,44.0,56,21,26,20,23
+DCRNV,Deer Creek,station,southwest,False,2026-12-29,23,22,17,16,21,,55,13,19,20,13
+DCRNV,Deer Creek,station,southwest,False,2026-12-30,26,30,23,23,32,,54,27,19,47,12
+UTMFS,US-40 Mayflower Summit ,station,utah,False,2026-12-28,14,13,12,9,14,23.0,14,12,10,18,9
+UTMFS,US-40 Mayflower Summit ,station,utah,False,2026-12-29,19,18,13,12,18,,23,15,14,32,21
+UTMFS,US-40 Mayflower Summit ,station,utah,False,2026-12-30,24,24,26,15,25,,23,21,18,40,25
+KNXN2,Incline Village - Knox 2,station,tahoe,False,2026-12-28,19,39,30,40,28,36.0,64,27,37,38,47
+KNXN2,Incline Village - Knox 2,station,tahoe,False,2026-12-29,39,41,44,39,35,,63,25,37,48,38
+KNXN2,Incline Village - Knox 2,station,tahoe,False,2026-12-30,44,53,61,54,43,,89,54,37,49,40
+OD110,US20 EB at Santiam Pass MP80 ,station,northwest,False,2026-12-28,21,24,21,13,22,32.0,43,15,13,29,28
+OD110,US20 EB at Santiam Pass MP80 ,station,northwest,False,2026-12-29,19,24,25,16,19,,42,31,15,23,23
+OD110,US20 EB at Santiam Pass MP80 ,station,northwest,False,2026-12-30,15,30,32,34,16,,33,31,25,51,15
+DRYC2,DRY LAKE RAWS,station,colorado,False,2026-12-28,8,10,15,5,10,8.0,15,11,10,14,5
+DRYC2,DRY LAKE RAWS,station,colorado,False,2026-12-29,9,12,13,10,9,,16,12,10,22,5
+DRYC2,DRY LAKE RAWS,station,colorado,False,2026-12-30,10,15,23,14,9,,15,10,11,31,5
+PKLC2,PICKLE GULCH,station,colorado,False,2026-12-28,34,34,31,25,34,43.0,57,21,36,29,30
+PKLC2,PICKLE GULCH,station,colorado,False,2026-12-29,19,24,13,25,22,,36,15,24,24,36
+PKLC2,PICKLE GULCH,station,colorado,False,2026-12-30,23,33,43,38,30,,45,15,37,33,26
+ITD91,D6 - Antelope Flats ,station,idaho,False,2026-12-28,31,15,17,12,23,17.0,12,12,13,18,10
+ITD91,D6 - Antelope Flats ,station,idaho,False,2026-12-29,30,23,26,16,28,,19,20,24,27,22
+ITD91,D6 - Antelope Flats ,station,idaho,False,2026-12-30,29,30,28,36,34,,22,31,32,34,27
+AXX,Angel Fire,station,southwest,False,2026-12-28,9,14,17,8,13,13.0,27,10,10,19,12
+AXX,Angel Fire,station,southwest,False,2026-12-29,23,26,18,32,26,,42,10,17,31,36
+AXX,Angel Fire,station,southwest,False,2026-12-30,19,31,32,44,26,,50,11,27,31,29
+HSQC1,HIGH SIERRA RAWS,station,california,False,2026-12-28,11,24,24,9,12,34.0,31,15,23,38,28
+HSQC1,HIGH SIERRA RAWS,station,california,False,2026-12-29,10,15,12,9,11,,22,12,21,22,14
+HSQC1,HIGH SIERRA RAWS,station,california,False,2026-12-30,22,46,33,47,26,,62,55,45,65,32
+UTPOW,SR-158 at MP 11.5 Powder Mountai,station,utah,False,2026-12-28,26,16,13,6,20,35.0,19,11,10,23,7
+UTPOW,SR-158 at MP 11.5 Powder Mountai,station,utah,False,2026-12-29,19,23,26,32,18,,25,16,19,30,21
+UTPOW,SR-158 at MP 11.5 Powder Mountai,station,utah,False,2026-12-30,21,29,36,23,23,,37,23,23,40,25
+CO055,Telluride - Lawson Hill (18),station,colorado,False,2026-12-28,8,10,15,6,11,4.0,14,11,8,13,4
+CO055,Telluride - Lawson Hill (18),station,colorado,False,2026-12-29,23,22,26,18,21,,29,15,13,32,20
+CO055,Telluride - Lawson Hill (18),station,colorado,False,2026-12-30,13,17,21,17,13,,16,16,12,29,14
+AZT18,SR-260 @ MP-378 ,station,southwest,False,2026-12-28,23,26,24,17,26,36.0,42,18,21,29,24
+AZT18,SR-260 @ MP-378 ,station,southwest,False,2026-12-29,37,38,42,41,37,,57,39,27,37,25
+AZT18,SR-260 @ MP-378 ,station,southwest,False,2026-12-30,22,25,32,30,22,,32,24,14,30,18
+CD031,Hwy 267 at Truckee Bypass,station,tahoe,False,2026-12-28,28,38,42,42,28,41.0,43,32,33,35,45
+CD031,Hwy 267 at Truckee Bypass,station,tahoe,False,2026-12-29,31,36,43,39,32,,37,30,41,34,36
+CD031,Hwy 267 at Truckee Bypass,station,tahoe,False,2026-12-30,37,44,50,49,37,,46,43,47,38,43
+CD033,Hwy 80 at Truckee Scales,station,tahoe,False,2026-12-28,31,37,42,42,28,35.0,43,32,33,35,45
+CD033,Hwy 80 at Truckee Scales,station,tahoe,False,2026-12-29,32,36,43,39,32,,37,30,41,34,36
+CD033,Hwy 80 at Truckee Scales,station,tahoe,False,2026-12-30,37,44,50,49,36,,46,43,47,38,43
+MYFI1,MOODY,station,idaho,False,2026-12-28,26,13,12,5,23,19.0,23,10,5,15,9
+MYFI1,MOODY,station,idaho,False,2026-12-29,30,25,26,23,28,,33,25,20,22,21
+MYFI1,MOODY,station,idaho,False,2026-12-30,28,32,33,34,32,,46,29,27,32,25
+CO044,Ward (35),station,colorado,False,2026-12-28,30,32,31,31,29,27.0,57,17,36,34,30
+CO044,Ward (35),station,colorado,False,2026-12-29,17,26,13,36,18,,38,12,24,29,36
+CO044,Ward (35),station,colorado,False,2026-12-30,19,36,43,44,29,,57,15,37,39,26
+SKYN2,Zephyr Cove - Skyland RAWS,station,tahoe,False,2026-12-28,24,37,44,34,32,46.0,38,36,33,31,43
+SKYN2,Zephyr Cove - Skyland RAWS,station,tahoe,False,2026-12-29,34,32,41,22,39,,33,30,24,36,34
+SKYN2,Zephyr Cove - Skyland RAWS,station,tahoe,False,2026-12-30,44,49,45,51,55,,62,55,40,44,43
+CD030,Hwy 267 at Brockway Summit,station,tahoe,False,2026-12-28,17,40,30,40,29,38.0,64,38,37,38,47
+CD030,Hwy 267 at Brockway Summit,station,tahoe,False,2026-12-29,33,42,44,39,33,,63,32,37,48,38
+CD030,Hwy 267 at Brockway Summit,station,tahoe,False,2026-12-30,38,53,61,54,42,,89,55,37,49,40
+ODT55,US26 WB at Blue Box MP63.4 ,station,northwest,False,2026-12-28,16,24,34,29,17,24.0,29,13,25,28,20
+ODT55,US26 WB at Blue Box MP63.4 ,station,northwest,False,2026-12-29,14,23,34,26,14,,20,18,19,28,22
+ODT55,US26 WB at Blue Box MP63.4 ,station,northwest,False,2026-12-30,8,24,22,30,11,,21,25,25,52,10
+UT248,SR-248 ,station,utah,False,2026-12-28,16,13,12,9,14,24.0,11,10,10,18,9
+UT248,SR-248 ,station,utah,False,2026-12-29,19,18,13,12,18,,23,11,14,32,21
+UT248,SR-248 ,station,utah,False,2026-12-30,24,25,26,15,26,,24,29,18,39,25
+CD041,Hwy 28 at Dollar,station,tahoe,False,2026-12-28,21,40,34,50,33,38.0,55,31,36,39,45
+CD041,Hwy 28 at Dollar,station,tahoe,False,2026-12-29,40,37,42,42,39,,40,29,27,40,37
+CD041,Hwy 28 at Dollar,station,tahoe,False,2026-12-30,46,49,45,50,51,,65,57,37,41,44
+UTPFL,SR-153 near Puffer Lake ,station,utah,False,2026-12-28,33,22,14,13,27,31.0,41,15,17,30,13
+UTPFL,SR-153 near Puffer Lake ,station,utah,False,2026-12-29,31,26,20,23,27,,47,18,18,37,19
+UTPFL,SR-153 near Puffer Lake ,station,utah,False,2026-12-30,32,31,24,33,36,,49,23,21,37,23
+ODT31,Hwy372 EB at Wanoga Butte MP17 ,station,northwest,False,2026-12-28,32,42,52,40,33,44.0,66,35,32,40,36
+ODT31,Hwy372 EB at Wanoga Butte MP17 ,station,northwest,False,2026-12-29,39,41,51,37,39,,66,40,26,30,36
+ODT31,Hwy372 EB at Wanoga Butte MP17 ,station,northwest,False,2026-12-30,23,38,45,40,25,,50,32,34,45,33
+MIDN5,Midnight RAWS,station,southwest,False,2026-12-28,11,18,18,9,15,21.0,41,14,14,18,12
+MIDN5,Midnight RAWS,station,southwest,False,2026-12-29,23,32,33,36,34,,54,14,21,35,27
+MIDN5,Midnight RAWS,station,southwest,False,2026-12-30,16,31,34,37,29,,65,16,14,34,20
+UT14S,SR-14 Summit ,station,utah,False,2026-12-28,29,28,31,17,27,41.0,43,18,21,34,19
+UT14S,SR-14 Summit ,station,utah,False,2026-12-29,28,26,28,23,23,,43,18,18,38,21
+UT14S,SR-14 Summit ,station,utah,False,2026-12-30,29,31,28,28,31,,50,26,21,43,23
+MTGTL,Georgetown Lake ,station,rockies,False,2026-12-28,15,14,16,8,14,17.0,19,11,9,20,9
+MTGTL,Georgetown Lake ,station,rockies,False,2026-12-29,13,14,14,11,12,,14,11,8,28,17
+MTGTL,Georgetown Lake ,station,rockies,False,2026-12-30,18,20,17,24,17,,18,19,12,30,25
+ITD68,D3 - Little Donner ,station,idaho,False,2026-12-28,18,13,12,5,8,22.0,11,11,12,20,12
+ITD68,D3 - Little Donner ,station,idaho,False,2026-12-29,16,20,24,13,15,,24,15,23,25,20
+ITD68,D3 - Little Donner ,station,idaho,False,2026-12-30,16,26,19,28,17,,27,31,23,36,25
+784SNTL,Palisades Tahoe SNOTEL,station,tahoe,False,2026-12-28,47,43,30,40,46,55.0,56,38,37,44,45
+784SNTL,Palisades Tahoe SNOTEL,station,tahoe,False,2026-12-29,60,42,44,39,56,,45,32,37,49,38
+784SNTL,Palisades Tahoe SNOTEL,station,tahoe,False,2026-12-30,66,56,61,54,68,,67,55,37,57,46
+CO056,Monarch Pass (60),station,colorado,False,2026-12-28,19,17,15,5,18,16.0,39,13,17,21,11
+CO056,Monarch Pass (60),station,colorado,False,2026-12-29,23,23,24,17,22,,27,17,21,29,28
+CO056,Monarch Pass (60),station,colorado,False,2026-12-30,26,30,24,27,27,,46,22,33,36,22
+BBRC2,BIG BEAR PARK RAWS,station,colorado,False,2026-12-28,16,12,13,4,15,12.0,21,17,9,12,5
+BBRC2,BIG BEAR PARK RAWS,station,colorado,False,2026-12-29,16,20,25,17,16,,35,13,15,21,16
+BBRC2,BIG BEAR PARK RAWS,station,colorado,False,2026-12-30,8,17,21,16,12,,31,13,11,17,13
+YLWM8,YELLOW MULE RAWS,station,rockies,False,2026-12-28,23,17,19,10,21,20.0,24,13,14,21,13
+YLWM8,YELLOW MULE RAWS,station,rockies,False,2026-12-29,28,26,31,18,27,,28,19,26,37,25
+YLWM8,YELLOW MULE RAWS,station,rockies,False,2026-12-30,37,31,36,25,34,,30,24,32,37,30
+OHOI1,OHIO GULCH RAWS,station,idaho,True,2026-12-28,16,12,11,7,11,12.0,14,11,14,22,5
+OHOI1,OHIO GULCH RAWS,station,idaho,True,2026-12-29,8,9,9,6,8,,13,8,9,13,4
+OHOI1,OHIO GULCH RAWS,station,idaho,True,2026-12-30,13,14,17,5,13,,14,17,18,18,9
+CD029,Hwy 50 at Echo Summit,station,tahoe,False,2026-12-28,17,48,42,40,38,63.0,84,40,38,44,45
+CD029,Hwy 50 at Echo Summit,station,tahoe,False,2026-12-29,37,44,41,32,45,,66,36,48,46,38
+CD029,Hwy 50 at Echo Summit,station,tahoe,False,2026-12-30,47,59,51,53,53,,87,68,54,58,47
+TEX,TELLURIDE REGIONAL,station,colorado,False,2026-12-28,8,10,15,6,11,4.0,14,11,8,13,4
+TEX,TELLURIDE REGIONAL,station,colorado,False,2026-12-29,24,22,26,18,23,,29,15,14,32,20
+TEX,TELLURIDE REGIONAL,station,colorado,False,2026-12-30,14,18,21,17,14,,16,16,19,29,14
+BHCU1,Brian Head 2S ,station,utah,True,2026-12-28,39,29,31,17,31,50.0,43,18,21,34,19
+BHCU1,Brian Head 2S ,station,utah,True,2026-12-29,30,27,28,23,25,,43,18,18,38,21
+BHCU1,Brian Head 2S ,station,utah,True,2026-12-30,30,32,28,28,35,,50,26,21,43,23
+CRII1,Oakley 17 WSW - Cotton Ridge RAW,station,idaho,True,2026-12-28,48,35,43,21,43,43.0,52,26,29,30,28
+CRII1,Oakley 17 WSW - Cotton Ridge RAW,station,idaho,True,2026-12-29,29,26,28,28,29,,32,20,28,29,14
+CRII1,Oakley 17 WSW - Cotton Ridge RAW,station,idaho,True,2026-12-30,44,43,50,43,46,,53,38,35,47,31
+DJTC2,DOWDS JUNCTION RAWS,station,colorado,False,2026-12-28,9,10,11,6,11,10.0,17,13,5,12,3
+DJTC2,DOWDS JUNCTION RAWS,station,colorado,False,2026-12-29,17,14,17,12,16,,15,10,9,23,11
+DJTC2,DOWDS JUNCTION RAWS,station,colorado,False,2026-12-30,10,17,19,13,15,,18,12,22,31,8
+HMDC1,Homewood RAWS,station,tahoe,True,2026-12-28,24,46,45,46,41,61.0,56,43,38,43,45
+HMDC1,Homewood RAWS,station,tahoe,True,2026-12-29,52,43,47,39,51,,45,35,48,44,38
+HMDC1,Homewood RAWS,station,tahoe,True,2026-12-30,55,57,55,53,67,,67,56,54,60,46
+CPW,WOLF CREEK PASS (CDOT),station,colorado,True,2026-12-28,16,13,12,6,13,14.0,21,13,10,18,9
+CPW,WOLF CREEK PASS (CDOT),station,colorado,True,2026-12-29,34,29,27,32,32,,44,16,20,37,22
+CPW,WOLF CREEK PASS (CDOT),station,colorado,True,2026-12-30,17,26,31,34,21,,43,19,19,31,13
+TADC1,Truckee - Tahoe Donner RAWS,station,tahoe,True,2026-12-28,30,41,30,40,34,40.0,56,38,40,44,46
+TADC1,Truckee - Tahoe Donner RAWS,station,tahoe,True,2026-12-29,38,41,44,39,41,,45,32,42,49,37
+TADC1,Truckee - Tahoe Donner RAWS,station,tahoe,True,2026-12-30,46,52,61,54,46,,67,55,43,57,37
+FLEI1,FLECK SUMMIT RAWS,station,idaho,True,2026-12-28,26,21,23,11,17,26.0,34,10,25,23,19
+FLEI1,FLECK SUMMIT RAWS,station,idaho,True,2026-12-29,10,14,21,6,10,,24,11,17,13,9
+FLEI1,FLECK SUMMIT RAWS,station,idaho,True,2026-12-30,16,21,24,14,18,,29,24,23,21,18
+PHYM8,PORPHYRY PEAK RAWS,station,rockies,True,2026-12-28,15,20,16,10,15,26.0,37,18,21,19,16
+PHYM8,PORPHYRY PEAK RAWS,station,rockies,True,2026-12-29,18,29,21,29,17,,39,30,31,34,28
+PHYM8,PORPHYRY PEAK RAWS,station,rockies,True,2026-12-30,19,30,21,28,19,,43,33,31,31,33
+C99,Dakota Hills,station,colorado,True,2026-12-28,39,30,36,18,38,40.0,45,18,18,29,24
+C99,Dakota Hills,station,colorado,True,2026-12-29,23,22,23,16,25,,32,19,13,23,27
+C99,Dakota Hills,station,colorado,True,2026-12-30,26,33,42,32,33,,52,16,23,37,26
+CCU,RED CLIFF PASS (CDOT),station,colorado,True,2026-12-28,16,19,17,7,20,23.0,36,9,18,25,19
+CCU,RED CLIFF PASS (CDOT),station,colorado,True,2026-12-29,23,21,19,19,23,,26,16,16,28,23
+CCU,RED CLIFF PASS (CDOT),station,colorado,True,2026-12-30,16,28,20,23,29,,48,20,23,37,21
+0CO,Berthoud Pass,station,colorado,True,2026-12-28,29,28,30,13,32,35.0,47,19,23,30,24
+0CO,Berthoud Pass,station,colorado,True,2026-12-29,24,26,21,27,26,,38,21,19,32,27
+0CO,Berthoud Pass,station,colorado,True,2026-12-30,25,36,37,36,32,,61,24,31,43,26
+PNTM8,Point Six RAWS,station,rockies,True,2026-12-28,31,20,17,9,33,36.0,38,13,9,21,7
+PNTM8,Point Six RAWS,station,rockies,True,2026-12-29,29,13,13,4,23,,25,12,7,17,4
+PNTM8,Point Six RAWS,station,rockies,True,2026-12-30,26,18,15,8,33,,35,15,9,18,7
+MMTC1,MOUNT TOM RAWS,station,california,True,2026-12-28,21,31,31,32,21,32.0,34,22,36,43,28
+MMTC1,MOUNT TOM RAWS,station,california,True,2026-12-29,19,28,25,15,27,,38,20,37,43,17
+MMTC1,MOUNT TOM RAWS,station,california,True,2026-12-30,49,50,45,51,51,,72,66,35,53,30
+palisades-tahoe,Palisades Tahoe,area,tahoe,,2026-12-28,47,43,30,40,47,54.0,56,38,37,44,45
+palisades-tahoe,Palisades Tahoe,area,tahoe,,2026-12-29,60,43,44,39,60,,45,32,37,49,38
+palisades-tahoe,Palisades Tahoe,area,tahoe,,2026-12-30,66,56,61,54,72,,67,55,37,57,46
+alpine-meadows,Alpine Meadows,area,tahoe,,2026-12-28,48,45,30,40,47,55.0,66,38,37,44,45
+alpine-meadows,Alpine Meadows,area,tahoe,,2026-12-29,56,43,44,39,56,,48,32,37,49,38
+alpine-meadows,Alpine Meadows,area,tahoe,,2026-12-30,66,57,61,54,68,,76,55,37,57,46
+northstar,Northstar,area,tahoe,,2026-12-28,22,41,30,40,31,43.0,56,38,40,44,47
+northstar,Northstar,area,tahoe,,2026-12-29,40,41,44,39,40,,45,32,42,49,38
+northstar,Northstar,area,tahoe,,2026-12-30,41,53,61,54,49,,67,55,43,57,40
+heavenly,Heavenly,area,tahoe,,2026-12-28,82,50,46,44,34,68.0,80,48,43,44,45
+heavenly,Heavenly,area,tahoe,,2026-12-29,75,44,45,34,46,,62,38,43,46,38
+heavenly,Heavenly,area,tahoe,,2026-12-30,74,59,58,54,57,,72,65,58,58,47
+kirkwood,Kirkwood,area,tahoe,,2026-12-28,41,49,46,42,44,49.0,80,46,43,43,46
+kirkwood,Kirkwood,area,tahoe,,2026-12-29,49,44,49,26,52,,62,38,43,43,35
+kirkwood,Kirkwood,area,tahoe,,2026-12-30,69,62,54,54,68,,72,65,58,73,48
+sierra-at-tahoe,Sierra-at-Tahoe,area,tahoe,,2026-12-28,34,48,42,44,34,62.0,71,48,40,45,45
+sierra-at-tahoe,Sierra-at-Tahoe,area,tahoe,,2026-12-29,40,43,41,34,42,,69,38,35,46,38
+sierra-at-tahoe,Sierra-at-Tahoe,area,tahoe,,2026-12-30,55,58,51,54,52,,80,65,48,68,47
+sugar-bowl,Sugar Bowl,area,tahoe,,2026-12-28,40,43,30,40,41,50.0,59,44,37,44,46
+sugar-bowl,Sugar Bowl,area,tahoe,,2026-12-29,43,43,44,39,48,,49,42,37,49,37
+sugar-bowl,Sugar Bowl,area,tahoe,,2026-12-30,54,53,61,54,55,,68,55,37,57,37
+boreal,Boreal,area,tahoe,,2026-12-28,39,43,30,40,39,45.0,59,44,40,44,46
+boreal,Boreal,area,tahoe,,2026-12-29,44,43,44,39,45,,49,42,42,49,37
+boreal,Boreal,area,tahoe,,2026-12-30,53,53,61,54,51,,68,55,43,57,37
+donner-ski-ranch,Donner Ski Ranch,area,tahoe,,2026-12-28,39,43,30,40,40,45.0,59,44,40,44,46
+donner-ski-ranch,Donner Ski Ranch,area,tahoe,,2026-12-29,43,44,44,39,47,,49,42,42,49,37
+donner-ski-ranch,Donner Ski Ranch,area,tahoe,,2026-12-30,52,54,61,54,53,,68,55,43,57,37
+soda-springs,Soda Springs,area,tahoe,,2026-12-28,38,45,45,46,38,43.0,60,40,39,45,46
+soda-springs,Soda Springs,area,tahoe,,2026-12-29,44,44,47,39,46,,53,39,46,44,36
+soda-springs,Soda Springs,area,tahoe,,2026-12-30,53,53,55,53,54,,63,54,48,63,37
+tahoe-donner,Tahoe Donner,area,tahoe,,2026-12-28,30,43,38,47,34,40.0,55,39,40,44,46
+tahoe-donner,Tahoe Donner,area,tahoe,,2026-12-29,38,43,44,36,41,,57,41,42,49,36
+tahoe-donner,Tahoe Donner,area,tahoe,,2026-12-30,46,50,51,54,46,,64,49,43,57,37
+royal-gorge,Royal Gorge,area,tahoe,,2026-12-28,38,45,45,46,37,45.0,60,40,39,44,46
+royal-gorge,Royal Gorge,area,tahoe,,2026-12-29,45,45,55,39,46,,53,39,46,49,36
+royal-gorge,Royal Gorge,area,tahoe,,2026-12-30,53,52,50,53,55,,63,54,48,57,37
+truckee,Truckee,area,tahoe,,2026-12-28,28,39,42,42,28,42.0,54,32,33,35,45
+truckee,Truckee,area,tahoe,,2026-12-29,31,38,43,39,32,,51,30,41,34,36
+truckee,Truckee,area,tahoe,,2026-12-30,37,46,50,49,37,,62,43,47,38,43
+homewood,Homewood,area,tahoe,,2026-12-28,24,46,45,46,41,61.0,56,43,38,43,45
+homewood,Homewood,area,tahoe,,2026-12-29,52,43,47,39,51,,45,35,48,44,38
+homewood,Homewood,area,tahoe,,2026-12-30,55,57,55,53,67,,67,56,54,60,46
+mt-rose,Mt. Rose,area,tahoe,,2026-12-28,71,41,30,40,34,49.0,64,27,37,37,47
+mt-rose,Mt. Rose,area,tahoe,,2026-12-29,72,42,44,39,53,,63,25,37,39,38
+mt-rose,Mt. Rose,area,tahoe,,2026-12-30,76,56,61,54,65,,89,54,37,49,40
+diamond-peak,Diamond Peak,area,tahoe,,2026-12-28,25,38,30,40,26,39.0,64,27,37,31,47
+diamond-peak,Diamond Peak,area,tahoe,,2026-12-29,41,40,44,39,42,,63,25,37,36,38
+diamond-peak,Diamond Peak,area,tahoe,,2026-12-30,46,53,61,54,48,,89,54,37,44,40
+mammoth-mountain,Mammoth Mountain,area,california,,2026-12-28,24,37,44,33,35,35.0,56,22,36,43,28
+mammoth-mountain,Mammoth Mountain,area,california,,2026-12-29,51,35,30,21,45,,68,20,37,43,19
+mammoth-mountain,Mammoth Mountain,area,california,,2026-12-30,61,56,51,53,64,,88,66,35,57,36
+june-mountain,June Mountain,area,california,,2026-12-28,36,39,44,23,40,50.0,55,21,36,43,40
+june-mountain,June Mountain,area,california,,2026-12-29,39,36,30,16,48,,69,12,37,43,33
+june-mountain,June Mountain,area,california,,2026-12-30,62,52,51,60,68,,66,43,35,53,42
+bear-valley,Bear Valley,area,california,,2026-12-28,33,43,42,40,33,47.0,68,35,40,43,42
+bear-valley,Bear Valley,area,california,,2026-12-29,34,40,41,32,37,,69,29,35,42,33
+bear-valley,Bear Valley,area,california,,2026-12-30,57,60,51,53,57,,87,60,48,83,43
+dodge-ridge,Dodge Ridge,area,california,,2026-12-28,26,38,42,40,28,45.0,41,34,32,40,41
+dodge-ridge,Dodge Ridge,area,california,,2026-12-29,31,34,41,32,33,,32,34,36,36,29
+dodge-ridge,Dodge Ridge,area,california,,2026-12-30,47,56,51,53,46,,84,58,44,78,38
+china-peak,China Peak,area,california,,2026-12-28,22,27,35,9,23,34.0,32,21,25,35,28
+china-peak,China Peak,area,california,,2026-12-29,17,21,27,9,23,,34,19,22,19,14
+china-peak,China Peak,area,california,,2026-12-30,39,48,41,47,42,,74,51,44,57,32
+mt-shasta-ski-park,Mt. Shasta Ski Park,area,california,,2026-12-28,30,52,58,53,39,38.0,115,50,44,39,31
+mt-shasta-ski-park,Mt. Shasta Ski Park,area,california,,2026-12-29,34,56,63,52,40,,111,50,43,49,37
+mt-shasta-ski-park,Mt. Shasta Ski Park,area,california,,2026-12-30,28,44,32,48,36,,98,41,37,30,28
+big-bear-mountain,Big Bear Mountain,area,california,,2026-12-28,24,25,22,15,25,35.0,46,13,21,29,17
+big-bear-mountain,Big Bear Mountain,area,california,,2026-12-29,19,24,25,9,23,,64,17,10,23,17
+big-bear-mountain,Big Bear Mountain,area,california,,2026-12-30,21,24,17,10,27,,61,21,7,34,14
+snow-valley,Snow Valley,area,california,,2026-12-28,26,25,22,15,23,39.0,41,15,22,29,17
+snow-valley,Snow Valley,area,california,,2026-12-29,15,24,25,9,21,,56,15,23,23,17
+snow-valley,Snow Valley,area,california,,2026-12-30,19,24,17,10,27,,59,17,18,34,14
+mountain-high,Mountain High,area,california,,2026-12-28,7,22,22,11,17,43.0,28,19,16,25,20
+mountain-high,Mountain High,area,california,,2026-12-29,13,19,15,10,20,,42,18,16,21,12
+mountain-high,Mountain High,area,california,,2026-12-30,24,29,17,13,35,,60,42,17,38,13
+mt-bachelor,Mt. Bachelor,area,northwest,,2026-12-28,36,43,34,40,38,51.0,75,41,36,40,36
+mt-bachelor,Mt. Bachelor,area,northwest,,2026-12-29,38,42,37,37,38,,80,45,30,30,36
+mt-bachelor,Mt. Bachelor,area,northwest,,2026-12-30,24,37,34,40,26,,55,36,26,45,33
+mt-hood-meadows,Mt. Hood Meadows,area,northwest,,2026-12-28,43,34,34,29,41,33.0,77,21,28,28,19
+mt-hood-meadows,Mt. Hood Meadows,area,northwest,,2026-12-29,32,32,34,26,32,,60,24,27,28,23
+mt-hood-meadows,Mt. Hood Meadows,area,northwest,,2026-12-30,18,32,22,30,24,,57,27,27,52,18
+timberline,Timberline,area,northwest,,2026-12-28,26,34,34,29,37,33.0,77,21,28,28,19
+timberline,Timberline,area,northwest,,2026-12-29,21,31,34,26,29,,60,24,27,28,23
+timberline,Timberline,area,northwest,,2026-12-30,13,32,22,30,23,,57,27,27,52,18
+anthony-lakes,Anthony Lakes,area,northwest,,2026-12-28,51,43,42,26,46,60.0,73,38,37,35,28
+anthony-lakes,Anthony Lakes,area,northwest,,2026-12-29,39,36,34,30,42,,59,34,30,33,29
+anthony-lakes,Anthony Lakes,area,northwest,,2026-12-30,37,37,28,36,39,,52,34,31,44,29
+crystal-mountain,Crystal Mountain,area,northwest,,2026-12-28,46,34,22,9,45,41.0,75,37,30,31,16
+crystal-mountain,Crystal Mountain,area,northwest,,2026-12-29,41,30,24,13,43,,61,26,25,29,20
+crystal-mountain,Crystal Mountain,area,northwest,,2026-12-30,29,30,22,22,32,,56,25,23,40,16
+stevens-pass,Stevens Pass,area,northwest,,2026-12-28,28,26,26,12,30,39.0,38,18,34,20,15
+stevens-pass,Stevens Pass,area,northwest,,2026-12-29,24,23,25,10,24,,36,20,29,21,18
+stevens-pass,Stevens Pass,area,northwest,,2026-12-30,16,19,19,9,18,,34,15,26,19,15
+snoqualmie,Snoqualmie,area,northwest,,2026-12-28,26,28,38,15,33,31.0,25,18,39,39,14
+snoqualmie,Snoqualmie,area,northwest,,2026-12-29,28,30,38,16,30,,27,34,33,38,26
+snoqualmie,Snoqualmie,area,northwest,,2026-12-30,17,22,28,12,21,,30,17,25,20,25
+alpental,Alpental,area,northwest,,2026-12-28,39,30,34,12,43,36.0,54,15,25,29,19
+alpental,Alpental,area,northwest,,2026-12-29,36,32,35,11,38,,55,35,23,27,28
+alpental,Alpental,area,northwest,,2026-12-30,24,26,28,8,29,,52,21,18,23,28
+mt-baker,Mt. Baker,area,northwest,,2026-12-28,36,29,29,14,36,49.0,51,22,32,17,13
+mt-baker,Mt. Baker,area,northwest,,2026-12-29,26,23,31,9,31,,36,17,34,14,10
+mt-baker,Mt. Baker,area,northwest,,2026-12-30,17,19,16,12,19,,34,12,25,23,9
+white-pass,White Pass,area,northwest,,2026-12-28,30,27,25,11,31,39.0,45,16,24,31,21
+white-pass,White Pass,area,northwest,,2026-12-29,31,28,36,21,28,,45,21,21,29,19
+white-pass,White Pass,area,northwest,,2026-12-30,21,27,25,22,23,,39,30,19,40,17
+mission-ridge,Mission Ridge,area,northwest,,2026-12-28,19,16,26,4,20,35.0,26,7,7,12,4
+mission-ridge,Mission Ridge,area,northwest,,2026-12-29,22,18,29,7,24,,34,13,11,13,12
+mission-ridge,Mission Ridge,area,northwest,,2026-12-30,18,17,28,6,19,,28,18,9,21,9
+hoodoo,Hoodoo,area,northwest,,2026-12-28,22,26,22,23,23,19.0,51,19,13,29,37
+hoodoo,Hoodoo,area,northwest,,2026-12-29,21,29,35,23,20,,51,29,15,23,34
+hoodoo,Hoodoo,area,northwest,,2026-12-30,15,32,31,40,17,,34,30,25,51,32
+willamette-pass,Willamette Pass,area,northwest,,2026-12-28,33,42,37,41,33,47.0,75,32,33,42,34
+willamette-pass,Willamette Pass,area,northwest,,2026-12-29,32,38,41,37,32,,59,35,26,38,39
+willamette-pass,Willamette Pass,area,northwest,,2026-12-30,22,34,36,40,25,,55,30,26,45,19
+mt-ashland,Mt. Ashland,area,northwest,,2026-12-28,62,42,25,23,44,57.0,82,47,35,33,32
+mt-ashland,Mt. Ashland,area,northwest,,2026-12-29,51,46,39,36,50,,82,50,31,49,30
+mt-ashland,Mt. Ashland,area,northwest,,2026-12-30,31,30,20,34,32,,47,40,24,32,15
+mt-hood-skibowl,Mt. Hood Skibowl,area,northwest,,2026-12-28,19,29,34,29,21,19.0,77,12,20,28,19
+mt-hood-skibowl,Mt. Hood Skibowl,area,northwest,,2026-12-29,14,27,34,26,15,,60,10,18,28,23
+mt-hood-skibowl,Mt. Hood Skibowl,area,northwest,,2026-12-30,9,30,22,30,13,,57,26,23,52,18
+mt-spokane,Mt. Spokane,area,northwest,,2026-12-28,17,14,13,7,18,21.0,22,10,13,15,6
+mt-spokane,Mt. Spokane,area,northwest,,2026-12-29,11,10,16,4,14,,17,7,8,11,5
+mt-spokane,Mt. Spokane,area,northwest,,2026-12-30,15,14,15,7,17,,20,19,7,19,7
+degrees-north,49 Degrees North,area,northwest,,2026-12-28,14,14,14,4,16,30.0,28,7,7,14,5
+degrees-north,49 Degrees North,area,northwest,,2026-12-29,9,13,17,4,13,,21,19,11,16,6
+degrees-north,49 Degrees North,area,northwest,,2026-12-30,11,15,16,11,14,,29,16,9,20,7
+bluewood,Bluewood,area,northwest,,2026-12-28,41,28,16,10,36,35.0,54,18,22,33,30
+bluewood,Bluewood,area,northwest,,2026-12-29,34,28,22,18,32,,44,25,23,24,37
+bluewood,Bluewood,area,northwest,,2026-12-30,30,30,19,28,30,,39,26,20,42,32
+bogus-basin,Bogus Basin,area,idaho,,2026-12-28,34,20,21,9,20,40.0,34,10,23,20,6
+bogus-basin,Bogus Basin,area,idaho,,2026-12-29,24,20,25,8,25,,37,15,18,19,17
+bogus-basin,Bogus Basin,area,idaho,,2026-12-30,32,30,28,20,37,,46,31,25,35,20
+brundage,Brundage,area,idaho,,2026-12-28,29,25,19,10,16,47.0,34,22,28,29,23
+brundage,Brundage,area,idaho,,2026-12-29,19,30,28,23,23,,40,29,35,31,32
+brundage,Brundage,area,idaho,,2026-12-30,21,35,33,40,26,,47,42,31,36,28
+tamarack,Tamarack,area,idaho,,2026-12-28,22,20,19,7,13,33.0,29,12,24,24,18
+tamarack,Tamarack,area,idaho,,2026-12-29,17,24,28,13,22,,36,17,28,27,21
+tamarack,Tamarack,area,idaho,,2026-12-30,21,32,33,32,27,,44,39,24,35,25
+sun-valley,Sun Valley,area,idaho,,2026-12-28,16,12,9,7,9,21.0,13,11,13,15,9
+sun-valley,Sun Valley,area,idaho,,2026-12-29,9,10,10,10,9,,11,10,8,18,8
+sun-valley,Sun Valley,area,idaho,,2026-12-30,13,16,18,11,12,,15,22,14,23,9
+soldier-mountain,Soldier Mountain,area,idaho,,2026-12-28,36,18,17,7,20,16.0,34,17,13,23,19
+soldier-mountain,Soldier Mountain,area,idaho,,2026-12-29,9,12,13,6,10,,24,12,8,13,9
+soldier-mountain,Soldier Mountain,area,idaho,,2026-12-30,22,20,20,12,21,,29,26,14,21,18
+pomerelle,Pomerelle,area,idaho,,2026-12-28,33,23,16,16,25,36.0,44,13,24,21,15
+pomerelle,Pomerelle,area,idaho,,2026-12-29,22,22,17,24,23,,39,11,25,27,12
+pomerelle,Pomerelle,area,idaho,,2026-12-30,32,36,33,39,32,,58,26,37,39,22
+schweitzer,Schweitzer,area,idaho,,2026-12-28,15,13,13,6,16,11.0,38,8,8,15,4
+schweitzer,Schweitzer,area,idaho,,2026-12-29,11,11,11,3,10,,25,14,11,11,3
+schweitzer,Schweitzer,area,idaho,,2026-12-30,11,14,10,6,13,,35,11,18,11,4
+silver-mountain,Silver Mountain,area,idaho,,2026-12-28,16,14,19,7,17,27.0,16,12,11,15,3
+silver-mountain,Silver Mountain,area,idaho,,2026-12-29,13,16,19,4,13,,18,15,17,21,20
+silver-mountain,Silver Mountain,area,idaho,,2026-12-30,11,17,20,7,12,,18,18,19,18,22
+lookout-pass,Lookout Pass,area,idaho,,2026-12-28,11,14,19,4,14,21.0,30,7,12,14,3
+lookout-pass,Lookout Pass,area,idaho,,2026-12-29,9,18,19,7,11,,25,18,20,27,21
+lookout-pass,Lookout Pass,area,idaho,,2026-12-30,9,18,20,5,12,,26,18,25,16,23
+pebble-creek,Pebble Creek,area,idaho,,2026-12-28,22,17,12,12,17,26.0,34,9,14,17,10
+pebble-creek,Pebble Creek,area,idaho,,2026-12-29,19,22,19,15,19,,39,19,20,23,20
+pebble-creek,Pebble Creek,area,idaho,,2026-12-30,26,36,36,38,31,,56,30,24,43,26
+kelly-canyon,Kelly Canyon,area,idaho,,2026-12-28,26,13,15,5,24,21.0,15,12,4,12,9
+kelly-canyon,Kelly Canyon,area,idaho,,2026-12-29,30,21,15,23,28,,28,20,10,20,21
+kelly-canyon,Kelly Canyon,area,idaho,,2026-12-30,28,28,23,34,31,,33,31,18,28,25
+magic-mountain,Magic Mountain,area,idaho,,2026-12-28,51,37,43,21,48,47.0,52,33,29,30,28
+magic-mountain,Magic Mountain,area,idaho,,2026-12-29,30,27,28,28,29,,32,28,28,29,14
+magic-mountain,Magic Mountain,area,idaho,,2026-12-30,45,44,50,43,47,,53,48,35,47,31
+alta,Alta,area,utah,,2026-12-28,24,16,19,4,21,33.0,22,9,11,19,6
+alta,Alta,area,utah,,2026-12-29,22,22,28,11,21,,29,14,17,33,20
+alta,Alta,area,utah,,2026-12-30,33,29,40,15,35,,40,24,19,37,23
+snowbird,Snowbird,area,utah,,2026-12-28,22,16,19,4,21,33.0,22,9,11,19,6
+snowbird,Snowbird,area,utah,,2026-12-29,21,22,28,11,21,,29,14,17,33,20
+snowbird,Snowbird,area,utah,,2026-12-30,34,29,40,15,35,,40,24,19,37,23
+brighton,Brighton,area,utah,,2026-12-28,22,17,18,9,20,31.0,22,9,20,19,6
+brighton,Brighton,area,utah,,2026-12-29,21,20,17,9,20,,29,14,18,33,20
+brighton,Brighton,area,utah,,2026-12-30,31,25,18,10,33,,40,24,17,37,23
+solitude,Solitude,area,utah,,2026-12-28,21,18,18,9,20,33.0,22,15,20,19,6
+solitude,Solitude,area,utah,,2026-12-29,21,20,17,9,21,,29,14,18,33,20
+solitude,Solitude,area,utah,,2026-12-30,32,26,18,10,34,,40,32,17,37,23
+park-city,Park City,area,utah,,2026-12-28,19,17,17,13,18,33.0,22,15,11,22,6
+park-city,Park City,area,utah,,2026-12-29,18,22,25,14,18,,29,14,17,35,20
+park-city,Park City,area,utah,,2026-12-30,26,30,37,20,30,,40,32,19,38,23
+deer-valley,Deer Valley,area,utah,,2026-12-28,21,17,18,9,17,30.0,22,13,14,22,6
+deer-valley,Deer Valley,area,utah,,2026-12-29,21,20,17,9,19,,29,13,21,35,20
+deer-valley,Deer Valley,area,utah,,2026-12-30,30,26,18,10,28,,40,23,27,38,23
+snowbasin,Snowbasin,area,utah,,2026-12-28,24,15,13,6,20,26.0,23,8,10,22,5
+snowbasin,Snowbasin,area,utah,,2026-12-29,18,23,26,32,19,,32,10,17,24,21
+snowbasin,Snowbasin,area,utah,,2026-12-30,18,28,36,23,28,,40,20,17,36,25
+powder-mountain,Powder Mountain,area,utah,,2026-12-28,26,15,13,6,20,30.0,19,11,10,23,7
+powder-mountain,Powder Mountain,area,utah,,2026-12-29,19,23,26,32,18,,25,16,19,30,21
+powder-mountain,Powder Mountain,area,utah,,2026-12-30,21,29,36,23,23,,37,23,23,40,25
+brian-head,Brian Head,area,utah,,2026-12-28,43,29,31,17,32,50.0,43,18,21,34,19
+brian-head,Brian Head,area,utah,,2026-12-29,32,27,28,23,28,,43,18,18,38,21
+brian-head,Brian Head,area,utah,,2026-12-30,29,32,28,28,34,,50,26,21,43,23
+sundance,Sundance,area,utah,,2026-12-28,24,13,10,4,18,15.0,23,13,9,18,8
+sundance,Sundance,area,utah,,2026-12-29,19,20,21,11,18,,30,13,21,30,16
+sundance,Sundance,area,utah,,2026-12-30,19,23,28,15,21,,37,15,28,24,17
+beaver-mountain,Beaver Mountain,area,utah,,2026-12-28,16,13,9,5,17,24.0,21,11,7,15,7
+beaver-mountain,Beaver Mountain,area,utah,,2026-12-29,21,21,13,16,20,,32,24,8,31,26
+beaver-mountain,Beaver Mountain,area,utah,,2026-12-30,21,26,28,17,24,,32,27,19,37,24
+nordic-valley,Nordic Valley,area,utah,,2026-12-28,17,13,11,9,13,10.0,24,13,12,16,7
+nordic-valley,Nordic Valley,area,utah,,2026-12-29,14,15,10,9,11,,27,11,19,20,16
+nordic-valley,Nordic Valley,area,utah,,2026-12-30,18,22,13,8,20,,42,17,23,28,23
+eagle-point,Eagle Point,area,utah,,2026-12-28,32,24,25,11,27,35.0,41,15,20,30,13
+eagle-point,Eagle Point,area,utah,,2026-12-29,30,26,29,15,27,,47,18,19,37,19
+eagle-point,Eagle Point,area,utah,,2026-12-30,31,31,36,22,36,,49,23,22,37,23
+vail,Vail,area,colorado,,2026-12-28,9,12,11,6,9,10.0,22,13,11,18,6
+vail,Vail,area,colorado,,2026-12-29,14,17,17,18,13,,20,13,12,26,19
+vail,Vail,area,colorado,,2026-12-30,9,20,19,20,13,,24,12,20,35,13
+beaver-creek,Beaver Creek,area,colorado,,2026-12-28,13,12,12,6,11,10.0,21,13,11,17,8
+beaver-creek,Beaver Creek,area,colorado,,2026-12-29,16,17,16,14,16,,21,13,12,28,18
+beaver-creek,Beaver Creek,area,colorado,,2026-12-30,9,19,18,10,14,,27,12,20,33,16
+breckenridge,Breckenridge,area,colorado,,2026-12-28,17,21,30,8,20,21.0,31,14,20,30,19
+breckenridge,Breckenridge,area,colorado,,2026-12-29,24,22,21,18,24,,22,19,17,31,23
+breckenridge,Breckenridge,area,colorado,,2026-12-30,17,29,37,19,30,,37,17,29,39,21
+keystone,Keystone,area,colorado,,2026-12-28,15,20,19,8,15,15.0,42,22,20,25,17
+keystone,Keystone,area,colorado,,2026-12-29,21,21,18,18,19,,30,16,17,28,23
+keystone,Keystone,area,colorado,,2026-12-30,15,31,34,29,21,,54,22,29,37,20
+copper-mountain,Copper Mountain,area,colorado,,2026-12-28,15,17,13,7,15,15.0,31,11,20,30,15
+copper-mountain,Copper Mountain,area,colorado,,2026-12-29,23,20,8,19,21,,22,15,17,31,23
+copper-mountain,Copper Mountain,area,colorado,,2026-12-30,16,26,18,29,24,,38,14,29,39,21
+arapahoe-basin,Arapahoe Basin,area,colorado,,2026-12-28,18,24,30,13,19,26.0,31,19,23,31,24
+arapahoe-basin,Arapahoe Basin,area,colorado,,2026-12-29,25,24,21,27,22,,26,21,19,32,27
+arapahoe-basin,Arapahoe Basin,area,colorado,,2026-12-30,21,34,37,36,27,,43,24,31,46,26
+loveland,Loveland,area,colorado,,2026-12-28,24,24,30,13,23,26.0,31,19,22,31,24
+loveland,Loveland,area,colorado,,2026-12-29,25,24,21,27,23,,26,21,19,32,27
+loveland,Loveland,area,colorado,,2026-12-30,22,34,37,36,27,,43,24,30,46,26
+winter-park,Winter Park,area,colorado,,2026-12-28,14,22,12,7,15,19.0,45,18,29,32,21
+winter-park,Winter Park,area,colorado,,2026-12-29,15,22,12,17,15,,32,19,18,35,24
+winter-park,Winter Park,area,colorado,,2026-12-30,15,29,19,23,20,,52,16,29,51,20
+steamboat,Steamboat,area,colorado,,2026-12-28,9,11,11,5,11,6.0,30,11,12,13,4
+steamboat,Steamboat,area,colorado,,2026-12-29,11,12,12,10,11,,20,7,15,19,4
+steamboat,Steamboat,area,colorado,,2026-12-30,11,18,17,14,12,,34,19,19,26,6
+aspen-snowmass,Aspen Snowmass,area,colorado,,2026-12-28,11,12,12,6,12,7.0,29,14,8,16,5
+aspen-snowmass,Aspen Snowmass,area,colorado,,2026-12-29,21,20,16,14,20,,31,18,15,30,19
+aspen-snowmass,Aspen Snowmass,area,colorado,,2026-12-30,11,20,18,10,16,,42,17,9,31,17
+aspen-mountain,Aspen Mountain,area,colorado,,2026-12-28,11,10,13,5,11,9.0,11,13,9,19,4
+aspen-mountain,Aspen Mountain,area,colorado,,2026-12-29,15,17,16,18,15,,15,15,8,30,18
+aspen-mountain,Aspen Mountain,area,colorado,,2026-12-30,9,13,15,9,12,,13,12,10,32,4
+crested-butte,Crested Butte,area,colorado,,2026-12-28,6,12,12,4,6,8.0,25,10,10,21,9
+crested-butte,Crested Butte,area,colorado,,2026-12-29,14,20,23,15,14,,29,10,11,32,23
+crested-butte,Crested Butte,area,colorado,,2026-12-30,9,19,21,19,11,,32,9,11,34,17
+monarch,Monarch,area,colorado,,2026-12-28,16,16,15,5,15,17.0,39,13,17,16,11
+monarch,Monarch,area,colorado,,2026-12-29,22,23,24,17,21,,27,17,21,29,28
+monarch,Monarch,area,colorado,,2026-12-30,24,29,24,27,26,,46,22,33,32,22
+telluride,Telluride,area,colorado,,2026-12-28,10,11,14,5,13,7.0,18,14,9,15,6
+telluride,Telluride,area,colorado,,2026-12-29,28,23,28,17,29,,41,11,12,30,19
+telluride,Telluride,area,colorado,,2026-12-30,14,21,25,16,14,,33,12,21,29,16
+purgatory,Purgatory,area,colorado,,2026-12-28,14,10,11,6,13,9.0,14,15,9,12,5
+purgatory,Purgatory,area,colorado,,2026-12-29,16,16,19,13,14,,25,11,15,21,12
+purgatory,Purgatory,area,colorado,,2026-12-30,7,13,19,12,10,,15,11,11,18,11
+wolf-creek,Wolf Creek,area,colorado,,2026-12-28,16,14,12,6,15,14.0,25,13,10,18,9
+wolf-creek,Wolf Creek,area,colorado,,2026-12-29,37,29,27,32,33,,47,16,15,37,22
+wolf-creek,Wolf Creek,area,colorado,,2026-12-30,19,26,31,34,22,,35,19,19,31,13
+aspen-highlands,Aspen Highlands,area,colorado,,2026-12-28,11,12,12,6,11,6.0,29,13,9,15,5
+aspen-highlands,Aspen Highlands,area,colorado,,2026-12-29,16,18,16,14,15,,31,15,8,30,19
+aspen-highlands,Aspen Highlands,area,colorado,,2026-12-30,9,19,18,10,12,,42,12,10,32,17
+eldora,Eldora,area,colorado,,2026-12-28,39,34,12,9,37,45.0,74,28,38,37,28
+eldora,Eldora,area,colorado,,2026-12-29,24,27,10,22,24,,47,14,28,41,33
+eldora,Eldora,area,colorado,,2026-12-30,26,37,20,24,32,,77,17,45,55,25
+ski-cooper,Ski Cooper,area,colorado,,2026-12-28,14,17,13,8,15,14.0,28,10,20,29,17
+ski-cooper,Ski Cooper,area,colorado,,2026-12-29,22,20,8,18,22,,22,15,17,32,22
+ski-cooper,Ski Cooper,area,colorado,,2026-12-30,16,25,18,19,23,,37,17,29,38,20
+sunlight,Sunlight,area,colorado,,2026-12-28,9,8,9,4,10,6.0,15,11,6,12,3
+sunlight,Sunlight,area,colorado,,2026-12-29,15,18,15,22,14,,28,10,9,26,19
+sunlight,Sunlight,area,colorado,,2026-12-30,13,19,13,16,12,,39,11,17,28,16
+powderhorn,Powderhorn,area,colorado,,2026-12-28,9,10,10,5,11,12.0,19,14,8,11,4
+powderhorn,Powderhorn,area,colorado,,2026-12-29,22,20,23,15,22,,34,12,11,27,18
+powderhorn,Powderhorn,area,colorado,,2026-12-30,18,20,20,9,20,,43,19,16,24,11
+silverton-mountain,Silverton Mountain,area,colorado,,2026-12-28,11,12,12,7,13,11.0,15,14,9,19,7
+silverton-mountain,Silverton Mountain,area,colorado,,2026-12-29,28,22,24,18,24,,29,11,20,32,18
+silverton-mountain,Silverton Mountain,area,colorado,,2026-12-30,15,21,24,24,16,,26,12,14,34,15
+jackson-hole,Jackson Hole,area,rockies,,2026-12-28,10,10,9,2,13,12.0,19,6,12,13,3
+jackson-hole,Jackson Hole,area,rockies,,2026-12-29,13,19,19,20,12,,23,11,21,30,13
+jackson-hole,Jackson Hole,area,rockies,,2026-12-30,19,21,26,13,18,,32,17,28,25,12
+grand-targhee,Grand Targhee,area,rockies,,2026-12-28,13,12,9,6,16,21.0,20,12,12,13,3
+grand-targhee,Grand Targhee,area,rockies,,2026-12-29,18,19,19,13,17,,26,15,21,30,13
+grand-targhee,Grand Targhee,area,rockies,,2026-12-30,22,24,26,24,21,,32,25,28,25,12
+snow-king,Snow King,area,rockies,,2026-12-28,7,7,5,3,9,6.0,9,7,5,12,3
+snow-king,Snow King,area,rockies,,2026-12-29,13,13,13,7,11,,11,10,15,29,9
+snow-king,Snow King,area,rockies,,2026-12-30,19,15,13,12,19,,14,14,24,21,6
+big-sky,Big Sky,area,rockies,,2026-12-28,24,18,19,10,25,23.0,24,13,14,24,11
+big-sky,Big Sky,area,rockies,,2026-12-29,26,27,31,18,29,,28,19,26,36,27
+big-sky,Big Sky,area,rockies,,2026-12-30,36,32,36,25,37,,30,24,32,40,32
+bridger-bowl,Bridger Bowl,area,rockies,,2026-12-28,16,14,22,15,16,15.0,24,4,19,9,3
+bridger-bowl,Bridger Bowl,area,rockies,,2026-12-29,19,17,25,11,17,,23,17,23,15,7
+bridger-bowl,Bridger Bowl,area,rockies,,2026-12-30,19,24,39,27,20,,23,15,33,21,10
+whitefish,Whitefish,area,rockies,,2026-12-28,13,13,19,6,9,29.0,24,4,7,12,3
+whitefish,Whitefish,area,rockies,,2026-12-29,6,9,14,5,8,,16,4,8,14,2
+whitefish,Whitefish,area,rockies,,2026-12-30,6,12,15,7,9,,18,17,14,14,3
+red-lodge,Red Lodge,area,rockies,,2026-12-28,24,21,24,14,21,11.0,35,19,21,33,14
+red-lodge,Red Lodge,area,rockies,,2026-12-29,18,23,18,20,18,,45,15,18,24,24
+red-lodge,Red Lodge,area,rockies,,2026-12-30,22,32,27,23,21,,64,17,35,40,31
+montana-snowbowl,Montana Snowbowl,area,rockies,,2026-12-28,24,18,17,9,24,25.0,38,13,6,21,7
+montana-snowbowl,Montana Snowbowl,area,rockies,,2026-12-29,22,13,13,4,15,,25,12,11,17,4
+montana-snowbowl,Montana Snowbowl,area,rockies,,2026-12-30,24,16,15,8,23,,35,15,8,18,7
+discovery,Discovery,area,rockies,,2026-12-28,18,18,20,14,18,21.0,24,13,17,20,16
+discovery,Discovery,area,rockies,,2026-12-29,14,17,13,11,15,,14,14,23,24,21
+discovery,Discovery,area,rockies,,2026-12-30,18,25,17,28,20,,21,24,24,37,30
+lost-trail,Lost Trail,area,rockies,,2026-12-28,26,17,13,9,20,36.0,17,15,20,18,6
+lost-trail,Lost Trail,area,rockies,,2026-12-29,18,15,19,7,15,,13,14,23,21,7
+lost-trail,Lost Trail,area,rockies,,2026-12-30,22,22,26,13,21,,17,25,23,30,17
+showdown,Showdown,area,rockies,,2026-12-28,21,20,16,10,21,26.0,37,18,21,19,16
+showdown,Showdown,area,rockies,,2026-12-29,26,30,21,29,24,,39,30,31,34,28
+showdown,Showdown,area,rockies,,2026-12-30,26,31,21,28,27,,43,33,31,31,33
+great-divide,Great Divide,area,rockies,,2026-12-28,16,15,19,10,15,22.0,27,5,14,15,6
+great-divide,Great Divide,area,rockies,,2026-12-29,16,17,24,9,14,,27,11,16,23,11
+great-divide,Great Divide,area,rockies,,2026-12-30,16,20,24,17,15,,27,20,19,18,20
+blacktail-mountain,Blacktail Mountain,area,rockies,,2026-12-28,16,11,16,4,9,27.0,17,6,7,12,4
+blacktail-mountain,Blacktail Mountain,area,rockies,,2026-12-29,7,8,12,4,7,,15,7,8,12,2
+blacktail-mountain,Blacktail Mountain,area,rockies,,2026-12-30,8,11,15,6,8,,15,13,14,13,2
+snowy-range,Snowy Range,area,rockies,,2026-12-28,39,31,40,25,29,30.0,59,18,20,32,26
+snowy-range,Snowy Range,area,rockies,,2026-12-29,28,27,17,36,23,,43,17,17,34,27
+snowy-range,Snowy Range,area,rockies,,2026-12-30,43,44,53,45,37,,78,26,31,50,31
+taos-ski-valley,Taos Ski Valley,area,southwest,,2026-12-28,13,15,13,8,10,13.0,32,11,14,22,12
+taos-ski-valley,Taos Ski Valley,area,southwest,,2026-12-29,24,29,30,40,23,,46,17,21,31,27
+taos-ski-valley,Taos Ski Valley,area,southwest,,2026-12-30,16,28,31,41,18,,51,17,14,31,20
+ski-santa-fe,Ski Santa Fe,area,southwest,,2026-12-28,13,17,22,5,16,12.0,36,13,19,22,11
+ski-santa-fe,Ski Santa Fe,area,southwest,,2026-12-29,17,32,34,42,18,,45,28,28,33,29
+ski-santa-fe,Ski Santa Fe,area,southwest,,2026-12-30,17,38,47,42,33,,57,21,39,33,30
+angel-fire,Angel Fire,area,southwest,,2026-12-28,9,15,16,7,13,15.0,27,11,13,26,11
+angel-fire,Angel Fire,area,southwest,,2026-12-29,23,29,30,38,27,,47,18,17,31,26
+angel-fire,Angel Fire,area,southwest,,2026-12-30,21,31,29,40,28,,62,26,15,32,16
+arizona-snowbowl,Arizona Snowbowl,area,southwest,,2026-12-28,29,24,27,19,28,29.0,37,12,22,25,13
+arizona-snowbowl,Arizona Snowbowl,area,southwest,,2026-12-29,32,31,29,30,38,,45,22,20,38,27
+arizona-snowbowl,Arizona Snowbowl,area,southwest,,2026-12-30,21,25,26,28,24,,33,17,17,34,21
+red-river,Red River,area,southwest,,2026-12-28,7,14,13,5,11,14.0,33,10,13,22,7
+red-river,Red River,area,southwest,,2026-12-29,17,25,30,21,28,,45,11,17,31,20
+red-river,Red River,area,southwest,,2026-12-30,11,24,31,18,23,,48,12,15,31,11
+sipapu,Sipapu,area,southwest,,2026-12-28,5,13,15,4,10,15.0,25,12,11,20,5
+sipapu,Sipapu,area,southwest,,2026-12-29,17,23,23,14,24,,40,27,14,26,19
+sipapu,Sipapu,area,southwest,,2026-12-30,13,24,26,13,23,,45,17,33,25,10
+ski-apache,Ski Apache,area,southwest,,2026-12-28,29,21,21,13,19,23.0,41,10,15,25,19
+ski-apache,Ski Apache,area,southwest,,2026-12-29,31,32,28,29,32,,61,20,24,29,29
+ski-apache,Ski Apache,area,southwest,,2026-12-30,16,26,29,17,27,,54,15,21,25,23
+sunrise-park,Sunrise Park,area,southwest,,2026-12-28,26,30,24,17,32,38.0,55,23,24,29,24
+sunrise-park,Sunrise Park,area,southwest,,2026-12-29,41,39,42,41,42,,60,34,28,37,25
+sunrise-park,Sunrise Park,area,southwest,,2026-12-30,23,28,32,30,25,,46,20,21,30,18
+lee-canyon,Lee Canyon,area,southwest,,2026-12-28,25,31,33,17,25,47.0,56,28,26,20,23
+lee-canyon,Lee Canyon,area,southwest,,2026-12-29,28,22,17,16,25,,55,13,19,20,13
+lee-canyon,Lee Canyon,area,southwest,,2026-12-30,34,33,23,23,42,,54,41,19,47,12

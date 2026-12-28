@@ -6,7 +6,7 @@ import { observe } from './observer.mjs';
 import { beyond } from './far.mjs';
 import { wetter } from './local.mjs';
 import { TESTED } from './tested.mjs';
-import { place, here, PLACES } from './places.mjs';
+import { place, here, abroad, since, PLACES } from './places.mjs';
 import { E, SIDES, NAMES, high, far, md, make, side as aspect, sides, problems } from './view.mjs';
 import { clean, keep, recall } from './seen.mjs';
 import { center } from './center.mjs';
@@ -21,8 +21,8 @@ const spot = () => { const [a, o] = decodeURIComponent(location.hash.slice(1)).s
 let pros = null; // the problems in the center's own forecast, for the report
 async function local({ lat, lon }) {
   const from = location.hash, id = place(lat, lon); pros = null; $('center').textContent = ''; odds(id);
-  const other = id?.match(/interior|rockies|coast/) ? 'Read the forecast from <a href="https://avalanche.ca/">Avalanche Canada</a>, or from the park if you are in one.' : 'Read the forecast from <a href="https://avalanche.org/">your local avalanche center</a>.';
-  let c, html = other; try { c = await center(lat, lon); html = /^https?:/.test(c?.link ?? '') ? `Read the <a href="${E(c.link)}">${E(c.center)} forecast</a> for this area.` : /avalanche\.ca/.test(other) ? other : `No avalanche center covers this point. ${other}`; } catch {}
+  const other = id?.match(/interior|rockies|coast/) ? 'Read the forecast from <a href="https://avalanche.ca/">Avalanche Canada</a>, or from the park if you are in one.' : id === 'nordic' ? 'Find the forecast for this area at <a href="https://www.avalanches.org/">the European avalanche warning services</a>.' : id === 'south' ? lon > 160 ? 'Read the forecast from <a href="https://avalanche.net.nz/">New Zealand Avalanche Advisory</a>.' : lon > 140 ? 'Read the reports from <a href="https://mountainsafetycollective.org/">Mountain Safety Collective</a>.' : 'Ask locally for an avalanche forecast before you go.' : 'Read the forecast from <a href="https://avalanche.org/">your local avalanche center</a>.';
+  let c, html = other; try { c = await center(lat, lon); html = abroad(id) ? other : /^https?:/.test(c?.link ?? '') ? `Read the <a href="${E(c.link)}">${E(c.center)} forecast</a> for this area.` : /avalanche\.ca/.test(other) ? other : `No avalanche center covers this point. ${other}`; } catch {}
   if (location.hash !== from) return; $('center').innerHTML = html; pros = c?.problems ?? null;
   if (pros && R && !R.frozen) { R.report.problems = pros; $('pros').innerHTML = problems(R.report); tell(); }
 }
@@ -101,7 +101,7 @@ async function go(angle, side) {
     } else if (angle == null) local(at);
     const { g, gauges, near } = kept, raw = wetter(kept.raw, at.lat, at.lon, g.elev), faces = SIDES[Math.round(g.aspect / 45) % 8];
     angle ??= Math.min(45, Math.max(25, Math.round(g.slope / 5) * 5)); if (g.slope < 20 && angle === 25) angle = 35;
-    const tz = Math.round(at.lon / 15), weather = forcing(raw, gaugesFor(gauges, near, raw, at.lat, at.lon, tz), g.elev, tz); step('Building the snowpack hour by hour since October 1, on flat ground and 8 aspects. This can take a minute on a phone.', 25);
+    const tz = Math.round(at.lon / 15), weather = forcing(raw, gaugesFor(gauges, near, raw, at.lat, at.lon, tz), g.elev, tz); step(`Building the snowpack hour by hour since ${since(at.lat)}, on flat ground and 8 aspects. This can take a minute on a phone.`, 25);
     let n = 25; const creep = setInterval(() => { n += (94 - n) * .03; $('bar').value = n; }, 500);
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
     if (mine !== turn) return;

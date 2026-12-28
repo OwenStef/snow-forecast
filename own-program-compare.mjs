@@ -71,7 +71,7 @@ for (const id of ids) {
       const h = got[k][m][0].h, p = h.precipitation;
       console.log(`  ${k}: until ${h.time[p.findLastIndex(x => x != null)]}, mm by day ${Array.from({ length: 10 }, (_, d) => p.slice(d * 24, d * 24 + 24).reduce((x, y) => x + (y ?? 0), 0).toFixed(1)).join(' ')}`);
     }
-    for (const k of ['own', 'site']) blocks[k][m] = got[k][m].map((x, i) => toBlocks(x.h, g.resorts[i], start, nowWall, g.scale));
+    for (const k of ['own', 'site']) blocks[k][m] = got[k][m].map((x, i) => toBlocks(x.h, g.resorts[i], start, nowWall, g.scale, null, g.thaw));
   }
   // What people see: the average mid-mountain snow for each day.
   let n = 0, same = 0, max = 0;

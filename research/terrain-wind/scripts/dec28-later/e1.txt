@@ -1,0 +1,20 @@
+days 62429 total ours/measured 1.1257946454520102
+  -40 to -6 C: measured 9555 ours 7828 ratio 0.82
+  -6 to -3 C: measured 5775 ours 5407 ratio 0.94
+  -3 to -1 C: measured 3883 ours 4684 ratio 1.21
+  -1 to 0 C: measured 1934 ours 2976 ratio 1.54
+  0 to 1 C: measured 1856 ours 3199 ratio 1.72
+  1 to 2 C: measured 540 ours 1699 ratio 3.15
+  2 to 4 C: measured 269 ours 1127 ratio 4.19
+  4 to 30 C: measured 105 ours 436 ratio 4.15
+   mid-atlantic 1.36
+   northeast 1.1
+   midwest 1.08
+top [((1.5, 8, 8), np.float64(-0.142)), ((1.5, 8, 6), np.float64(-0.142)), ((1.5, 8, 4), np.float64(-0.142)), ((1.5, 9, 8), np.float64(-0.141)), ((1.5, 9, 6), np.float64(-0.141)), ((1.5, 9, 4), np.float64(-0.141)), ((1, 9, 8), np.float64(-0.14)), ((1, 9, 6), np.float64(-0.14))]
+fold 0 (1.5, 9, 8)
+fold 1 (1.5, 8, 8)
+fold 2 (1, 9, 8)
+fold 3 (1, 9, 8)
+fold 4 (1.5, 8, 8)
+24-25 areas held out       n62429 miss -12.0% (-15.6 -8.5) sq -12.6% big -2.2% (n2572) skill4 0.299 (801/749)->0.249 (562/350) total +13->-15%
+24-25 pick                 n62429 miss -12.0% (-15.7 -8.5) sq -14.2% big -2.8% (n2572) skill4 0.299 (801/749)->0.236 (520/304) total +13->-17%

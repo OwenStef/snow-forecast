@@ -80,13 +80,13 @@ function turns(area, from, to, least = 1000) {
   return out.map((i, k) => { const was = out[k - 1]; return { level: lv[i], by: k ? at.find(j => j > was && Math.abs(lv[j] - lv[i]) <= Math.abs(lv[was] - lv[i]) * 0.2) : i }; });
 }
 // Rain or snow, hour by hour, at one height. shift = degrees F between there and mid-mountain, where area.temp is.
-// The same rule as the snow totals (snowShare in engine.mjs): all snow at 0.5 C, all rain at 2.5 C.
-const share = f => Math.min(1, Math.max(0, (2.5 - (f - 32) / 1.8) / 2));
+// The same rule as the snow totals (snowShare in engine.mjs): all rain at 2.5 C, or at area.rain where that is given, and all snow 2 C below that.
+const share = (f, rain = 2.5) => Math.min(1, Math.max(0, (rain - (f - 32) / 1.8) / 2));
 const WET = 0.01; // inches of water in an hour
 function kind(area, i, shift) {
   if (area.temp[i] == null || area.water[i] == null) return null;
   if (area.water[i] < WET) return 'dry';
-  const s = share(area.temp[i] + shift);
+  const s = share(area.temp[i] + shift, area.rain);
   return s >= 0.75 ? 'snow' : s > 0.25 ? 'mix' : 'rain';
 }
 // The hours with rain or snow in a stretch, or all of them when none has any.
@@ -157,7 +157,7 @@ function snowType(area, place, elev, from, to, now) {
   for (let i = Math.max(from, now); i < Math.min(to, area.temp.length); i++) {
     if (area.temp[i] == null || !(area.water[i] > 0)) continue;
     const f = area.temp[i] + shift;
-    hit.push({ i, c: (f - 32) / 1.8, water: area.water[i], ice: area.water[i] * share(f), snow: area.snow[elev][i] || 0 });
+    hit.push({ i, c: (f - 32) / 1.8, water: area.water[i], ice: area.water[i] * share(f, area.rain), snow: area.snow[elev][i] || 0 });
   }
   const add = (a, k) => a.reduce((x, h) => x + h[k], 0);
   if (add(hit, 'snow') < TYPED || hit.find(h => h.snow > 0).i - now >= OUT) return null;

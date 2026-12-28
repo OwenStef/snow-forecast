@@ -1,0 +1,11 @@
+588 of 595
+BC coast     n85 depth 32% lean -7 | types page 0.56 new 0.56 (+0.001+-0.001) | weak in 24 pits: page 0.46 new 0.46 fixed 0.50 (60%: 0.38) three 0.88 | per layer 0.44 0.44 0.41 (0.32) 0.88
+Scandinavia  n85 depth 31% lean -16 | types page 0.49 new 0.53 (+0.046+-0.020) | weak in 44 pits: page 0.52 new 0.52 fixed 0.61 (60%: 0.32) three 0.89 | per layer 0.45 0.40 0.52 (0.27) 0.87
+Alps etc     n82 depth 35% lean -32 | types page 0.31 new 0.56 (+0.247+-0.043) | weak in 8 pits: page 0.62 new 0.50 fixed 0.12 (60%: 0.25) three 0.75 | per layer 0.56 0.56 0.22 (0.22) 0.78
+South        n85 depth 33% lean -15 | types page 0.38 new 0.54 (+0.163+-0.038) | weak in 29 pits: page 0.62 new 0.59 fixed 0.31 (60%: 0.24) three 0.83 | per layer 0.51 0.46 0.23 (0.18) 0.72
+BC interior  n85 depth 27% lean -25 | types page 0.62 new 0.62 (+0.000+-0.000) | weak in 52 pits: page 0.58 new 0.56 fixed 0.42 (60%: 0.48) three 0.90 | per layer 0.49 0.44 0.40 (0.36) 0.78
+Rockies      n84 depth 32% lean -23 | types page 0.67 new 0.67 (+0.000+-0.000) | weak in 49 pits: page 0.57 new 0.51 fixed 0.67 (60%: 0.55) three 1.00 | per layer 0.52 0.48 0.61 (0.51) 0.97
+Alaska       n82 depth 24% lean +12 | types page 0.53 new 0.55 (+0.022+-0.021) | weak in 34 pits: page 0.74 new 0.74 fixed 0.26 (60%: 0.18) three 0.94 | per layer 0.68 0.70 0.23 (0.15) 0.89
+Switzerland, France, Austria, Italy n17 depth 27% lean +9 | types page 0.44 new 0.31 (-0.124+-0.065) | weak in 3 pits: page 1.00 new 0.67 fixed 0.00 (60%: 0.33) three 1.00 | per layer 1.00 0.67 0.00 (0.33) 1.00
+Northern Spain n55 depth 45% lean -43 | types page 0.26 new 0.64 (+0.380+-0.050) | weak in 3 pits: page 0.00 new 0.33 fixed 0.33 (60%: 0.00) three 0.67 | per layer 0.00 0.50 0.50 (0.00) 0.75
+all          n588 depth 30% lean -17 | types page 0.51 new 0.58 (+0.068+-0.010) | weak in 240 pits: page 0.58 new 0.56 fixed 0.47 (60%: 0.38) three 0.91 | per layer 0.51 0.48 0.42 (0.32) 0.86

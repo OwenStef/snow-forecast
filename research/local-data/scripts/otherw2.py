@@ -1,0 +1,1 @@
+src=open('otherw.py').read().replace("json.load(open('edev3.json'))","[p for p in json.load(open('fresh0.json')) if p['dev']]").replace("('BC coast','Scandinavia','Alps etc','South')","('BC coast','Scandinavia','Alps etc','South','BC interior','Rockies','Alaska')"); exec(src)

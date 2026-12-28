@@ -1,0 +1,5 @@
+ridge stations 204 reporting wind in the last day 193
+ski areas 113 all 8 km: 7, 16 km: 8, 25 km: 23
+ski areas 113 live 8 km: 7, 16 km: 8, 25 km: 23
+backcountry 122 all 8 km: 1, 16 km: 7, 25 km: 18
+backcountry 122 live 8 km: 1, 16 km: 7, 25 km: 18

@@ -1,0 +1,205 @@
+id,name,region,area,elev,dem_ft,tpi_m,pct_below,lat,lon,net,tz,kind,exposed
+UTAFC,SR-92 at MP 12 American Fork Can,utah,Sundance,6043,6041.0,-333.0,2.0,40.4509,-111.6679,UT_RWIS,America/Denver,station,False
+CO162,0.5 mi E of Vail - RTR,colorado,Winter Park,8835,8475.0,-269.0,12.0,39.7272,-105.6941,CO_RWIS,America/Denver,station,False
+UTWLC,White Pine - Little Cottonwood C,utah,Snowbird,7661,7655.0,-267.0,12.0,40.576,-111.6819,UT_RWIS,America/Denver,station,False
+CO155,0.6 mi E of CO-91 Copper Mtn,colorado,Copper Mountain,9667,9233.0,-256.0,4.0,39.5632,-106.1296,CO_RWIS,America/Denver,station,False
+UTALC,Alta - Little Cottonwood Canyon ,utah,Alta,8514,8515.0,-210.0,15.0,40.5891,-111.6451,UT_RWIS,America/Denver,station,False
+TCTM8,TIMBERCREST RAWS,rockies,Red Lodge,6788,6771.0,-162.0,19.0,45.1569,-109.3606,MT_DCP,America/Denver,station,False
+CO159,1.7 mi W of EJMT - Upper RTR,colorado,Loveland,10626,10199.0,-162.0,17.0,39.6621,-105.9828,CO_RWIS,America/Denver,station,False
+CO158,2.4 mi E of Silverthorne,colorado,Keystone,9404,9397.0,-142.0,17.0,39.6468,-106.0261,CO_RWIS,America/Denver,station,False
+ITD87,D6 - Lost Trail Pass ,rockies,Lost Trail,6617,6612.0,-132.0,12.0,45.6867,-113.9461,ID_RWIS,America/Denver,station,False
+CO118,070E217 US 6 LOVELAND PASS,colorado,Powderhorn,10646,4796.0,-121.0,17.0,39.1953,-108.2715,CO_RWIS,America/Denver,station,False
+UTONM,SR-224 at MP 3 Ontario Mine ,utah,Deer Valley,7723,7696.0,-112.0,23.0,40.6253,-111.4968,UT_RWIS,America/Denver,station,False
+UTBTN,SR-190 at MP 16 Brighton ,utah,Brighton,8704,8703.0,-109.0,23.0,40.604,-111.5826,UT_RWIS,America/Denver,station,False
+TALPE,ALPENTAL EXIT ,northwest,Snoqualmie,2976,2979.0,-106.0,23.0,47.427,-121.418,WA_RWIS,America/Los_Angeles,station,False
+TWHIT,White Pass ,northwest,White Pass,4478,4479.0,-106.0,19.0,46.638,-121.39,WA_RWIS,America/Los_Angeles,station,False
+NFFI1,N. FORK RAWS,idaho,Sun Valley,6276,6281.0,-93.0,21.0,43.7897,-114.4208,ID_DCP,America/Boise,station,False
+UTNOS,US-89 at MP 490 North Sink ,utah,Beaver Mountain,7490,7491.0,-92.0,8.0,41.9473,-111.4818,UT_RWIS,America/Denver,station,False
+OD131,Century Dr EB at MP 21.11 ,northwest,Mt. Bachelor,6385,6385.0,-90.0,17.0,43.9918,-121.6566,OR_RWIS,America/Los_Angeles,station,False
+LVYN2,LITTLE VALLEY WRCC RAWS,tahoe,Diamond Peak,6503,6477.0,-85.0,19.0,39.2444,-119.8808,NV_DCP,America/Los_Angeles,station,False
+MTBDC,Bridger Canyon MT-86 MP 16.7,rockies,Bridger Bowl,6083,6085.0,-79.0,21.0,45.8292,-110.8827,MT_RWIS,America/Denver,station,False
+SODC2,SODA CRK RAWS,colorado,Keystone,9600,9543.0,-76.0,35.0,39.56,-105.9856,CO_DCP,America/Denver,station,False
+CO070,Vail Pass (34),colorado,Copper Mountain,10563,10605.0,-74.0,17.0,39.5295,-106.2172,CO_RWIS,America/Denver,station,False
+SCTI1,SCOUT MOUNTAIN RAWS,idaho,Pebble Creek,6391,6415.0,-73.0,38.0,42.6983,-112.3564,ID_DCP,America/Boise,station,False
+ITD29,D4 - Wood River ,idaho,Sun Valley,5551,5550.0,-63.0,27.0,43.5946,-114.344,ID_RWIS,America/Boise,station,False
+MTBSK,Big Sky Road MT-64 MP 7.2,rockies,Big Sky,7267,7269.0,-61.0,35.0,45.2854,-111.3727,MT_RWIS,America/Denver,station,False
+UT224,SR-224 at Meadows Drive ,utah,Park City,6699,6702.0,-59.0,15.0,40.6757,-111.5211,UT_RWIS,America/Denver,station,False
+UTNOD,North Ogden Divide ,utah,Nordic Valley,6184,6186.0,-57.0,38.0,41.3205,-111.8993,UT_RWIS,America/Denver,station,False
+CD027,Hwy 80 at Donner Summit,tahoe,Boreal,7198,7200.0,-53.0,21.0,39.3391,-120.3478,CA_RWIS,America/Los_Angeles,station,False
+MTLPS,Lookout Pass I-90 MP 0.2 ,idaho,Lookout Pass,4688,4686.0,-46.0,38.0,47.4536,-115.6951,MT_RWIS,America/Boise,station,False
+ODT03,OR58 EB at Willamette Pass MP62.,northwest,Willamette Pass,5082,5082.0,-45.0,35.0,43.5969,-122.0332,OR_RWIS,America/Los_Angeles,station,False
+LGS,Logan Summit ,utah,Beaver Mountain,7615,7619.0,-45.0,38.0,41.9535,-111.4919,UT_RWIS,America/Denver,station,False
+MYP,MONARCH PASS (CDOT),colorado,Monarch,12031,10935.0,-43.0,42.0,38.484,-106.3168,CO_ASOS,America/Denver,station,False
+CO102,Steamboat Springs (5),colorado,Steamboat,6751,6763.0,-43.0,25.0,40.4592,-106.8223,CO_RWIS,America/Denver,station,False
+UT3,PARLEYS SUMMIT ,utah,Park City,6985,6990.0,-43.0,35.0,40.753,-111.625,UT_RWIS,America/Denver,station,False
+ITDA7,D1 - Lookout Pass ,idaho,Lookout Pass,4518,4512.0,-41.0,44.0,47.4611,-115.6937,ID_RWIS,America/Boise,station,False
+518SNTL,Heavenly SNOTEL,tahoe,Heavenly,8540,8537.0,-38.0,35.0,38.92431,-119.91641,SNOTEL,America/Los_Angeles,station,False
+BPNC1,BIG PINES RAWS,california,Mountain High,6985,6849.0,-38.0,35.0,34.3789,-117.6919,CA_DCP,America/Los_Angeles,station,False
+CO100,Aspen (10),colorado,Aspen Mountain,8112,7926.0,-34.0,46.0,39.1957,-106.836,CO_RWIS,America/Denver,station,False
+TVL,SOUTH LAKE TAHOE AP,tahoe,Heavenly,6257,6255.0,-32.0,10.0,38.8984,-119.9962,CA_ASOS,America/Los_Angeles,station,False
+RWBC1,Meyers - Baron RAWS,tahoe,Sierra-at-Tahoe,6351,6329.0,-28.0,33.0,38.854,-120.024,CA_DCP,America/Los_Angeles,station,False
+CRVC1,CRESTVIEW FIRE STATION,california,June Mountain,7513,7517.0,-28.0,25.0,37.745,-118.9833,CA_DCP,America/Los_Angeles,station,False
+KTET,Teton Pass WYO 22 west of Jackso,rockies,Jackson Hole,8428,8375.0,-28.0,52.0,43.4987,-110.9562,WY_RWIS,America/Denver,station,False
+MTKIH,Kings Hill US_89 MP 28.5,rockies,Showdown,7382,7382.0,-27.0,40.0,46.8407,-110.6952,MT_RWIS,America/Denver,station,False
+FWSC1,Fawnskin,california,Big Bear Mountain,6952,6927.0,-27.0,50.0,34.2661,-116.8989,CA_DCP,America/Los_Angeles,station,False
+BPFC1,BIG PINE FLAT RAWS,california,Snow Valley,6860,6833.0,-23.0,31.0,34.3194,-117.0131,CA_DCP,America/Los_Angeles,station,False
+DCRNV,Deer Creek,southwest,Lee Canyon,8218,8192.0,-22.0,44.0,36.3214,-115.619,NV_RWIS,America/Denver,station,False
+UTMFS,US-40 Mayflower Summit ,utah,Deer Valley,6913,6914.0,-22.0,40.0,40.6529,-111.4569,UT_RWIS,America/Denver,station,False
+KNXN2,Incline Village - Knox 2,tahoe,Diamond Peak,7542,7567.0,-16.0,54.0,39.2728,-119.9631,NV_DCP,America/Los_Angeles,station,False
+OD110,US20 EB at Santiam Pass MP80 ,northwest,Hoodoo,4790,4789.0,-14.0,35.0,44.4214,-121.8554,OR_RWIS,America/Los_Angeles,station,False
+DRYC2,DRY LAKE RAWS,colorado,Steamboat,8333,8297.0,-12.0,50.0,40.535,-106.7808,CO_DCP,America/Denver,station,False
+PKLC2,PICKLE GULCH,colorado,Eldora,9314,9296.0,-10.0,60.0,39.8442,-105.5169,CO_DCP,America/Denver,station,False
+ITD91,D6 - Antelope Flats ,idaho,Kelly Canyon,5764,5766.0,-9.0,46.0,43.5274,-111.5004,ID_RWIS,America/Boise,station,False
+AXX,Angel Fire,southwest,Angel Fire,8379,8361.0,-9.0,35.0,36.422,-105.2899,NM_ASOS,America/Denver,station,False
+HSQC1,HIGH SIERRA RAWS,california,China Peak,7365,7419.0,-9.0,54.0,37.3147,-119.0392,CA_DCP,America/Los_Angeles,station,False
+UTPOW,SR-158 at MP 11.5 Powder Mountai,utah,Powder Mountain,8186,8183.0,-9.0,42.0,41.3788,-111.7841,UT_RWIS,America/Denver,station,False
+CO055,Telluride - Lawson Hill (18),colorado,Telluride,8911,8969.0,-8.0,44.0,37.943,-107.8818,CO_RWIS,America/Denver,station,False
+AZT18,SR-260 @ MP-378 ,southwest,Sunrise Park,9123,9126.0,-7.0,50.0,34.0473,-109.5842,AZ_RWIS,America/Denver,station,False
+CD031,Hwy 267 at Truckee Bypass,tahoe,Truckee,5873,5884.0,2.0,50.0,39.3343,-120.1633,CA_RWIS,America/Los_Angeles,station,False
+CD033,Hwy 80 at Truckee Scales,tahoe,Truckee,5830,5828.0,7.0,69.0,39.3622,-120.1301,CA_RWIS,America/Los_Angeles,station,False
+MYFI1,MOODY,idaho,Kelly Canyon,6421,6402.0,10.0,65.0,43.65,-111.5833,ID_DCP,America/Boise,station,False
+CO044,Ward (35),colorado,Eldora,9155,9187.0,11.0,58.0,40.0827,-105.4965,CO_RWIS,America/Denver,station,False
+SKYN2,Zephyr Cove - Skyland RAWS,tahoe,Heavenly,6616,6638.0,13.0,60.0,39.023,-119.9408,NV_DCP,America/Los_Angeles,station,False
+CD030,Hwy 267 at Brockway Summit,tahoe,Northstar,7192,7192.0,13.0,52.0,39.2608,-120.0719,CA_RWIS,America/Los_Angeles,station,False
+ODT55,US26 WB at Blue Box MP63.4 ,northwest,Mt. Hood Skibowl,4045,4055.0,14.0,69.0,45.2083,-121.698,OR_RWIS,America/Los_Angeles,station,False
+UT248,SR-248 ,utah,Deer Valley,6936,6932.0,16.0,52.0,40.6339,-111.3847,UT_RWIS,America/Denver,station,False
+CD041,Hwy 28 at Dollar,tahoe,Northstar,6499,6502.0,22.0,65.0,39.1936,-120.1039,CA_RWIS,America/Los_Angeles,station,False
+UTPFL,SR-153 near Puffer Lake ,utah,Eagle Point,9990,9995.0,25.0,65.0,38.3209,-112.3726,UT_RWIS,America/Denver,station,False
+ODT31,Hwy372 EB at Wanoga Butte MP17 ,northwest,Mt. Bachelor,5994,5993.0,26.0,71.0,43.9829,-121.5809,OR_RWIS,America/Los_Angeles,station,False
+MIDN5,Midnight RAWS,southwest,Red River,10774,10775.0,27.0,71.0,36.7783,-105.3414,NM_DCP,America/Denver,station,False
+UT14S,SR-14 Summit ,utah,Brian Head,9905,9908.0,30.0,44.0,37.5681,-112.8501,UT_RWIS,America/Denver,station,False
+MTGTL,Georgetown Lake ,rockies,Discovery,6522,6522.0,33.0,90.0,46.191,-113.3,MT_RWIS,America/Denver,station,False
+ITD68,D3 - Little Donner ,idaho,Tamarack,5151,5153.0,33.0,69.0,44.5803,-116.0394,ID_RWIS,America/Boise,station,False
+784SNTL,Palisades Tahoe SNOTEL,tahoe,Palisades Tahoe,8010,8011.0,34.0,56.0,39.18986,-120.26576,SNOTEL,America/Los_Angeles,station,False
+CO056,Monarch Pass (60),colorado,Monarch,11263,11296.0,35.0,65.0,38.4974,-106.3261,CO_RWIS,America/Denver,station,False
+BBRC2,BIG BEAR PARK RAWS,colorado,Purgatory,10387,10347.0,35.0,56.0,37.4961,-107.7294,CO_DCP,America/Denver,station,False
+YLWM8,YELLOW MULE RAWS,rockies,Big Sky,8862,8926.0,40.0,52.0,45.1672,-111.3508,MT_DCP,America/Denver,station,False
+OHOI1,OHIO GULCH RAWS,idaho,Sun Valley,6201,6189.0,53.0,77.0,43.6,-114.3167,ID_DCP,America/Boise,station,True
+CD029,Hwy 50 at Echo Summit,tahoe,Sierra-at-Tahoe,7382,7383.0,54.0,56.0,38.8132,-120.0299,CA_RWIS,America/Los_Angeles,station,False
+TEX,TELLURIDE REGIONAL,colorado,Telluride,9085,9008.0,55.0,54.0,37.9538,-107.9085,CO_ASOS,America/Denver,station,False
+BHCU1,Brian Head 2S ,utah,Brian Head,10456,10456.0,59.0,71.0,37.663,-112.8376,UT_RWIS,America/Denver,station,True
+CRII1,Oakley 17 WSW - Cotton Ridge RAW,idaho,Magic Mountain,7547,7564.0,61.0,94.0,42.1736,-114.2044,ID_DCP,America/Boise,station,True
+DJTC2,DOWDS JUNCTION RAWS,colorado,Vail,8996,8993.0,77.0,69.0,39.6269,-106.4517,CO_DCP,America/Denver,station,False
+HMDC1,Homewood RAWS,tahoe,Homewood,7145,7186.0,80.0,73.0,39.0836,-120.1711,CA_DCP,America/Los_Angeles,station,True
+CPW,WOLF CREEK PASS (CDOT),colorado,Wolf Creek,11759,11089.0,113.0,73.0,37.45,-106.8,CO_ASOS,America/Denver,station,True
+TADC1,Truckee - Tahoe Donner RAWS,tahoe,Tahoe Donner,7403,7409.0,130.0,79.0,39.3383,-120.2733,CA_DCP,America/Los_Angeles,station,True
+FLEI1,FLECK SUMMIT RAWS,idaho,Soldier Mountain,6335,6407.0,132.0,94.0,43.6197,-114.8989,ID_DCP,America/Boise,station,True
+PHYM8,PORPHYRY PEAK RAWS,rockies,Showdown,8074,8057.0,141.0,100.0,46.8353,-110.7175,MT_DCP,America/Denver,station,True
+C99,Dakota Hills,colorado,Eldora,10892,10931.0,176.0,100.0,39.8689,-105.5533,CO_ASOS,America/Denver,station,True
+CCU,RED CLIFF PASS (CDOT),colorado,Copper Mountain,12073,12059.0,237.0,88.0,39.475,-106.153,CO_ASOS,America/Denver,station,True
+0CO,Berthoud Pass,colorado,Winter Park,12441,12440.0,252.0,98.0,39.7939,-105.7639,CO_ASOS,America/Denver,station,True
+PNTM8,Point Six RAWS,rockies,Montana Snowbowl,7856,7937.0,287.0,98.0,47.0411,-113.9862,MT_DCP,America/Denver,station,True
+MMTC1,MOUNT TOM RAWS,california,China Peak,8967,9003.0,367.0,100.0,37.3758,-119.1781,CA_DCP,America/Los_Angeles,station,True
+palisades-tahoe,Palisades Tahoe,tahoe,Palisades Tahoe,7605,,,,39.191,-120.255,,America/Los_Angeles,area,
+alpine-meadows,Alpine Meadows,tahoe,Alpine Meadows,7736,,,,39.17,-120.24,,America/Los_Angeles,area,
+northstar,Northstar,tahoe,Northstar,7470,,,,39.256,-120.129,,America/Los_Angeles,area,
+heavenly,Heavenly,tahoe,Heavenly,8161,,,,38.929,-119.907,,America/Los_Angeles,area,
+kirkwood,Kirkwood,tahoe,Kirkwood,8800,,,,38.672,-120.072,,America/Los_Angeles,area,
+sierra-at-tahoe,Sierra-at-Tahoe,tahoe,Sierra-at-Tahoe,7746,,,,38.795,-120.085,,America/Los_Angeles,area,
+sugar-bowl,Sugar Bowl,tahoe,Sugar Bowl,7633,,,,39.295,-120.345,,America/Los_Angeles,area,
+boreal,Boreal,tahoe,Boreal,7450,,,,39.334,-120.35,,America/Los_Angeles,area,
+donner-ski-ranch,Donner Ski Ranch,tahoe,Donner Ski Ranch,7406,,,,39.318,-120.331,,America/Los_Angeles,area,
+soda-springs,Soda Springs,tahoe,Soda Springs,7026,,,,39.32,-120.38,,America/Los_Angeles,area,
+tahoe-donner,Tahoe Donner,tahoe,Tahoe Donner,7050,,,,39.353,-120.265,,America/Los_Angeles,area,
+royal-gorge,Royal Gorge,tahoe,Royal Gorge,7166,,,,39.314,-120.388,,America/Los_Angeles,area,
+truckee,Truckee,tahoe,Truckee,5817,,,,39.328,-120.183,,America/Los_Angeles,area,
+homewood,Homewood,tahoe,Homewood,7055,,,,39.08,-120.175,,America/Los_Angeles,area,
+mt-rose,Mt. Rose,tahoe,Mt. Rose,8980,,,,39.32,-119.89,,America/Los_Angeles,area,
+diamond-peak,Diamond Peak,tahoe,Diamond Peak,7620,,,,39.247,-119.91,,America/Los_Angeles,area,
+mammoth-mountain,Mammoth Mountain,california,Mammoth Mountain,9503,,,,37.64,-119.03,,America/Los_Angeles,area,
+june-mountain,June Mountain,california,June Mountain,8818,,,,37.75,-119.075,,America/Los_Angeles,area,
+bear-valley,Bear Valley,california,Bear Valley,7550,,,,38.48,-120.045,,America/Los_Angeles,area,
+dodge-ridge,Dodge Ridge,california,Dodge Ridge,7400,,,,38.19,-119.955,,America/Los_Angeles,area,
+china-peak,China Peak,california,China Peak,7870,,,,37.23,-119.155,,America/Los_Angeles,area,
+mt-shasta-ski-park,Mt. Shasta Ski Park,california,Mt. Shasta Ski Park,6518,,,,41.32,-122.205,,America/Los_Angeles,area,
+big-bear-mountain,Big Bear Mountain,california,Big Bear Mountain,7973,,,,34.225,-116.862,,America/Los_Angeles,area,
+snow-valley,Snow Valley,california,Snow Valley,7321,,,,34.222,-117.035,,America/Los_Angeles,area,
+mountain-high,Mountain High,california,Mountain High,7400,,,,34.372,-117.69,,America/Los_Angeles,area,
+mt-bachelor,Mt. Bachelor,northwest,Mt. Bachelor,7383,,,,43.99,-121.685,,America/Los_Angeles,area,
+mt-hood-meadows,Mt. Hood Meadows,northwest,Mt. Hood Meadows,5912,,,,45.335,-121.672,,America/Los_Angeles,area,
+timberline,Timberline,northwest,Timberline,6540,,,,45.325,-121.71,,America/Los_Angeles,area,
+anthony-lakes,Anthony Lakes,northwest,Anthony Lakes,7550,,,,44.955,-118.235,,America/Los_Angeles,area,
+crystal-mountain,Crystal Mountain,northwest,Crystal Mountain,5706,,,,46.93,-121.49,,America/Los_Angeles,area,
+stevens-pass,Stevens Pass,northwest,Stevens Pass,4953,,,,47.742,-121.09,,America/Los_Angeles,area,
+snoqualmie,Snoqualmie,northwest,Snoqualmie,3433,,,,47.415,-121.42,,America/Los_Angeles,area,
+alpental,Alpental,northwest,Alpental,4280,,,,47.437,-121.44,,America/Los_Angeles,area,
+mt-baker,Mt. Baker,northwest,Mt. Baker,4295,,,,48.855,-121.675,,America/Los_Angeles,area,
+white-pass,White Pass,northwest,White Pass,5500,,,,46.63,-121.395,,America/Los_Angeles,area,
+mission-ridge,Mission Ridge,northwest,Mission Ridge,5695,,,,47.285,-120.405,,America/Los_Angeles,area,
+hoodoo,Hoodoo,northwest,Hoodoo,5186,,,,44.405,-121.87,,America/Los_Angeles,area,
+willamette-pass,Willamette Pass,northwest,Willamette Pass,5902,,,,43.6,-122.035,,America/Los_Angeles,area,
+mt-ashland,Mt. Ashland,northwest,Mt. Ashland,6958,,,,42.08,-122.71,,America/Los_Angeles,area,
+mt-hood-skibowl,Mt. Hood Skibowl,northwest,Mt. Hood Skibowl,4264,,,,45.295,-121.77,,America/Los_Angeles,area,
+mt-spokane,Mt. Spokane,northwest,Mt. Spokane,5045,,,,47.92,-117.105,,America/Los_Angeles,area,
+degrees-north,49 Degrees North,northwest,49 Degrees North,4853,,,,48.305,-117.565,,America/Los_Angeles,area,
+bluewood,Bluewood,northwest,Bluewood,5108,,,,46.08,-117.845,,America/Los_Angeles,area,
+bogus-basin,Bogus Basin,idaho,Bogus Basin,6686,,,,43.767,-116.1,,America/Boise,area,
+brundage,Brundage,idaho,Brundage,6822,,,,45.005,-116.155,,America/Boise,area,
+tamarack,Tamarack,idaho,Tamarack,6300,,,,44.67,-116.125,,America/Boise,area,
+sun-valley,Sun Valley,idaho,Sun Valley,7450,,,,43.665,-114.365,,America/Boise,area,
+soldier-mountain,Soldier Mountain,idaho,Soldier Mountain,6465,,,,43.485,-114.835,,America/Boise,area,
+pomerelle,Pomerelle,idaho,Pomerelle,8262,,,,42.318,-113.608,,America/Boise,area,
+schweitzer,Schweitzer,idaho,Schweitzer,5180,,,,48.372,-116.625,,America/Boise,area,
+silver-mountain,Silver Mountain,idaho,Silver Mountain,5200,,,,47.5,-116.12,,America/Boise,area,
+lookout-pass,Lookout Pass,idaho,Lookout Pass,5325,,,,47.455,-115.705,,America/Boise,area,
+pebble-creek,Pebble Creek,idaho,Pebble Creek,7460,,,,42.775,-112.16,,America/Boise,area,
+kelly-canyon,Kelly Canyon,idaho,Kelly Canyon,6100,,,,43.64,-111.625,,America/Boise,area,
+magic-mountain,Magic Mountain,idaho,Magic Mountain,6870,,,,42.185,-114.285,,America/Boise,area,
+alta,Alta,utah,Alta,9540,,,,40.58,-111.635,,America/Denver,area,
+snowbird,Snowbird,utah,Snowbird,9380,,,,40.568,-111.655,,America/Denver,area,
+brighton,Brighton,utah,Brighton,9628,,,,40.592,-111.58,,America/Denver,area,
+solitude,Solitude,utah,Solitude,9012,,,,40.612,-111.598,,America/Denver,area,
+park-city,Park City,utah,Park City,8400,,,,40.645,-111.53,,America/Denver,area,
+deer-valley,Deer Valley,utah,Deer Valley,8070,,,,40.62,-111.488,,America/Denver,area,
+snowbasin,Snowbasin,utah,Snowbasin,7900,,,,41.205,-111.87,,America/Denver,area,
+powder-mountain,Powder Mountain,utah,Powder Mountain,8161,,,,41.375,-111.77,,America/Denver,area,
+brian-head,Brian Head,utah,Brian Head,10285,,,,37.69,-112.835,,America/Denver,area,
+sundance,Sundance,utah,Sundance,7175,,,,40.385,-111.585,,America/Denver,area,
+beaver-mountain,Beaver Mountain,utah,Beaver Mountain,8030,,,,41.965,-111.545,,America/Denver,area,
+nordic-valley,Nordic Valley,utah,Nordic Valley,5920,,,,41.31,-111.865,,America/Denver,area,
+eagle-point,Eagle Point,utah,Eagle Point,9850,,,,38.32,-112.385,,America/Denver,area,
+vail,Vail,colorado,Vail,9845,,,,39.62,-106.365,,America/Denver,area,
+beaver-creek,Beaver Creek,colorado,Beaver Creek,9770,,,,39.58,-106.518,,America/Denver,area,
+breckenridge,Breckenridge,colorado,Breckenridge,11299,,,,39.475,-106.085,,America/Denver,area,
+keystone,Keystone,colorado,Keystone,10844,,,,39.585,-105.94,,America/Denver,area,
+copper-mountain,Copper Mountain,colorado,Copper Mountain,11013,,,,39.48,-106.16,,America/Denver,area,
+arapahoe-basin,Arapahoe Basin,colorado,Arapahoe Basin,11785,,,,39.635,-105.872,,America/Denver,area,
+loveland,Loveland,colorado,Loveland,11905,,,,39.68,-105.905,,America/Denver,area,
+winter-park,Winter Park,colorado,Winter Park,10530,,,,39.87,-105.775,,America/Denver,area,
+steamboat,Steamboat,colorado,Steamboat,8734,,,,40.46,-106.765,,America/Denver,area,
+aspen-snowmass,Aspen Snowmass,colorado,Aspen Snowmass,10307,,,,39.185,-106.955,,America/Denver,area,
+aspen-mountain,Aspen Mountain,colorado,Aspen Mountain,9579,,,,39.165,-106.82,,America/Denver,area,
+crested-butte,Crested Butte,colorado,Crested Butte,10769,,,,38.89,-106.945,,America/Denver,area,
+monarch,Monarch,colorado,Monarch,11371,,,,38.512,-106.34,,America/Denver,area,
+telluride,Telluride,colorado,Telluride,10938,,,,37.92,-107.835,,America/Denver,area,
+purgatory,Purgatory,colorado,Purgatory,9808,,,,37.625,-107.835,,America/Denver,area,
+wolf-creek,Wolf Creek,colorado,Wolf Creek,11102,,,,37.47,-106.795,,America/Denver,area,
+aspen-highlands,Aspen Highlands,colorado,Aspen Highlands,9858,,,,39.165,-106.86,,America/Denver,area,
+eldora,Eldora,colorado,Eldora,9900,,,,39.935,-105.59,,America/Denver,area,
+ski-cooper,Ski Cooper,colorado,Ski Cooper,11100,,,,39.362,-106.302,,America/Denver,area,
+sunlight,Sunlight,colorado,Sunlight,8890,,,,39.39,-107.345,,America/Denver,area,
+powderhorn,Powderhorn,colorado,Powderhorn,9025,,,,39.06,-108.155,,America/Denver,area,
+silverton-mountain,Silverton Mountain,colorado,Silverton Mountain,11350,,,,37.89,-107.665,,America/Denver,area,
+jackson-hole,Jackson Hole,rockies,Jackson Hole,8381,,,,43.595,-110.86,,America/Denver,area,
+grand-targhee,Grand Targhee,rockies,Grand Targhee,8660,,,,43.785,-110.935,,America/Denver,area,
+snow-king,Snow King,rockies,Snow King,7023,,,,43.468,-110.76,,America/Denver,area,
+big-sky,Big Sky,rockies,Big Sky,8983,,,,45.28,-111.43,,America/Denver,area,
+bridger-bowl,Bridger Bowl,rockies,Bridger Bowl,7400,,,,45.815,-110.92,,America/Denver,area,
+whitefish,Whitefish,rockies,Whitefish,5641,,,,48.49,-114.355,,America/Denver,area,
+red-lodge,Red Lodge,rockies,Red Lodge,8216,,,,45.185,-109.345,,America/Denver,area,
+montana-snowbowl,Montana Snowbowl,rockies,Montana Snowbowl,6300,,,,47.03,-113.995,,America/Denver,area,
+discovery,Discovery,rockies,Discovery,7315,,,,46.255,-113.245,,America/Denver,area,
+lost-trail,Lost Trail,rockies,Lost Trail,7300,,,,45.69,-113.95,,America/Denver,area,
+showdown,Showdown,rockies,Showdown,7500,,,,46.835,-110.705,,America/Denver,area,
+great-divide,Great Divide,rockies,Great Divide,6540,,,,46.75,-112.315,,America/Denver,area,
+blacktail-mountain,Blacktail Mountain,rockies,Blacktail Mountain,6008,,,,48.01,-114.365,,America/Denver,area,
+snowy-range,Snowy Range,rockies,Snowy Range,9231,,,,41.345,-106.185,,America/Denver,area,
+taos-ski-valley,Taos Ski Valley,southwest,Taos Ski Valley,10844,,,,36.58,-105.45,,America/Denver,area,
+ski-santa-fe,Ski Santa Fe,southwest,Ski Santa Fe,11213,,,,35.79,-105.79,,America/Denver,area,
+angel-fire,Angel Fire,southwest,Angel Fire,9639,,,,36.38,-105.255,,America/Denver,area,
+arizona-snowbowl,Arizona Snowbowl,southwest,Arizona Snowbowl,10350,,,,35.325,-111.7,,America/Denver,area,
+red-river,Red River,southwest,Red River,9550,,,,36.7,-105.415,,America/Denver,area,
+sipapu,Sipapu,southwest,Sipapu,8728,,,,36.15,-105.555,,America/Denver,area,
+ski-apache,Ski Apache,southwest,Ski Apache,10550,,,,33.4,-105.79,,America/Denver,area,
+sunrise-park,Sunrise Park,southwest,Sunrise Park,10150,,,,33.965,-109.565,,America/Denver,area,
+lee-canyon,Lee Canyon,southwest,Lee Canyon,8940,,,,36.305,-115.68,,America/Denver,area,

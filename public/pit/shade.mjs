@@ -3,7 +3,7 @@
 import { picture, decode, quarter, SIZE, WAY } from './terrain.mjs';
 // Around the compass: cool colors for the shady side, warm ones for the sunny side. No red or green, which people read as danger and go.
 export const SIDES = [['N', 'North', '#2f5fc4'], ['NE', 'Northeast', '#3f9fd8'], ['E', 'East', '#7fd0d6'], ['SE', 'Southeast', '#f0dc82'], ['S', 'South', '#f5b32e'], ['SW', 'Southwest', '#e07b28'], ['W', 'West', '#a8577e'], ['NW', 'Northwest', '#6a4bb0']];
-export const FLAT = 5, NEAR = 11;
+export const FLAT = 5, NEAR = 9;
 const RGB = SIDES.map(([, , c]) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
 // The side each pixel faces, 0 to 7, or 255 where it is close to flat. at(x, y) gives a height, also up to k pixels outside the tile; m is a pixel in meters.
 export function facing(at, m, size = SIZE) {
@@ -30,4 +30,18 @@ export function aspects(L, options) {
       }, e => done(e, c)); return c;
     },
   }))({ tileSize: SIZE, minZoom: NEAR, maxNativeZoom: 14, opacity: .5, ...options });
+}
+// For the maps where people pick a slope: a button on the map that turns the colors on and off, and what they mean right below it.
+const KEPT = 'storm-aspect';
+export function toggle(L, map) {
+  let on = true; try { on = localStorage.getItem(KEPT) !== 'off'; } catch {}
+  map.createPane('aspect').style.zIndex = 250; map.getPane('aspect').style.pointerEvents = 'none';
+  const tiles = aspects(L, { pane: 'aspect', attribution: '<a href="https://mapterhorn.com/attribution">Mapterhorn</a>' }), key = document.createElement('div'), C = L.control({ position: 'topright' }); let b, lost = false;
+  key.className = 'facing'; key.setAttribute('role', 'status'); map.getContainer().after(key);
+  const say = () => {
+    b.setAttribute('aria-pressed', on); key.hidden = !on;
+    key.innerHTML = lost ? '<p>Some of the aspect colors did not load. Move the map to try again.</p>' : map.getZoom() < NEAR ? '<p>Zoom in to see which way each slope faces, in color.</p>' : `<div>${SIDES.map(([k, n, c]) => `<span title="${n}"><i style="background:${c}"></i>${k}</span>`).join('')}</div><p>The colors show only which way a slope faces, not how steep or safe it is.</p>`;
+  };
+  C.onAdd = () => { b = document.createElement('button'); b.type = 'button'; b.className = 'aspects'; b.textContent = 'Aspect colors'; L.DomEvent.disableClickPropagation(b); b.onclick = () => { on = !on; try { localStorage.setItem(KEPT, on ? 'on' : 'off'); } catch {} on ? tiles.addTo(map) : tiles.remove(); say(); }; return b; };
+  C.addTo(map); if (on) tiles.addTo(map); tiles.on('loading', () => { lost = false; }); tiles.on('tileerror', () => { lost = true; say(); }); map.on('zoomend moveend', say); say();
 }

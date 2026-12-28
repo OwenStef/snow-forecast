@@ -1,0 +1,70 @@
+2020
+  0-10 km live n 305 miss 23% within a third 64% lean 13%
+  0-10 km prism n 305 miss 18% within a third 79% lean -7%
+  10-25 km live n 206 miss 38% within a third 47% lean 22%
+  10-25 km prism n 206 miss 19% within a third 75% lean -9%
+  AB live n 2 miss 47% within a third 0% lean -36%
+  AB prism n 2 miss 100% within a third 0% lean -100%
+  AZ live n 15 miss 10% within a third 87% lean -3%
+  AZ prism n 15 miss 18% within a third 100% lean -18%
+  BC live n 16 miss 24% within a third 63% lean 13%
+  BC prism n 16 miss 100% within a third 0% lean -100%
+  CA live n 92 miss 18% within a third 73% lean -15%
+  CA prism n 92 miss 17% within a third 85% lean -13%
+  CO live n 84 miss 18% within a third 75% lean 7%
+  CO prism n 84 miss 21% within a third 85% lean -12%
+  ID live n 81 miss 30% within a third 54% lean 8%
+  ID prism n 81 miss 23% within a third 78% lean -18%
+  MT live n 63 miss 28% within a third 60% lean 12%
+  MT prism n 63 miss 19% within a third 75% lean -2%
+  NM live n 10 miss 9% within a third 90% lean 4%
+  NM prism n 10 miss 11% within a third 90% lean 10%
+  NV live n 27 miss 23% within a third 59% lean -5%
+  NV prism n 27 miss 16% within a third 81% lean -6%
+  OR live n 69 miss 34% within a third 49% lean 18%
+  OR prism n 69 miss 27% within a third 59% lean -2%
+  UT live n 16 miss 22% within a third 69% lean 3%
+  UT prism n 16 miss 12% within a third 81% lean -10%
+  WA live n 76 miss 46% within a third 42% lean 29%
+  WA prism n 76 miss 27% within a third 58% lean 16%
+  WY live n 84 miss 37% within a third 46% lean 35%
+  WY prism n 84 miss 11% within a third 89% lean -6%
+  all live n 635 miss 26% within a third 59% lean 8%
+  all prism n 635 miss 19% within a third 75% lean -8%
+  over 25 km live n 124 miss 21% within a third 69% lean -10%
+  over 25 km prism n 124 miss 22% within a third 68% lean -8%
+2021
+  0-10 km live n 336 miss 29% within a third 57% lean 19%
+  0-10 km prism n 336 miss 17% within a third 79% lean -8%
+  10-25 km live n 214 miss 34% within a third 49% lean 20%
+  10-25 km prism n 214 miss 20% within a third 76% lean -9%
+  AB live n 2 miss 47% within a third 0% lean 46%
+  AB prism n 2 miss 100% within a third 0% lean -100%
+  AZ live n 14 miss 20% within a third 86% lean -9%
+  AZ prism n 14 miss 25% within a third 86% lean -20%
+  BC live n 16 miss 47% within a third 38% lean 47%
+  BC prism n 16 miss 100% within a third 0% lean -100%
+  CA live n 102 miss 19% within a third 77% lean -10%
+  CA prism n 102 miss 17% within a third 81% lean -5%
+  CO live n 92 miss 33% within a third 51% lean 33%
+  CO prism n 92 miss 15% within a third 86% lean -8%
+  ID live n 80 miss 29% within a third 53% lean 9%
+  ID prism n 80 miss 22% within a third 76% lean -18%
+  MT live n 61 miss 40% within a third 41% lean 29%
+  MT prism n 61 miss 20% within a third 79% lean 2%
+  NM live n 13 miss 20% within a third 69% lean -20%
+  NM prism n 13 miss 32% within a third 69% lean -32%
+  NV live n 38 miss 29% within a third 66% lean -8%
+  NV prism n 38 miss 17% within a third 89% lean -5%
+  OR live n 71 miss 27% within a third 56% lean -8%
+  OR prism n 71 miss 28% within a third 58% lean -13%
+  UT live n 22 miss 30% within a third 64% lean -2%
+  UT prism n 22 miss 21% within a third 82% lean -16%
+  WA live n 77 miss 34% within a third 45% lean 33%
+  WA prism n 77 miss 26% within a third 56% lean 9%
+  WY live n 95 miss 35% within a third 46% lean 35%
+  WY prism n 95 miss 11% within a third 95% lean -6%
+  all live n 683 miss 29% within a third 55% lean 13%
+  all prism n 683 miss 19% within a third 76% lean -9%
+  over 25 km live n 133 miss 27% within a third 61% lean -14%
+  over 25 km prism n 133 miss 20% within a third 68% lean -11%

@@ -507,6 +507,11 @@ export const WEST = ['tahoe', 'california', 'northwest', 'idaho', 'utah', 'color
 // Arctic Valley and Eaglecrest from Sept 23 to Dec 24, 2026. Tested on weeks and areas left out of the fit, it cut the
 // miss on days 1 to 3 by 16% to 20%, but days when over an inch of water fell came out 2% to 13% worse.
 export const SCALE = { alaska: 0.7, 'bc-alaska': 0.7 };
+// Where snow near freezing is counted as wetter: none falls above 2 C instead of 2.5 C, and it is less fluffy from -3 C up (snowShare and
+// snowRatio in engine.mjs). Our totals ran 22% high there, nearly all of it near freezing. Fitted at 450 people who measure new snow, on
+// winter 2024-25. On November 2023 to January 2024, which nothing here had used, the average miss was 13% smaller and 11% smaller on days of
+// 4 inches or more. Last winter it was 6% and 3% smaller. The West ran only a few percent high near freezing, so it keeps the older rule.
+const THAW = ['vermont', 'new-england', 'new-york', 'bc-new-england', 'mid-atlantic', 'midwest'];
 // How much each model counts toward the average, on day 1 and on days 2 to 4. From day 5, on days with no number here, and
 // in regions with no list here, every model counts the same.
 // west: fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. Checked since on two full winters of the models' first
@@ -580,7 +585,7 @@ export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const west = WEST.includes(id) || (touring && !['bc-alaska', 'bc-new-england'].includes(id));
   // weights = which list in WEIGHTS its snow average uses, or null for an equal one. air = its line in AIR, for gusts, highs and lows, or null.
   const air = west ? 'west' : id === 'bc-alaska' ? 'alaska' : NORTHEAST.includes(id) ? 'northeast' : AIR[id] ? id : null;
-  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west, weights: west ? 'west' : id === 'bc-alaska' ? 'alaska' : WEIGHTS[id] ? id : null, air, every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
+  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, thaw: THAW.includes(id), west, weights: west ? 'west' : id === 'bc-alaska' ? 'alaska' : WEIGHTS[id] ? id : null, air, every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };

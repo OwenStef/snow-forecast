@@ -1,0 +1,1 @@
+exec(open('nm.py').read().split("if __name__")[0]); tr=range(len(R)); w=np.concatenate([np.full(len(R[i]['o'][k]),1. if NA[i] else 4.) for i in tr]); G=fit(np.concatenate([X[i][k] for i in tr]),np.concatenate([R[i]['o'][k] for i in tr]),8,1e-2,w); np.savez('fitG2.npz',mu=G[0],sd=G[1],B=G[2]); print(len(R),G[2].shape)

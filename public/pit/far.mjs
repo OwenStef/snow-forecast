@@ -1,36 +1,19 @@
-// Outside the lower 48 the snow and the people digging in it differ from the western US, where observer.mjs and surfaces.mjs learned.
-// This holds what was learned again on 2,350 pits from Canada, Alaska, Europe and south of the equator: which grain type an observer would
-// write there, and how likely a marked weak layer is near each depth. Fit both again after changing the model, layers.mjs or surfaces.mjs.
+// In Alaska, Europe and south of the equator the snow, and the way people write it down, differ from the western US, where observer.mjs
+// learned. This holds the grain types learned again on 2,350 pits from outside the lower 48. The biggest difference is melted grains, which
+// observer.mjs never names. Fit it again after changing the model (research/local-data/scripts/nmfit.py).
 import { place } from './places.mjs';
-const { log, log1p, min, max, abs, exp } = Math, clamp = (x, a, b) => min(b, max(a, x));
+const { log1p, max } = Math;
 // How warm the air has been: the mean of the last 60 days over 10, and the mean of the hours above freezing over the last 30 days [C]. Where
 // it has been warm, observers write melted grains and the model does not. raw is the hourly weather, elev the point's own height.
 export function air(raw, elev, now = raw.t.at(-1)) {
   const n = raw.t.filter(t => t <= now).length, t = raw.ta.slice(0, n).map(x => x - 6.5 * (elev - raw.elev) / 1000), last = days => t.slice(-24 * days), sum = a => a.reduce((x, y) => x + y, 0);
   return { warm: sum(last(60)) / max(1, last(60).length) / 10, thaw: sum(last(30).map(x => max(0, x))) / 720 };
 }
-// The five numbers that stand in for place in observer.mjs, for a layer at the share z of the depth H.
+// The numbers that stand in for place in observer.mjs, for a layer at the share z of the depth H.
 export const spot = (z, H, { warm, thaw }) => [log1p(H / 50), warm, z * warm, thaw];
-// What observe() needs besides the place itself: far where weak layers are picked as learned here, air where grain types are too. The
-// observers of southern Canada write like those in the western US, so grain types there stay as learned in the US.
-export function beyond(lat, lon, raw, elev, now) {
-  const at = place(lat, lon); if (at === 'us') return {};
-  return { far: true, ...(at && at !== 'alaska' ? {} : { air: air(raw, elev, now) }) };
-}
-// What decides how likely a marked weak layer is within reach of x [cm down]. found = surfaces with { at, score }, list = layers(p).
-export function near(x, H, list, found, { lat, aspect, t }) {
-  const reach = max(10, .1 * H), z = x / H, best = max(...found.map(s => s.score)), all = found.reduce((a, s) => a + exp(s.score - best), 0), close = found.filter(s => abs(s.at - x) <= reach);
-  const kinds = Object.fromEntries([...'NRXFDSCM'].map(k => [k, 0])); let total = 0, soft = 9, firm = 0;
-  for (const l of list) {
-    const part = min(l.bottom, x + reach) - max(l.top, x - reach); if (part > 0) { kinds[l.kind] += part; total += part; soft = min(soft, l.hard); }
-    if (min(l.bottom, x) - max(l.top, x - .13 * H) > 0) firm = max(firm, l.hard);
-  }
-  const north = aspect == null ? 0 : Math.cos(aspect * Math.PI / 180) * (lat < 0 ? -1 : 1), month = new Date(t).getUTCMonth(), late = clamp(lat < 0 ? month - 5 : (month + 1) % 12 > 8 ? 0 : (month + 1) % 12, 0, 4) / 4, deep = log(H / 100);
-  return [z, z * z, z ** 3, log1p(x / 20), log1p((H - x) / 20), close.reduce((a, s) => a + exp(s.score - best), 0) / (all || 1), close.length ? max(...close.map(s => s.score)) - best : -6,
-    ...Object.values(kinds).map(v => v / (total || 1)), soft / 3, firm / 3, (firm - soft) / 3, deep, z * deep, north, z * north, late, z * late];
-}
-export const chance = x => 1 / (1 + exp(-x.reduce((a, v, i) => a + v * NEAR[i + 1], NEAR[0])));
-export const NEAR = [0.2957, -0.1952, -0.8291, -0.7012, 0.2147, 0.05961, 0.621, 0.1007, -0.7411, -0.02624, -0.06834, 0.5252, 1.255, 0, 0.8895, -0.5791, -0.3867, -0.1608, 0.04788, -0.01067, -0.5087, 0.01843, -0.04763, -0.246, -0.06499];
+// What observe() needs besides the place itself. Observers in southern Canada write like those in the western US, so only places beyond
+// both get air.
+export const beyond = (lat, lon, raw, elev, now) => /us|interior|rockies|coast/.test(place(lat, lon) ?? '') ? {} : { air: air(raw, elev, now) };
 // One row per number in observer.mjs, with spot() in place of longitude, latitude and height, and a column for each class.
 export const KIND = [
   [2.905, 2.143, -0.4373, 0.3855, -3.41, -1.839, 0.2101, 0.04233],

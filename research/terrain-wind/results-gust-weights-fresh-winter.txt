@@ -1,0 +1,19 @@
+FRESH: winter 2024-25, fitted weights, once
+all                        n 212005 miss 5.30 -4.83% (-5.00 to -4.67) squared -9.0% bias -0.9 -> -0.8 | 35: 0.364->0.383 (12930/5996 -> 13361/5703) | 45: 0.257->0.277 (2734/1661 -> 2910/1545) | 55: 0.106->0.128 (311/219 -> 376/218)
+      45 mph skill change [0.016 0.026]
+  near ski areas           n  17616 miss 5.75 -3.14% (-3.46 to -2.81) squared -6.1% bias -0.3 -> -0.2 | 35: 0.315->0.325 (817/643 -> 841/645) | 45: 0.214->0.233 (178/228 -> 190/215) | 55: 0.071->0.086 (16/34 -> 20/42)
+      45 mph skill change [0.003 0.037]
+  exposed                  n  27593 miss 5.89 -5.49% (-5.77 to -5.22) squared -10.1% bias -1.3 -> -1.1 | 35: 0.330->0.354 (1724/787 -> 1815/750) | 45: 0.209->0.241 (379/221 -> 434/220) | 55: 0.059->0.096 (34/21 -> 55/22)
+      45 mph skill change [0.02  0.045]
+
+weights {'ecmwf_ifs025': np.float64(0.82), 'ncep_gfs025': np.float64(0.5), 'ncep_nbm_conus': np.float64(2.73), 'ncep_hrrr_conus': np.float64(1.42), 'dwd_icon': np.float64(0.62), 'ukmo_global_deterministic_10km': np.float64(1.11), 'meteofrance_arpege_world025': np.float64(0.5), 'cma_grapes_global': np.float64(0.8), 'gem': np.float64(0.5)}
+Palisades Tahoe  stations 7, windier days: new gust -2%; days at the hold cutoff 216 -> 207
+Mammoth          stations 2, windier days: new gust +3%; days at the hold cutoff 26 -> 33
+Heavenly         stations 3, windier days: new gust -2%; days at the hold cutoff 49 -> 48
+Kirkwood         stations 2, windier days: new gust -3%; days at the hold cutoff 51 -> 46
+Deer Valley      stations 13, windier days: new gust +1%; days at the hold cutoff 208 -> 215
+
+NIGHT (6 PM to 6 AM), winter 2024-25
+all                        n 210116 miss 5.57 -5.12% (-5.30 to -4.94) squared -10.2% bias -1.6 -> -1.2 | 35: 0.289->0.311 (7605/4075 -> 8100/3996) | 45: 0.185->0.205 (1483/989 -> 1630/928) | 55: 0.071->0.091 (162/138 -> 211/161)
+  near ski areas           n  17573 miss 5.92 -3.00% (-3.33 to -2.67) squared -7.2% bias -0.9 -> -0.4 | 35: 0.254->0.279 (540/448 -> 596/470) | 45: 0.164->0.188 (117/152 -> 133/153) | 55: 0.054->0.085 (10/25 -> 17/38)
+  exposed                  n  27733 miss 6.60 -6.68% (-6.99 to -6.39) squared -12.8% bias -3.3 -> -2.8 | 35: 0.264->0.299 (1271/497 -> 1438/530) | 45: 0.144->0.173 (254/131 -> 302/132) | 55: 0.053->0.081 (30/7 -> 47/18)

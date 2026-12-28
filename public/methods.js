@@ -26,6 +26,7 @@ function average(d) {
 const tested = d => d?.weighted ? 'On two past winters at western snow stations, the first hours of this average missed the measured rain and snow water by about 5% less than counting every model the same. This fall, about 3 in 4 days with an inch or more forecast landed inside the range.'
   : d?.leans && d.region === 'canada-bc' ? 'Checked last winter and this fall at gauges in British Columbia, day 1 missed by 13 to 15% less than counting every model the same.'
   : d?.leans ? 'Checked last winter and this fall at Alaska stations, day 1 missed by 3 to 4% less than counting every model the same.'
+  : d?.thaw ? 'At 450 people who measure new snow in the Northeast, Mid-Atlantic and Midwest, this rule missed by about 10% less than the one before it, over three winters and this fall. Totals still ran about 10% high.'
   : d?.abroad ? 'Forecasts here have not been checked against measured snow.' : '';
 // Which models count more for gusts, highs and lows here. d.air = the last day each one is used. NBM and HRRR do not reach Alaska.
 function better(d, u) {
@@ -40,8 +41,8 @@ const LIST = {
     lead: `Each number is the average of ${d ? `the ${d.models.length} weather models` : 'up to 11 weather models'} we compare. The small range runs from the lowest model to the highest.`,
     how: [
       `Each model gives rain and snow water and temperature for every hour. We adjust the temperature to the height you picked, about ${u.warmer} for every ${u.climb}.`,
-      `Below about ${u.temp(33)} it all counts as snow, above about ${u.temp(36.5)} as rain, and in between as some of each.`,
-      `Colder snow is fluffier: about 10 times as deep as the water in it near freezing, up to 18 times at ${u.temp(6)} or colder.`,
+      `Below about ${u.temp(d?.thaw ? 32 : 33)} it all counts as snow, above about ${u.temp(d?.thaw ? 35.6 : 36.5)} as rain, and in between as some of each.`,
+      `Colder snow is fluffier: about ${d?.thaw ? 9 : 10} times as deep as the water in it near freezing, up to 18 times at ${u.temp(6)} or colder.`,
       average(d),
       d?.scale && d.scale !== 1 ? `The models run too wet in Alaska, so rain and snow are cut to ${Math.round(d.scale * 100)}%.` : d ? '' : 'The models run too wet in Alaska, so rain and snow are cut to 70% there.',
       'A day runs from 6 AM to 6 AM. Today counts only what is still to come.',
@@ -82,7 +83,7 @@ const LIST = {
     how: [
       `We start from the average temperature of the models at mid-mountain and change it by about ${u.warmer} for every ${u.climb} up or down.`,
       us ? 'Dry air cools falling snow, so it reaches lower. The humidity comes from the Weather Service and covers about 7 days. After that, only the air temperature counts.' : '',
-      `The colored rows use air temperature alone, like the snow totals: snow below about ${u.temp(34)}, rain above about ${u.temp(35.6)}, and mixed in between. So they can differ a little from the line.`,
+      `The colored rows use air temperature alone, like the snow totals: snow below about ${u.temp(d?.thaw ? 33 : 34)}, rain above about ${u.temp(d?.thaw ? 34.7 : 35.6)}, and mixed in between. So they can differ a little from the line.`,
       us ? 'The Weather Service’s own snow level is shown beside ours as a second opinion.' : '',
     ],
     misses: 'Cold air trapped in a valley can keep it snowing far below the line.', more: ['total', 'storm'] }; } },

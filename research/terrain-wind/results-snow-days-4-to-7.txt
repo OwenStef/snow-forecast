@@ -1,0 +1,9 @@
+LATE
+own, fall day 4                    st 826 | all  -1.7% | storm  -6.3% (-7.7 to -4.8) n 7586 | total -24 -> -18% | stations better 67% of 819
+within 5 km, fall day 4            st  53 | all  -0.9% | storm  -6.2% (-9.6 to -2.3) n 481 | total -29 -> -20% | stations better 57% of 53
+own, fall day 5                    st 826 | all  -1.0% | storm  -5.1% (-6.3 to -3.9) n 7532 | total -27 -> -21% | stations better 70% of 813
+within 5 km, fall day 5            st  53 | all  -0.7% | storm  -5.4% (-8.2 to -2.1) n 488 | total -33 -> -24% | stations better 75% of 53
+own, fall day 6                    st 826 | all  -0.9% | storm  -5.0% (-5.9 to -3.9) n 7422 | total -26 -> -20% | stations better 71% of 810
+within 5 km, fall day 6            st  53 | all  -1.0% | storm  -5.8% (-8.7 to -2.7) n 468 | total -36 -> -28% | stations better 70% of 53
+own, fall day 7                    st 826 | all  +0.1% | storm  -4.2% (-5.1 to -3.3) n 7505 | total -26 -> -20% | stations better 71% of 813
+within 5 km, fall day 7            st  53 | all  +0.1% | storm  -5.7% (-8.1 to -2.9) n 471 | total -33 -> -25% | stations better 68% of 53
