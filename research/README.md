@@ -4,6 +4,15 @@ An overview for anyone joining, as of **December 28, 2026**. The site's own code
 
 Most folders have the same parts: `PROTOCOL.md` (rules, most of them written before scoring), `results.md` or `results-*.txt` (what came out) and `scripts/`.
 
+## Start here
+
+| If you want to | Read |
+|---|---|
+| Find something to work on | [open-items.md](open-items.md), then "Still running" below |
+| Make the forecasts better | [outside-projects.md](outside-projects.md): other people's projects, data and methods, ranked, with what to try first |
+| Add snow data, avalanche ratings or road status | [data-sources.md](data-sources.md): addresses, terms and traps |
+| Know what already failed | "What was tested" below, and [early-tests.md](early-tests.md) for December 25 to 27 |
+
 ## What is on the site
 
 | Area | What was built | Pull requests |
@@ -22,6 +31,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 
 | Folder | Question | Outcome |
 |---|---|---|
+| [early-tests.md](early-tests.md) | Which models are best, and do simple corrections help? The first tests, in the West, Alaska, Japan and Europe | **Used:** western weights and Alaska's 70% cut. Everything else failed |
 | [forecast-backtest](forecast-backtest/results.md) | Are the model weights right in every region? | **Used** on day 1 in British Columbia and Alaska. The western weights held up on two unseen winters. Corrections to storm odds and to big, wet storms failed |
 | [terrain-wind](terrain-wind/results.md) | Can terrain and station history make wind, temperature and snow closer? | **Used:** gust, high and low weights, and less snow near freezing in the Northeast, Mid-Atlantic and Midwest. **Not used:** terrain in gusts, station corrections for snow, strong-gust boosts and others |
 | [snowpack-correction](snowpack-correction.md) | Can measured snowpack correct snow totals? | **Not used.** No clear win. Worth one retest after this season |
