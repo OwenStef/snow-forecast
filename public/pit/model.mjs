@@ -6,8 +6,8 @@ export function files(p, w, opt = {}) {
   const angle = opt.angle ?? 35, slopes = opt.slopes ?? ASPECTS.map((_, i) => i * 45), t0 = w.t[0];
   const head = (id) => `SMET 1.1 ASCII\n[HEADER]\nstation_id = ${id}\nstation_name = ${id}\nlatitude = ${p.lat.toFixed(5)}\nlongitude = ${p.lon.toFixed(5)}\naltitude = ${p.elev.toFixed(0)}\nnodata = -999\ntz = 0\n`;
   const out = {};
-  let s = head('P') + 'fields = timestamp TA RH VW DW ISWR ILWR PSUM TSG\n[DATA]\n';
-  for (let i = 0; i < w.t.length; i++) s += `${iso(w.t[i])} ${f(w.ta[i] + 273.15, 2)} ${f(w.rh[i], 3)} ${f(w.vw[i], 1)} ${f(w.dw[i], 0)} ${f(w.iswr[i], 0)} ${f(w.ilwr[i], 0)} ${f(w.psum[i], 3)} 273.15\n`;
+  let s = head('P') + 'fields = timestamp TA RH VW DW ISWR ILWR PSUM TSG' + (w.ph ? ' PSUM_PH' : '') + '\n[DATA]\n';
+  for (let i = 0; i < w.t.length; i++) s += `${iso(w.t[i])} ${f(w.ta[i] + 273.15, 2)} ${f(w.rh[i], 3)} ${f(w.vw[i], 1)} ${f(w.dw[i], 0)} ${f(w.iswr[i], 0)} ${f(w.ilwr[i], 0)} ${f(w.psum[i], 3)} 273.15${w.ph ? ' ' + f(w.ph[i], 3) : ''}\n`;
   out['/in/P.smet'] = s;
   const sno = (id, a, z) => head(id) + `ProfileDate = ${iso(t0 + 3 * 36e5)}\nHS_Last = 0.0000\nSlopeAngle = ${a}\nSlopeAzi = ${z}\nnSoilLayerData = 0\nnSnowLayerData = 0\nSoilAlbedo = 0.15\nBareSoil_z0 = 0.02\nCanopyHeight = 0.00\nCanopyLeafAreaIndex = 0.00\nCanopyDirectThroughfall = 1.00\nWindScalingFactor = 1.00\nErosionLevel = 0\nTimeCountDeltaHS = 0.000000\nfields = timestamp Layer_Thick T Vol_Frac_I Vol_Frac_W Vol_Frac_V Vol_Frac_S Rho_S Conduc_S HeatCapac_S rg rb dd sp mk mass_hoar ne CDot metamo\n[DATA]\n`;
   out['/in/P.sno'] = sno('P', 0, 0);
