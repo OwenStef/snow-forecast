@@ -38,5 +38,10 @@ export function surfaces({ p, rain, t, hi, lo }, H) {
   for (const i of [0, 3, 10]) { const most = Math.max(...out.map(s => s.x[i])); for (const s of out) s.x.push(s.x[i] - most); } // against the season's longest, coldest and biggest
   return out;
 }
+// The weather an old surface sat in before day k buried it, over its dry days or at least the day before: mean, low and high [C], rain [cm].
+export function before({ rain, t, hi, lo }, k, dry) {
+  const from = Math.max(0, k - Math.max(1, Math.round(dry))), sum = v => v.reduce((a, b) => a + b, 0);
+  return { mean: sum(t.slice(from, k)) / (k - from), low: Math.min(...lo.slice(from, k)), high: Math.max(...hi.slice(from, k)), rain: sum(rain.slice(from, k + 1)) };
+}
 export const rank = list => list.map(s => ({ ...s, score: s.x.reduce((a, v, i) => a + v * WEIGHTS[i], 0) })).sort((a, b) => b.score - a.score);
 export const WEIGHTS = [-0.01545, 0.3111, 0.6361, 0.06671, -0.05669, 0.7867, 0.7662, -1.215, -1.255, -0.1409, -0.3117, 2.697, -6.192, 0.9988, -1.581, 0.3883, 3.324, 0.4481, 0.1245, -0.04993, -0.2268, -0.2182, -0.2667, 0.3166, -0.5556, 1.06, -0.1098, -1.764, -0.2365, -0.01406, 0.03355, -0.299];

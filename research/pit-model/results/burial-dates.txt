@@ -1,0 +1,13 @@
+Burial dates against layers that observers dated in their notes, western US pits
+164 dated layers
+snow at the same share of the depth: n 164 median +0, within 2 days 35%, 4 days 48%, 7 days 59%, median miss 5
+nearest listed weak layer: n 139 median +0, within 2 days 52%, 4 days 61%, 7 days 71%, median miss 2
+  date lies in the listed dry spell or within 2 days of its end: 60%
+
+Weather before the matched burial dates (within 7 days), by what the observer wrote down
+usual age guess, median miss 8.0 within 2 0.12 within 7 0.45
+other          n13 rain 15% thaw 46% either 54% mean T -7.2 low -15 dry 4 cold(<-5) 77%
+crust          n32 rain 19% thaw 53% either 69% mean T -4.4 low -10 dry 3 cold(<-5) 41%
+facet/hoar     n38 rain 21% thaw 58% either 63% mean T -6.8 low -15 dry 5 cold(<-5) 63%
+crust rain     n15 rain 13% thaw 80% either 80% mean T -4.3 low -11 dry 7 cold(<-5) 33%
+all picks: rain, thaw, cold [0.16 0.53 0.57] 435
