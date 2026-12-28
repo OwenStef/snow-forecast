@@ -51,5 +51,20 @@ export function choose(P, height, most = 5) {
   const t = P.reduce((a, b) => b.z > a.z ? b : a); if (picks.length < most && !picks.some(p => Math.abs(p.z - t.z) < 150)) picks.push({ lat: t.lat, lon: t.lon, z: t.z, slope: t.slope, side: t.side, km: t.km, cross: 0, under: 0, rise: 0, top: true });
   return { picks: picks.sort((a, b) => a.km - b.km), steep: km(all), covered: km(got) };
 }
+// Rare, long slides run farther than choose() looks. How much of the line, in km, has steep ground facing it within 1.5 km and at least 18 degrees up. Used
+// only to say so: at 12 western places it was nearly the whole line, so picking points by it would say little about where to look. Every 100 m, on a 60 m grid.
+export function longer(P, height) {
+  const cell = .06 / 111.2, c = Math.cos(P[0].lat * R), n = 25, seen = new Map(); let hit = 0, all = 0;
+  const reaches = p => {
+    const a = Math.round(p.lat / cell), o = Math.round(p.lon / cell * c);
+    for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
+      if (x * x + y * y > n * n || !x && !y) continue; const k = (a + y) * 1e7 + o + x; let q = seen.get(k); if (!q) { q = lie(height, (a + y) * cell, (o + x) * cell / c); seen.set(k, q); } if (q.slope < STEEP) continue;
+      const north = (p.lat - q.lat) * 111200, east = (p.lon - q.lon) * 111200 * c; if (q.z - p.z < Math.hypot(north, east) * .325 || Math.cos(q.way - Math.atan2(east, north)) < .5) continue;
+      if (![.25, .5, .75].some(t => height(q.lat + (p.lat - q.lat) * t, q.lon + (p.lon - q.lon) * t) > q.z)) return true;
+    }
+    return false;
+  };
+  for (let i = 0; i < P.length; i += 4) { all++; if (P[i].slope >= STEEP || reaches(P[i])) hit++; } return hit / all * P.at(-1).km;
+}
 // Climbed and dropped, ignoring ripples under 5 m that come from the map and not the ground.
 export function climb(P) { let up = 0, down = 0, at = P[0].z; for (const { z } of P) { if (z - at > 5) { up += z - at; at = z; } else if (at - z > 5) { down += at - z; at = z; } } return { up, down }; }

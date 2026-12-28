@@ -7,7 +7,7 @@ import { place } from './places.mjs';
 import { E, NAMES, CM, deep, make, side, problems } from './view.mjs';
 import { recall } from './seen.mjs';
 import { center } from './center.mjs';
-import { SIDES, LONGEST, STEEP, ground, around, lie, walk, choose, climb, length, apart } from './path.mjs';
+import { SIDES, LONGEST, STEEP, ground, around, lie, walk, choose, longer, climb, length, apart } from './path.mjs';
 import { find } from './saved.mjs';
 import { saver } from './shelf.mjs';
 const $ = id => document.getElementById(id), DRAFT = 'storm-route', MOST = 8, ASIDE = 2;
@@ -65,7 +65,7 @@ async function find_() {
   if (busy || line.length < 2) return; busy = true; $('build').disabled = true;
   try {
     step('Reading the ground on and above your line.', 30); const h = await terrain(), P = walk(line, h), { picks, steep, covered } = choose(P, h), { up, down } = climb(P), every = Math.max(1, Math.ceil(P.length / 160));
-    route = { v: 1, line, km: P.at(-1).km, up, down, steep, covered, shape: P.filter((_, i) => i % every === 0 || i === P.length - 1).map(p => [p.km, Math.round(p.z)]), points: picks }; $('wait').hidden = true; busy = false; show(null);
+    route = { v: 1, line, km: P.at(-1).km, up, down, steep, covered, longer: longer(P, h), shape: P.filter((_, i) => i % every === 0 || i === P.length - 1).map(p => [p.km, Math.round(p.z)]), points: picks }; $('wait').hidden = true; busy = false; show(null);
   } catch (e) { route = null; $('bar').hidden = true; $('step').textContent = `The ground could not be read. ${e.message ?? e}`; }
   finally { busy = false; $('build').disabled = false; }
 }
@@ -121,11 +121,11 @@ function show(id) {
   const r = route, mid = r.line[r.line.length >> 1], left = r.points.filter(p => !p.report).length, n = r.points.length, done = n && !left; line = r.line; $('plan').hidden = $('build').hidden = true; $('problems').innerHTML = r.problems ? problems(r) : '';
   $('facts').textContent = `${far(r.km)}, climbing ${high(r.up)} and dropping ${high(r.down)}.`;
   $('out').innerHTML = `${done ? '<div id="save"></div>' : ''}${profile(r)}<h2>${n === 1 ? 'The point' : `The ${n || 'missing'} points`} to look at</h2>
-    <p>${r.steep ? `We picked points where steep ground touches your line or sits above it. They stand for ${far(r.covered)} of the ${far(r.steep)} where that is so.` : '<b>We found no steep ground on or above your line.</b> The map misses some, so look for yourself.'} Tap the map to add a point, or drag one to move it.</p>
+    <p>${r.steep ? `We picked points where steep ground touches your line or sits above it. They stand for ${far(r.covered)} of the ${far(r.steep)} where that is so.` : '<b>We found no steep ground on your line or close above it.</b> The map misses some, so look for yourself.'}${r.longer - r.steep >= .1 ? ` <b>A rare, long slide could also reach ${far(r.longer)} of your line</b> from steep ground farther up, which these points may not cover.` : ''} Tap the map to add a point, or drag one to move it.</p>
     <ol class="parts">${r.points.map((p, i) => `<li><button class="part" aria-expanded="false"><i>${i + 1}</i><b>${NAMES[p.side]}, ${high(p.z)}${p.side === 'flat' ? '' : `, about ${Math.round(p.slope)}° on the map`}</b><span class="s">${why(p)}${p.report ? ` ${gist(p)}` : ''}</span></button><div hidden></div></li>`).join('')}</ol>
     ${left ? `<button id="model" class="big"${busy ? ' disabled' : ''}>Model the snow at ${left === n ? n === 1 ? 'this point' : `these ${n} points` : left === 1 ? 'the new point' : `the ${left} new points`}</button>` : ''}
     <div class="ctl"><button id="edit"${busy ? ' disabled' : ''}>Change the line</button>${done && Date.now() - r.made > 6 * 36e5 ? '<button id="fresh">Model it again with today’s weather</button>' : ''}</div>
-    <p class="s">Numbers follow your line and say nothing about danger. Steep here means ${STEEP}° or more on the map, on the line, or uphill within 2,000 ft of it and facing it. Against slopes people measured at 1,912 pits in the western US, this map still showed 44% of those of 30° or more as gentler than that. So it can’t tell you a slope is under 30°. Maps of Canada and Alaska do worse.</p>
+    <p class="s">Numbers follow your line and say nothing about danger. Steep here means ${STEEP}° or more on the map, on the line, or uphill within 2,000 ft of it and facing it. Against slopes people measured at 1,912 pits in the western US, this map still showed 44% of those of 30° or more as gentler than that. So it can’t tell you a slope is under 30°. Maps of Canada and Alaska do worse. For long slides we look up to a mile away, at least 18° up from your line.</p>
     <p class="s">Not in it: snow moved by wind, and shade from ridges and trees. Heights: <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, from open government data.${done ? ` Model: <a href="https://www.slf.ch/en/services-and-products/snowpack/">SNOWPACK</a> by SLF, run on your device. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, ECMWF, CC BY 4.0. Stations: USDA NRCS SNOTEL.${[...new Map(r.points.map(p => p.report.map).filter(x => x?.name).map(x => [x.name, x])).values()].map(x => ` Rain and snow: ${E(x.name)}${x.credit ? `, ${E(x.credit)}` : ''}${x.link ? `, ${E(new URL(x.link).host)}` : ''}${x.read ? `, read ${E(x.read)}` : ''}.`).join('')}` : ''}</p>`;
   $('out').querySelectorAll('.part').forEach((b, i) => { b.onclick = () => open(i); }); if (left) $('model').onclick = build;
   $('edit').onclick = () => { route = null; sky = null; $('out').hidden = $('wait').hidden = true; $('problems').innerHTML = ''; $('plan').hidden = false; if (location.hash) history.replaceState(null, '', location.pathname); draft(); };
