@@ -1,0 +1,120 @@
+1 BC days 2-4, ECMWF/GFS/NBM (3.7367373, (0.2, 0.15, 0.65), 1.0) equal 3.8498845 rows 55633
+2 West days 5-7 (2.6593864, (0.35, 0.1, 0.55), 1.0) equal 2.7044773 rows 220272
+4 West days 2-4: average miss (2.1405189920746954, (0.35, 0.25, 0.4), 0.9500000000000002) squared (24.74887434393111, (0.4, 0.3, 0.3), 1.0500000000000003)
+BC
+  western ratios                               n=55633 old=3.85 new=3.741 pct=-2.84 lo=-3.94 hi=-1.7 nbig=8016 big=-0.06 tot_old=-19.4 tot_new=-36.0
+  fitted                                       n=55633 old=3.85 new=3.737 pct=-2.94 lo=-4.15 hi=-1.68 nbig=8014 big=0.18 tot_old=-19.4 tot_new=-37.5
+  ECMWF only                                   n=55633 old=3.85 new=4.311 pct=11.97 lo=9.52 hi=14.34 nbig=9221 big=11.18 tot_old=-19.4 tot_new=-1.7
+  GFS only                                     n=55633 old=3.85 new=4.498 pct=16.84 lo=13.83 hi=20.24 nbig=9601 big=15.05 tot_old=-19.4 tot_new=0.8
+  NBM only                                     n=55633 old=3.85 new=3.956 pct=2.76 lo=0.72 hi=4.77 nbig=8046 big=5.6 tot_old=-19.4 tot_new=-57.4
+West
+  western ratios                               n=220272 old=2.704 new=2.683 pct=-0.79 lo=-1.83 hi=0.19 nbig=17648 big=2.82 tot_old=-31.2 tot_new=-42.0
+  fitted                                       n=220272 old=2.704 new=2.659 pct=-1.67 lo=-2.55 hi=-0.88 nbig=17643 big=1.12 tot_old=-31.2 tot_new=-39.7
+  ECMWF only                                   n=220272 old=2.704 new=2.903 pct=7.33 lo=5.26 hi=9.57 nbig=20811 big=8.36 tot_old=-31.2 tot_new=-20.6
+  GFS only                                     n=220272 old=2.704 new=3.187 pct=17.83 lo=15.69 hi=20.28 nbig=22262 big=22.29 tot_old=-31.2 tot_new=-16.8
+  NBM only                                     n=220272 old=2.704 new=2.776 pct=2.64 lo=0.36 hi=4.82 nbig=18412 big=10.51 tot_old=-31.2 tot_new=-56.1
+
+2021-22 (tuning winter)
+ 1. BC days 2 to 4, western ratios, against equal
+  all BC stations (229)                        n=55633 old=3.85 new=3.741 pct=-2.84 lo=-3.94 hi=-1.7 nbig=8016 big=-0.06 tot_old=-19.4 tot_new=-36.0
+  BC above 1,000 m (85)                        n=20912 old=4.498 new=4.56 pct=1.37 lo=0.47 hi=2.34 nbig=2994 big=2.81 tot_old=-36.6 tot_new=-51.0
+  BC below 1,000 m (144)                       n=34721 old=3.459 new=3.247 pct=-6.13 lo=-7.69 hi=-4.54 nbig=5022 big=-2.55 tot_old=-5.7 tot_new=-23.9
+  SNOTEL north of 48 N (41)                    n=11190 old=3.943 new=3.945 pct=0.04 lo=-1.09 hi=1.17 nbig=1709 big=1.74 tot_old=-24.9 tot_new=-35.8
+ 1. BC days 2 to 4, fitted, against equal
+  all BC stations (229)                        n=55633 old=3.85 new=3.737 pct=-2.94 lo=-4.15 hi=-1.68 nbig=8014 big=0.18 tot_old=-19.4 tot_new=-37.5
+  BC above 1,000 m (85)                        n=20912 old=4.498 new=4.564 pct=1.45 lo=0.46 hi=2.52 nbig=2993 big=3.01 tot_old=-36.6 tot_new=-52.3
+  BC below 1,000 m (144)                       n=34721 old=3.459 new=3.239 pct=-6.38 lo=-8.09 hi=-4.54 nbig=5021 big=-2.28 tot_old=-5.7 tot_new=-25.7
+  SNOTEL north of 48 N (41)                    n=11190 old=3.943 new=3.949 pct=0.14 lo=-1.11 hi=1.45 nbig=1708 big=2.2 tot_old=-24.9 tot_new=-37.4
+ 2. West days 5 to 7, western ratios, against equal
+  SNOTEL water                                 n=220272 old=2.704 new=2.683 pct=-0.79 lo=-1.83 hi=0.19 nbig=17648 big=2.82 tot_old=-31.2 tot_new=-42.0
+    day 5                                      n=73429 old=2.467 new=2.479 pct=0.48 lo=-0.58 hi=1.53 nbig=6048 big=3.55 tot_old=-29.9 tot_new=-39.2
+    day 6                                      n=73414 old=2.665 new=2.639 pct=-0.96 lo=-2.76 hi=0.77 nbig=5559 big=3.68 tot_old=-28.7 tot_new=-41.0
+    day 7                                      n=73429 old=2.982 new=2.931 pct=-1.7 lo=-3.4 hi=-0.06 nbig=6041 big=1.52 tot_old=-34.7 tot_new=-45.6
+  observers, inches                            n=155673 old=0.465 new=0.43 pct=-7.43 lo=-8.7 hi=-5.94 nbig=3398 big=-3.48 tot_old=21.2 tot_new=1.6
+ 2. West days 5 to 7, fitted, against equal
+  SNOTEL water                                 n=220272 old=2.704 new=2.659 pct=-1.67 lo=-2.55 hi=-0.88 nbig=17643 big=1.12 tot_old=-31.2 tot_new=-39.7
+    day 5                                      n=73429 old=2.467 new=2.46 pct=-0.28 lo=-1.47 hi=0.81 nbig=6075 big=1.91 tot_old=-29.9 tot_new=-37.2
+    day 6                                      n=73414 old=2.665 new=2.634 pct=-1.16 lo=-2.43 hi=0.06 nbig=5550 big=2.16 tot_old=-28.7 tot_new=-37.9
+    day 7                                      n=73429 old=2.982 new=2.885 pct=-3.27 lo=-4.75 hi=-1.77 nbig=6018 big=-0.38 tot_old=-34.7 tot_new=-44.0
+  observers, inches                            n=155673 old=0.465 new=0.427 pct=-8.02 lo=-9.45 hi=-6.49 nbig=3375 big=-5.63 tot_old=21.2 tot_new=3.4
+ 2. West days 5 to 7, ECMWF ensemble average added, against equal
+  SNOTEL water                                 n=220272 old=2.704 new=2.681 pct=-0.88 lo=-1.31 hi=-0.41 nbig=17315 big=-1.67 tot_old=-31.2 tot_new=-29.9
+    day 5                                      n=73429 old=2.467 new=2.454 pct=-0.53 lo=-1.25 hi=0.19 nbig=5923 big=-0.82 tot_old=-29.9 tot_new=-29.2
+    day 6                                      n=73414 old=2.665 new=2.66 pct=-0.19 lo=-0.76 hi=0.39 nbig=5482 big=-1.15 tot_old=-28.7 tot_new=-26.8
+    day 7                                      n=73429 old=2.982 new=2.929 pct=-1.77 lo=-2.36 hi=-1.14 nbig=5910 big=-2.77 tot_old=-34.7 tot_new=-33.4
+  observers, inches                            n=155673 old=0.465 new=0.461 pct=-0.71 lo=-1.32 hi=0.09 nbig=3284 big=-4.87 tot_old=21.2 tot_new=23.2
+ 4. West days 2 to 4, fitted to the squared miss, against fitted to the average miss
+  SNOTEL water, average miss                   n=220262 old=2.141 new=2.165 pct=1.14 lo=0.45 hi=1.91 nbig=17359 big=-2.38 tot_old=-26.3 tot_new=-15.5
+  SNOTEL water, squared miss                   n=220262 old=25.684 new=24.749 pct=-3.64 lo=-5.59 hi=-1.34 nbig=17359 big=-6.04 tot_old=-26.3 tot_new=-15.5
+  observers, inches, average miss              n=155843 old=0.355 new=0.385 pct=8.56 lo=7.62 hi=9.58 nbig=3343 big=4.07 tot_old=13.0 tot_new=30.8
+  observers, inches, squared miss              n=155843 old=1.277 new=1.416 pct=10.91 lo=8.05 hi=14.26 nbig=3343 big=6.52 tot_old=13.0 tot_new=30.8
+
+2020-21
+ 1. BC days 2 to 4, western ratios, against equal
+  all BC stations (221)                        n=54876 old=3.024 new=2.957 pct=-2.19 lo=-3.07 hi=-1.31 nbig=6936 big=1.07 tot_old=-7.4 tot_new=-21.8
+  BC above 1,000 m (85)                        n=21563 old=3.257 new=3.301 pct=1.36 lo=0.61 hi=2.23 nbig=2716 big=2.88 tot_old=-23.7 tot_new=-36.6
+  BC below 1,000 m (136)                       n=33313 old=2.873 new=2.735 pct=-4.79 lo=-6.19 hi=-3.53 nbig=4220 big=-0.33 tot_old=5.9 tot_new=-9.7
+  SNOTEL north of 48 N (41)                    n=11057 old=3.162 new=3.187 pct=0.8 lo=-0.35 hi=1.87 nbig=1621 big=3.05 tot_old=-19.3 tot_new=-23.5
+ 1. BC days 2 to 4, fitted, against equal
+  all BC stations (221)                        n=54876 old=3.024 new=2.946 pct=-2.56 lo=-3.5 hi=-1.57 nbig=6953 big=0.81 tot_old=-7.4 tot_new=-22.9
+  BC above 1,000 m (85)                        n=21563 old=3.257 new=3.302 pct=1.37 lo=0.52 hi=2.38 nbig=2719 big=2.78 tot_old=-23.7 tot_new=-37.4
+  BC below 1,000 m (136)                       n=33313 old=2.873 new=2.716 pct=-5.44 lo=-6.96 hi=-4.08 nbig=4234 big=-0.71 tot_old=5.9 tot_new=-11.1
+  SNOTEL north of 48 N (41)                    n=11057 old=3.162 new=3.176 pct=0.47 lo=-0.8 hi=1.65 nbig=1624 big=2.96 tot_old=-19.3 tot_new=-24.2
+ 2. West days 5 to 7, western ratios, against equal
+  SNOTEL water                                 n=217342 old=2.608 new=2.63 pct=0.82 lo=-0.56 hi=2.17 nbig=17849 big=4.6 tot_old=-18.0 tot_new=-22.6
+    day 5                                      n=72447 old=2.455 new=2.487 pct=1.31 lo=-0.51 hi=3.05 nbig=5889 big=3.38 tot_old=-22.8 tot_new=-25.8
+    day 6                                      n=72447 old=2.567 new=2.614 pct=1.82 lo=-0.26 hi=4.27 nbig=5949 big=7.58 tot_old=-11.4 tot_new=-17.5
+    day 7                                      n=72448 old=2.803 new=2.788 pct=-0.54 lo=-2.48 hi=1.67 nbig=6011 big=3.12 tot_old=-19.3 tot_new=-24.0
+  observers, inches                            n=152823 old=0.571 new=0.555 pct=-2.74 lo=-5.01 hi=-0.36 nbig=3644 big=5.13 tot_old=46.4 tot_new=35.8
+ 2. West days 5 to 7, fitted, against equal
+  SNOTEL water                                 n=217342 old=2.608 new=2.59 pct=-0.69 lo=-1.86 hi=0.37 nbig=17432 big=1.73 tot_old=-18.0 tot_new=-22.9
+    day 5                                      n=72447 old=2.455 new=2.453 pct=-0.08 lo=-1.69 hi=1.34 nbig=5743 big=0.81 tot_old=-22.8 tot_new=-26.3
+    day 6                                      n=72447 old=2.567 new=2.557 pct=-0.39 lo=-2.31 hi=1.49 nbig=5880 big=4.09 tot_old=-11.4 tot_new=-17.1
+    day 7                                      n=72448 old=2.803 new=2.761 pct=-1.5 lo=-3.31 hi=0.29 nbig=5809 big=0.51 tot_old=-19.3 tot_new=-24.7
+  observers, inches                            n=152823 old=0.571 new=0.549 pct=-3.7 lo=-5.74 hi=-1.64 nbig=3438 big=1.22 tot_old=46.4 tot_new=34.8
+ 2. West days 5 to 7, ECMWF ensemble average added, against equal
+  SNOTEL water                                 n=217342 old=2.608 new=2.564 pct=-1.7 lo=-2.24 hi=-1.11 nbig=16096 big=-2.69 tot_old=-18.0 tot_new=-19.3
+    day 5                                      n=72447 old=2.455 new=2.422 pct=-1.31 lo=-1.9 hi=-0.65 nbig=5332 big=-1.93 tot_old=-22.8 tot_new=-23.9
+    day 6                                      n=72447 old=2.567 new=2.51 pct=-2.22 lo=-3.02 hi=-1.4 nbig=5358 big=-3.0 tot_old=-11.4 tot_new=-13.2
+    day 7                                      n=72448 old=2.803 new=2.759 pct=-1.57 lo=-2.62 hi=-0.55 nbig=5406 big=-3.07 tot_old=-19.3 tot_new=-20.2
+  observers, inches                            n=152823 old=0.571 new=0.56 pct=-1.93 lo=-2.71 hi=-1.09 nbig=3041 big=-4.57 tot_old=46.4 tot_new=43.9
+ 4. West days 2 to 4, fitted to the squared miss, against fitted to the average miss
+  SNOTEL water, average miss                   n=217355 old=2.101 new=2.137 pct=1.68 lo=1.12 hi=2.24 nbig=16208 big=-0.33 tot_old=-19.6 tot_new=-11.0
+  SNOTEL water, squared miss                   n=217355 old=21.583 new=21.511 pct=-0.33 lo=-1.92 hi=1.21 nbig=16208 big=-1.69 tot_old=-19.6 tot_new=-11.0
+  observers, inches, average miss              n=152684 old=0.417 new=0.447 pct=7.19 lo=6.37 hi=8.08 nbig=3027 big=4.83 tot_old=28.1 tot_new=43.3
+  observers, inches, squared miss              n=152684 old=1.301 new=1.448 pct=11.33 lo=8.05 hi=15.11 nbig=3027 big=10.61 tot_old=28.1 tot_new=43.3
+
+2022-23
+ 1. BC days 2 to 4, western ratios, against equal
+  all BC stations (226)                        n=19062 old=3.426 new=3.432 pct=0.15 lo=-1.33 hi=1.69 nbig=2992 big=0.0 tot_old=-14.9 tot_new=-23.2
+  BC above 1,000 m (86)                        n=7312 old=3.996 new=4.12 pct=3.09 lo=2.28 hi=3.9 nbig=1032 big=2.09 tot_old=-38.8 tot_new=-45.5
+  BC below 1,000 m (140)                       n=11750 old=3.072 new=3.003 pct=-2.22 lo=-4.65 hi=0.26 nbig=1960 big=-1.84 tot_old=5.3 tot_new=-4.3
+  SNOTEL north of 48 N (40)                    n=3720 old=3.551 new=3.545 pct=-0.17 lo=-1.65 hi=1.51 nbig=659 big=-0.65 tot_old=-26.9 tot_new=-31.8
+ 1. BC days 2 to 4, fitted, against equal
+  all BC stations (226)                        n=19062 old=3.426 new=3.429 pct=0.07 lo=-1.69 hi=1.89 nbig=2991 big=-0.16 tot_old=-14.9 tot_new=-23.8
+  BC above 1,000 m (86)                        n=7312 old=3.996 new=4.122 pct=3.14 lo=2.17 hi=4.11 nbig=1035 big=2.07 tot_old=-38.8 tot_new=-45.6
+  BC below 1,000 m (140)                       n=11750 old=3.072 new=2.997 pct=-2.42 lo=-5.11 hi=0.44 nbig=1956 big=-2.13 tot_old=5.3 tot_new=-5.3
+  SNOTEL north of 48 N (40)                    n=3720 old=3.551 new=3.535 pct=-0.45 lo=-1.81 hi=1.07 nbig=660 big=-0.83 tot_old=-26.9 tot_new=-31.6
+ 2. West days 5 to 7, western ratios, against equal
+  SNOTEL water                                 n=74804 old=3.297 new=3.345 pct=1.47 lo=-0.48 hi=3.48 nbig=9251 big=2.15 tot_old=-19.5 tot_new=-20.0
+    day 5                                      n=24936 old=2.957 new=2.993 pct=1.2 lo=-1.36 hi=3.94 nbig=2979 big=1.35 tot_old=-20.6 tot_new=-19.9
+    day 6                                      n=24933 old=3.243 new=3.304 pct=1.88 lo=-2.01 hi=5.78 nbig=3171 big=3.25 tot_old=-19.9 tot_new=-20.1
+    day 7                                      n=24935 old=3.69 new=3.739 pct=1.33 lo=-1.76 hi=4.77 nbig=3101 big=1.76 tot_old=-18.2 tot_new=-20.1
+  observers, inches                            n=53179 old=0.791 new=0.752 pct=-4.88 lo=-7.45 hi=-2.47 nbig=2088 big=0.7 tot_old=30.5 tot_new=14.6
+ 2. West days 5 to 7, fitted, against equal
+  SNOTEL water                                 n=74804 old=3.297 new=3.31 pct=0.4 lo=-1.05 hi=2.05 nbig=9078 big=0.58 tot_old=-19.5 tot_new=-19.9
+    day 5                                      n=24936 old=2.957 new=2.964 pct=0.23 lo=-1.55 hi=2.12 nbig=2940 big=-0.36 tot_old=-20.6 tot_new=-20.5
+    day 6                                      n=24933 old=3.243 new=3.241 pct=-0.07 lo=-2.47 hi=2.46 nbig=3115 big=0.3 tot_old=-19.9 tot_new=-20.1
+    day 7                                      n=24935 old=3.69 new=3.724 pct=0.94 lo=-1.98 hi=4.19 nbig=3023 big=1.55 tot_old=-18.2 tot_new=-19.0
+  observers, inches                            n=53179 old=0.791 new=0.758 pct=-4.18 lo=-6.64 hi=-1.79 nbig=2093 big=-0.16 tot_old=30.5 tot_new=19.1
+ 2. West days 5 to 7, ECMWF ensemble average added, against equal
+  SNOTEL water                                 n=74804 old=3.297 new=3.247 pct=-1.51 lo=-2.32 hi=-0.71 nbig=8603 big=-2.52 tot_old=-19.5 tot_new=-20.8
+    day 5                                      n=24936 old=2.957 new=2.925 pct=-1.1 lo=-1.87 hi=-0.26 nbig=2805 big=-1.51 tot_old=-20.6 tot_new=-22.4
+    day 6                                      n=24933 old=3.243 new=3.187 pct=-1.75 lo=-3.25 hi=-0.24 nbig=2933 big=-2.74 tot_old=-19.9 tot_new=-20.9
+    day 7                                      n=24935 old=3.69 new=3.63 pct=-1.62 lo=-2.93 hi=-0.25 nbig=2865 big=-3.09 tot_old=-18.2 tot_new=-19.0
+  observers, inches                            n=53179 old=0.791 new=0.794 pct=0.38 lo=-0.77 hi=1.64 nbig=1973 big=-4.3 tot_old=30.5 tot_new=34.1
+ 4. West days 2 to 4, fitted to the squared miss, against fitted to the average miss
+  SNOTEL water, average miss                   n=74810 old=2.779 new=2.801 pct=0.77 lo=-0.8 hi=2.34 nbig=8894 big=-0.57 tot_old=-23.3 tot_new=-15.2
+  SNOTEL water, squared miss                   n=74810 old=41.322 new=39.369 pct=-4.73 lo=-9.43 hi=2.39 nbig=8894 big=-6.16 tot_old=-23.3 tot_new=-15.2
+  observers, inches, average miss              n=53110 old=0.599 new=0.648 pct=8.17 lo=6.97 hi=9.45 nbig=1887 big=6.96 tot_old=12.7 tot_new=28.6
+  observers, inches, squared miss              n=53110 old=2.274 new=2.612 pct=14.83 lo=10.99 hi=19.06 nbig=1887 big=14.32 tot_old=12.7 tot_new=28.6

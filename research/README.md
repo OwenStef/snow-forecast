@@ -33,6 +33,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 |---|---|---|
 | [early-tests.md](early-tests.md) | Which models are best, and do simple corrections help? The first tests, in the West, Alaska, Japan and Europe | **Used:** western weights and Alaska's 70% cut. Everything else failed |
 | [forecast-backtest](forecast-backtest/results.md) | Are the model weights right in every region? | **Used** on day 1 in British Columbia and Alaska. The western weights held up on two unseen winters. Corrections to storm odds and to big, wet storms failed |
+| [past-winters](past-winters/results.md) | Do other weights, two ideas from deep-powder, or odds from model disagreement win on forecasts as issued in 2020-21 to 2022-23? | **Not used.** Nothing passed. Equal weights stay on days 2 to 4 in British Columbia and days 5 to 7 in the West. Two near misses to retest: storm odds from disagreement, and ECMWF's ensemble average on days 5 to 7 |
 | [terrain-wind](terrain-wind/results.md) | Can terrain and station history make wind, temperature and snow closer? | **Used:** gust, high and low weights, and less snow near freezing in the Northeast, Mid-Atlantic and Midwest. **Not used:** terrain in gusts, station corrections for snow, strong-gust boosts and others |
 | [snowpack-correction](snowpack-correction.md) | Can measured snowpack correct snow totals? | **Not used.** No clear win. Worth one retest after this season |
 | [wet-bulb-test](wet-bulb-test/results.md) | Does humidity tell rain from snow better? | **Used** for the snow level line only. It failed for snow totals |
@@ -63,7 +64,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 To do later:
 
 - From December 31: score the December 28 to 30 storm with [wind-test/storm-check](wind-test/storm-check/README.md).
-- With January to March 2027 storms: retest the near misses in `terrain-wind/results.md`, and run the PowderBench comparison again.
+- With January to March 2027 storms: retest the near misses in `terrain-wind/results.md` and `past-winters/results.md`, and run the PowderBench comparison again.
 - `pit-model/locked-round3.json` lists 337 pits nobody has scored. Please don't use them for tuning.
 
 ## Before you use these files
