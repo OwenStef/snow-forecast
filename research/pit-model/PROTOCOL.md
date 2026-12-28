@@ -132,3 +132,11 @@ Asked by a professional's review: no fresh snow under a crust, and facets nearly
 - Checked on 1,056 other pits, 152 sunny ones and 218 SnowEx pits, all scored before: results/layer-order.txt. Layer types up on all of them (+0.5 to +1.3). Crust yes or no in the top meter +1.1 on 1,655 pits, -2.6 on the sunny ones and -3.2 on SnowEx, each within chance.
 - First pick and three picks: unchanged by design, they use the model's own grain sizes. A bonus for old surfaces next to a crust did not help the first pick (+0.8, -0.3 and -1.0, 1.3 to 2.7 either way), so it is not used.
 - The page itself, opened at 12 places with saved weather for a real winter day, 9 sides each: new snow under a crust in 8 of 108 pits before and 0 after, crusts with no facets beside them 50 of 154 and 20 of 107.
+
+## Burial dates and the weather before them (Dec 28)
+Forecasters name a layer by the day it was buried and the weather that made it. The page now does the first and gives the weather as fact.
+- Check: dates that observers wrote in their notes beside a layer, in about 3,400 western pits from the sets already run (the comments stay out of the repo). Notes about storm snow, test results and new snow were left out, 164 dated layers remained. Results: results/burial-dates.txt.
+- 139 of them have a listed weak layer within 10 cm or 10% of the depth. Its burial date is within 2 days for 52%, within a week for 71%, with no lean early or late. A guess of the usual age gets 12 and 45%.
+- A note's date can be the day a crust formed, not the day it was buried, so some of the misses are not misses.
+- Weather words: cold (mean under -5 C) came before 63% of dated facets and hoar, 41% of crusts and 33% of rain crusts. Air above 1 C came before 80% of rain crusts and 53% of all listed layers. The model had rain before only 13% of the rain crusts, so the page never says rain or thaw made a layer. It gives the temperatures and mentions rain when there was some.
+- The 65 dated Mores Creek layers used by the season chart test were not in this check: what we have for them is the day of the report and a depth, not a burial date.

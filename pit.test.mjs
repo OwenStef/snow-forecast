@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { order } from './public/pit/order.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { order } from './public/pit/order.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { before, daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -29,7 +29,7 @@ test('the weak layers listed are old surfaces, dry and cold spells under a storm
   const n = 48, on = f => Array.from({ length: n }, (_, i) => f(i)), days = { day: on(i => T0 + i * DAY), p: on(i => i < 20 ? .6 : i >= 45 ? 1.5 : 0), rain: on(() => 0), t: on(() => -9), hi: on(() => -4), lo: on(() => -16) };
   const p = { t: T0 + n * DAY, h: [40, 70, 75, 100], g: [440, 330, 550, 110, 0], hard: [3, 3, 1, 1], gs: [1, .5, 2, .5], sp: [.2, .6, .1, .5], rho: [250, 250, 220, 80], T: [-1, -2, -4, -8], age: [45, 35, 29, 2] }, L = layers(p), W = weak(p, days, 0, L);
   assert.deepEqual(L.map(l => [l.top, l.bottom, l.kind]), [[0, 25, 'N'], [25, 30, 'D'], [30, 60, 'R'], [60, 100, 'F']]);
-  assert.equal(W[0].kind, 'D'); assert.equal(W[0].at, 25); assert.equal(W[0].dry, 25); assert.equal(W[0].buried, T0 + 45 * DAY); assert.ok(W.length <= 3); for (const a of W) for (const b of W) assert.ok(a === b || Math.abs(a.at - b.at) > 20);
+  assert.equal(W[0].kind, 'D'); assert.equal(W[0].at, 25); assert.equal(W[0].dry, 25); assert.equal(W[0].buried, T0 + 45 * DAY); assert.deepEqual(Object.keys(W[0].air), ['mean', 'low', 'high', 'rain']); assert.ok(W[0].air.low <= W[0].air.mean && W[0].air.mean <= W[0].air.high); assert.ok(W.length <= 3); for (const a of W) for (const b of W) assert.ok(a === b || Math.abs(a.at - b.at) > 20);
   assert.equal(WEIGHTS.length, surfaces(days, 100)[0].x.length); assert.deepEqual(surfaces({ p: [], rain: [], t: [], hi: [], lo: [] }, 100), []); assert.deepEqual(layers({ h: [] }), []); assert.deepEqual(weak({ h: [] }, days, 0), []);
 });
 test('a storm that starts as rain and ends as snow puts its rain first, and days are summed in local time', () => {
@@ -106,6 +106,13 @@ test('a thick block of model crust becomes one thin, hard crust', () => {
   for (let i = 10; i < 40; i++) { p.g[i] = 772; p.hard[i] = -5; p.rho[i] = 400; p.gs[i] = 1.2; }
   observe(p, { lat: 44, lon: -115.7, elev: 2300, aspect: 180 }); const C = p.kinds.flatMap((k, i) => k === 'C' ? [i] : []);
   assert.equal(C.length, 2, 'two layers of 2 cm'); assert.equal(C[1] - C[0], 1); assert.ok(C.every(i => i >= 10 && i < 40 && p.hard[i] >= 3.5)); assert.ok(p.kinds.every(k => KINDS[k]) && p.hard.every(Number.isFinite));
+});
+test('a weak layer says when it was buried and the weather before that, and an old saved report still opens', () => {
+  const days = { rain: [0, 0, .3, 0, 0], t: [-9, -8, -7, -6, 5], hi: [-2, -3, -4, 1, 9], lo: [-20, -12, -11, -10, 0] };
+  assert.deepEqual(before(days, 4, 3), { mean: -7, low: -12, high: 1, rain: .3 }); assert.equal(before(days, 1, 0).low, -20); assert.equal(before(days, 2, 9).low, -20);
+  const w = { top: 20, bottom: 40, kind: 'F', hard: 1, size: 1.5, at: 30, buried: Date.UTC(2026, 11, 18, 7) }, say = more => side({ t: Date.UTC(2026, 11, 28), made: Date.UTC(2026, 11, 28), angle: 35, sides: { N: { depth: 60, layers: [{ top: 0, bottom: 60, kind: 'F', hard: 1, size: 1 }], weak: [{ ...w, ...more }] } } }, 'N');
+  assert.match(say({ dry: 9, air: { mean: -8, low: -20, high: 1, rain: .3 } }), /buried about Dec 18, after 9 cold days with little or no snow, −4°F to 34°F, with some rain\./);
+  assert.match(say({ dry: 0, air: { mean: -2, low: -4, high: 0, rain: 0 } }), /buried about Dec 18, between storms, 25°F to 32°F\./); assert.match(say({ dry: 9 }), /buried about Dec 18, after 9 days with little or no snow\./);
 });
 test('layers are named together: no week-old new snow under a crust, facets beside it, no depth hoar on facets', () => {
   // Six layers of 5 cm from the ground up. Each has a slight lead for a name that does not fit its neighbors.

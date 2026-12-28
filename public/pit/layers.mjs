@@ -1,6 +1,6 @@
 // What a modeled profile says, in a form people can read: classes of grains, joined layers, and the buried weak ones.
 // profile = one entry of read() in model.mjs. Depths here are in cm from the snow surface.
-import { surfaces, rank } from './surfaces.mjs';
+import { surfaces, rank, before } from './surfaces.mjs';
 export const KINDS = {
   N: ['New or recent snow', 'PP, DF', '#8fd16a'], R: ['Rounded grains', 'RG', '#f5b7c4'], X: ['Rounding facets', 'FCxr', '#cfe3ef'], F: ['Facets', 'FC', '#9cc8e8'],
   D: ['Depth hoar', 'DH', '#3f63d6'], S: ['Surface hoar', 'SH', '#d94fd3'], C: ['Crust or ice', 'MFcr, IF', '#e2483d'], M: ['Wet or melted grains', 'MF', '#f0a19a'],
@@ -26,14 +26,14 @@ export const deeper = (list, by) => list.map(l => ({ ...l, top: l.top * by, bott
 // Old snow surfaces most likely to matter, in the order surfaces.mjs learned from real pits, each found in this profile by the age of
 // the snow on top of it. Coarse grains under light snow move one up: the score gains ln(grain size [mm]) - ln(slab density), and that
 // needed no fitting. days = daily() of the weather, tz = hours from UTC. We would rather list one too many than miss one.
-// Each entry: { at [cm down], dry [days before], buried [ms], and the layer there }. The most likely first.
+// Each entry: { at [cm down], dry [days before], buried [ms], air = before() in surfaces.mjs, and the layer there }. The most likely first.
 export function weak(p, days, tz, list = layers(p), most = 3) {
   const n = p?.h?.length ?? 0; if (n < 3 || !list.length) return [];
   const H = p.h[n - 1], near = Math.max(10, .1 * H), size = p.grain ?? p.gs, out = [], found = rank(surfaces(days, H)).map(s => {
     const buried = days.day[s.k] - tz * 36e5, old = (p.t - buried) / 864e5; let i = n - 1; while (i >= 0 && p.age[i] < old) i--;
     const at = H - (i < 0 ? 0 : p.h[i]); let big = .1, mass = 0, slab = 0;
     for (let k = 0; k < n; k++) { if (Math.abs(H - p.h[k] - at) <= 5) big = Math.max(big, size[k]); if (k > i) { const cm = p.h[k] - (k ? p.h[k - 1] : 0); mass += p.rho[k] * cm; slab += cm; } }
-    return { at, dry: s.dry, buried, score: s.score + Math.log(big) - Math.log(slab ? mass / slab : 100) };
+    return { at, dry: s.dry, buried, air: before(days, s.k, s.dry), score: s.score + Math.log(big) - Math.log(slab ? mass / slab : 100) };
   }).filter(s => s.at >= 8 && s.at <= H - 1).sort((a, b) => b.score - a.score);
   // Neighboring surfaces count together, less the farther apart they are, because the snow between them is part of the same weak zone.
   const sum = found.map(s => found.reduce((a, o) => a + Math.exp(o.score - found[0].score) * Math.max(0, 1 - Math.abs(o.at - s.at) / (.75 * near)), 0));
