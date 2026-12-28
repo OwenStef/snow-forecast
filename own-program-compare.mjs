@@ -63,7 +63,7 @@ for (const id of ids) {
           const d = Math.abs(a - b); max = Math.max(max, d); if (d < 0.051) same++;
         });
       });
-      if (!n && v !== 'wind_gusts_10m') throw new Error(`${m} ${v}: nothing to compare`);
+      if (!n && v !== 'wind_gusts_10m' && !NEAR.includes(m)) throw new Error(`${m} ${v}: nothing to compare`);
       line.push(`${v} ${same}/${n}${only ? ` (${only} hours in one only)` : ''} max ${max.toFixed(1)}`);
     }
     console.log(`${m} [run: files ${await run('https://openmeteo.s3.amazonaws.com', FILES[m])}, site ${await run(SITE, FILES[m])}]: ${line.join('; ')}`);

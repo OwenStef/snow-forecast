@@ -5,7 +5,7 @@ export const Z = 13, SIZE = 512, SLOPE = 20, WAY = 50;
 const R = Math.PI / 180, HOST = 'https://tiles.mapterhorn.com/';
 const pixel = (lat, lon) => { const n = SIZE * 2 ** Z, s = Math.sin(lat * R); return [(lon + 180) / 360 * n - .5, (.5 - Math.log((1 + s) / (1 - s)) / 4 / Math.PI) * n - .5]; };
 // One tile as its red, green, blue and alpha values, or null where there is none at that zoom.
-async function picture(z, x, y) {
+export async function picture(z, x, y) {
   const r = await fetch(`${HOST}${z}/${x}/${y}.webp`, { signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (!r.ok) throw new Error('The map of the ground did not load.');
   const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = c.height = SIZE;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, SIZE, SIZE).data;

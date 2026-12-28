@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -75,6 +75,11 @@ test('a report is plain data for all aspects or a few, and draws the same after 
   assert.match(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'Wind Slab', likely: 'likely', where: [['Above treeline', ['N', 'NE']]] }] } }), /Wind Slab.*Above treeline: N, NE/); assert.doesNotMatch(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'x', where: [] }] } }), /href/);
 });
 
+test('the map colors each slope by the way it faces, and flat ground not at all', () => {
+  [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]].forEach(([e, s], i) => { const o = facing((x, y) => (e * x + s * y) * 4, 7, 32); assert.ok(o.every(v => v === i), `${WAYS[i][1]} came out as ${o[0]}`); });
+  assert.ok(facing((x, y) => x * .3, 7, 32).every(v => v === 255)); // 2.5 degrees
+  assert.equal(new Set(WAYS.map(w => w[2])).size, 8);
+});
 // Tiles of a made-up slope: height rises north and east by so many meters per meter, near 40 N, 106 W
 const tiles = (north, east, { missing = false, noise = 0 } = {}) => async (z, x, y) => {
   if (missing && z === Z) return null;
@@ -94,4 +99,16 @@ test('a browser that changes the colors, or a map that does not answer, gives th
   await assert.rejects(point(40, -106, tiles(-.7, 0, { noise: 50 })), /changes the map/); await assert.rejects(point(40, -106, async () => null), /no map/);
   const was = globalThis.fetch; globalThis.fetch = async u => { assert.match(String(u), /elevation\?/); return { ok: true, json: async () => ({ elevation: [3000, 2937, 3063, 3000, 3000] }) }; };
   try { const g = await ground(40, -106, async () => { throw new Error('off'); }); assert.equal(g.elev, 3000); near(g.slope, 35, .1); near(g.aspect, 0, .1); } finally { globalThis.fetch = was; }
+});
+test('a thick block of model crust becomes one thin, hard crust', () => {
+  const n = 60, f = v => Array(n).fill(v), p = { t: Date.UTC(2026, 0, 20), h: f(0).map((_, i) => 2 * (i + 1)), g: f(330), hard: f(-3), gs: f(.6), sp: f(.8), rho: f(260), T: f(-3), age: f(0).map((_, i) => 60 - i) };
+  for (let i = 10; i < 40; i++) { p.g[i] = 772; p.hard[i] = -5; p.rho[i] = 400; p.gs[i] = 1.2; }
+  observe(p, { lat: 44, lon: -115.7, elev: 2300, aspect: 180 }); const C = p.kinds.flatMap((k, i) => k === 'C' ? [i] : []);
+  assert.equal(C.length, 2, 'two layers of 2 cm'); assert.equal(C[1] - C[0], 1); assert.ok(C.every(i => i >= 10 && i < 40 && p.hard[i] >= 3.5)); assert.ok(p.kinds.every(k => KINDS[k]) && p.hard.every(Number.isFinite));
+});
+test('old surfaces close together count as one weak zone', () => {
+  // Storms on days 45 and 49 bury surfaces 5 cm apart. The best surface alone scores 1, and a neighbor adds to that.
+  const make = storms => { const d = { day: [], p: [], rain: [], t: [], hi: [], lo: [] }; for (let i = 0; i < 80; i++) { d.day.push(T0 + i * DAY); d.p.push(i < 20 || storms.includes(i) ? 1 : 0); d.rain.push(0); d.t.push(-9); d.hi.push(-4); d.lo.push(-16); } return d; };
+  const p = { t: T0 + 80 * DAY, h: [50, 55, 60, 80, 110], g: [330, 330, 330, 330, 110], hard: [3, 3, 3, 3, 1], gs: [1, 1, 1, 1, .5], sp: [.5, .5, .5, .5, .5], rho: [250, 250, 250, 200, 80], T: [-1, -2, -4, -8, -9], age: [62, 34.5, 30.5, 9.5, 2] };
+  const best = d => Math.max(...weak(p, d, 0).map(l => l.score)); assert.ok(best(make([45, 49])) > 1.01);
 });
