@@ -107,3 +107,11 @@ Result: results/snowex-fresh-test.txt. The first scoring run read 10 pits only, 
 - Tried on the surveys: Bellaire's new snow density (no change), Kojima's settling (much too dense), half the wind (depth closer, density not), viscosity times 3 (density +2%, depth -5%) and times 8 (too light).
 - On 299 tuning pits: viscosity times 3 took the depth miss from 16.8 to 20.1% with the stretch and 18.2% without, types -0.2, first pick -1.5 (3.3 either way). Half the wind: 17.4%, types -0.2, first pick -1.0. Neither is used.
 - April: 34% of types in 21 SnowEx pits. Naming the model's melted layers as melted gains 28 points there and loses 26 points on 14 spring SnowPilot pits, because the model melts through too early. Not changed. It needs spring pits to learn from.
+
+## Lidar depth correction, checked at real pits (Dec 28)
+The lidar check (multipliers fitted at Mores Creek, Idaho, better at 10 of 10 other place-winters) asked for one more test: does it lower the depth miss at pits? It does not. On 2,046 scored pits, depth after the thin snow stretch, weather stations resampled:
+- Sun side and steepness: typical miss 16.4 to 17.2%, mean log miss +0.003 (-0.000 to +0.006). With only the 1,540 pits whose steepness was written down: 16.7 to 17.2%.
+- Height above the 9 km area around it: 16.4 to 18.6%, clearly worse (+0.017, +0.009 to +0.025). The version fitted with wind, its height term included and its wind terms left out: 21.0%. The wind terms were not tested here, because pit positions are too coarse for them.
+- Idaho alone, 112 pits: 15.3 to 12.9%, but the mean log miss did not change (-0.001, -0.015 to +0.014).
+- The pits lean the same way as the lidar at about a third of the size: sun side -0.05 (-0.11 to +0.01) against -0.19, east +0.05 against +0.15. A likely reason, not tested: people dig where the snow is deep enough, and lidar sees the bare and scoured ground too.
+Not used. Script: scripts/round7/lidar.py.
