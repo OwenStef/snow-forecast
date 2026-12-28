@@ -4025,10 +4025,12 @@ run("Done leads back to the page and the control you came from", async (open2) =
   await p.h1("Settings");
   await p.click("[data-done]");
   await p.h1("Alta");
-  await p.goto(base + "#settings/areas");
-  await p.h1("Ski area pages");
-  await p.click("[data-edit]");
-  await p.h1("Settings");
+  const q = await open2("#settings/areas");
+  await q.h1("Ski area pages");
+  await q.click("[data-edit]");
+  await q.h1("Settings");
+  await q.click("[data-done]");
+  await q.h1("Most at");
 });
 run("every Customize screen has an address, and a wrong one shows the settings", async (open2) => {
   const p = await open2("#settings/nothing", { prefs: { fav: ["alta"] } });
