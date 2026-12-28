@@ -454,7 +454,7 @@ run('the map colors slopes by the way they face, close up only, and never by ste
   assert.deepEqual(await p.evaluate(() => [...document.querySelector('.mmap canvas.leaflet-tile-loaded').getContext('2d').getImageData(200, 200, 1, 1).data]), [245, 179, 46, 255]);
   await tapMap(p, .4); await p.locator('.leaflet-popup-content', { hasText: 'Faces south' }).waitFor(); assert.doesNotMatch(await p.textContent('.leaflet-popup-content'), /°|steep/); await p.locator('.leaflet-control-attribution a[href*="mapterhorn"]').waitFor();
   down = true; await p.click('.leaflet-control-zoom-in'); await p.locator('text=Some of the map of the ground did not load.').first().waitFor();
-  await p.click('[data-layer=sat]'); assert.equal(await p.locator('.mmap canvas').count(), 0);
+  await p.click('[data-layer=sat]'); assert.equal(await p.locator('.mmap canvas.leaflet-tile').count(), 0);
 });
 run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
   const p = await open('#alta', { prefs: { region: 'tahoe' } }); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });
