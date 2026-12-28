@@ -1,0 +1,60 @@
+model air at its own ground minus station air, then with 5 C/km
+ZER 1638 -1.39 km raw -10.7 | 5/km: all -3.8 day -3.8 night -3.9 cloudy -3.6 clear -3.6 western oriented slo
+ULR 1346 -0.96 km raw -4.6 | 5/km: all +0.2 day -0.2 night +0.6 cloudy -1.1 clear +2.8 plain
+SCU 1304 -0.90 km raw -6.9 | 5/km: all -2.4 day -0.9 night -3.5 cloudy -2.3 clear -2.2 south-eastern orient
+SMM 1386 -0.86 km raw -7.1 | 5/km: all -2.8 day -0.2 night -4.6 cloudy -2.0 clear -3.6 north-western orient
+ANT 1435 -0.85 km raw -4.8 | 5/km: all -0.5 day -0.6 night -0.5 cloudy -2.4 clear +2.9 basin
+SIA 1804 -0.83 km raw -4.8 | 5/km: all -0.7 day -1.1 night -0.4 cloudy -1.3 clear +0.5 plain
+BLA 1548 -0.80 km raw -5.7 | 5/km: all -1.7 day -1.4 night -1.8 cloudy -2.5 clear -0.3 valley
+LAT 1408 -0.75 km raw -6.4 | 5/km: all -2.7 day -1.3 night -3.6 cloudy -2.5 clear -2.8 south-western orient
+EVO 1825 -0.75 km raw -5.9 | 5/km: all -2.2 day -1.7 night -2.3 cloudy -1.6 clear -2.6 south-western orient
+DAV 1594 -0.72 km raw -5.5 | 5/km: all -1.9 day -1.7 night -2.1 cloudy -2.1 clear -1.5 south-eastern orient
+SAM 1709 -0.70 km raw -3.3 | 5/km: all +0.2 day +0.0 night +0.4 cloudy -0.8 clear +1.8 plain
+MTE 1580 -0.67 km raw -3.9 | 5/km: all -0.6 day +0.1 night -1.1 cloudy -0.8 clear +0.0 valley
+BIV 1856 -0.64 km raw -5.3 | 5/km: all -2.1 day -1.4 night -2.6 cloudy -2.2 clear -1.6 southern oriented sl
+SIM 1465 -0.60 km raw -6.1 | 5/km: all -3.1 day -1.0 night -4.4 cloudy -1.8 clear -4.2 valley
+BIN 1479 -0.59 km raw -6.6 | 5/km: all -3.7 day -1.8 night -4.9 cloudy -3.2 clear -4.2 valley
+ABO 1321 -0.54 km raw -5.7 | 5/km: all -3.0 day -1.8 night -3.6 cloudy -2.8 clear -2.8 south-eastern orient
+GRC 1605 -0.53 km raw -5.3 | 5/km: all -2.6 day -0.7 night -3.8 cloudy -2.0 clear -3.2 western oriented slo
+BEH 2260 -0.44 km raw -4.6 | 5/km: all -2.4 day -1.1 night -3.2 cloudy -2.0 clear -2.7 pass
+SBE 1639 -0.42 km raw -4.0 | 5/km: all -1.9 day -1.6 night -2.1 cloudy -1.6 clear -2.1 valley
+GRH 1980 -0.41 km raw -5.7 | 5/km: all -3.6 day -2.0 night -4.7 cloudy -3.1 clear -4.7 height (30-100 m abo
+BUF 1971 -0.27 km raw -1.9 | 5/km: all -0.6 day -0.7 night -0.7 cloudy -0.8 clear -0.0 plain
+ROE 1898 -0.15 km raw -4.7 | 5/km: all -4.0 day -1.6 night -5.5 cloudy -2.5 clear -6.0 basin
+ARO 1878 -0.14 km raw -4.0 | 5/km: all -3.3 day -1.1 night -4.7 cloudy -2.4 clear -4.6 south-eastern orient
+MVE 1423 -0.13 km raw -4.5 | 5/km: all -3.9 day -1.8 night -5.2 cloudy -3.5 clear -4.5 south-western orient
+CDM 1412 -0.01 km raw -1.0 | 5/km: all -0.9 day +0.1 night -1.5 cloudy -1.2 clear -0.5 pass
+GUE 2286 -0.00 km raw -3.4 | 5/km: all -3.4 day -1.6 night -4.6 cloudy -2.2 clear -5.6 southern oriented sl
+VAB 1568 +0.02 km raw -1.6 | 5/km: all -1.8 day +0.8 night -3.4 cloudy -1.1 clear -2.7 pass
+GOR 3129 +0.13 km raw -4.9 | 5/km: all -5.5 day -4.0 night -6.4 cloudy -3.9 clear -7.6 crest
+GSB 2472 +0.14 km raw -1.4 | 5/km: all -2.1 day -0.1 night -3.2 cloudy -1.6 clear -2.9 pass
+NAS 2380 +0.17 km raw -3.5 | 5/km: all -4.4 day -0.6 night -6.7 cloudy -3.1 clear -6.4 south-eastern orient
+NAP 1404 +0.39 km raw +0.7 | 5/km: all -1.2 day +0.6 night -2.2 cloudy -0.4 clear -2.6 crest
+EGH 2892 +0.42 km raw -2.2 | 5/km: all -4.3 day -2.8 night -5.0 cloudy -2.9 clear -6.0 crest
+MTR 2171 +0.58 km raw -0.2 | 5/km: all -3.1 day +0.5 night -5.3 cloudy -1.4 clear -5.3 crest
+DOL 1670 +0.59 km raw +1.0 | 5/km: all -1.9 day +0.4 night -3.2 cloudy -0.9 clear -3.6 crest
+CHA 1594 +0.62 km raw +1.3 | 5/km: all -1.8 day -0.1 night -2.8 cloudy -0.9 clear -3.4 crest
+PMA 2668 +0.63 km raw -0.2 | 5/km: all -3.4 day +0.1 night -5.6 cloudy -1.7 clear -6.4 crest
+COV 3294 +0.66 km raw +0.9 | 5/km: all -2.4 day +0.2 night -4.0 cloudy -1.2 clear -4.0 crest
+CMA 2468 +0.66 km raw +0.0 | 5/km: all -3.3 day -0.2 night -5.2 cloudy -2.1 clear -5.6 crest
+CIM 1661 +0.69 km raw +0.5 | 5/km: all -3.0 day +0.0 night -5.0 cloudy -1.5 clear -4.6 crest
+ATT 2734 +0.76 km raw +1.9 | 5/km: all -1.9 day +0.5 night -3.5 cloudy -0.6 clear -3.8 crest
+MLS 1974 +0.81 km raw +0.4 | 5/km: all -3.7 day -0.3 night -5.9 cloudy -2.1 clear -6.0 crest
+WFJ 2691 +0.87 km raw +2.0 | 5/km: all -2.4 day +1.3 night -4.7 cloudy -1.1 clear -4.5 crest
+GEN 1600 +0.90 km raw +3.2 | 5/km: all -1.2 day +1.3 night -2.8 cloudy -1.0 clear -1.8 crest
+TIT 3045 +1.02 km raw +3.3 | 5/km: all -1.7 day +0.6 night -3.0 cloudy -0.9 clear -3.3 crest
+JUN 3571 +1.03 km raw +4.7 | 5/km: all -0.5 day +1.4 night -1.5 cloudy +0.0 clear -1.4 pass
+PIL 2105 +1.25 km raw +2.6 | 5/km: all -3.6 day -0.9 night -5.4 cloudy -2.7 clear -5.7 crest
+DIA 2964 +1.29 km raw +3.0 | 5/km: all -3.5 day -0.7 night -5.2 cloudy -2.4 clear -5.2 crest
+SAE 2501 +1.46 km raw +5.0 | 5/km: all -2.4 day +0.5 night -4.1 cloudy -1.1 clear -4.2 crest
+stations below model ground 24 all/day/night/cloudy/clear [-2.2 -1.2 -2.8 -2.1 -2.1]
+within 100 m 3 all/day/night/cloudy/clear [-2.  -0.2 -3.2 -1.5 -3. ]
+0.1 to 0.5 km above 5 all/day/night/cloudy/clear [-3.5 -1.4 -4.7 -2.4 -5.1]
+over 0.5 km above 16 all/day/night/cloudy/clear [-2.5  0.3 -4.2 -1.4 -4.3]
+
+slope, pass and crest stations 37
+constant [-2.7] left out: rms 3.59 | before mean -2.70 rms 4.49
+night [-1.22 -2.71] left out: rms 3.36 | before mean -2.70 rms 4.49
+night and clear [-1.21 -1.22 -3.91] left out: rms 3.16 | before mean -2.70 rms 4.49
++dz [-1.25 -1.22 -3.91  0.18] left out: rms 3.16 | before mean -2.70 rms 4.49
+plains, valleys, basins 11 before -1.50 after 1.19

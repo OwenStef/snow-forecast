@@ -149,3 +149,14 @@ Asked by [snowpack-physics](../snowpack-physics/README.md): does an overcast val
 - Next: the cold air in the Alps needs its own check. The weights in `far.mjs` need a refit if the change goes in.
 
 Data: MeteoSwiss (CC BY 4.0), Finnish Meteorological Institute (CC BY 4.0), ECMWF through Open-Meteo's archive.
+
+# The sky heat fix and cold nights, on pits outside the western US, December 28
+Tables: results-sky-heat-pits.txt, results-cold-nights-alps.txt. Scripts: run11.mjs, sky-pits.py, sky-relearn.py, nights-*.py.
+- **ECMWF is too cold on mountain nights.** At 48 MeteoSwiss stations above 1,250 m, November 2024 to April 2025, taken to their height at 5 °C per km: about right by day (-1.2 °C below the model's ground, +0.3 well above it), 3 to 5 °C too cold at night, worst when clear. Valley floors and plains are closer. A correction from the hour and the cloud (+1.2 °C by day, +2.4 at night, up to +6.3 on clear nights) cut the error at slope, pass and summit stations left out of the fit from 4.5 to 3.2 °C.
+- **0.88 alone, 531 pits from every region but the Tatras:** snow 12% too deep in place of 2% too shallow, melted layers go missing (13% of the pit, 17% today, 20% in real pits), layer types -0.9 points (give or take 0.5), Pyrenees -8.5 (2.0).
+- **0.88 with warmer nights:** depth miss 29% as today, types -0.5 (0.4), first weak layer 55% against 57%. So today's two errors, too much heat from clouds and too little warm air at night, cancel out.
+- **Learning the layer names again on each version** (528 pits, squares left out): today 54.6%, 0.88 54.6%, both 54.9%, give or take 0.4. So a full refit on 3,800 pits was not run, and these regions keep 0.976.
+- **Interior BC and the Rockies** looked better in depth with 0.88 alone, so it was checked on 266 pits not in the 531: typical miss 26% to 22%, average miss -2.3 points (0.6), types -0.3 (0.3), first weak layer 61% to 65%. Used there now. The western US crust cutoff made types worse there (-0.7), so Canada's stays.
+- On the 170 round 2 pits from there, with nothing chosen on them: interior 27% to 24%, Rockies 32% to 29%, types 62% and 68%.
+- Austria's rain map keeps its 12% (pull request 78): the western US lost it because 0.88 replaced it, which is not so in the Alps.
+- To try next: warmer nights with 0.88 are closer to the physics and may help the snow surface (hoar, facets near the surface), which these scores hardly see. The night error was measured in Switzerland only.
