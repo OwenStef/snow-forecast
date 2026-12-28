@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { ground, around, lie, walk, choose, climb, length, Z } from './public/pit/path.mjs';
+import { ground, around, lie, walk, choose, climb, length } from './public/pit/path.mjs'; import { Z, SIZE } from './public/pit/terrain.mjs';
 const store = () => { const m = new Map(); return { get length() { return m.size; }, key: i => [...m.keys()][i], getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 // One account in the cloud, and devices that take turns: each has its own storage, and saved.mjs reads whichever is current.
 const cloud = { docs: new Map(), fail: 0 }; let uid = 'me';
@@ -30,11 +30,11 @@ test('the rules let a person reach only their own saved reports, with the fields
 
 // A made-up mountain: a ridge running north to south, 20 degrees on its west side. The east side is 35 degrees, and flat from 700 m out.
 const top = -105.88, wide = 111200 * Math.cos(39.68 * Math.PI / 180), tan = d => Math.tan(d * Math.PI / 180), ridge = lon => { const x = (lon - top) * wide; return x < 0 ? 3500 + x * tan(20) : 3500 - Math.min(x, 700) * tan(35); };
-const lonAt = x => x / (256 * 2 ** Z) * 360 - 180, tile = (x, y) => { const d = new Uint8ClampedArray(256 * 256 * 4); for (let i = 0; i < 65536; i++) { const v = ridge(lonAt(x * 256 + i % 256 + .5)) + 32768; d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 2] = v % 1 * 256; } return d; }, east = m => top + m / wide;
+const lonAt = x => x / (SIZE * 2 ** Z) * 360 - 180, tile = (z, x) => { const d = new Uint8ClampedArray(SIZE * SIZE * 4); for (let i = 0; i < SIZE * SIZE; i++) { const v = ridge(lonAt(x * SIZE + i % SIZE + .5)) + 32768; d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 2] = v % 1 * 256; } return d; }, east = m => top + m / wide;
 const plan = async line => { const h = await ground(around(line), tile), P = walk(line, h); return { h, P, ...choose(P, h) }; };
 test('the points picked on a line over a ridge are on its steep side, one for each height, with the climb and the drop', async () => {
   const line = [[39.68, east(-700)], [39.68, east(690)]], { P, picks, steep, covered } = await plan(line), { up, down } = climb(P), near = (a, b, d) => assert.ok(Math.abs(a - b) < d, `${a} ${b}`);
-  near(length(line), 1.39, .01); near(up, 255, 12); near(down, 483, 15); assert.ok(picks.length >= 2 && picks.length <= 5); for (const p of picks) { assert.equal(p.side, 'E'); assert.ok(p.cross > 0); near(p.slope, 35, 3); } assert.ok(Math.abs(picks[0].z - picks[1].z) >= 150); near(steep, .69, .08); assert.ok(covered <= steep);
+  near(length(line), 1.39, .01); near(up, 255, 12); near(down, 483, 15); assert.ok(picks.length >= 2 && picks.length <= 5); const slid = picks.filter(p => !p.top); assert.ok(slid.length >= 2); for (const p of slid) { assert.equal(p.side, 'E'); assert.ok(p.cross > 0); near(p.slope, 35, 3); } assert.ok(Math.abs(slid[0].z - slid[1].z) >= 150); near(steep, .69, .08); assert.ok(covered <= steep);
 });
 test('a line on the flat below a steep face is told of the face above it, and one far from it is not', async () => {
   const under = await plan([[39.68, east(780)], [39.685, east(780)]]); const face = under.picks.find(p => p.under); assert.ok(face && face.side === 'E' && face.cross === 0 && face.rise > 50, JSON.stringify(under.picks)); assert.ok(face.lon < east(710)); assert.ok(under.steep > .4);
