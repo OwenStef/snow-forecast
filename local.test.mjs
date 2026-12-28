@@ -7,7 +7,7 @@ const prism = (n, v, elev = 10000 / .3048 / 10) => ({ meta: { elev }, data: Arra
 
 test('a map entry that ends in the morning counts for the day before', async () => {
   const { got, asked } = await ask(prism(20, i => i === 9 ? 1 : 0), 40, -106, 1000, FROM, FROM + 20 * DAY);
-  assert.match(asked[0], /loc=-106\.0000,40\.0000&grid=21&sdate=2026-10-02&edate=2026-10-21/); assert.equal(got.km, 0);
+  assert.match(asked[0], /loc=-106\.0000,40\.0000&grid=21&sdate=2026-10-02&edate=2026-10-21/); assert.equal(got.km, 0); assert.match(`${got.credit} ${got.link} ${got.read}`, /^PRISM Group, Oregon State University https:\/\/prism\.oregonstate\.edu 2026-10-21$/);
   assert.equal(fell(got.days, '2026-10-10'), 1); assert.equal(fell(got.days, '2026-10-11'), 0); assert.equal(fell(got.days, '2026-10-01'), 0);
 });
 test('a point above its map cell gets 4% more per 100 m, and never more than 1,000 m worth', async () => {

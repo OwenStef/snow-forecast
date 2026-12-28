@@ -1,6 +1,6 @@
 // Measured rain and snow for a point that may have no station near it, read straight from the reader's browser.
 // Each source is a daily map drawn from many gauges. It comes back shaped like one station at the point itself, so forcing.mjs
-// needs nothing new: { id, name, credit, link, km, elev, days: { 'YYYY-MM-DD': { fall } } }, where fall is the running total in inches at the end of that local day.
+// needs nothing new: { id, name, credit, link, read, km, elev, days: { 'YYYY-MM-DD': { fall } } }, where fall is the running total in inches at the end of that local day.
 // Every other point has only the weather model. Tests against hand-measured snow found nothing better there (README, Modeled snow pits).
 const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10);
 const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
@@ -45,6 +45,7 @@ export async function local(lat, lon, elev, from, now = Date.now()) {
   try {
     const rows = await s.rows(lat, lon, elev, from, now), have = rows.filter(r => r[1] != null).length;
     if (have < 5 || have < .9 * ((now - from) / DAY - 3)) return null;
-    return { id: s.id, name: s.name, credit: s.credit, link: s.link, km: 0, elev, days: totals(rows) };
+    // PRISM's terms ask for its name, address and the day the data was read wherever it is used, so show credit, link and read together.
+    return { id: s.id, name: s.name, credit: s.credit, link: s.link, read: iso(now), km: 0, elev, days: totals(rows) };
   } catch { return null; }
 }
