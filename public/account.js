@@ -48,7 +48,9 @@ async function token(){
  const s=session();if(!s)throw out();
  try{const j=await post(`${TOKEN}?key=${CONFIG.apiKey}`,{grant_type:'refresh_token',refresh_token:s.refresh});keep({...session(),refresh:j.refresh_token});id={token:j.id_token,until:Date.now()+(j.expires_in-60)*1000};return id.token}
  catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code)){leave();throw out()}throw e}}
-const doc=async(method,body)=>{const uid=session()?.uid;if(!uid)throw out();const pass=await token();return call(`https://firestore.googleapis.com/v1/projects/${CONFIG.projectId}/databases/(default)/documents/users/${uid}`,{method,headers:{Authorization:'Bearer '+pass,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})};
+// path is what follows the person's own document: nothing for the options, '/saved' for what saved.mjs keeps.
+const cloud=async(method,path='',body)=>{const uid=session()?.uid;if(!uid)throw out();const pass=await token();return call(`https://firestore.googleapis.com/v1/projects/${CONFIG.projectId}/databases/(default)/documents/users/${uid}${path}`,{method,headers:{Authorization:'Bearer '+pass,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})};
+const doc=(method,body)=>cloud(method,'',body);
 const pull=()=>doc('GET').then(d=>JSON.parse(d.fields.options.stringValue),e=>{if(e.status===404)return null;throw e});
 const push=o=>doc('PATCH',{fields:{options:{stringValue:JSON.stringify(o)}}});
 
@@ -87,14 +89,17 @@ async function enter(what,email,password){
 // Signing out also stops storm alerts here, stops passing favorites to widgets and forgets the account's other phones, so they never reach the next person to sign in.
 const leave=()=>{const s=session(),{alerts,widgets,...options}=read();id=null;try{if(s)localStorage.setItem(LEFT,JSON.stringify({uid:s.uid,options}))}catch{}keep(null);for(const k of['alerts','widgets'])localStorage.removeItem(PREFIX+k);
  globalThis.navigator?.serviceWorker?.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{})};
+// Saved reports and routes sit under the person's document, and deleting that would leave them behind. While firestore.rules has no part for them (403) there are none.
+async function empty(){
+ for(;;){const l=(await cloud('GET','/saved?pageSize=100&mask.fieldPaths=at').catch(e=>{if(e.status===403)return{};throw e})).documents??[];if(!l.length)return;for(const d of l)await cloud('DELETE','/saved/'+d.name.split('/').pop())}}
 async function remove(){
- await doc('DELETE');await auth('delete',{idToken:await token()});leave()}
+ await empty();await doc('DELETE');await auth('delete',{idToken:await token()});leave()}
 // Says nothing about whether the email has an account, so nobody can use it to look people up.
 const reset=email=>auth('sendOobCode',{requestType:'PASSWORD_RESET',email}).catch(e=>{if(e.code!=='EMAIL_NOT_FOUND')throw e});
 // The code from the link in the reset email. Without a password it only gives back the account's email and stays usable.
 const renew=(oobCode,newPassword)=>auth('resetPassword',{oobCode,newPassword}).then(j=>j.email);
 
-const api={CONFIG,merge,first,sync,enter,leave,remove,reset,renew,session,read};
+const api={CONFIG,merge,first,sync,enter,leave,remove,reset,renew,session,read,cloud};
 globalThis.SnowAccount=api;
 
 if(globalThis.document&&CONFIG.apiKey&&CONFIG.projectId){

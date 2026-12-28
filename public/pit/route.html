@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Snowpack along a route · Storm Sense</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22395f"><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="pit.css"><link rel="stylesheet" href="route.css"></head><body><main>
+<p class="back"><a href="./">‹ Snowpack</a></p>
+<h1 id="title">Snowpack along a route</h1>
+<div class="caution"><b>This does not say whether a route is safe.</b> A computer model estimates the snow under your line. Nobody measured it, and it can miss weak layers that are there. It does not look at the slopes above or beside you, which can slide onto you, and it does not know how steep the ground is.</div>
+<div id="problems"></div>
+<section id="plan"><p id="hint">Tap the map to draw your line, up to 10 miles.</p>
+<div class="ctl"><button id="undo">Undo</button><button id="clear">Clear</button><label class="file">Open a GPX file<input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label></div></section>
+<div id="map" role="application" aria-label="Map for drawing a route"></div>
+<p id="facts" class="s" aria-live="polite"></p>
+<button id="build" class="big" hidden>Model the snow along it</button>
+<section id="wait" aria-live="polite" hidden><p id="step"></p><progress id="bar" max="100" value="2"></progress></section>
+<section id="out" hidden></section>
+</main><script src="../account.js?v=7"></script><script src="../avalanche.js?v=5"></script><script type="module" src="route.mjs"></script></body></html>
