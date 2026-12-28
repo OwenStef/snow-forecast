@@ -42,3 +42,5 @@ The western US and Canadian groups are small. People dig and test where they exp
 5. Show the season as a timeline of storms, melt spells and cold, dry spells.
 
 None of these is a danger rating, and none should be shown as one.
+
+`results-season-chart-method.txt` holds the scores of the season-chart test. Its script is left out on purpose, because it reads professionals' reports that are not ours to share.

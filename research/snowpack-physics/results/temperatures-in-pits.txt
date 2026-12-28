@@ -1,0 +1,22 @@
+1785 pits with temperatures [('CA', 836), ('SE', 227), ('FI', 140), ('ES', 127), ('NZ', 93), ('NO', 64)]
+layers 9378 Counter({'skip': 129})
+gradient over 20 cm around the layer, C/m: share of layers by grain
+range      n         new    broken     round rounding      facet      hoar surface h     crust      melt
+all depths
+  0-2     2711         2%        6%       25%       11%       10%        1%        1%       17%       27%
+  2-5     2845         2%        9%       22%       14%       20%        2%        2%       16%       13%
+  5-10    2317         2%        9%       22%       11%       25%        3%        2%       15%       10%
+ 10-15     916         3%       14%       17%       11%       27%        2%        3%       14%       10%
+ 15-25     486         3%       15%       12%        8%       32%        2%        4%       12%       11%
+ 25-200    103         6%       26%       14%        9%       27%        0%        5%        8%        6%
+deeper than 40 cm
+  0-2     1975         1%        3%       25%       13%       11%        2%        1%       17%       27%
+  2-5     2087         1%        3%       23%       17%       22%        2%        2%       17%       14%
+  5-10    1457         1%        4%       21%       14%       30%        4%        2%       16%        9%
+ 10-15     385         0%        6%       15%       13%       36%        4%        1%       15%       10%
+ 15-25     113         1%        7%       12%       10%       36%        4%        3%       20%        8%
+dry facets/hoar below 40 cm: share sitting now in a gradient under 10 C/m: 86%, under 5: 52%
+ground: pits 980 median -0.4 share within 1C of 0: 66% below -3: 10%
+depth 30 80 123 Dec-Feb ground median -1.0, colder than -1: 54%, whole-pack gradient 7 C/m
+depth 80 150 346 Dec-Feb ground median -0.5, colder than -1: 40%, whole-pack gradient 5 C/m
+depth 150 500 138 Dec-Feb ground median 0.0, colder than -1: 13%, whole-pack gradient 3 C/m
