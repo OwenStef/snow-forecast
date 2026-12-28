@@ -24,10 +24,11 @@ var byText = (root, q) => {
     const l = norm(q).toLowerCase();
     ok = (t) => t.toLowerCase().includes(l);
   }
-  const all = [...(root.querySelectorAll ? root : root.documentElement).querySelectorAll("*")].filter((e) => !/^(SCRIPT|STYLE|HEAD|TITLE|META|LINK)$/.test(e.nodeName) && ok(textOf(e)));
+  const all = [...root.nodeType === 1 ? [root] : [], ...root.querySelectorAll("*")].filter((e) => !/^(HTML|BODY|SCRIPT|STYLE|HEAD|TITLE|META|LINK)$/.test(e.nodeName) && ok(textOf(e)));
   return all.filter((e) => ![...e.children].some((c) => all.includes(c)));
 };
 function css(root, sel) {
+  if (sel.endsWith(":visible")) return css(root, sel.slice(0, -8)).filter(visible);
   const parts = [];
   sel = sel.replace(/:has-text\("((?:[^"\\]|\\.)*)"\)/g, (_, t) => {
     parts.push(t);
@@ -90,6 +91,10 @@ var Locator = class _Locator {
     const l = new _Locator(this.page, () => this.all().flatMap((r) => query(r, sel)).filter(t));
     l.name = `${this.name ?? ""} ${sel} ${q ?? ""}`;
     return l;
+  }
+  filter({ hasText: q } = {}) {
+    const t = (x) => q?.exec ? new RegExp(q.source, q.flags).test(textOf(x)) : textOf(x).toLowerCase().includes(norm(q).toLowerCase());
+    return this.pick((a2) => a2.filter(t), " filter " + q);
   }
   pick(f, n) {
     const l = new _Locator(this.page, () => f(this.all()));
@@ -349,16 +354,16 @@ var Page = class {
     return n;
   }
   click(s) {
-    return this.locator(s).click();
+    return this.locator(s).first().click();
   }
   dblclick(s, o) {
-    return this.locator(s).dblclick(o);
+    return this.locator(s).first().dblclick(o);
   }
   fill(s, v) {
-    return this.locator(s).fill(v);
+    return this.locator(s).first().fill(v);
   }
   focus(s) {
-    return this.locator(s).focus();
+    return this.locator(s).first().focus();
   }
   press(s, k) {
     return this.locator(s).press(k);
@@ -416,7 +421,7 @@ var Page = class {
     if (delay) await sleep(delay);
     this.fire("pointerup", h, x, y);
     this.fire("mouseup", h, x, y);
-    if (h.isConnected) h instanceof h.ownerDocument.defaultView.HTMLElement ? h.click() : h.dispatchEvent(new h.ownerDocument.defaultView.MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    if (h.isConnected) this.fire("click", h, x, y, { detail, buttons: 0 });
   }
   async move(x, y, { steps = 1 } = {}) {
     const a2 = this.x ?? 0, b2 = this.y ?? 0;
