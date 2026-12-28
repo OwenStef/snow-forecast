@@ -92,3 +92,15 @@ Weak layers are counted per pit (did the first pick land on any marked layer) an
 Interior BC, the Rockies and Alaska were added to the locked round 2 set (110 a region at most) before any scoring, so the page's numbers there can be redone on the newer model.
 Because the runs are slow, 85 locked pits a region (elsewhere/round2-scored.json, picked at random before any scoring) are scored in round 2. The rest of locked-round2.json stay unused for a later round.
 Fixed before scoring round 2 (from choosing pits): best single depth for the weak layer, coast .35, Scandinavia .35, Alps .40, South .50, BC interior .35, Rockies .50, Alaska .50. Another winter's pit in the region matches this share of grain types and misses depth by: coast .40 35%, Scandinavia .39 35%, Alps .35 41%, South .37 40%, BC interior .54 28%, Rockies .54 33%, Alaska .43 37%. The code scored is far.mjs, observer.mjs, layers.mjs and local.mjs as committed on claude/project-thread-ubthlq, script finscore.py.
+
+## Round 3, December 28: the Alps, Norway, the Tatras and the Pyrenees, from new-pits
+Learning pits come from new-pits-learn.json only (newpits.py, seed 41: 900 Alps, 350 Norway, 150 Tatras, 88 Pyrenees). The final score uses new-pits-locked.json, picked by the same script with seed 42: 150 Alps, 100 Norway, 80 Tatras, 80 Pyrenees, not looked at before the method is fixed. Same bar as round 2. "Another winter" and the best fixed depth are worked out on the learning pits.
+A change to grain types is kept in a region only when it does better on squares left out of the learning.
+
+### Fixed before scoring (December 28, evening UTC)
+- Grain types: Alps and Tatras get their own weights (LAWIS pits there counted 12 times). Left-out squares, share of the pit named the same: Alps 0.560 against 0.533, Tatras 0.534 against 0.520. Pyrenees and Norway: nothing clear, so they keep KIND.
+- Depth: no change in the Alps (898 learning pits: miss 24%, lean +1%) or the Pyrenees (22%, +14%). The Tatras lean 30% too shallow, so they get more snow; the factor is chosen on learning pits only.
+- Norway, regObs: a depth is known only for pits dug to the ground, which favors thin snow. Those read 22% too deep. Counting 103 pits that stopped short as lower limits, the middle is about 9% too deep. So the Norwegian depth score on locked regObs pits will look worse than the truth, and does not decide anything: Scandinavia is already open.
+- Best fixed depth, from learning pits: Alps 30%, Tatras 30%, Pyrenees 35%, Scandinavia 40%.
+- 80 locked Pyrenees pits were wanted, only 54 exist after the height check.
+- Tatras: 1.6 times the precipitation from 1,000 m up (149 learning pits: miss 33% to 24%, lean -30% to -3%). Code frozen before any locked pit was scored.
