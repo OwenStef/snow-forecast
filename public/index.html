@@ -113,7 +113,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <footer class="w"><a href="#sources">How this forecast is made</a></footer>
 <dialog id="how" aria-labelledby="howt"></dialog>
 <div class="toast" id="toast" role="status"></div><div class="vh" id="count" role="status"></div>
-<script src="extras.js?v=14"></script><script src="passes.js"></script><script src="cats.js"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=3"></script><script src="fell.js"></script><script src="season.js"></script><script src="roads.js?v=2"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="methods.js"></script><script src="account.js?v=6"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
+<script src="extras.js?v=14"></script><script src="passes.js"></script><script src="cats.js"></script><script src="avalanche.js?v=5"></script><script src="hours.js?v=3"></script><script src="fell.js"></script><script src="season.js"></script><script src="roads.js?v=2"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="methods.js"></script><script src="account.js?v=6"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -177,14 +177,17 @@ const zoneOf=r=>AV&&V.turn(AV.zones[AV.places[r.id]]);
 const word=(n,eu)=>eu&&n===5?'Very high':V.LEVELS[n].replace(/^./,c=>c.toUpperCase()),rating=(n,eu)=>`<span class="av a${n}">${n} ${word(n,eu)}</span>`;
 const danger=z=>!z?'':V.live(z)?rating(z.level,z.eu):`<span class="av">${z.level?'Expired':'No rating'}</span>`;
 const dangerLine=r=>`<span class="s more">Avalanche danger now: ${AV===null?'loading':AV===false?'could not be loaded':danger(zoneOf(r))||'<span class="av">No forecast here</span>'}</span>`;
+// Every rating in a bulletin, by elevation and time of day, for a service that asks to be shown completely.
+const euParts=z=>!z.parts?.length?'':`<table>${z.parts.map(p=>{const m=v=>v==='treeline'?'treeline':`${Number(v)} m`,where=p.above&&p.below?`${cap(m(p.above))} to ${m(p.below)}`:p.above?`Above ${m(p.above)}`:p.below?`Below ${m(p.below)}`:'All elevations',at={earlier:', earlier in the day',later:', later in the day'}[p.time]||'';return`<tr><td class="name">${E(where)}${at}</td><td>${p.level?rating(p.level,1):`<span class="av">${p.word==='no_snow'?'No snow':'No rating'}</span>`}</td></tr>`}).join('')}</table>`;
 // A European service's rating with the credit its licence asks for, or only a link where it has not allowed more.
-function euBody(z){const c=z.credit,who=(/^(Météo|AINEVA)/.test(z.center)?'':'the ')+E(z.center),Who=cap(who),d=V.live(z)&&V.day(z),full=`<a class="get" href="${link(z.link)}">Read the full forecast</a>`;
+function euBody(z){const c=z.credit,who=(/^(Météo|AINEVA)/.test(z.center)?'':'the ')+E(z.center),Who=cap(who),d=V.live(z)&&V.day(z),full=`<a class="get" href="${link(z.link)}">Read the full forecast</a>`,
+  late=z.stale?`<p><b>Storm Sense could not reach the service at its last try.</b> A newer forecast may be out.</p>`:'';
  if(z.absent)return`<p>${Who} rates the danger here. Its rating does not reach Storm Sense, so read it on the service's own page.</p>${full}`;
  if(!z.rated)return`<p>${Who} rates the danger here. Storm Sense does not have permission to show its rating, so read it on the service's own page.</p>${full}`;
  if(z.gone)return`<p>${Who} forecast could not be loaded.</p>${full}`;
- if(!z.level)return`<p>${Who} has not rated the danger here for now. That does not mean it is safe.</p>${full}`;
- if(!V.live(z))return`${danger(z)}<p>${Who} forecast expired ${when(z.until)}. Check for a new one before you go.</p>${full}`;
- return`${danger(z)}<p>Highest danger in the region${d?` for ${new Date(d).toLocaleDateString('en-US',{timeZone:D.tz,weekday:'long'})}`:''}, rated by ${who}. Valid from ${when(z.from)} to ${when(z.until)}.</p><p>It can be lower at some elevations or times of day. The full forecast shows where, and why.</p>${full}<p class="s"><a href="${link(z.link)}">${E(c.text)}</a>, <a href="${link(c.terms)}">${E(c.licence)}</a>. Simplified to the highest danger level. Collected by avalanche.report.</p>`}
+ if(!z.level)return`${late}<p>${Who} has not rated the danger here for now. That does not mean it is safe.</p>${full}`;
+ if(!V.live(z))return`${danger(z)}${late}<p>${Who} forecast expired ${when(z.until)}. Check for a new one before you go.</p>${full}`;
+ return`${danger(z)}${late}<p>Highest danger in the region${d?` for ${new Date(d).toLocaleDateString('en-US',{timeZone:D.tz,weekday:'long'})}`:''}, rated by ${who}. ${z.issued?`Published ${when(z.issued)}. `:''}Valid from ${when(z.from)} to ${when(z.until)}.</p>${euParts(z)}<p>${z.direct?'The full forecast shows which slopes are dangerous, and why.':'It can be lower at some elevations or times of day. The full forecast shows where, and why.'}</p>${full}<p class="s"><a href="${link(z.link)}">${E(c.text)}</a>, <a href="${link(c.terms)}">${E(c.licence)}</a>. ${z.direct?'Shortened by Storm Sense to the danger levels, from the service\'s English bulletin. Its avalanche problems and descriptions are left out.':'Simplified to the highest danger level. Collected by avalanche.report.'}</p>`}
 // The center's own ratings by elevation and its avalanche problems. on = only the day after, for that day's page.
 const dayOf=(z,n)=>new Date(V.day(z)+n*864e5),wday=t=>t.toLocaleDateString('en-US',{timeZone:D.tz,weekday:'long'});
 function bandTable(z,on){const t=z.detail,c=[!on&&t?.now&&[0,t.now],t?.next&&V.day(z)&&[1,t.next]].filter(Boolean);
@@ -204,10 +207,16 @@ const avySection=(r,date)=>{const z=zoneOf(r),later=date&&z&&date>today()&&!V.co
 const euSection=r=>{const z=zoneOf(r);return`<section class="avy"><h2>Avalanche danger off the runs</h2>${AV===null?'<p>Loading the avalanche forecast.</p>':AV===false?'<p>The avalanche forecast could not be loaded. <a href="https://www.avalanches.org/">Check the European avalanche services</a>.</p>':!z?'<p><b>No avalanche service forecasts for this spot.</b> That does not mean it is safe.</p><a class="get" href="https://www.avalanches.org/">European avalanche services</a>':`${z.name===z.center?'':`<h3 style="margin-top:0">${E(z.name)}</h3>`}${zoneBody(z)}`}<p class="s">Storm Sense does not rate avalanche danger itself. A rating covers a whole region of open mountain, not a single slope or a ski area's own runs.</p></section>`};
 // Backcountry pages and the outlook also ask avalanche.org directly, in case the danger changed since the last refresh.
 const ASKED={};
-async function fresh(){if(!AV)return;const ids=[...new Set(D.resorts.map(r=>AV.places[r.id]))].filter(id=>AV.zones[id]&&!AV.zones[id].eu),was=JSON.stringify(AV.zones);
+async function fresh(){if(!AV)return;freshBavaria();const ids=[...new Set(D.resorts.map(r=>AV.places[r.id]))].filter(id=>AV.zones[id]&&!AV.zones[id].eu),was=JSON.stringify(AV.zones);
  await Promise.all([...new Set(ids.map(id=>AV.zones[id].id))].filter(c=>Date.now()-(ASKED[c]||0)>6e5).map(async c=>{ASKED[c]=Date.now();
   try{await Promise.all((await J(V.mapUrl(c))).features.filter(f=>f.id in AV.zones).map(async f=>{const o=AV.zones[f.id],z=V.zone(f);
    if(V.DETAIL&&z.level){const d=o.detail&&o.from===z.from&&o.level===z.level?o.detail:ids.includes(f.id)?V.detail(z,await J(V.productUrl(c,f.id)).catch(()=>null)):null;if(d)z.detail=d}AV.zones[f.id]=z}))}catch{delete ASKED[c]}}));
+ if(JSON.stringify(AV.zones)!==was)showAV()}
+// Bavaria's own file too: it can be updated between refreshes.
+async function freshBavaria(){const L=[...new Set(D.resorts.map(r=>AV.places[r.id]))].filter(id=>AV.zones[id]?.direct);
+ if(!L.length||Date.now()-(ASKED.bavaria||0)<6e5)return;ASKED.bavaria=Date.now();const was=JSON.stringify(AV.zones);
+ try{const{bulletins}=await J(V.BAVARIA);for(const id of L){const o=AV.zones[id],base={...o,level:0,from:null,until:null,issued:null,parts:undefined,next:undefined,gone:undefined,stale:undefined};AV.zones[id]=V.follow(V.current(bulletins,id,base,Date.now(),true),o)}}
+ catch{ASKED.bavaria-=54e4;for(const id of L)if(!AV.zones[id].gone)AV.zones[id]={...AV.zones[id],stale:true}}
  if(JSON.stringify(AV.zones)!==was)showAV()}
 const showAV=()=>{if(D&&!EDIT&&!drag&&here()!=='regions')redraw()};
 // A rating goes when it expires, also while the page stays open or there is no signal.
@@ -931,7 +940,7 @@ function render(){if(drag){drag.redraw=true;return}EDIT=here()==='settings'&&!ca
  for(const x of app.querySelectorAll('details>summary'))if(open.includes(x.textContent))x.parentElement.open=true;
  mark(EDIT?'':tab==='forecast'&&D.touring&&h===D.region?'backcountry':tab==='outlook'?D.touring?'backcountry':'forecast':tab);foot();
  if(sel){const li=app.querySelector(`.drag [data-id="${CSS.escape(sel)}"]`);if(li)pickRow(li)}settle(q);
- const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id);if(i===null&&r.station&&!D.touring)loadSeason(D.region);if(i===null)loadRoads()}if(D.touring||tab==='outlook')fresh();alertsNow();if(D.touring)loadSpots();if(r&&D.touring&&i===null)loadPack(r);if(onMap())topo();if(tab==='map')layers()
+ const m=document.getElementById('map');if(m){drawMap();ro.observe(m)}if(r){loadHours(D.region);if(i===null&&!D.abroad)loadFell(D.region,r.id);if(i===null&&r.station&&!D.touring)loadSeason(D.region);if(i===null)loadRoads()}if(D.touring||D.abroad||tab==='outlook')fresh();alertsNow();if(D.touring)loadSpots();if(r&&D.touring&&i===null)loadPack(r);if(onMap())topo();if(tab==='map')layers()
  if(r&&i===null&&same&&strip)app.querySelector('.dts').scrollLeft=strip;
  if(i!==null){const s=app.querySelector('.dts'),b=s?.querySelector('[aria-pressed=true]');if(s){s.scrollLeft=strip||0;if(b.offsetLeft<s.scrollLeft||b.offsetLeft+b.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=b.offsetLeft-s.clientWidth/2+30}}}
 const mark=tab=>document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));

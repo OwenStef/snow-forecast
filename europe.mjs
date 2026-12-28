@@ -1,9 +1,10 @@
 // Avalanche danger for the European ski areas: each official service's own rating, never one worked out here.
-// The bulletins are collected in one format by avalanche.report. Every service keeps its own terms, so a rating is shown
+// The bulletins are collected in one format by avalanche.report, except Bavaria's, which is read from its own file. Every service keeps its own terms, so a rating is shown
 // only where they allow it, with the credit they ask for. For the others the page links to the service and shows no rating.
-// Permission was looked up on 2026-12-27. Change `rated` only when a service's terms or its written answer allow it.
+// Permission was looked up on 2026-12-27. Bavaria's written permission to show its rating came on 2026-12-28. Change `rated` only when a service's terms or its written answer allow it.
 import { get } from './engine.mjs';
 import './public/avalanche.js';
+const A = globalThis.Avalanche;
 
 const FILES = 'https://static.avalanche.report/eaws_bulletins';
 const BY = ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'];
@@ -21,13 +22,14 @@ export const SERVICES = {
   'IT-23': service('AINEVA Aosta Valley', 'https://bollettini-en.aineva.it/', BY, 'AINEVA and Aosta Valley'),
   'IT-25': service('AINEVA Lombardy', 'https://bollettini-en.aineva.it/', BY, 'AINEVA and Lombardy'),
   'IT-34': service('AINEVA Veneto', 'https://bollettini-en.aineva.it/', BY, 'AINEVA and Veneto'),
+  // `file` = the service's own bulletin, read instead of avalanche.report's copy.
+  'DE-BY': { ...service('Avalanche Warning Service Bavaria', 'https://lawinenwarndienst.bayern.de/', BY, 'Lawinenwarndienst Bayern'), file: A.BAVARIA },
   // Its terms want the whole warning shown or linked, never a number alone.
   NO: service('Norwegian Avalanche Warning Service', 'https://www.varsom.no/en/', ['NLOD', 'https://data.norge.no/nlod/en/2.0'], 'Varsler fra Snøskredvarslingen i Norge og www.varsom.no'),
   // Links only. Aran allows it (CC BY 4.0), but avalanche.report's files left its bulletin out when checked on 2026-12-27.
   'ES-CT-L': { ...service("Centre de Lauegi d'Aran", 'https://lauegi.report/'), absent: true },
   // The others need to give permission first, or their terms do not say.
   'AT-08': service('Avalanche Warning Service Vorarlberg', 'https://lawinen-warnung.eu/'),
-  'DE-BY': service('Avalanche Warning Service Bavaria', 'https://lawinenwarndienst.bayern.de/'),
   'ES-AR': service('Aragon avalanche service', 'https://aludes.aragon.es/'),
   AD: service('Andorra weather service', 'https://www.meteo.ad/en/snowstate/general'),
   SE: service('Swedish avalanche service', 'https://www.lavinprognoser.se/en/'),
@@ -63,28 +65,13 @@ const NAMES = {
 };
 export const serviceOf = region => Object.keys(SERVICES).filter(id => region.startsWith(id + '-')).sort((a, b) => b.length - a.length)[0];
 
-const LEVEL = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 };
 // Météo-France lists its bulletins by range, and Serre Chevalier's is with the southern Alps.
 const LINKS = { 'FR-16': 'https://meteofrance.com/meteo-montagne/alpes-du-sud/risques-avalanche' };
 const zone = (region, x = {}) => {
   const s = SERVICES[serviceOf(region)];
-  return { name: NAMES[region] ?? s.name, center: s.name, id: serviceOf(region), eu: true, rated: s.rated, absent: s.absent, credit: s.credit || undefined, level: 0, link: LINKS[region] ?? s.link, advice: null, from: null, until: null, notice: null, ...x };
+  return { name: NAMES[region] ?? s.name, center: s.name, id: serviceOf(region), eu: true, rated: s.rated, direct: s.file ? region : undefined, absent: s.absent, credit: s.credit || undefined, level: 0, link: LINKS[region] ?? s.link, advice: null, from: null, until: null, notice: null, ...x };
 };
-// The bulletin in force for a region now, or the last one that was. One already out that starts later goes in `next`,
-// and the page changes over by itself.
-export function current(bulletins, region, now = Date.now()) {
-  const start = b => Date.parse(b.validTime.startTime), mine = bulletins.filter(b => b.regions?.some(r => r.regionID === region) && start(b));
-  mine.sort((a, b) => start(b) - start(a) || Date.parse(b.publicationTime ?? 0) - Date.parse(a.publicationTime ?? 0)); // newest first
-  const b = mine.find(b => start(b) <= now), first = mine.filter(b => start(b) > now).at(-1), then = first && mine.find(b => start(b) === start(first));
-  const next = then && rate(then), z = zone(region, b && rate(b));
-  return next?.level ? { ...z, next } : z;
-}
-function rate(b) {
-  const iso = t => t && !isNaN(Date.parse(t)) ? new Date(t).toISOString() : null, until = iso(b.validTime.endTime);
-  // A bulletin can rate two elevations or two halves of the day. The highest is shown, and the page says so.
-  const level = until ? Math.max(0, ...(b.dangerRatings ?? []).map(d => LEVEL[d.mainValue] ?? 0)) : 0;
-  return { level, from: iso(b.validTime.startTime), until };
-}
+export const current = (bulletins, region, now = Date.now()) => A.current(bulletins, region, zone(region), now, !!SERVICES[serviceOf(region)].file);
 // { zones, places } in the same form as the US ones. `old` is the last file: a service that does not answer keeps its
 // last rating, which the page drops when it expires.
 export async function europe(regions, old, now = Date.now(), load = get) {
@@ -95,13 +82,15 @@ export async function europe(regions, old, now = Date.now(), load = get) {
   await Promise.all([...new Set(ids.map(serviceOf))].map(async s => {
     const mine = ids.filter(id => serviceOf(id) === s);
     // A day's folder starts the evening before, and can hold a bulletin that began then.
-    const [today, tomorrow] = SERVICES[s].rated ? await Promise.all([0, 1].map(d => load(`${FILES}/${day(d)}/${day(d)}-${s}.json`).then(j => j.bulletins).catch(e => { if (!d) console.error(`Avalanche danger, ${s}: ${e.message}`); }))) : [];
+    const file = SERVICES[s].file, urls = file ? [file] : [0, 1].map(d => `${FILES}/${day(d)}/${day(d)}-${s}.json`);
+    const [today, tomorrow] = SERVICES[s].rated ? await Promise.all(urls.map((u, d) => load(u).then(j => j.bulletins).catch(e => { if (!d) console.error(`Avalanche danger, ${s}: ${e.message}`); }))) : [];
     const list = today || tomorrow ? [...today ?? [], ...tomorrow ?? []] : null;
     for (const id of mine) {
       if (!SERVICES[s].rated) { zones[id] = zone(id); continue; }
       const found = list && current(list, id, now), before = old?.zones?.[id];
       // `gone` says that nothing arrived, which is not the same as a service that gave no rating.
-      zones[id] = found?.level || found?.next || today ? found : before?.rated ? before : zone(id, { gone: true });
+      // `stale` says that the rating shown is the last one that arrived.
+      zones[id] = found?.level || found?.next || today ? A.follow(found, before, now) : before?.rated ? { ...before, stale: true } : zone(id, { gone: true });
     }
   }));
   return { zones, places };
