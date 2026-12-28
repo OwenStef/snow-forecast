@@ -16,7 +16,7 @@ form.addEventListener('submit',e=>{e.preventDefault();if(busy)return;run(async()
  const label=go.textContent;busy=true;go.disabled=true;go.textContent='One moment…';
  try{await A.enter(form.dataset.what,form.username.value.trim(),form.password.value)}finally{busy=false;go.disabled=false;go.textContent=label}
  // Leaving the page after a sign-in is what prompts the phone to offer to save the password.
- const next=$('in')&&sessionStorage.getItem('next')==='alerts.html'?'alerts.html':home();if($('in'))sessionStorage.removeItem('next');
+ const back=sessionStorage.getItem('next'),next=$('in')&&(back==='alerts.html'||/^pit\/(route\.html)?(#saved\/[a-z0-9]+)?$/.test(back))?back:home();if($('in'))sessionStorage.removeItem('next');
  location.assign($('in')?next:'account.html')})});
 // An email typed here is already filled in on the reset page.
 $('forgot')?.addEventListener('click',()=>{try{sessionStorage.setItem('storm-email',form.username.value.trim())}catch{}});

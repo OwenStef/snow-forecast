@@ -10,6 +10,8 @@ import { clean, keep, recall } from './seen.mjs';
 import { center } from './center.mjs';
 import { form, filled, another } from './add.mjs';
 import { pick, went } from './pick.mjs';
+import { find, change } from './saved.mjs';
+import { saver, shelf } from './shelf.mjs';
 const $ = id => document.getElementById(id);
 const step = (text, n) => { $('step').textContent = text; $('bar').value = n; };
 const spot = () => { const [a, o] = decodeURIComponent(location.hash.slice(1)).split(',').map(Number); return Number.isFinite(a) && Number.isFinite(o) ? { lat: a, lon: o } : null; };
@@ -39,7 +41,7 @@ let R = null; // the open report: { report, frozen, key }. frozen = a saved one,
 export const current = () => R?.report ?? null;
 const tell = () => document.dispatchEvent(new CustomEvent('snowpack-report', { detail: current() }));
 // Draws a saved report as it was, without asking for weather or running the model. changed(report) is called when the skier edits their part.
-export function open(report, changed) { turn++; report.seen = clean(report.seen); $('center').innerHTML = ''; odds(report.place); show(report, { frozen: true, changed }); }
+export function open(report, changed, id) { turn++; report.seen = clean(report.seen); $('center').innerHTML = ''; odds(report.place); show(report, { frozen: true, changed, id }); }
 function show(r, how) {
   R = { report: r, ...how }; const { at, map: m } = r;
   $('start').hidden = $('wait').hidden = true; $('test').hidden = $('back').hidden = $('out').hidden = false;
@@ -74,8 +76,18 @@ $('out').addEventListener('click', e => {
 });
 addEventListener('pagehide', () => { if (R) store(); });
 
+// The save box. Once a report is saved, what the skier adds later goes into the saved copy too.
+let box = null;
+document.addEventListener('snowpack-report', ({ detail: r }) => {
+  const el = $('save'); if (!r || !el) return; if (el.innerHTML) { if (box.id && !R.frozen) change(box.id, { data: r }); return; }
+  box = { id: R.id, kind: 'report', lat: r.at.lat, lon: r.at.lon, data: () => { store(); return current(); } }; saver(el, box);
+});
+shelf($('saved'));
+
 let kept, turn = 0;
 async function go(angle, side) {
+  const id = location.hash.match(/^#saved\/([a-z0-9]+)$/)?.[1], e = id && find(id); $('lost').textContent = id && !e ? 'That saved report is not on this device. Sign in to the account it was saved to.' : '';
+  if (e?.kind === 'report') return open(e.data, r => change(id, { data: r }), id);
   const mine = ++turn, at = spot(), key = location.hash.slice(1); if (R && angle == null) { R = null; tell(); } typed = false;
   $('out').hidden = true; $('wait').hidden = !at; $('start').hidden = !!at; $('test').hidden = $('back').hidden = !at;
   if (!at) { $('where').textContent = ''; return pick($('pick')); }

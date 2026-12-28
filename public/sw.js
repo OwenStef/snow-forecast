@@ -40,9 +40,17 @@ async function font(e){const s=await(await caches.open(KEEP)).match(e.request.ur
 addEventListener('fetch',e=>{const u=e.request.url;if(e.request.method!=='GET')return;
  if(FONTS.test(u))return e.respondWith(font(e));
  if(!u.startsWith(HOME))return;const name=u.slice(HOME.length).split(/[?#]/)[0];
+ if(PIT.test(name)&&name!==MODEL)return e.respondWith(pit(e,name));
  if(e.request.mode==='navigate'){if(name===''||name==='index.html')e.respondWith(page(e));return}
  if(/^data\/[\w-]+\.json$/.test(name)&&name!=='data/alerts.json')e.respondWith(data(e));
  else if(/^([\w-]+\.js|manifest\.json|icon\.png)$/.test(name)&&name!=='sw.js')e.respondWith(script(e))});
+// The Snowpack pages, so that a saved report or route opens without signal. The snow model itself needs the internet anyway and is not kept.
+const PIT=/^pit\/(|[\w-]+\.(html|css|mjs))$/,MODEL='pit/snowpack.mjs';
+async function pit(e,name){
+ const c=await caches.open(KEEP),key=HOME+name,saved=await c.match(key),net=fetch(e.request).then(async r=>{if(r.ok)await c.put(key,r.clone());return r});
+ e.waitUntil(net.catch(()=>{}));if(!saved)return net;
+ try{const r=await soon(net,4000);if(r.status<500)return r}catch{}
+ return saved}
 // The page asks for what a day without signal needs: itself, and the files behind your region and favorites.
 addEventListener('message',e=>{const list=e.data?.keep;if(!Array.isArray(list))return;
  e.waitUntil((async()=>{const c=await caches.open(KEEP);

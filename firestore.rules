@@ -8,6 +8,16 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['options'])
         && request.resource.data.options is string
         && request.resource.data.options.size() < 20000;
+      // Saved snowpack reports and routes, one document each. See public/pit/saved.mjs.
+      match /saved/{id} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && id.matches('^[a-z0-9]{10,40}$')
+          && request.resource.data.keys().hasOnly(['at', 'data'])
+          && request.resource.data.at is int
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 300000;
+      }
     }
     // The favorites a widget shows, found only with that widget's long random code. See public/widget-link.js.
     match /widgets/{code} {
