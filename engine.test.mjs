@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, gustWeight, dayZero, nwsSnow, nwsDrop, snowInches, toBlocks, byHour, wall, wetBulb } from './engine.mjs';
-import { MODELS, WEIGHTS, GUSTS, CALLS, GUIDES } from './places.mjs';
+import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, gustWeight, lowWeight, highs, dayZero, nwsSnow, nwsDrop, snowInches, toBlocks, byHour, wall, wetBulb } from './engine.mjs';
+import { MODELS, WEIGHTS, GUSTS, LOWS, HIGHS, CALLS, GUIDES } from './places.mjs';
 import { SPOTS, STATES } from './spots.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
@@ -64,6 +64,18 @@ test('western gusts lean on their better models through day 3, and nowhere else'
   assert.ok(g[0] > 36 && g[5] > 36); assert.equal(g[6], 30); assert.equal(blend({ gfs_global: b }, 'west', gustWeight)[0], 20);
   for (const id of ['alaska', 'canada-bc', null]) assert.equal(blend({ ncep_nbm_conus: a, gfs_global: b }, id, gustWeight)[0], 30, id);
   for (const id of Object.keys(GUSTS.west)) assert.ok(MODELS.some(m => m.id === id), id);
+});
+test('western lows lean on their better models through day 7, and nowhere else', () => {
+  const a = Array(BLOCKS).fill(20), b = Array(BLOCKS).fill(10), g = blend({ ncep_nbm_conus: a, ukmo_global_deterministic_10km: b }, 'west', lowWeight);
+  assert.ok(g[0] > 18 && g[13] > 18); assert.equal(g[14], 15);
+  for (const id of ['alaska', 'canada-bc', null]) assert.equal(blend({ ncep_nbm_conus: a, ukmo_global_deterministic_10km: b }, id, lowWeight)[0], 15, id);
+  assert.deepEqual(Object.keys(LOWS.west).sort(), MODELS.map(m => m.id).sort());
+});
+test('western daytime highs are raised through day 7, and nothing else is', () => {
+  const by = { ncep_nbm_conus: Array(BLOCKS).fill(30), jma_gsm: Array(BLOCKS).fill(20) }, g = highs(by, 'west');
+  assert.ok(g[0] > 29.6 && g[12] > 29.6); assert.equal(g[1], 25); assert.equal(g[14], 25); assert.equal(highs({ a: Array(BLOCKS).fill(null) }, 'west')[0], null);
+  for (const id of ['alaska', 'canada-bc', null]) assert.equal(highs(by, id)[0], 25, id);
+  for (const m of MODELS) assert.ok(HIGHS.west[m.id] > 0, m.id);
 });
 test('hourly gusts use the same weights', () => {
   const start = Date.parse('2026-12-28T00:00Z'), time = Array.from({ length: 24 * 5 }, (_, i) => new Date(start + (i + 1) * 3600000).toISOString().slice(0, 16)), resort = { base: 6000, mid: 7000, summit: 8000 };

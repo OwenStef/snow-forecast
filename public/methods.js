@@ -23,7 +23,7 @@ function average(d) {
   if (d?.leans) return `On day 1, the models that did best here count more: ${d.region === 'canada-bc' ? 'NBM most, then HRRR' : 'NBM most, then UK Met and HRRR'}. After that every model counts the same.`;
   return d ? 'Every model counts the same here.' : 'In the western US through day 4, and in British Columbia and Alaska on day 1, the models that did best there count more. Everywhere else they count the same.';
 }
-const tested = d => d?.weighted ? 'On two past winters at western snow stations, the first hours of this average missed the measured rain and snow water by about 5% less than counting every model the same.'
+const tested = d => d?.weighted ? 'On two past winters at western snow stations, the first hours of this average missed the measured rain and snow water by about 5% less than counting every model the same. This fall, about 3 in 4 days with an inch or more forecast landed inside the range.'
   : d?.leans && d.region === 'canada-bc' ? 'Checked last winter and this fall at gauges in British Columbia, day 1 missed by 13 to 15% less than counting every model the same.'
   : d?.leans ? 'Checked last winter and this fall at Alaska stations, day 1 missed by 3 to 4% less than counting every model the same.'
   : d?.abroad ? 'Forecasts here have not been checked against measured snow.' : '';
@@ -83,10 +83,10 @@ const LIST = {
     how: [
       `Lows and highs are adjusted to the height you picked, about ${u.warmer} for every ${u.climb}.`,
       'The gust is each model’s strongest one, averaged. It is one number for the whole mountain, so expect more on top.',
-      d?.weighted ? 'For gusts on days 1 to 3, the models that came closest at western wind stations count more: NBM most, then HRRR and UK Met. Temperature and average wind count every model the same.' : '',
+      d?.weighted ? `For gusts on days 1 to 3, the models that came closest at western wind stations count more: NBM most, then HRRR and UK Met. Through day 7, highs and lows count NBM most, and the high gets ${u.add} more, because the models run too cold by day. The average wind counts every model the same.` : '',
       !d || !d.abroad && !d.region.startsWith('canada') ? `Where the Weather Service expects gusts at least ${u.mph(10)} stronger, we show its number too. Words for the sky, such as “cloudy”, come from its cloud forecast for 6 AM to 6 PM.` : '',
     ],
-    tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas.' : '',
+    tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas. This fall, day 1 lows at 840 snow stations missed by 10% less, and highs by 6% less.' : '',
     misses: 'At windy stations in the West this fall, the average ran too low on the windiest days.', more: ['holds', 'line'] }) },
   holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance }) => {
     const at = r && holds[r.id], given = r && chance, shut = r?.id === 'whistler-blackcomb', snowy = ['snowbird', 'park-city', 'kirkwood'].includes(r?.id);

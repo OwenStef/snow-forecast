@@ -5,7 +5,7 @@ import './public/extras.js';
 import './public/methods.js';
 import { REGIONS } from './engine.mjs';
 const { LIST, HOLD_TESTS, draw } = globalThis.Methods, X = globalThis.Extras;
-const u = { temp: f => f + '°F', mph: v => v + ' mph', inch: v => v + '″', warmer: '3.6°F', climb: '1,000 ft' };
+const u = { temp: f => f + '°F', mph: v => v + ' mph', inch: v => v + '″', warmer: '3.6°F', add: '1.6°F', climb: '1,000 ft' };
 
 test('every link to a brief has one, and every brief can be reached', async () => {
   const page = (await Promise.all(['index.html', 'maps.js'].map(f => readFile(new URL('public/' + f, import.meta.url), 'utf8')))).join('');
