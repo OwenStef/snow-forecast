@@ -3,6 +3,8 @@
 import { ground, hourly, stations, map, gaugesFor, forcing } from './weather.mjs';
 import { daily } from './surfaces.mjs';
 import { observe } from './observer.mjs';
+import { beyond } from './far.mjs';
+import { wetter } from './local.mjs';
 import { TESTED } from './tested.mjs';
 import { place, here, PLACES } from './places.mjs';
 import { E, SIDES, NAMES, high, far, md, make, side as aspect, sides, problems } from './view.mjs';
@@ -97,13 +99,13 @@ async function go(angle, side) {
       const lifted = ground(at.lat, at.lon), [g, gauges, raw, near] = await Promise.all([lifted, lifted.then(g => map(at.lat, at.lon, g.elev)), hourly(at.lat, at.lon), fetch('stations.json').then(r => r.json()).then(l => stations(l, at.lat, at.lon)).catch(() => [])]);
       if (mine !== turn) return; kept = { key, g, gauges, raw, near };
     } else if (angle == null) local(at);
-    const { g, gauges, raw, near } = kept, faces = SIDES[Math.round(g.aspect / 45) % 8];
+    const { g, gauges, near } = kept, raw = wetter(kept.raw, at.lat, at.lon, g.elev), faces = SIDES[Math.round(g.aspect / 45) % 8];
     angle ??= Math.min(45, Math.max(25, Math.round(g.slope / 5) * 5)); if (g.slope < 20 && angle === 25) angle = 35;
     const tz = Math.round(at.lon / 15), weather = forcing(raw, gaugesFor(gauges, near, raw, at.lat, at.lon, tz), g.elev, tz); step('Building the snowpack hour by hour since October 1, on flat ground and 8 aspects. This can take a minute on a phone.', 25);
     let n = 25; const creep = setInterval(() => { n += (94 - n) * .03; $('bar').value = n; }, 500);
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
     if (mine !== turn) return;
-    for (const [k, p] of Object.entries(P)) observe(p, { lat: at.lat, lon: at.lon, elev: g.elev, aspect: k === 'flat' ? null : SIDES.indexOf(k) * 45 });
+    const learned = beyond(at.lat, at.lon, raw, g.elev); for (const [k, p] of Object.entries(P)) observe(p, { lat: at.lat, lon: at.lon, elev: g.elev, aspect: k === 'flat' ? null : SIDES.indexOf(k) * 45, ...learned });
     const r = make(P, { ...at, elev: g.elev, slope: g.slope, faces, angle, side: side ?? (g.slope < 5 ? 'N' : faces), place: place(at.lat, at.lon), map: gauges, stations: near, days: daily(weather, tz), tz, problems: pros, seen: recall(key) });
     show(r, { key });
   } catch (e) { if (mine === turn) { $('bar').value = 0; $('step').innerHTML = `The snowpack could not be built. ${E(e.message ?? e)} <button id="again">Try again</button>`; $('again').onclick = () => go(angle, side); } }

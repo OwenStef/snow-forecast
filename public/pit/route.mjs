@@ -3,6 +3,8 @@
 import { stations, hourly, map as daily, gaugesFor, forcing } from './weather.mjs';
 import { daily as days } from './surfaces.mjs';
 import { observe } from './observer.mjs';
+import { beyond } from './far.mjs';
+import { wetter } from './local.mjs';
 import { place } from './places.mjs';
 import { E, NAMES, CM, deep, make, side, problems } from './view.mjs';
 import { recall } from './seen.mjs';
@@ -90,12 +92,12 @@ async function build() {
   const r = route, queue = r?.points.filter(p => !p.report) ?? []; if (busy || !queue.length) return; busy = true; show(null); let creep;
   try {
     const mid = r.line[r.line.length >> 1], tz = Math.round(mid[1] / 15), all = queue.length; step('Getting this winter’s weather and SNOTEL readings.', 8);
-    sky ??= await Promise.all([hourly(...mid), fetch('stations.json').then(x => x.json()).then(l => stations(l, ...mid)).catch(() => []), center(...mid).then(c => c?.problems ?? null).catch(() => null)]); const [raw, near, warned] = sky;
+    sky ??= await Promise.all([hourly(...mid), fetch('stations.json').then(x => x.json()).then(l => stations(l, ...mid)).catch(() => []), center(...mid).then(c => c?.problems ?? null).catch(() => null)]); const [dry, near, warned] = sky;
     let n = 20, done = 0; const say = () => step(`Building the snowpack hour by hour since October 1. ${done} of ${all} points done. This can take a few minutes on a phone. Keep the page open.`, n); say(); creep = setInterval(() => { n += (20 + 75 * (done + .9) / all - n) * .02; $('bar').value = n; }, 500);
     const next = async () => {
       for (let p; p = queue.shift();) {
-        const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
-        const P = flat ? { flat: got[0] } : { flat: got[0], [p.side]: got[1] }; for (const [s, x] of Object.entries(P)) observe(x, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45 });
+        const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), raw = wetter(dry, p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
+        const P = flat ? { flat: got[0] } : { flat: got[0], [p.side]: got[1] }; for (const [s, x] of Object.entries(P)) observe(x, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45, ...beyond(p.lat, p.lon, raw, p.z) });
         p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz, slope: p.slope, faces: p.side, side: p.side, seen: recall(`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`) }); done++; n = Math.max(n, 20 + 75 * done / all); say();
       }
     };
