@@ -623,7 +623,7 @@ const gusts=(r,i,g)=>{const o=official(r,i).gust;return o!=null&&o>=g+10?`${mph(
 const CHECKED=()=>D.region==='tahoe'||D.region==='bc-california'?'At stations near Tahoe this fall, the average of the models was usually closer to the measured wind. No station there measures the ridge tops.':'At windy stations in the West this fall the two were about equally close, and both ran too low on the windiest days.';
 const TWO=()=>`The first wind number is the average of the models. The Weather Service expects stronger gusts here. ${CHECKED()}`;
 // Whether lifts may go on hold on day i, from the gusts between 6 AM and 6 PM. See HOLDS in extras.js.
-const holdOn=(r,i)=>X.mayHold(r.id,r.wx.gust[i*2],i);
+const holdOn=(r,i)=>X.mayHold(r.id,(r.wx.even??r.wx.gust)[i*2],i);
 const HELD='<b>Lifts may go on hold.</b> On days when our forecast had gusts this strong, two or more lifts went on hold about 6 times in 10, across the five ski areas we could check. Ask the ski area before you drive. '+method('holds');
 // Where the chance itself held up, it takes the warning's place. See CHANCE in extras.js.
 const holdWords=(r,i)=>X.holdWord(r.id,r.wx.steady?.[i*2],i)??(holdOn(r,i)?'lifts may go on hold':'');

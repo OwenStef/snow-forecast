@@ -234,11 +234,11 @@ function skiDays(blend, wx, feet, mid, base, last = 6) {
     if (rain) score *= 0.3;
     if (temp > 40) score *= 0.7; else if (temp < 5) score *= 0.85;
     const after = blend[i * 2 + 1], below = !rain && base != null && [i * 2 - 1, i * 2].some(b => wx.level[b] > base + 500 && wx.liquid[b] >= 0.1);
-    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, steady: wx.steady?.[i * 2], temp, rain, below });
+    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, even: (wx.even ?? wx.gust)[i * 2], steady: wx.steady?.[i * 2], temp, rain, below });
   }
   return out.sort((a, b) => b.score - a.score);
 }
-// The day's strongest gust (6 AM to 6 PM, average of the models, mph) from which lifts often go on hold, for the ski areas where that
+// The day's strongest gust (6 AM to 6 PM, mph, with every model counted the same: `even`) from which lifts often go on hold, for the ski areas where that
 // held up. Set on last winter's lift status, then checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day
 // before, with 5 false alarms on 79 other days, and about as well up to 5 days ahead. On the mountain it blows far harder than these numbers.
 // Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work.
@@ -273,7 +273,7 @@ const windWord = (g, u, hold, chance) => chance != null && g != null ? [`${g < 2
 const US = { snow: v => (v < 1 ? v.toFixed(1) : String(Math.round(v))) + '″', wind: g => g + ' mph', temp: t => t + '°F' };
 // id = the ski area, for its own wind limit. Without one, only very strong gusts mention the lifts.
 const reason = (d, u = US, id) => [d.night >= 0.5 ? `${u.snow(d.night)} the night before${d.all >= 0.5 ? `, ${u.snow(d.all)} more that day and night` : ''}` : d.all >= 0.5 ? `${u.snow(d.all)} that day and night` : 'little or no new snow',
-  windWord(d.gust, u, mayHold(id, d.gust, d.i), holdWord(id, d.steady, d.i)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
+  windWord(d.gust, u, mayHold(id, d.even ?? d.gust, d.i), holdWord(id, d.steady, d.i)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
 
 // Each refresh keeps what the last one said, so the page can show what changed. Kept: full-day snow for 10 days,
 // one copy at least every 5 hours, for up to 40 hours.

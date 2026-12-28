@@ -613,7 +613,7 @@ run('a much stronger Weather Service gust shows beside the average, and says whi
   await p.click('[data-row=weather]'); const t = await p.textContent('#p-weather'); assert.match(t, /\d+ mph NWS 150/); assert.match(t, /average of the models was usually closer/); assert.doesNotMatch(t, /\$\{/);
 });
 run('strong gusts by day say that lifts may go on hold, where that was checked', async open => {
-  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map((_, k) => k === 2 ? 40 : k === 5 ? 90 : 20); });
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map((_, k) => k === 2 ? 40 : k === 5 ? 90 : 20); r.wx.even = [...r.wx.gust]; });
   await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#kirkwood'); await p.reload(); await p.h1('Kirkwood');
   assert.match(await p.textContent('[data-row=holds]'), /Possible \w+$/); assert.match(await p.textContent('[data-row=weather]'), /gusts 40 mph$/);
   await unfold(p, 'holds'); await p.locator('#p-holds >> text=lifts may go on hold').waitFor(); await p.locator('#p-holds >> text=/: no holds expected/').waitFor(); await p.locator('#p-holds >> text=We cannot say which lifts').waitFor();

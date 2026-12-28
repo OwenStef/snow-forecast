@@ -72,27 +72,29 @@ const LIST = {
     ],
     misses: 'Cold air trapped in a valley can keep it snowing far below the line.', more: ['total', 'storm'] }; } },
   weather: { name: 'Temperature and wind', brief: ({ d, u }) => ({
-    lead: 'Temperature and wind are the plain average of the models. Every model counts the same.',
+    lead: d?.weighted ? 'Temperature and wind are the average of the models.' : 'Temperature and wind are the plain average of the models. Every model counts the same.',
     how: [
       `Lows and highs are adjusted to the height you picked, about ${u.warmer} for every ${u.climb}.`,
       'The gust is each model’s strongest one, averaged. It is one number for the whole mountain, so expect more on top.',
+      d?.weighted ? 'For gusts on days 1 to 3, the models that came closest at western wind stations count more: NBM most, then HRRR and UK Met. Temperature and average wind count every model the same.' : '',
       !d || !d.abroad && !d.region.startsWith('canada') ? `Where the Weather Service expects gusts at least ${u.mph(10)} stronger, we show its number too. Words for the sky, such as “cloudy”, come from its cloud forecast for 6 AM to 6 PM.` : '',
     ],
+    tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas.' : '',
     misses: 'At windy stations in the West this fall, the average ran too low on the windiest days.', more: ['holds', 'line'] }) },
   holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance }) => {
     const at = r && holds[r.id], given = r && chance;
     if (given) return {
       lead: `The chance comes from our wind forecast and past lift records at ${r.name}.`,
       how: [
-        'We average the forecast gusts from 6 AM to 6 PM, then look up how often lifts were held on past days with that much wind.',
+        'We average the forecast gusts from 6 AM to 6 PM, with every model counted the same, then look up how often lifts were held on past days with that much wind.',
         'The chance also allows for how far off the wind forecast usually is. So it moves toward the middle for days further out.',
         'Each lift has its own number, because some stand in more wind than others.',
         r.id === 'palisades-tahoe' ? 'A hold counts if it came between 8 AM and 3:30 PM, even a short one.' : 'The records there show each lift once or twice a day, so short holds can be missing.',
       ],
       tested: HOLD_TESTS[r.id], misses: 'Wind direction was tried and did not clearly make it better. It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     if (at) return {
-      lead: `“Lifts may go on hold” shows when our forecast has a daytime gust of ${u.mph(at)} or more at ${r.name}, up to 5 days ahead.`,
-      how: ['That number was set for this ski area on last winter’s lift records. The wind on the ridges is far stronger than it.', HOLD_TESTS[r.id] ? '' : 'There were too few records here to give a tested percentage.'],
+      lead: `“Lifts may go on hold” shows when the plain average of the models has a daytime gust of ${u.mph(at)} or more at ${r.name}, up to 5 days ahead.`,
+      how: ['That number was set for this ski area on last winter’s lift records. The gust we show counts some models more, so it can be a little different. The wind on the ridges is far stronger than it.', HOLD_TESTS[r.id] ? '' : 'There were too few records here to give a tested percentage.'],
       tested: 'Across five ski areas from December 8 to 27, 2026, it caught 15 of 21 days with two or more lifts on hold the day before, with 5 false alarms on 79 other days.',
       misses: 'It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     return {
