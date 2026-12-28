@@ -3,7 +3,7 @@
 // needs nothing new: { id, name, credit, link, read, km, elev, days: { 'YYYY-MM-DD': { fall } } }, where fall is the running total in inches at the end of that local day.
 // Canada gets the average of several weather models, which came much closer to hand-measured snow than the page's one model (README, Modeled
 // snow pits). In Alaska and Switzerland an average did no better or worse, so every other point keeps the page's one model.
-import { dayShare } from './phase.mjs';
+import { dayShare, snowShare } from './phase.mjs';
 const DAY = 864e5, H = 36e5, iso = t => new Date(t).toISOString().slice(0, 10);
 const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
 // Running totals from [day, inches or null]. A missing day gets no total, so the weather model fills it and its amount never lands
@@ -91,4 +91,28 @@ export function mix(raw, days, elev, theirs, tz, gauge = 1.09) {
     ours = Math.max(0, ours + water * dayShare(ta, p, snow, above) - .5 * Math.max(0, t));
   }
   return ours > 0 && theirs ? Math.min(2, .7 + .3 * theirs.swe / ours) : 1;
+}
+// How far off the same simple reckoning is at a snow station: the snow water its pillow holds today over what its own rain, snow and
+// temperature would leave there. On mild coasts too much of a storm counts as snow, and this shows by how much. Multiply the winter's rain
+// and snow at points near the station by it. Tested in Alaska with each of 13 stations hidden in turn (README, Modeled snow pits).
+// station is one entry from stations(), raw the hourly weather with sn [mm of water that fell as snow]. 1 when the station has no pillow today.
+export function pillow(raw, station, tz) {
+  const by = new Map(), up = station.elev - raw.elev, days = station.days; let snow = 0, last = null;
+  raw.t.forEach((t, i) => { const d = iso(t + tz * H); by.has(d) ? by.get(d).push(i) : by.set(d, [i]); });
+  for (const [d, ix] of by) {
+    const b = days[d], a = days[iso(Date.parse(d) - DAY)]; let w = 0, T = 0, mean = 0, all = 0, white = 0;
+    for (const i of ix) { const k = raw.p[i] + .002, t = raw.ta[i] - 5 * up / 1000; w += k; T += k * t; mean += t / ix.length; all += raw.p[i]; white += raw.sn[i]; }
+    const own = b?.avg == null ? null : (b.avg - 32) / 1.8, fix = own == null ? 0 : Math.max(-8, Math.min(8, own - mean));
+    let water = all;
+    if (a?.fall != null && b?.fall != null) { const gain = a.water != null && b.water != null && (own == null || own < 1) ? b.water - a.water : 0, x = Math.max(0, b.fall - a.fall, gain); if (x < 8) water = x * 25.4; }
+    snow = Math.max(0, snow + water * snowShare(T / w + fix, white / Math.max(all, .05), up) - .5 * Math.max(0, mean + fix));
+    if (b?.water != null) last = { t: Date.parse(d), ratio: (b.water * 25.4 + 20) / (snow + 20) };
+  }
+  return last && raw.t.at(-1) - last.t < 4 * DAY ? Math.max(.3, Math.min(3, last.ratio)) : 1;
+}
+// The parts of western Canada where the pit was scored (README, Modeled snow pits): 'interior' British Columbia, the 'rockies', or null for
+// the coast and everywhere the scored pits did not reach. The lines are the ones the score used, cut off at the last pits.
+export function canada(lat, lon) {
+  if (lat < 49 || lat > 53.6 || lon < -121 || lon > -113.9) return null;
+  return lon < -116.9 ? 'interior' : lat <= 51.8 ? 'rockies' : null;
 }

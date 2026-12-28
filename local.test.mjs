@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { covered, local, mix, noaa, totals } from './public/pit/local.mjs';
+import { canada, covered, local, mix, noaa, pillow, totals } from './public/pit/local.mjs';
 const DAY = 864e5, FROM = Date.UTC(2026, 9, 1), iso = t => new Date(t).toISOString().slice(0, 10);
 const fell = (days, d) => { const a = days[iso(Date.parse(d) - DAY)], b = days[d]; return a && b ? +(b.fall - a.fall).toFixed(3) : null; };
 async function ask(reply, ...where) { const real = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(String(u)); return { ok: true, json: async () => reply }; }; try { return { got: await local(...where), asked }; } finally { globalThis.fetch = real; } }
@@ -60,4 +60,16 @@ test('outside a map, over the sea or without any answer there is nothing better'
   assert.equal((await ask(prism(20, () => -999, -107507), 49.3, -119, 500, FROM, FROM + 20 * DAY)).got, null);
   assert.equal((await ask(prism(20, i => i > 9 ? -999 : 0), 40, -106, 500, FROM, FROM + 20 * DAY)).got, null);
   assert.equal((await ask({ timestamps: ['2026-10-01T00:00+00:00'], features: [{ properties: { parameters: { RR: { data: [null] } } } }] }, 46.5, 9.9, 500, FROM, FROM + 20 * DAY)).got, null);
+});
+
+test('a station pillow shows how far off the snow reckoning is there', () => {
+  const n = 10 * 24, raw = { elev: 500, t: Array.from({ length: n }, (_, i) => FROM + i * 36e5), ta: new Array(n).fill(-10), p: new Array(n).fill(1), sn: new Array(n).fill(1) };
+  // An inch a day falls and all of it is snow, 9 days with a day before them, and hold of it is left on the pillow.
+  const at = hold => ({ elev: 500, days: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [iso(FROM + i * DAY), { fall: i, water: i * hold, avg: 14 }])) }), ours = 24 + 9 * 25.4;
+  assert.ok(Math.abs(pillow(raw, at(1), 0) - (9 * 25.4 + 20) / (ours + 20)) < .01); assert.ok(Math.abs(pillow(raw, at(.5), 0) - (4.5 * 25.4 + 20) / (ours + 20)) < .01);
+  assert.equal(pillow(raw, at(0), 0), .3); assert.equal(pillow(raw, { elev: 500, days: {} }, 0), 1);
+  const old = at(.5); for (let i = 5; i < 10; i++) delete old.days[iso(FROM + i * DAY)].water; assert.equal(pillow(raw, old, 0), 1, 'a pillow that stopped days ago says nothing about today');
+});
+test('the scored parts of western Canada', () => {
+  assert.deepEqual([[51.3, -117.5], [51.1, -115.6], [50.1, -122.9], [54.8, -127.2], [48.5, -117], [53.5, -115]].map(p => canada(...p)), ['interior', 'rockies', null, null, null, null]);
 });
