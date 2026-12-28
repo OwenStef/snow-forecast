@@ -94,3 +94,17 @@ test('a failed save does not undo a sign-in, and errors are in plain words',asyn
  server.offline=true;await assert.rejects(d.a.enter('signInWithPassword','e@example.com','secret1'),/No connection/);server.offline=false;
  d.a.leave();await assert.rejects(d.a.remove(),/signed out/);
 });
+
+test('deleting an account takes its saved reports first, and still works while the account cannot hold any',async()=>{
+ for(const closed of[true,false]){
+  const log=[],saved=closed?[]:['aaaaaaaaaaaa','bbbbbbbbbbbb'],ctx={localStorage:store(),fetch:async(url,init={})=>{
+   const ok=j=>({ok:true,status:200,json:async()=>j}),part=url.split('/users/')[1];
+   if(!part){if(url.includes('accounts:delete'))log.push('account');return ok({localId:'u',email:'u',idToken:'t',refreshToken:'r',expiresIn:'3600'})}
+   if(part.startsWith('u/saved')&&closed)return{ok:false,status:403,json:async()=>({error:{message:'Missing or insufficient permissions.'}})};
+   if(part.startsWith('u/saved?'))return ok(saved.length?{documents:saved.map(n=>({name:'x/users/u/saved/'+n}))}:{});
+   if(init.method==='DELETE'){log.push(part);if(part!=='u')saved.splice(saved.indexOf(part.split('/').pop()),1)}
+   return ok({fields:{options:{stringValue:'{}'}}})}};
+  vm.createContext(ctx);vm.runInContext(readFileSync(new URL('public/account.js',import.meta.url),'utf8'),ctx);
+  await ctx.SnowAccount.enter('signInWithPassword','u','secret1');await ctx.SnowAccount.remove();
+  assert.deepEqual(log,closed?['u','account']:['u/saved/aaaaaaaaaaaa','u/saved/bbbbbbbbbbbb','u','account']);assert.equal(ctx.SnowAccount.session(),null)}
+});
