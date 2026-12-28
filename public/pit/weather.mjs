@@ -1,7 +1,8 @@
 // Gets what the model needs for one point, straight from the reader's browser: hourly weather from Open-Meteo, daily snow,
 // water and temperature from SNOTEL, and the height of the ground. Nothing passes through our refresh or uses its daily limit.
 import { forcing } from './forcing.mjs';
-import { local } from './local.mjs';
+import { local, pillow } from './local.mjs';
+import { place } from './places.mjs';
 const DAY = 864e5, NOW = 'https://api.open-meteo.com/v1/', PAST = 'https://historical-forecast-api.open-meteo.com/v1/', SNOTEL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?';
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const get = async (url, tries = 2) => { for (;;) { try { const r = await fetch(url), j = await r.json(); if (!r.ok) throw new Error(j.reason ?? r.status); return j; } catch (e) { if (!--tries) throw e; await new Promise(ok => setTimeout(ok, 1500)); } } };
@@ -42,4 +43,10 @@ export async function stations(list, lat, lon, now = Date.now()) {
 // Canada an average of weather models. It counts as a gauge 2 km away. Gauges miss some
 // snow in wind, and on tuning pits the map alone came out 16% too shallow, so a map is raised 12%.
 export async function map(lat, lon, elev, now = Date.now()) { const m = await local(lat, lon, elev, seasonStart(now, lat), now); return m && { ...m, km: 2, more: m.id === 'models' ? 1 : 1.12 }; }
+// In Alaska the nearest station's own snow says how much too much, or too little, the season's snow comes out there. Everything measured
+// nearby is multiplied by that. Not used elsewhere, where correcting to nearby stations did not help.
+export function gaugesFor(gauges, near, raw, lat, lon, tz) {
+  const all = gauges ? [gauges, ...near] : near; if (!near.length || !raw.sn || place(lat, lon) !== 'alaska') return all;
+  const by = pillow(raw, near[0], tz); return all.map(s => ({ ...s, more: (s.more ?? 1) * by }));
+}
 export { forcing };
