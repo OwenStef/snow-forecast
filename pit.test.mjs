@@ -112,3 +112,11 @@ test('old surfaces close together count as one weak zone', () => {
   const p = { t: T0 + 80 * DAY, h: [50, 55, 60, 80, 110], g: [330, 330, 330, 330, 110], hard: [3, 3, 3, 3, 1], gs: [1, 1, 1, 1, .5], sp: [.5, .5, .5, .5, .5], rho: [250, 250, 250, 200, 80], T: [-1, -2, -4, -8, -9], age: [62, 34.5, 30.5, 9.5, 2] };
   const best = d => Math.max(...weak(p, d, 0).map(l => l.score)); assert.ok(best(make([45, 49])) > 1.01);
 });
+test('coarse grains under light snow move an old surface up, and the drawn grain size does not change that', () => {
+  const d = { day: [], p: [], rain: [], t: [], hi: [], lo: [] }; for (let i = 0; i < 80; i++) { d.day.push(T0 + i * DAY); d.p.push(i < 20 || i === 45 || i === 70 ? 1 : 0); d.rain.push(0); d.t.push(-9); d.hi.push(-4); d.lo.push(-16); }
+  const make = (size, rho) => ({ t: T0 + 80 * DAY, h: [40, 60, 80, 110], g: [330, 330, 330, 110], hard: [3, 3, 3, 1], gs: [1, size, 1, .5], sp: [.5, .5, .5, .5], rho: [250, 250, rho, rho], T: [-1, -2, -4, -8], age: [70, 62, 34.5, 9] });
+  const all = p => weak(p, d, 0).map(l => [l.at, l.score]), lead = p => { const s = Object.fromEntries(all(p)); return s[50] / s[30]; };
+  assert.ok(lead(make(3, 200)) > 1.5 * lead(make(1, 200)));
+  assert.deepEqual(all({ ...make(3, 200), grain: [1, 1, 1, .5] }), all(make(1, 200)));
+  assert.deepEqual(observe(make(2, 200), { lat: 44, lon: -115, elev: 2300, aspect: 0 }).grain, [1, 2, 1, .5]);
+});
