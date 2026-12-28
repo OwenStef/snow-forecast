@@ -40,6 +40,20 @@ test('Sugarloaf and Sunday River have their own lifts, and a lift stops where it
   assert.equal(Object.keys(at('sunday-river', 40, 5)).length, 6); assert.ok(X.holdChance('sunday-river', 12, 1).any < 8 && X.holdChance('sunday-river', 45, 1).any > 75);
   assert.ok(X.holdChance('big-sky', 26, 1).any > 35 && at('big-sky', 26, 1)['Lone Peak Tram'] < 20); assert.match(X.holdWord('stowe', 30, 1), /% chance of lift wind holds$/); assert.match(X.holdWord('whistler-blackcomb', 25, 1), /% chance that upper lifts stay closed$/, 'its records do not say why a lift was closed');
 });
+test('at Snowbird and Park City new snow raises the chance of lift holds, and nothing shows without it', () => {
+  const any = (id, g, s, i = 1) => X.holdChance(id, g, i, s).any;
+  for (const id of ['snowbird', 'park-city']) { assert.ok(any(id, 15, 0) < 20 && any(id, 15, 12) > 60, id); assert.equal(X.holdChance(id, 30, 1), null); assert.match(X.holdWord(id, 20, 1, 12), /% chance of lift holds$/); }
+  assert.deepEqual(X.holdChance('snowbird', 20, 2, 5).lifts[0][1].map(l => l[0]), ['Baldy', 'Mineral Basin']); assert.deepEqual(X.holdChance('snowbird', 20, 3, 5).lifts[0][1].map(l => l[0]), ['Mineral Basin']);
+  assert.deepEqual(X.holdChance('park-city', 20, 1, 5).lifts, [['All', []]]);
+  assert.equal(any('stowe', 25, 12), any('stowe', 25, 0), 'elsewhere snow changes nothing');
+});
+test('the snow before each day comes from earlier copies once its hours have passed', () => {
+  const mid = [0, 1, 2, 3, 0, 0, 4, 0.5, 0, 0, 0, 0, 0, 0], copy = (made, start, days) => ({ made, start, r: { a: { mid: days } } });
+  const d = { made: '2026-12-26T23:00:00Z', start: '2026-12-26', resorts: [{ id: 'a', average: { mid } }] };
+  assert.deepEqual(X.snowBefore(d, 'a'), [null, 1, 5, 0, 4.5, 0], 'no copies: yesterday is not known');
+  d.past = [copy('2026-12-25T12:00:00Z', '2026-12-24', [1, 6, 7]), copy('2026-12-25T15:00:00Z', '2026-12-25', [5, 8, 9]), copy('2026-12-26T01:00:00Z', '2026-12-25', [2, 9, 9])];
+  assert.deepEqual(X.snowBefore(d, 'a'), [6, 9, 5, 0, 4.5, 0]); d.past.shift(); assert.deepEqual(X.snowBefore(d, 'a'), [5, 9, 5, 0, 4.5, 0], 'the first copy of the day, before it shrank');
+});
 const region = (made, start, v) => ({ made, start, resorts: [{ id: 'a', average: { base: list(v), mid: list(v), summit: list(v) } }] });
 test('earlier forecasts are kept and compared by date', () => {
   const old = region('2026-12-25T12:00:00Z', '2026-12-25', 1), now = region('2026-12-26T12:00:00Z', '2026-12-26', 3);
