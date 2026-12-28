@@ -50,7 +50,7 @@ export const snowInches = (mm, t) => mm / 25.4 * snowShare(t) * snowRatio(t);
 // scale corrects a region where every model is too wet or too dry (SCALE in places.mjs). drop = nwsDrop, for the snow level.
 export function toBlocks(h, resort, start, nowWall, scale = 1, drop = null) {
   const mk = () => Array(BLOCKS).fill(null);
-  const out = { snow: { base: mk(), mid: mk(), summit: mk() }, liquid: mk(), lo: mk(), hi: mk(), wind: mk(), gust: mk(), level: mk() };
+  const out = { snow: { base: mk(), mid: mk(), summit: mk() }, liquid: mk(), lo: mk(), hi: mk(), wind: mk(), gust: mk(), steady: mk(), level: mk() };
   const acc = Array.from({ length: BLOCKS }, () => ({ n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: [], w: [], g: [], lv: 0, lw: 0 }));
   h.time.forEach((iso, i) => {
     // Precipitation at a timestamp is the total for the hour that ends then.
@@ -76,6 +76,7 @@ export function toBlocks(h, resort, start, nowWall, scale = 1, drop = null) {
     out.lo[b] = Math.round(cToF(Math.min(...a.t))); out.hi[b] = Math.round(cToF(Math.max(...a.t)));
     out.wind[b] = a.w.length ? Math.round(a.w.reduce((x, y) => x + y) / a.w.length) : null;
     out.gust[b] = a.g.length ? Math.round(Math.max(...a.g)) : null;
+    out.steady[b] = a.g.length ? round(a.g.reduce((x, y) => x + y) / a.g.length, 1) : null; // the average gust, for the chance of lift holds
     out.level[b] = Math.round(Math.max(0, a.lv / a.lw) / 100) * 100;
   });
   return out;
@@ -385,7 +386,7 @@ export async function build(region, common = shared(), log = () => {}, track = n
     r.average = {};
     for (const e of ['base', 'mid', 'summit']) r.average[e] = blend(Object.fromEntries(all.map(([id, x]) => [id, x.snow[e]])), weights).map(x => round(x, 2));
     const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
-    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
     areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, weights, region.scale, drops[r.id])])) };
