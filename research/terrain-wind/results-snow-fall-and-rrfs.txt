@@ -1,0 +1,28 @@
+== day 1: tuning 40126 check 29172 station-days, 35 check days
+   ncep_hrrr_conus    alone, check: miss 2.673 (site avg 2.099)  storm 10.24 (7.90)  bias +5%
+   ncep_nbm_conus     alone, check: miss 2.315 (site avg 2.099)  storm 8.62 (7.90)  bias -8%
+   ncep_rrfs_conus    alone, check: miss 2.416 (site avg 2.099)  storm 9.04 (7.90)  bias -3%
+   tuning miss by weight {0: 1.725, 0.5: 1.719, 1: 1.715, 1.5: 1.714, 2: 1.713, 2.5: 1.714, 3: 1.715, 4: 1.721, 6: 1.735} -> weight 2
+   CHECK with RRFS at 2: -0.03% (95% -0.48 to +0.38); storms -0.67% n3263; bias -9.7 -> -8.7
+== day 2: tuning 40132 check 29155 station-days, 35 check days
+   ncep_hrrr_conus none
+   ncep_nbm_conus     alone, check: miss 2.514 (site avg 2.285)  storm 10.22 (8.98)  bias -35%
+   ncep_rrfs_conus    alone, check: miss 2.784 (site avg 2.285)  storm 10.02 (8.98)  bias -3%
+   tuning miss by weight {0: 1.856, 0.5: 1.841, 1: 1.831, 1.5: 1.824, 2: 1.821, 2.5: 1.819, 3: 1.82, 4: 1.824, 6: 1.841} -> weight 2.5
+   CHECK with RRFS at 2.5: -0.25% (95% -1.53 to +1.11); storms -3.27% n3319; bias -19.9 -> -16.5
+== day 3: tuning 40139 check 28319 station-days, 34 check days
+   ncep_hrrr_conus none
+   ncep_nbm_conus     alone, check: miss 2.661 (site avg 2.452)  storm 10.94 (9.47)  bias -38%
+   ncep_rrfs_conus    alone, check: miss 3.168 (site avg 2.452)  storm 12.13 (9.47)  bias -1%
+   tuning miss by weight {0: 1.903, 0.5: 1.893, 1: 1.886, 1.5: 1.883, 2: 1.881, 2.5: 1.882, 3: 1.884, 4: 1.89, 6: 1.907} -> weight 2
+   CHECK with RRFS at 2: -0.42% (95% -1.66 to +0.82); storms -2.17% n3336; bias -18.5 -> -15.5
+== station factors from winter 2024-25, on fall 2026 as issued
+   day 1 S0                 miss 1.796 -1.2% (-1.8 to -0.6) storm +2.0% bias -11%
+   day 1 S2 own             miss 1.778 -2.2% (-3.2 to -1.3) storm -4.8% bias -3%
+   day 1 S3 borrowed near   miss 1.812 -0.3% (-0.8 to +0.1) storm -0.6% bias -5%
+   day 2 S0                 miss 2.006 +0.4% (-0.1 to +0.9) storm +4.0% bias -22%
+   day 2 S2 own             miss 1.951 -2.4% (-3.3 to -1.6) storm -4.5% bias -15%
+   day 2 S3 borrowed near   miss 1.996 -0.1% (-0.4 to +0.2) storm -0.1% bias -16%
+   day 3 S0                 miss 2.172 +0.0% (-0.6 to +0.5) storm +3.4% bias -22%
+   day 3 S2 own             miss 2.125 -2.1% (-2.9 to -1.4) storm -4.1% bias -16%
+   day 3 S3 borrowed near   miss 2.168 -0.2% (-0.5 to +0.2) storm -0.2% bias -16%

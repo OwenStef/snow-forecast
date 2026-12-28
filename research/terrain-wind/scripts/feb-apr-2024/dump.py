@@ -1,0 +1,1 @@
+import sys; sys.argv=['x']; s=open('slr.py').read(); exec(s.split("for l,te in(('24-25'")[0]); d.drop(columns=[c for c in d if d[c].dtype==object]).to_parquet('out/d.parquet'); print(len(d),d.day.min(),d.day.max(),'I mean',d.I.mean(),'y',d.y.mean(),d.groupby('win').size().to_dict())

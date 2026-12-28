@@ -1,0 +1,14 @@
+2020 stations 96 sites 137 surveys 224 nearest 24.0
+   A 27% (third 58%, lean +6%)  B0 32% (third 51%, lean -3%)  C0 30% (third 54%, lean -17%)  B10 43% (third 37%, lean +1%)  C10 33% (third 50%, lean -17%)  B25 45% (third 40%, lean -2%)  C25 33% (third 52%, lean -17%)  B50 46% (third 37%, lean -1%)  C50 31% (third 54%, lean -17%)  B100 54% (third 33%, lean +8%)  C100 29% (third 56%, lean -15%)
+   0-10 km n75 A 26% (third 64%, lean +11%)  B0 17% (third 75%, lean -2%)  C0 22% (third 65%, lean -11%)
+   10-25 km n40 A 30% (third 55%, lean -8%)  B0 33% (third 50%, lean -21%)  C0 38% (third 38%, lean -34%)
+   25-50 km n67 A 35% (third 45%, lean +3%)  B0 50% (third 30%, lean +22%)  C0 41% (third 40%, lean -19%)
+   50-400 km n42 A 15% (third 74%, lean +10%)  B0 42% (third 45%, lean -1%)  C0 23% (third 69%, lean -12%)
+   minus A, 95%: {'B0': [-4.3, 4.7, 12.1], 'C0': [-3.2, 3.1, 10.3]}
+2021 stations 98 sites 126 surveys 208 nearest 26.0
+   A 27% (third 59%, lean +12%)  B0 42% (third 40%, lean +10%)  C0 28% (third 57%, lean -3%)  B10 46% (third 37%, lean +10%)  C10 27% (third 59%, lean -4%)  B25 48% (third 33%, lean +12%)  C25 27% (third 61%, lean -0%)  B50 53% (third 32%, lean +17%)  C50 25% (third 62%, lean -3%)  B100 60% (third 25%, lean +26%)  C100 27% (third 63%, lean +3%)
+   0-10 km n58 A 27% (third 52%, lean +19%)  B0 34% (third 48%, lean -16%)  C0 26% (third 55%, lean -10%)
+   10-25 km n41 A 30% (third 54%, lean -20%)  B0 23% (third 63%, lean -12%)  C0 30% (third 51%, lean -27%)
+   25-50 km n61 A 28% (third 62%, lean +5%)  B0 54% (third 26%, lean +41%)  C0 31% (third 52%, lean +4%)
+   50-400 km n48 A 20% (third 69%, lean +15%)  B0 66% (third 27%, lean +56%)  C0 21% (third 69%, lean +16%)
+   minus A, 95%: {'B0': [5.5, 14.5, 25.5], 'C0': [-4.6, 0.6, 8.2]}

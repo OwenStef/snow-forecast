@@ -1,0 +1,2 @@
+import fs from 'fs'; import {surfaces} from './weak.mjs'; const [,,n,o='{}',src='daily-',dst='feat-']=process.argv; const L=fs.readFileSync(`/tmp/w/${src}${n}.jsonl`,'utf8').trim().split('\n');
+fs.writeFileSync(`/tmp/w/${dst}${n}.jsonl`,L.map(l=>{const d=JSON.parse(l);const s=surfaces(d,d.hs,JSON.parse(o));return JSON.stringify({id:d.id,y:d.y,hs:d.hs,asp:d.asp,r:d.r,lat:d.lat,st:d.st,c:d.c,z:s.map(x=>x.z),back:s.map(x=>x.back),X:s.map(x=>x.x)})}).join('\n'));

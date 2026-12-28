@@ -1,0 +1,8 @@
+CHECK
+25-26          n51622 miss -2.1% (-3.2 -0.9) sq -5.7% big miss -3.7% (n551) skill6 0.364 (190/103)->0.362 (196/122) total +5->+6%
+Feb-Apr 2024   n22442 miss +0.2% (-1.0 +1.3) sq +1.5% big miss +0.9% (n711) skill6 0.393 (275/96)->0.385 (272/103) total -8->-10%
+fall finite 1.0 max mismatch 0.0
+fall day 1     n17163 miss -2.8% (-5.4 -0.4) sq -5.4% big miss -6.1% (n96) skill6 0.289 (27/29)->0.283 (25/24) total +12->+10%
+fall day 2     n17163 miss +0.4% (-4.1 +4.9) sq +2.5% big miss -0.2% (n102) skill6 0.252 (20/15)->0.261 (26/35) total +5->+11%
+fall both      n34326 miss -1.1% (-4.4 +2.1) sq -1.4% big miss -3.1% (n198) skill6 0.272 (47/44)->0.271 (51/59) total +9->+10%
+ALL THREE      n108390 miss -1.0% (-1.9 -0.1) sq -1.9% big miss -1.4% (n1460) skill6 0.369 (512/243)->0.363 (519/284) total -0->-0%

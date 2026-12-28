@@ -1,0 +1,4 @@
+winter 2025-26, against today: 43 stations, n 7897, miss -2.8% (-4.7 to -1.0), storm days -10.8% (786), total -15% -> -7%, better at 23 of 43
+fall 2026 as issued, day 1: 43 stations, n 3862, miss -1.3% (-3.5 to +0.8), storm days -9.1% (448), total -15% -> -6%, better at 20 of 43
+fall 2026 as issued, day 2: 43 stations, n 3860, miss -2.7% (-4.3 to -1.1), storm days -8.7% (455), total -26% -> -18%, better at 19 of 43
+fall 2026 as issued, day 3: 43 stations, n 3817, miss -1.5% (-3.3 to +0.0), storm days -7.3% (457), total -26% -> -18%, better at 21 of 43

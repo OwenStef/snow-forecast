@@ -1,0 +1,18 @@
+pits near a ridge station 1263 with readings 1003
+scored 657 {'no': 277, 'previous': 219, 'yes': 161} stations 29 places 101
+peak wind median: station 20.3 model 11.4
+ALL n 438 yes 161 | sload 0.60 smax 0.64 slee 0.53 mload 0.66 mmax 0.65 mlee 0.58
+ range sload [0.54 0.66]
+ range mload [0.62 0.72]
+ range smax [0.58 0.7 ]
+ station minus model load -0.066 [-0.12 -0.01]
+within 8 km n 45 yes 18 | sload 0.66 smax 0.71 slee 0.50 mload 0.60 mmax 0.58 mlee 0.51
+within 16 km n 168 yes 65 | sload 0.64 smax 0.66 slee 0.53 mload 0.68 mmax 0.64 mlee 0.59
+height within 300 m n 215 yes 92 | sload 0.66 smax 0.70 slee 0.52 mload 0.65 mmax 0.64 mlee 0.53
+16 km and 300 m n 110 yes 48 | sload 0.67 smax 0.70 slee 0.50 mload 0.67 mmax 0.63 mlee 0.53
+mix station [-1.64  0.3  -0.14  0.54 -0.51] fit 216 test 222 yes 74 score 0.617 [0.53 0.69] load alone there 0.637
+mix model [-2.32  1.08 -0.66  0.47 -0.6 ] fit 216 test 222 yes 74 score 0.686 [0.61 0.75] load alone there 0.749
+NOTE names 137 yes 0.372 yes or previous 0.701 | all others 520 0.212 0.546
+windy but windward 52 0.327
+note right/false among yes v no: precision gap range [0.08 0.24]
+{'CCU': 187, 'PCRI1': 91, 'RNYC1': 86, 'CPTC2': 58, 'C99': 51, 'DUCC1': 40, 'CRWC2': 38, 'SFFI1': 33}

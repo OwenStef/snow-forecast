@@ -1,0 +1,36 @@
+
+Switzerland: 103 stations, density by date {'01-01': 294, '02-01': 279, '03-01': 412}
+  2020-21 01-01 hidden 0 km n85: A 24% (third 66%, lean -0%)  R 22% (third 65%, lean -7%)  N 23% (third 66%, lean -5%)  R-A -7 to 5
+  2020-21 02-01 hidden 0 km n101: A 16% (third 81%, lean +0%)  R 15% (third 72%, lean -2%)  N 20% (third 72%, lean -0%)  R-A -5 to 3
+  2020-21 03-01 hidden 0 km n89: A 22% (third 70%, lean -0%)  R 24% (third 71%, lean -11%)  N 23% (third 63%, lean -7%)  R-A -3 to 9
+  2020-21 all hidden 0 km n275: A 20% (third 73%, lean -0%)  R 21% (third 69%, lean -7%)  N 22% (third 67%, lean -4%)  R-A -4 to 3
+  2020-21 all hidden 25 km n275: A 20% (third 73%, lean -0%)  R 24% (third 66%, lean -7%)  N 28% (third 56%, lean -8%)  R-A 0 to 7
+  2021-22 01-01 hidden 0 km n74: A 38% (third 45%, lean +12%)  R 28% (third 61%, lean -7%)  N 28% (third 66%, lean -8%)  R-A -21 to 1
+  2021-22 02-01 hidden 0 km n91: A 29% (third 57%, lean +5%)  R 29% (third 58%, lean +1%)  N 25% (third 59%, lean -2%)  R-A -8 to 5
+  2021-22 03-01 hidden 0 km n86: A 30% (third 53%, lean +3%)  R 28% (third 63%, lean -8%)  N 27% (third 56%, lean -8%)  R-A -14 to 5
+  2021-22 all hidden 0 km n251: A 31% (third 52%, lean +6%)  R 28% (third 61%, lean -5%)  N 27% (third 60%, lean -7%)  R-A -11 to 1
+  2021-22 all hidden 25 km n251: A 31% (third 52%, lean +6%)  R 32% (third 53%, lean +1%)  N 35% (third 48%, lean -10%)  R-A -5 to 4
+
+Japan: 148 stations, density by date {'01-01': 103, '02-01': 214, '03-01': 334}
+  2020-21 01-01 hidden 0 km n98: A 51% (third 31%, lean +0%)  R 40% (third 46%, lean -4%)  N 36% (third 48%, lean +4%)  R-A -26 to -0
+  2020-21 02-01 hidden 0 km n100: A 27% (third 57%, lean -0%)  R 32% (third 52%, lean -13%)  N 34% (third 48%, lean -6%)  R-A -3 to 11
+  2020-21 03-01 hidden 0 km n82: A 37% (third 46%, lean +0%)  R 33% (third 51%, lean -14%)  N 29% (third 54%, lean -14%)  R-A -17 to 4
+  2020-21 all hidden 0 km n280: A 39% (third 45%, lean +0%)  R 33% (third 50%, lean -13%)  N 34% (third 50%, lean -5%)  R-A -11 to 1
+  2020-21 all hidden 25 km n280: A 39% (third 45%, lean +0%)  R 36% (third 48%, lean -13%)  N 36% (third 47%, lean -6%)  R-A -8 to 3
+  2021-22 01-01 hidden 0 km n95: A 31% (third 54%, lean -3%)  R 30% (third 55%, lean -16%)  N 32% (third 52%, lean -11%)  R-A -9 to 6
+  2021-22 02-01 hidden 0 km n106: A 27% (third 58%, lean +6%)  R 23% (third 61%, lean -2%)  N 36% (third 49%, lean -3%)  R-A -9 to 3
+  2021-22 03-01 hidden 0 km n101: A 27% (third 65%, lean -15%)  R 27% (third 58%, lean -14%)  N 32% (third 53%, lean -5%)  R-A -3 to 6
+  2021-22 all hidden 0 km n302: A 28% (third 59%, lean -2%)  R 28% (third 58%, lean -11%)  N 33% (third 51%, lean -7%)  R-A -4 to 4
+  2021-22 all hidden 25 km n302: A 28% (third 59%, lean -2%)  R 29% (third 58%, lean -11%)  N 39% (third 42%, lean -8%)  R-A -2 to 5
+
+Northeast, PRISM: 260 stations, density by date {'01-01': 607, '02-01': 239, '03-01': 338}
+  2020-21 01-01 hidden 0 km n3: A 33% (third 67%, lean +0%)  R 28% (third 67%, lean -18%)  N 59% (third 0%, lean -59%)  R-A -6 to 18
+  2020-21 02-01 hidden 0 km n102: A 23% (third 71%, lean +0%)  R 17% (third 82%, lean -4%)  N 20% (third 75%, lean -12%)  R-A -13 to -1
+  2020-21 03-01 hidden 0 km n146: A 17% (third 72%, lean -0%)  R 17% (third 81%, lean -9%)  N 24% (third 72%, lean -10%)  R-A -5 to 3
+  2020-21 all hidden 0 km n251: A 20% (third 71%, lean +0%)  R 18% (third 81%, lean -8%)  N 22% (third 73%, lean -11%)  R-A -6 to 0
+  2020-21 all hidden 25 km n251: A 20% (third 71%, lean +0%)  R 18% (third 83%, lean -6%)  N 23% (third 71%, lean -15%)  R-A -5 to 0
+  2021-22 01-01 hidden 0 km n7: A 47% (third 0%, lean -47%)  R 27% (third 71%, lean -26%)  N 23% (third 71%, lean -23%)  R-A -26 to -6
+  2021-22 02-01 hidden 0 km n198: A 18% (third 78%, lean +8%)  R 15% (third 83%, lean -1%)  N 16% (third 83%, lean -5%)  R-A -7 to 0
+  2021-22 03-01 hidden 0 km n72: A 30% (third 53%, lean +26%)  R 27% (third 57%, lean -14%)  N 28% (third 62%, lean -26%)  R-A -13 to 9
+  2021-22 all hidden 0 km n277: A 20% (third 70%, lean +9%)  R 20% (third 76%, lean -3%)  N 19% (third 78%, lean -11%)  R-A -5 to 3
+  2021-22 all hidden 25 km n277: A 20% (third 70%, lean +9%)  R 20% (third 74%, lean -0%)  N 23% (third 73%, lean -11%)  R-A -4 to 2

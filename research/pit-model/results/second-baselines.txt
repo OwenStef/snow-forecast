@@ -1,0 +1,4 @@
+fresh
+near, same aspect (ceiling)        n122 match 0.671 | depth miss 18 rel 0.16 | weak hit 0.83 chance 0.54 n109 listed 1.6 | crust 0.66 base 0.76
+near, opposite aspect              n57 match 0.629 | depth miss 15 rel 0.16 | weak hit 0.67 chance 0.50 n46 listed 1.5 | crust 0.58 base 0.75
+other winter (simple guess)        n493 match 0.553 | depth miss 32 rel 0.28 | weak hit 0.62 chance 0.49 n368 listed 1.5 | crust 0.55 base 0.63

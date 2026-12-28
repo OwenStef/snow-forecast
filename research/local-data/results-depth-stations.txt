@@ -1,0 +1,30 @@
+
+Switzerland: 103 stations, density 324 kg/m3, trust distance 50 km
+  2020-21 hidden within  0 km n190 nearest 7 km: A 24% (third 63%, lean -0%)  R 19% (third 72%, lean -6%)  N 21% (third 68%, lean -4%)  R-A -9 to -1
+  2020-21 hidden within 10 km n190 nearest 13 km: A 24% (third 63%, lean -0%)  R 22% (third 72%, lean -9%)  N 20% (third 66%, lean -6%)  R-A -6 to 1
+  2020-21 hidden within 25 km n190 nearest 26 km: A 24% (third 63%, lean -0%)  R 23% (third 69%, lean -7%)  N 26% (third 59%, lean -4%)  R-A -6 to 3
+  2020-21 hidden within 50 km n190 nearest 51 km: A 24% (third 63%, lean -0%)  R 22% (third 69%, lean -4%)  N 29% (third 56%, lean -7%)  R-A -5 to 0
+  2021-22 hidden within  0 km n177 nearest 7 km: A 36% (third 46%, lean +8%)  R 26% (third 59%, lean -2%)  N 25% (third 58%, lean -3%)  R-A -15 to -3
+  2021-22 hidden within 10 km n177 nearest 13 km: A 36% (third 46%, lean +8%)  R 31% (third 54%, lean -3%)  N 29% (third 55%, lean -7%)  R-A -10 to 2
+  2021-22 hidden within 25 km n177 nearest 26 km: A 36% (third 46%, lean +8%)  R 33% (third 51%, lean +3%)  N 36% (third 47%, lean -5%)  R-A -9 to 1
+  2021-22 hidden within 50 km n177 nearest 51 km: A 36% (third 46%, lean +8%)  R 31% (third 51%, lean +1%)  N 37% (third 43%, lean -12%)  R-A -8 to 1
+
+Japan: 148 stations, density 246 kg/m3, trust distance 50 km
+  2020-21 hidden within  0 km n182 nearest 22 km: A 36% (third 47%, lean +0%)  R 34% (third 49%, lean -12%)  N 32% (third 51%, lean -8%)  R-A -9 to 4
+  2020-21 hidden within 10 km n182 nearest 22 km: A 36% (third 47%, lean +0%)  R 34% (third 49%, lean -11%)  N 32% (third 51%, lean -8%)  R-A -10 to 5
+  2020-21 hidden within 25 km n182 nearest 31 km: A 36% (third 47%, lean +0%)  R 36% (third 47%, lean -11%)  N 34% (third 48%, lean -10%)  R-A -8 to 6
+  2020-21 hidden within 50 km n182 nearest 54 km: A 36% (third 47%, lean +0%)  R 34% (third 50%, lean -10%)  N 43% (third 41%, lean -21%)  R-A -8 to 3
+  2021-22 hidden within  0 km n207 nearest 22 km: A 28% (third 57%, lean +5%)  R 25% (third 60%, lean -6%)  N 33% (third 51%, lean -4%)  R-A -9 to 2
+  2021-22 hidden within 10 km n207 nearest 23 km: A 28% (third 57%, lean +5%)  R 25% (third 60%, lean -6%)  N 33% (third 50%, lean -4%)  R-A -9 to 2
+  2021-22 hidden within 25 km n207 nearest 31 km: A 28% (third 57%, lean +5%)  R 27% (third 62%, lean -7%)  N 39% (third 43%, lean -5%)  R-A -6 to 3
+  2021-22 hidden within 50 km n207 nearest 54 km: A 28% (third 57%, lean +5%)  R 29% (third 58%, lean -6%)  N 44% (third 33%, lean -14%)  R-A -3 to 3
+
+Northeast, PRISM: 260 stations, density 300 kg/m3, trust distance 50 km
+  2020-21 hidden within  0 km n248 nearest 15 km: A 24% (third 67%, lean +0%)  R 17% (third 81%, lean -8%)  N 22% (third 73%, lean -11%)  R-A -11 to -3
+  2020-21 hidden within 10 km n248 nearest 18 km: A 24% (third 67%, lean +0%)  R 17% (third 82%, lean -8%)  N 22% (third 73%, lean -13%)  R-A -10 to -3
+  2020-21 hidden within 25 km n248 nearest 29 km: A 24% (third 67%, lean +0%)  R 17% (third 80%, lean -7%)  N 23% (third 72%, lean -15%)  R-A -10 to -3
+  2020-21 hidden within 50 km n248 nearest 52 km: A 24% (third 67%, lean +0%)  R 19% (third 76%, lean -2%)  N 28% (third 61%, lean -14%)  R-A -8 to -1
+  2021-22 hidden within  0 km n270 nearest 13 km: A 22% (third 64%, lean -7%)  R 18% (third 76%, lean -7%)  N 18% (third 78%, lean -11%)  R-A -7 to -0
+  2021-22 hidden within 10 km n270 nearest 17 km: A 22% (third 64%, lean -7%)  R 18% (third 76%, lean -8%)  N 20% (third 77%, lean -10%)  R-A -6 to -0
+  2021-22 hidden within 25 km n270 nearest 29 km: A 22% (third 64%, lean -7%)  R 20% (third 73%, lean -9%)  N 23% (third 73%, lean -11%)  R-A -5 to 1
+  2021-22 hidden within 50 km n270 nearest 52 km: A 22% (third 64%, lean -7%)  R 20% (third 73%, lean -7%)  N 23% (third 71%, lean -11%)  R-A -4 to 1

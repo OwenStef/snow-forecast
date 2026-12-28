@@ -7,6 +7,7 @@ Compares 11 free weather models, the US National Weather Service, SNOTEL snow st
 - **Backcountry:** 153 touring spots in the West, Alaska, New England and New York have their own regions (area `Backcountry` in `places.mjs`) and refresh at 3am and 3pm.
 - **Add a ski area:** add one line to `places.mjs`. A touring spot also needs an entry in `spots.mjs`. A test fails if the daily total gets too close to Open-Meteo's free limit.
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
+- **What has been tried so far:** `research/README.md` lists every test, what worked, what didn't and what is still running.
 
 ## The average, and how it is graded
 

@@ -1,0 +1,35 @@
+stopped early 0
+all                    n 641 | depth  34% lean  -16% | types 0.50 crust 0.66 base 0.61 | weak n393: first  44% (60% depth  38%)  three  84% (25/50/75  90%) cover 63/69
+Rockies                n  80 | depth  27% lean  -26% | types 0.67 crust 0.68 base 0.74 | weak n 75: first  65% (60% depth  44%)  three  92% (25/50/75  88%) cover 63/67
+BC interior            n  80 | depth  27% lean  -23% | types 0.60 crust 0.69 base 0.65 | weak n 65: first  51% (60% depth  26%)  three  83% (25/50/75  91%) cover 64/67
+South                  n  80 | depth  37% lean  -32% | types 0.41 crust 0.80 base 0.44 | weak n 43: first  28% (60% depth  33%)  three  74% (25/50/75  84%) cover 66/76
+BC coast               n  80 | depth  30% lean   +6% | types 0.54 crust 0.70 base 0.72 | weak n 55: first  38% (60% depth  45%)  three  85% (25/50/75  93%) cover 63/68
+Scandinavia            n  80 | depth  29% lean  -14% | types 0.52 crust 0.71 base 0.66 | weak n 70: first  33% (60% depth  33%)  three  84% (25/50/75  93%) cover 65/71
+Alaska                 n  80 | depth  43% lean  +37% | types 0.49 crust 0.62 base 0.81 | weak n 40: first  45% (60% depth  42%)  three  80% (25/50/75  78%) cover 59/65
+Alps etc               n  77 | depth  54% lean  -45% | types 0.36 crust 0.54 base 0.32 | weak n 25: first  40% (60% depth  40%)  three  76% (25/50/75 100%) cover 59/70
+Iceland                n  57 | depth  44% lean  -21% | types 0.39 crust 0.54 base 0.46 | weak n 14: first  29% (60% depth  50%)  three  79% (25/50/75 100%) cover 61/72
+Japan                  n  14 | depth  40% lean   -6% | types 0.60 crust 0.36 base 0.71 | weak n  1: first   0% (60% depth   0%)  three 100% (25/50/75 100%) cover 62/62
+East                   n  13 | depth  38% lean  -25% | types 0.39 crust 0.85 base 0.69 | weak n  5: first  80% (60% depth  80%)  three 100% (25/50/75 100%) cover 74/80
+
+W Canada, 4 models     n  77 | depth  25% lean  -22% | types 0.62 crust 0.68 base 0.69 | weak n 65: first  54% (60% depth  35%)  three  86% (25/50/75  86%) cover 63/68
+W Canada, 1 model      n 163 | depth  30% lean  -15% | types 0.60 crust 0.69 base 0.71 | weak n130: first  52% (60% depth  40%)  three  88% (25/50/75  92%) cover 64/67
+Alaska with station    n  19 | depth 134% lean +134% | types 0.51 crust 0.47 base 0.84 | weak n  7: first  29% (60% depth  57%)  three  86% (25/50/75  86%) cover 62/69
+
+633 pits
+pits have N18 R27 X10 F16 D4 S0 C10 M15
+page                     all 0.507 BC inter 0.603 Scandina 0.522 BC coast 0.541 Alaska 0.491 Rockies 0.670 South 0.404 Alps etc 0.384 Iceland 0.392 | N23 R24 X15 F14 D8 S0 C16 M0
+SNOWPACK itself          all 0.491 BC inter 0.490 Scandina 0.439 BC coast 0.530 Alaska 0.476 Rockies 0.565 South 0.472 Alps etc 0.472 Iceland 0.520 | N16 R10 X8 F25 D9 S0 C18 M14
+refit                    all 0.553 BC inter 0.562 Scandina 0.514 BC coast 0.575 Alaska 0.507 Rockies 0.663 South 0.516 Alps etc 0.537 Iceland 0.545 | N21 R32 X1 F19 D2 S0 C16 M10
+refit minus page: all +0.046 [0.019, 0.072]
+   BC interior  80 page 0.603 refit 0.562 [-0.076, -0.011]
+   Scandinavia  80 page 0.522 refit 0.514 [-0.037, 0.036]
+   BC coast     80 page 0.541 refit 0.575 [-0.031, 0.103]
+   Alaska       80 page 0.491 refit 0.507 [-0.019, 0.046]
+   Rockies      80 page 0.670 refit 0.663 [-0.026, 0.005]
+   South        79 page 0.404 refit 0.516 [0.027, 0.197]
+   Alps etc     70 page 0.384 refit 0.537 [0.066, 0.222]
+   Iceland      57 page 0.392 refit 0.545 [0.081, 0.2]
+   Japan        14 page 0.599 refit 0.671 [0.023, 0.14]
+   East         13 page 0.392 refit 0.408 [-0.034, 0.056]
+crust in top meter page right 0.67 model 0.61 pits 0.69
+crust in top meter refit right 0.65 model 0.58 pits 0.69

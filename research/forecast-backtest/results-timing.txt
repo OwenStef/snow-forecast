@@ -1,0 +1,22 @@
+             storms  stations  days  none_seen  start_med  start_abs  start_3h  start_6h  stop_med  stop_abs  stop_3h  stop_6h
+g                                                                                                                             
+midwest        21.0       7.0   9.0       0.43        0.0        1.0      0.83      1.00       2.0       4.0     0.50     0.67
+northeast      83.0      15.0  26.0       0.17        1.0        2.0      0.74      0.87       0.0       3.0     0.54     0.67
+west-valley   140.0      24.0  44.0       0.12        1.0        2.0      0.76      0.91       0.0       3.0     0.54     0.73
+storms       244.00
+stations      46.00
+days          55.00
+none_seen      0.16
+start_med      1.00
+start_abs      2.00
+start_3h       0.76
+start_6h       0.90
+stop_med       0.00
+stop_abs       3.00
+stop_3h        0.54
+stop_6h        0.71
+dtype: float64
+          storms  stations  days  none_seen  start_med  start_abs  start_3h  start_6h  stop_med  stop_abs  stop_3h  stop_6h
+x                                                                                                                          
+(0, 18]     48.0      20.0  25.0       0.12        1.0        1.0      0.81      0.93      -0.5       2.5     0.60     0.74
+(18, 36]    92.0      22.0  34.0       0.12        1.0        2.0      0.74      0.90       0.0       3.0     0.52     0.73

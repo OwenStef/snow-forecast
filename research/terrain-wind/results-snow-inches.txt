@@ -1,0 +1,47 @@
+no limit (picked) 2025-26  n 4602 | all  +0.7% | 6in+  -3.8% (-7.6 to +0.3, lower in 97%) n 156 | total on all days +17 -> +20%, on 6in+ days +2 -> +2% | places better 14 of 28
+no limit (picked) 2024-25  n 4404 | all  -1.3% | 6in+  -2.6% (-5.9 to +1.0, lower in 92%) n 287 | total on all days +3 -> +6%, on 6in+ days -8 -> -5% | places better 16 of 30
+extra: limit 25% 2025-26   n 4602 | all  -0.2% | 6in+  -3.6% (-6.7 to -0.3, lower in 99%) n 156 | total on all days +17 -> +18%, on 6in+ days +2 -> +1% | places better 14 of 28
+extra: limit 25% 2024-25   n 4404 | all  -1.9% | 6in+  -2.4% (-4.7 to -0.1, lower in 98%) n 287 | total on all days +3 -> +4%, on 6in+ days -8 -> -7% | places better 16 of 30
+extra: limit 10% 2025-26   n 4602 | all  -1.4% | 6in+  -3.8% (-5.9 to -1.7, lower in 100%) n 156 | total on all days +17 -> +16%, on 6in+ days +2 -> -1% | places better 14 of 28
+extra: limit 10% 2024-25   n 4404 | all  -1.7% | 6in+  -2.0% (-3.4 to -0.6, lower in 100%) n 287 | total on all days +3 -> +2%, on 6in+ days -8 -> -9% | places better 16 of 30
+
+by place, 2025-26, days of 6 in or more measured or forecast
+                      name  n  measured  forecast  corrected  miss  miss_new    f
+          TRUCKEE-TAHOE AP  5      69.6      59.8       48.0   3.5       4.5 0.80
+          BURGESS JUNCTION  6      51.0      44.0       38.1   4.7       5.1 0.87
+           RIO GRANDE RSVR  4      35.5      15.2       13.6   5.1       5.5 0.89
+                DARWIN RCH  5       3.5      36.9       34.0   6.7       6.1 0.92
+                TAHOE CITY  9      94.5      99.8       92.5   2.3       2.4 0.93
+       RAINIER PARADISE RS 39     300.9     506.8      474.9   6.5       5.9 0.94
+MARION FORKS FISH HATCHERY  1      10.0       6.0        5.7   4.0       4.3 0.95
+                 SNAKE RVR  5      31.8      37.3       35.7   2.1       2.0 0.96
+        CRATER LAKE NPS HQ 18     155.4     155.7      150.9   3.7       3.6 0.97
+            MCCALL 3.6 WNW  1       4.0       7.6        7.4   3.6       3.4 0.97
+      YELLOWSTONE NP E ENT  1      19.0       4.3        4.3  14.7      14.8 0.98
+              CASPER 7.4 S  3      21.0      16.5       16.3   3.4       3.4 0.99
+          FLAGSTAFF 4.8 NW  3      15.8      16.0       16.0   3.1       3.1 1.00
+                 FT VALLEY  2       4.9      12.5       12.5   3.8       3.8 1.00
+     W YELLOWSTONE GATEWAY  2      16.0       7.7        7.9   4.2       4.1 1.02
+      SILVER LAKE BRIGHTON 11      90.7      69.7       72.2   3.3       3.2 1.03
+               SUNRISE MTN  3      22.0      19.3       20.7   3.6       3.7 1.07
+           ODELL LAKE-EAST  2      13.0       8.9        9.6   2.0       1.7 1.08
+               ISLAND PARK  2      22.0       9.7       10.6   6.2       5.7 1.10
+                    PIERCE  1       4.9       7.9        8.8   3.0       3.9 1.11
+         PINEDALE 25.9 NNW  4      42.0      26.0       29.0   4.0       3.2 1.12
+          ALLENSPARK 0.9 W  1       7.8       5.6        6.5   2.2       1.3 1.16
+                ALTO 7.4 W  3      37.0      33.1       40.7   2.3       3.0 1.23
+             HAPPY JACK RS  2      16.3      12.2       15.3   2.0       1.1 1.25
+               TAYLOR PARK  1       6.5       4.1        5.1   2.4       1.4 1.25
+                    CLIMAX  3      20.8      15.4       20.4   5.3       5.7 1.33
+    MT CHARLESTON FIRE STN  2      22.9      11.7       16.2  11.4      13.2 1.38
+                      ALTA 17     175.3      89.6      132.5   7.1       6.5 1.48
+
+afterwards: without Alta and Paradise, which had the most big days
+no limit 2025-26           n 4238 | all  +1.9% | 6in+  +1.2% (-3.8 to +6.8, lower in 34%) n 100 | total on all days +14 -> +17%, on 6in+ days -11 -> -12% | places better 12 of 26
+  only those two 2025-26   n 364 | all  -2.3% | 6in+  -9.0% (-14.3 to -2.8, lower in 100%) n 56 | total on all days +25 -> +31%, on 6in+ days +25 -> +28% | places better 2 of 2
+no limit 2024-25           n 4062 | all  -1.9% | 6in+  -1.6% (-4.7 to +1.6, lower in 83%) n 201 | total on all days +8 -> +9%, on 6in+ days -4 -> -4% | places better 14 of 28
+  only those two 2024-25   n 342 | all  +0.3% | 6in+  -4.0% (-10.5 to +3.0, lower in 87%) n 86 | total on all days -13 -> -2%, on 6in+ days -15 -> -6% | places better 2 of 2
+limit 10% 2025-26          n 4238 | all  -0.1% | 6in+  -0.4% (-3.3 to +2.9, lower in 60%) n 100 | total on all days +14 -> +15%, on 6in+ days -11 -> -13% | places better 12 of 26
+  only those two 2025-26   n 364 | all  -4.9% | 6in+  -7.5% (-9.7 to -5.1, lower in 100%) n 56 | total on all days +25 -> +21%, on 6in+ days +25 -> +20% | places better 2 of 2
+limit 10% 2024-25          n 4062 | all  -1.8% | 6in+  -1.5% (-3.2 to +0.3, lower in 95%) n 201 | total on all days +8 -> +7%, on 6in+ days -4 -> -5% | places better 14 of 28
+  only those two 2024-25   n 342 | all  -1.7% | 6in+  -2.7% (-4.6 to -0.7, lower in 100%) n 86 | total on all days -13 -> -14%, on 6in+ days -15 -> -16% | places better 2 of 2
