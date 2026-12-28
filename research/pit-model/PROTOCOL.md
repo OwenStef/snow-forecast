@@ -95,3 +95,15 @@ All with the model's own depth. Weak layer order only.
 - Refitting every weight from scratch on all old pits did not help (66.0 to 67.1).
 - Staged training, first pick on tuning pits and later winters against 72.1 and 73.2 for the five inputs: small network from scratch 67.8 and 66.8, pretrained on simulated snow 66.2 and 66.1, all stages 67.0 and 66.8. A model of what observers flag, learned on 7,976 other real pits, 54.7 and 54.4 alone, and no gain when added. Grading on any of three picks instead of the first: no gain.
 - locked-round3.json: 337 western pits never run or scored, mostly more than 25 km from a SNOTEL station. Kept for the next final score.
+
+## NASA SnowEx pits, a fresh test (rules written before any run, Dec 28)
+SNEX20_TS_SP v2 and SNEX21_TS_SP v1: 233 pits at 52 sites (at most five a site and winter, picked by chance), December to April, 40 cm or deeper, not under trees, layers covering 85% of the depth, a SNOTEL station within 25 km. Slopes under 8 degrees run as flat ground. Scored once on the code of pull request 58: depth, layer types, hardness, crust in the top 100 cm, facets or depth hoar at the base, and density. They mark no weak layer, so that is not scored. Ranges come from resampling sites. They may be used to tune from here on.
+
+Result: results/snowex-fresh-test.txt. The first scoring run read 10 pits only, because slopes of 0 degrees leave an empty slope profile. Reading the flat profile for those fixed it, and nothing in the model changed.
+
+## Eighth round: where the misses come from (Dec 28)
+- results/where-it-misses.txt: 2,046 scored pits by distance to a station, height difference, depth error, aspect, month, depth and region. Station distance matters little. The first pick (68%) is about as good as a second real pit nearby (69% on 289 pits).
+- 169 snow surveys: water -2%, density +14%, depth -20% before the thin snow stretch. SnowEx density +13%.
+- Tried on the surveys: Bellaire's new snow density (no change), Kojima's settling (much too dense), half the wind (depth closer, density not), viscosity times 3 (density +2%, depth -5%) and times 8 (too light).
+- On 299 tuning pits: viscosity times 3 took the depth miss from 16.8 to 20.1% with the stretch and 18.2% without, types -0.2, first pick -1.5 (3.3 either way). Half the wind: 17.4%, types -0.2, first pick -1.0. Neither is used.
+- April: 34% of types in 21 SnowEx pits. Naming the model's melted layers as melted gains 28 points there and loses 26 points on 14 spring SnowPilot pits, because the model melts through too early. Not changed. It needs spring pits to learn from.

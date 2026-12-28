@@ -1,0 +1,55 @@
+all                        2046 depth 0.164 bias -0.039 | types 0.639 | first 0.683 three 0.930 guess60 0.536
+-- km to station
+0-3                         755 depth 0.160 bias -0.057 | types 0.623 | first 0.689 three 0.932 guess60 0.525
+3-6                         565 depth 0.162 bias -0.042 | types 0.641 | first 0.690 three 0.926 guess60 0.535
+6-10                        386 depth 0.171 bias -0.022 | types 0.665 | first 0.705 three 0.940 guess60 0.549
+10-15                       215 depth 0.170 bias -0.020 | types 0.638 | first 0.642 three 0.921 guess60 0.521
+15-26                       125 depth 0.174 bias +0.044 | types 0.661 | first 0.624 three 0.912 guess60 0.600
+-- height difference to it (m), within 10 km
+0-100                       404 depth 0.148 bias -0.025 | types 0.650 | first 0.708 three 0.926 guess60 0.550
+100-250                     551 depth 0.159 bias -0.051 | types 0.630 | first 0.672 three 0.938 guess60 0.554
+250-500                     555 depth 0.171 bias -0.060 | types 0.647 | first 0.721 three 0.937 guess60 0.526
+500-2000                    196 depth 0.196 bias -0.032 | types 0.607 | first 0.643 three 0.913 guess60 0.464
+-- best weather: under 5 km and 150 m
+best                        412 depth 0.136 bias -0.038 | types 0.643 | first 0.694 three 0.920 guess60 0.536
+worst: over 10 km or 500 m  536 depth 0.185 bias -0.004 | types 0.632 | first 0.638 three 0.916 guess60 0.519
+-- depth error
+0-0.1                       634 depth 0.052 bias -0.007 | types 0.655 | first 0.691 three 0.943 guess60 0.525
+0.1-0.2                     566 depth 0.145 bias -0.116 | types 0.656 | first 0.728 three 0.947 guess60 0.557
+0.2-0.35                    501 depth 0.265 bias -0.222 | types 0.638 | first 0.685 three 0.932 guess60 0.495
+0.35-9                      345 depth 0.459 bias +0.356 | types 0.585 | first 0.594 three 0.872 guess60 0.583
+model too shallow >20%      464 depth 0.305 bias -0.305 | types 0.604 | first 0.610 three 0.877 guess60 0.403
+too deep >20%               382 depth 0.335 bias +0.335 | types 0.634 | first 0.694 three 0.945 guess60 0.686
+-- aspect
+N NE NW                    1053 depth 0.171 bias -0.047 | types 0.651 | first 0.683 three 0.927 guess60 0.523
+E                           404 depth 0.137 bias -0.020 | types 0.639 | first 0.668 three 0.928 guess60 0.537
+W                           182 depth 0.177 bias -0.030 | types 0.637 | first 0.725 three 0.940 guess60 0.615
+SE S SW                     407 depth 0.173 bias -0.033 | types 0.612 | first 0.681 three 0.934 guess60 0.533
+-- month
+11                          213 depth 0.159 bias -0.040 | types 0.620 | first 0.732 three 0.911 guess60 0.704
+12                          569 depth 0.149 bias -0.007 | types 0.637 | first 0.717 three 0.933 guess60 0.663
+1                           639 depth 0.171 bias -0.039 | types 0.651 | first 0.665 three 0.942 guess60 0.515
+2                           410 depth 0.169 bias -0.076 | types 0.640 | first 0.666 three 0.922 guess60 0.380
+3                           185 depth 0.199 bias -0.030 | types 0.638 | first 0.622 three 0.914 guess60 0.416
+4                            30 depth 0.161 bias -0.147 | types 0.590 | first 0.700 three 0.933 guess60 0.267
+-- depth of pit
+40-80                       459 depth 0.193 bias +0.124 | types 0.622 | first 0.797 three 0.946 guess60 0.797
+80-120                      718 depth 0.139 bias +0.008 | types 0.646 | first 0.702 three 0.947 guess60 0.645
+120-180                     611 depth 0.163 bias -0.116 | types 0.650 | first 0.583 three 0.905 guess60 0.381
+180-460                     258 depth 0.216 bias -0.197 | types 0.623 | first 0.667 three 0.911 guess60 0.136
+-- region
+CO                          897 depth 0.160 bias -0.057 | types 0.679 | first 0.708 three 0.949 guess60 0.604
+UT                          191 depth 0.176 bias +0.037 | types 0.633 | first 0.634 three 0.916 guess60 0.518
+WY                          135 depth 0.150 bias +0.039 | types 0.632 | first 0.622 three 0.933 guess60 0.489
+ID                          112 depth 0.153 bias -0.029 | types 0.626 | first 0.616 three 0.929 guess60 0.473
+MT                          446 depth 0.169 bias -0.038 | types 0.630 | first 0.717 three 0.939 guess60 0.536
+NV                           46 depth 0.180 bias -0.053 | types 0.557 | first 0.674 three 0.848 guess60 0.391
+CA                           87 depth 0.249 bias -0.218 | types 0.594 | first 0.598 three 0.816 guess60 0.368
+OR                           13 depth 0.172 bias -0.172 | types 0.668 | first 0.692 three 0.846 guess60 0.077
+WA                           51 depth 0.175 bias +0.043 | types 0.494 | first 0.706 three 0.922 guess60 0.294
+NM                           23 depth 0.190 bias -0.004 | types 0.557 | first 0.478 three 0.870 guess60 0.522
+-- layers of concern in the pit
+1                          1421 depth 0.169 bias -0.040 | types 0.631 | first 0.621 three 0.909 guess60 0.464
+2                           494 depth 0.158 bias -0.042 | types 0.650 | first 0.800 three 0.970 guess60 0.676
+3                            97 depth 0.155 bias +0.048 | types 0.694 | first 0.897 three 1.000 guess60 0.784
+types fit {'one': np.float64(0.67), 'deptherr': np.float64(-0.131), 'km10': np.float64(0.023), 'elev500': np.float64(-0.015), 'sunny': np.float64(-0.033), 'apr': np.float64(-0.048), 'mar': np.float64(0.005), 'logdepth': np.float64(-0.003)} explained 0.031
