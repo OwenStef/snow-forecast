@@ -653,6 +653,12 @@ run('Whistler gives the chance that upper lifts stay closed, and never calls it 
   await p.locator('#p-holds >> text=two or more upper lifts stay closed all day').waitFor(); assert.doesNotMatch(await p.textContent('#p-holds'), /on hold|wind hold/); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await p.goto(base + `#whistler-blackcomb/${day(1)}`); await p.getByRole('heading', { name: 'Upper lifts closed' }).waitFor();
 });
+run('a windy day still shows where no single lift stands out', async open => {
+  const p = await open('#rockies', { prefs: { region: 'rockies' } }); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/rockies.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 23 : 8); });
+  await p.context().route('**/data/rockies.json', r => r.fulfill({ json: f })); await p.goto(base + '#big-sky'); await p.reload(); await p.h1('Big Sky');
+  assert.match(await p.textContent('[data-row=holds]'), /Possible \w+: (two or more lifts|Shedhorn 4)/); f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 30 : 8); }); await p.reload(); await p.h1('Big Sky');
+  assert.match(await p.textContent('[data-row=holds]'), /Likely \w+: two or more lifts$/);
+});
 run('the closed lift hold row names other days only at 40% or more, and never hides a smaller chance', async open => {
   const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), row = async s => { f.resorts.forEach(r => { r.wx.steady = r.wx.gust.map((_, k) => s[k / 2] ?? 5); }); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe'); return p.textContent('[data-row=holds]'); };
   await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f }));

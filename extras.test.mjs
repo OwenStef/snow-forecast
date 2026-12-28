@@ -38,7 +38,7 @@ test('Sugarloaf and Sunday River have their own lifts, and a lift stops where it
   assert.ok(Math.abs(at('sugarloaf', 25.9, 0).Skyline - 44) < 1); assert.ok(at('sugarloaf', 30, 0).Timberline > 75 && at('sugarloaf', 25.9, 0).SuperQuad < 20);
   assert.deepEqual([0, 2, 3, 4].map(i => Object.keys(at('sugarloaf', 40, i)).length), [6, 6, 5, 4]); assert.equal(X.holdChance('sugarloaf', 40, 5), null); assert.ok(!('King Pine' in at('sugarloaf', 40, 4)));
   assert.equal(Object.keys(at('sunday-river', 40, 5)).length, 6); assert.ok(X.holdChance('sunday-river', 12, 1).any < 8 && X.holdChance('sunday-river', 45, 1).any > 75);
-  assert.match(X.holdWord('stowe', 30, 1), /% chance of lift wind holds$/); assert.match(X.holdWord('whistler-blackcomb', 25, 1), /% chance that upper lifts stay closed$/, 'its records do not say why a lift was closed');
+  assert.ok(X.holdChance('big-sky', 26, 1).any > 35 && at('big-sky', 26, 1)['Lone Peak Tram'] < 20); assert.match(X.holdWord('stowe', 30, 1), /% chance of lift wind holds$/); assert.match(X.holdWord('whistler-blackcomb', 25, 1), /% chance that upper lifts stay closed$/, 'its records do not say why a lift was closed');
 });
 const region = (made, start, v) => ({ made, start, resorts: [{ id: 'a', average: { base: list(v), mid: list(v), summit: list(v) } }] });
 test('earlier forecasts are kept and compared by date', () => {

@@ -11,6 +11,7 @@ const HOLD_TESTS = {
   'sunday-river': 'It was tested on 108 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 6 of 10. Days given under 10% had them on 5 of 48. In December 2026 it ran high: 1 day in 20 had two lifts held.',
   stowe: 'It was tested on 147 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 7 of 10. Days given under 10% had them on 3 of 77.',
   stratton: 'It was tested on 152 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 13 of 20. Days given under 10% had them on 2 of 63.',
+  'big-sky': 'It was tested on 121 days since January 2026, always on weeks left out of the tuning. Days given 50% or more had holds on 10 of 15. Days given under 10% had them on 4 of 46.',
   'whistler-blackcomb': 'It was tested on 594 days in winters 2016-17 to 2020-21 and since November 2025, always on weeks left out of the tuning. Days given 50% or more had two or more upper lifts closed on 19 of 30. Days given under 10% had that on 11 of 384. Last winter it ran low: it said about 10 such days and there were 17 out of 98.',
 };
 // Which models count more in the average, for the region on the screen.
@@ -101,7 +102,7 @@ const LIST = {
       tested: 'Across five ski areas from December 8 to 27, 2026, it caught 15 of 21 days with two or more lifts on hold the day before, with 5 false alarms on 79 other days.',
       misses: 'It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     return {
-      lead: 'At Palisades Tahoe, Sugarloaf, Sunday River, Stowe and Stratton we give the chance that lifts go on wind hold, worked out from the gust forecast and past lift records. At Whistler Blackcomb it is the chance that upper lifts stay closed all day.',
+      lead: 'At Palisades Tahoe, Sugarloaf, Sunday River, Stowe, Stratton and Big Sky we give the chance that lifts go on wind hold, worked out from the gust forecast and past lift records. At Whistler Blackcomb it is the chance that upper lifts stay closed all day.',
       how: ['At Mammoth, Heavenly, Kirkwood and Deer Valley, “lifts may go on hold” shows when gusts pass a number set on each one’s own lift records.', `Everywhere else we have not tested a number. “Lifts may close” shows only for gusts of ${u.mph(55)} or more.`],
       misses: 'None of this uses live lift status.', more: ['weather'] }; } },
   ground: { name: 'Snow on the ground', brief: ({ d }) => d?.region === 'bc-new-england' ? {

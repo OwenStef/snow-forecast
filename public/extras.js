@@ -241,7 +241,7 @@ function skiDays(blend, wx, feet, mid, base, last = 6) {
 // The day's strongest gust (6 AM to 6 PM, mph, with every model counted the same: `even`) from which lifts often go on hold, for the ski areas where that
 // held up. Set on last winter's lift status, then checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day
 // before, with 5 false alarms on 79 other days, and about as well up to 5 days ahead. On the mountain it blows far harder than these numbers.
-// Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work.
+// Crystal, Big Sky, Park City, Snowbird and Northstar were tried and did not work. Big Sky has a chance below instead.
 const HOLDS = { 'palisades-tahoe': 29, 'mammoth-mountain': 34, heavenly: 36, kirkwood: 31, 'deer-valley': 28 };
 const mayHold = (id, gust, i) => gust != null && i <= 5 && gust >= (HOLDS[id] ?? Infinity);
 // The chance of a wind hold between 8 AM and 3:30 PM, from `steady`, the average of the hourly gusts from 6 AM to 6 PM. For each curve: mid = the
@@ -262,6 +262,8 @@ const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k:
   stowe: { any: { mid: 27.9, k: 0.188, top: 0.815 }, k: 0.236, top: 0.759, lifts: {
     All: { 'Mansfield Gondola': 24.3, 'Sensation Quad': 25.2, 'Sunny Spruce Quad': 25.5, 'FourRunner Quad': 26.2 } } },
   stratton: { any: { mid: 29.6, k: 0.188, top: 0.815 }, k: 0.27, top: 0.823, lifts: { All: { Gondola: 25.7, 'Snow Bowl Express': 26.5 } } },
+  // Big Sky's steepness and ceiling for `any` come from 22 mountains fitted together. On its own records alone it did not pass.
+  'big-sky': { any: { mid: 25.4, k: 0.181, top: 0.776 }, k: 0.089, top: 0.774, lifts: { All: { 'Shedhorn 4': 33.1, 'Lone Peak Tram': 39.3 } } },
   'whistler-blackcomb': { closed: true, any: { mid: 19.3, k: 0.408, top: 0.829 }, k: 0.373, top: 0.905, lifts: {
     All: { Symphony: 18.6, Peak: 19.1, Harmony: 20.3, '7th Heaven': 21.2, Crystal: 25.5 } } } };
 // How far the forecast of that gust is off (standard deviation, mph) 0 to 5 days ahead, measured in fall 2026. The chance is averaged over
