@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { BLOCKS, REGIONS, reading, due, blend, nextStationDay, stationDays, weight, pick, inside, average, gustWeight, lowWeight, highs, dayZero, nwsSnow, nwsDrop, snowInches, toBlocks, byHour, wall, wetBulb } from './engine.mjs';
-import { MODELS, WEIGHTS, GUSTS, LOWS, HIGHS, CALLS, GUIDES } from './places.mjs';
+import { MODELS, WEIGHTS, GUSTS, LOWS, HIGHS, AIR, CALLS, GUIDES } from './places.mjs';
 import { SPOTS, STATES } from './spots.mjs';
 const TZ = 'America/Los_Angeles', H = 3600e3, now = Date.parse('2026-12-25T14:00:00Z'), start = dayZero(now, TZ); // 6am in Tahoe
 const R = { base: 6000, mid: 7500, summit: 9000 };
@@ -59,23 +59,27 @@ test('western average leans on the better models through day 4 only', () => {
   assert.equal(blend({ jma_gsm: Array(BLOCKS).fill(null) }, 'west')[0], null);
 });
 test('every model has a weight', () => { for (const m of MODELS) for (const [list, w] of Object.entries(WEIGHTS)) for (const d of [1, 2]) assert.ok(w[m.id] && weight(m.id, d, list) > 0, `${list} ${m.id}`); });
-test('western gusts lean on their better models through day 3, and nowhere else', () => {
+test('gusts lean on their better models through day 3, only where that was checked', () => {
   const a = Array(BLOCKS).fill(40), b = Array(BLOCKS).fill(20), g = blend({ ncep_nbm_conus: a, gfs_global: b, jma_gsm: Array(BLOCKS).fill(null) }, 'west', gustWeight);
   assert.ok(g[0] > 36 && g[5] > 36); assert.equal(g[6], 30); assert.equal(blend({ gfs_global: b }, 'west', gustWeight)[0], 20);
-  for (const id of ['alaska', 'canada-bc', null]) assert.equal(blend({ ncep_nbm_conus: a, gfs_global: b }, id, gustWeight)[0], 30, id);
-  for (const id of Object.keys(GUSTS.west)) assert.ok(MODELS.some(m => m.id === id), id);
+  for (const id of ['northeast', 'canada-bc', null]) assert.equal(blend({ ncep_nbm_conus: a, gfs_global: b }, id, gustWeight)[0], 30, id);
+  for (const id of Object.keys(GUSTS)) assert.ok(MODELS.some(m => m.id === id), id);
 });
-test('western lows lean on their better models through day 7, and nowhere else', () => {
+test('lows lean on their better models, through the last day that was checked', () => {
   const a = Array(BLOCKS).fill(20), b = Array(BLOCKS).fill(10), g = blend({ ncep_nbm_conus: a, ukmo_global_deterministic_10km: b }, 'west', lowWeight);
   assert.ok(g[0] > 18 && g[13] > 18); assert.equal(g[14], 15);
-  for (const id of ['alaska', 'canada-bc', null]) assert.equal(blend({ ncep_nbm_conus: a, ukmo_global_deterministic_10km: b }, id, lowWeight)[0], 15, id);
-  assert.deepEqual(Object.keys(LOWS.west).sort(), MODELS.map(m => m.id).sort());
+  for (const id of ['alaska', null]) assert.equal(blend({ ncep_nbm_conus: a, ukmo_global_deterministic_10km: b }, id, lowWeight)[0], 15, id);
+  const m = blend({ ncep_nbm_conus: a, ukmo_global_deterministic_10km: b }, 'midwest', lowWeight); assert.ok(m[5] > 18); assert.equal(m[6], 15);
+  assert.deepEqual(Object.keys(LOWS).sort(), MODELS.map(m => m.id).sort());
 });
-test('western daytime highs are raised through day 7, and nothing else is', () => {
+test('daytime highs are raised where that was checked, and nights are not', () => {
   const by = { ncep_nbm_conus: Array(BLOCKS).fill(30), jma_gsm: Array(BLOCKS).fill(20) }, g = highs(by, 'west');
   assert.ok(g[0] > 29.6 && g[12] > 29.6); assert.equal(g[1], 25); assert.equal(g[14], 25); assert.equal(highs({ a: Array(BLOCKS).fill(null) }, 'west')[0], null);
-  for (const id of ['alaska', 'canada-bc', null]) assert.equal(highs(by, id)[0], 25, id);
-  for (const m of MODELS) assert.ok(HIGHS.west[m.id] > 0, m.id);
+  for (const id of ['canada-bc', 'canada-alberta', null]) assert.equal(highs(by, id)[0], 25, id);
+  assert.ok(highs(by, 'northeast')[8] > 26); assert.equal(highs(by, 'northeast')[10], 25);
+  const air = Object.fromEntries(REGIONS.map(g => [g.id, g.air])); assert.deepEqual([air.vermont, air['bc-new-england'], air['bc-utah'], air['canada-east'], air.hokkaido, air['bc-alaska']], ['northeast', 'northeast', 'west', null, null, 'alaska']);
+  for (const g of REGIONS) assert.ok(g.air === null || AIR[g.air], g.id);
+  for (const m of MODELS) assert.ok(HIGHS[m.id] > 0, m.id);
 });
 test('hourly gusts use the same weights', () => {
   const start = Date.parse('2026-12-28T00:00Z'), time = Array.from({ length: 24 * 5 }, (_, i) => new Date(start + (i + 1) * 3600000).toISOString().slice(0, 16)), resort = { base: 6000, mid: 7000, summit: 8000 };
