@@ -1,0 +1,10 @@
+omfiles==1.2.0
+fsspec==2026.9.0
+requests
+numpy==2.5.3
+pandas==3.0.5
+pyproj
+scipy
+eccodes
+eccodeslib
+pyarrow
