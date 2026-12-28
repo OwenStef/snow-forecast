@@ -35,7 +35,7 @@ const session=()=>{try{return JSON.parse(localStorage.getItem(OWN))}catch{return
 const keep=s=>{const was=session();if(s)localStorage.setItem(OWN,JSON.stringify(s));else localStorage.removeItem(OWN);if(!was!==!s)globalThis.dispatchEvent?.(new Event('snow-session'))};
 const out=()=>Object.assign(Error('You have been signed out. Sign in again.'),{code:'SIGNED_OUT'});
 
-const WORDS={EMAIL_EXISTS:'That email already has an account. Sign in instead.',INVALID_LOGIN_CREDENTIALS:'The email or password is wrong.',INVALID_EMAIL:'That email address is not valid.',WEAK_PASSWORD:'Use a password of at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Sign out, sign in again, then delete the account.'};
+const WORDS={EMAIL_EXISTS:'That email already has an account. Sign in instead.',INVALID_LOGIN_CREDENTIALS:'The email or password is wrong.',INVALID_EMAIL:'That email address is not valid.',WEAK_PASSWORD:'Use a password of at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.',RESET_PASSWORD_EXCEED_LIMIT:'Too many tries. Wait a few minutes.',EXPIRED_OOB_CODE:'This link has expired or was already used.',INVALID_OOB_CODE:'This link has expired or was already used.',USER_DISABLED:'This account is turned off.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Sign out, sign in again, then delete the account.'};
 async function call(url,init){
  const r=await fetch(url,{signal:globalThis.AbortSignal?.timeout?.(15000),...init}).catch(()=>{throw Object.assign(Error('No connection. Check it and try again.'),{code:'OFFLINE'})}),j=await r.json().catch(()=>({}));
  if(!r.ok){const code=String(j.error?.message||r.status).split(' ')[0],e=Error(WORDS[code]||'That did not work. Try again later.');e.code=code;e.status=r.status;throw e}
@@ -80,7 +80,8 @@ async function enter(what,email,password){
  const j=await auth(what,{email,password,returnSecureToken:true});
  id={token:j.idToken,until:Date.now()+(j.expiresIn-60)*1000};
  forget(j.localId);
- keep({uid:j.localId,email:j.email,refresh:j.refreshToken});
+ // Someone still signed in here who signs in again, as after a password reset, keeps what was last synced.
+ const was=session();keep({uid:j.localId,email:j.email,refresh:j.refreshToken,...(was?.uid===j.localId&&{synced:was.synced})});
  // Signed in already, so a failure here only delays saving: the next visit tries again.
  return sync().catch(()=>false)}
 // Signing out also stops storm alerts here, stops passing favorites to widgets and forgets the account's other phones, so they never reach the next person to sign in.
@@ -88,9 +89,12 @@ const leave=()=>{const s=session(),{alerts,widgets,...options}=read();id=null;tr
  globalThis.navigator?.serviceWorker?.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{})};
 async function remove(){
  await doc('DELETE');await auth('delete',{idToken:await token()});leave()}
-const reset=email=>auth('sendOobCode',{requestType:'PASSWORD_RESET',email});
+// Says nothing about whether the email has an account, so nobody can use it to look people up.
+const reset=email=>auth('sendOobCode',{requestType:'PASSWORD_RESET',email}).catch(e=>{if(e.code!=='EMAIL_NOT_FOUND')throw e});
+// The code from the link in the reset email. Without a password it only gives back the account's email and stays usable.
+const renew=(oobCode,newPassword)=>auth('resetPassword',{oobCode,newPassword}).then(j=>j.email);
 
-const api={CONFIG,merge,first,sync,enter,leave,remove,reset,session,read};
+const api={CONFIG,merge,first,sync,enter,leave,remove,reset,renew,session,read};
 globalThis.SnowAccount=api;
 
 if(globalThis.document&&CONFIG.apiKey&&CONFIG.projectId){

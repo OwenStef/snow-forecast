@@ -45,6 +45,12 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (q.method() === 'OPTIONS') return say(200, {});
     const d = JSON.parse(q.postData() || '{}'), uid = url.split('/users/')[1];
     if (url.includes('accounts:signUp')) accounts.users[d.email] = d.password;
+    if (url.includes('accounts:sendOobCode')) { (accounts.sent ??= []).push(d); return say(200, { email: d.email }); }
+    if (url.includes('accounts:resetPassword')) {
+      const email = accounts.codes?.[d.oobCode]; if (!email) return say(400, { error: { message: 'INVALID_OOB_CODE' } });
+      if (d.newPassword) { accounts.users[email] = d.newPassword; delete accounts.codes[d.oobCode]; } return say(200, { email, requestType: 'PASSWORD_RESET' });
+    }
+    if (accounts.strict && url.includes('accounts:signInWithPassword') && accounts.users[d.email] !== d.password) return say(400, { error: { message: 'INVALID_LOGIN_CREDENTIALS' } });
     if (url.includes('accounts:sign')) return say(200, { localId: d.email, email: d.email, idToken: 't', refreshToken: 'r', expiresIn: '3600' });
     if (url.includes('accounts:delete')) { accounts.deleted = true; return say(200, {}); }
     if (url.includes('securetoken')) return say(200, { id_token: 't', refresh_token: 'r', expires_in: '3600' });
@@ -178,6 +184,27 @@ run('an account takes two slow taps to delete, and signing out says what stays',
   await p.fill('#username', 'a@example.com'); await p.fill('#password', 'secret12'); await p.click('button.main'); await p.locator('text=Signed in as').waitFor();
   await p.dblclick('#delete'); await p.waitForTimeout(100); assert.ok(!accounts.deleted);
   await p.click('#leave'); await p.locator('text=Your favorites stay on this device').waitFor(); assert.deepEqual((await p.prefs()).fav, ['alta']);
+});
+run('a forgotten password is reset from the sign-in page', async open => {
+  const accounts = { strict: true, users: { 'a@example.com': 'old-one' }, docs: { 'a@example.com': { fields: { options: { stringValue: JSON.stringify({ prefs: { fav: ['vail'] } }) } } } }, codes: { c1: 'a@example.com' } };
+  const p = await open('account.html', { accounts, prefs: { fav: ['alta'] } });
+  await p.fill('#username', 'a@example.com'); await p.click('#forgot'); await p.h1('Reset your password'); assert.equal(await p.inputValue('#email'), 'a@example.com');
+  await p.click('#send button'); await p.h1('Check your email'); assert.deepEqual(accounts.sent, [{ requestType: 'PASSWORD_RESET', email: 'a@example.com' }]);
+  // The link in the email
+  await p.goto(base + 'reset.html?mode=resetPassword&oobCode=c1'); await p.h1('Choose a new password'); assert.equal(await p.inputValue('#username'), 'a@example.com'); assert.equal(accounts.users['a@example.com'], 'old-one');
+  await p.fill('#password', 'new-one'); await p.click('#change button'); await p.locator('text=Signed in as a@example.com').waitFor();
+  assert.equal(accounts.users['a@example.com'], 'new-one'); assert.deepEqual((await p.prefs()).fav, ['vail', 'alta']);
+  // The same link again
+  await p.goto(base + 'reset.html?mode=resetPassword&oobCode=c1'); await p.locator('text=expired or was already used').waitFor(); await p.h1('Reset your password');
+});
+run('resetting on a phone that is still signed in keeps its settings, and never mixes two accounts', async open => {
+  const doc = fav => ({ fields: { options: { stringValue: JSON.stringify({ prefs: { fav } }) } } }), saved = m => JSON.parse(accounts.docs[m].fields.options.stringValue).prefs.fav;
+  const accounts = { strict: true, users: { 'a@example.com': 'old-one', 'b@example.com': 'old-two' }, docs: { 'a@example.com': doc(['vail', 'alta']), 'b@example.com': doc(['taos-ski-valley']) }, codes: { c1: 'a@example.com', c2: 'b@example.com' } };
+  const p = await open('account.html', { accounts }), change = async code => { await p.goto(base + 'reset.html?mode=resetPassword&oobCode=' + code); await p.fill('#password', 'new-one'); await p.click('#change button'); };
+  await p.fill('#username', 'a@example.com'); await p.fill('#password', 'old-one'); await p.click('form button'); await p.waitForURL(u => !u.pathname.endsWith('account.html')); await p.waitForTimeout(300);
+  accounts.docs['a@example.com'] = doc(['vail']); // alta was removed on another device
+  await change('c1'); await p.locator('text=Signed in as a@').waitFor(); assert.deepEqual((await p.prefs()).fav, ['vail']);
+  await change('c2'); await p.locator('text=Signed in as b@').waitFor(); assert.deepEqual((await p.prefs()).fav, ['taos-ski-valley']); assert.deepEqual(saved('b@example.com'), ['taos-ski-valley']); assert.deepEqual(saved('a@example.com'), ['vail']);
 });
 // How the widget in a copied Claude request says that it stays up to date
 const updates = text => JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)[1]).updates.map(u => u.kind);
