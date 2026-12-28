@@ -12,7 +12,7 @@ export function layers(p) {
   const out = [], n = p?.h?.length ?? 0; if (!n || !p.g || !p.hard) return out;
   const H = p.h[n - 1];
   for (let i = n - 1; i >= 0; i--) {
-    const l = { top: H - p.h[i], bottom: H - (i ? p.h[i - 1] : 0), kind: kind(p.g[i]), hard: Math.abs(p.hard[i]), size: p.gs[i], rho: p.rho[i], temp: p.T[i], age: p.age?.[i] }, t = out.at(-1);
+    const l = { top: H - p.h[i], bottom: H - (i ? p.h[i - 1] : 0), kind: p.kinds?.[i] ?? kind(p.g[i]), hard: Math.abs(p.hard[i]), size: p.gs[i], rho: p.rho[i], temp: p.T[i], age: p.age?.[i] }, t = out.at(-1);
     if (t && t.kind === l.kind && Math.abs(t.hard - l.hard) < .6) { const a = t.bottom - t.top, b = l.bottom - l.top; for (const k of ['hard', 'size', 'rho', 'temp']) t[k] = (t[k] * a + l[k] * b) / (a + b); t.bottom = l.bottom; t.oldest = l.age; }
     else out.push({ ...l, oldest: l.age });
   }
