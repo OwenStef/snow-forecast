@@ -1,0 +1,154 @@
+3. day 2 tuning winter
+  under 5% observers {n: 23934, old: 0.337, new: 0.337, pct: -0.1, lo: -0.17, hi: -0.06, nbig: 446, big: 0.0, tot_old: 6.9, tot_new: 6.8, zeroed: 6.8, had_1in: 0.86}
+            SNOTEL    {n: 34181, old: 2.113, new: 2.112, pct: -0.04, lo: -0.07, hi: -0.03, nbig: 1819, big: 0.0, tot_old: -25.9, tot_new: -26.0, zeroed: 8.2, had_1in: 20.77} fails a limit
+  under 10% observers {n: 23934, old: 0.337, new: 0.336, pct: -0.14, lo: -0.23, hi: -0.09, nbig: 446, big: 0.0, tot_old: 6.9, tot_new: 6.7, zeroed: 8.1, had_1in: 0.93}
+            SNOTEL    {n: 34181, old: 2.113, new: 2.111, pct: -0.06, lo: -0.1, hi: -0.04, nbig: 1819, big: 0.0, tot_old: -25.9, tot_new: -26.0, zeroed: 9.8, had_1in: 21.0} fails a limit
+  under 15% observers {n: 23934, old: 0.337, new: 0.336, pct: -0.19, lo: -0.31, hi: -0.12, nbig: 446, big: 0.0, tot_old: 6.9, tot_new: 6.7, zeroed: 9.2, had_1in: 1.04}
+            SNOTEL    {n: 34181, old: 2.113, new: 2.111, pct: -0.1, lo: -0.15, hi: -0.07, nbig: 1819, big: 0.0, tot_old: -25.9, tot_new: -26.0, zeroed: 11.3, had_1in: 20.98} fails a limit
+  under 20% observers {n: 23934, old: 0.337, new: 0.336, pct: -0.26, lo: -0.43, hi: -0.16, nbig: 446, big: 0.0, tot_old: 6.9, tot_new: 6.6, zeroed: 10.1, had_1in: 1.15}
+            SNOTEL    {n: 34181, old: 2.113, new: 2.11, pct: -0.13, lo: -0.19, hi: -0.09, nbig: 1819, big: 0.0, tot_old: -25.9, tot_new: -26.1, zeroed: 12.5, had_1in: 20.81} fails a limit
+  under 30% observers {n: 23934, old: 0.337, new: 0.336, pct: -0.37, lo: -0.57, hi: -0.25, nbig: 446, big: 0.0, tot_old: 6.9, tot_new: 6.5, zeroed: 11.6, had_1in: 1.73}
+            SNOTEL    {n: 34181, old: 2.113, new: 2.108, pct: -0.21, lo: -0.29, hi: -0.15, nbig: 1819, big: 0.0, tot_old: -25.9, tot_new: -26.2, zeroed: 14.7, had_1in: 20.78} fails a limit
+  under 40% observers {n: 23934, old: 0.337, new: 0.335, pct: -0.53, lo: -0.82, hi: -0.36, nbig: 446, big: 0.02, tot_old: 6.9, tot_new: 6.2, zeroed: 13.3, had_1in: 2.08}
+            SNOTEL    {n: 34181, old: 2.113, new: 2.107, pct: -0.29, lo: -0.41, hi: -0.2, nbig: 1819, big: 0.0, tot_old: -25.9, tot_new: -26.3, zeroed: 16.6, had_1in: 21.13} fails a limit
+  chosen None
+5. day 2 E1 CRPS against today 0.8848 [-0.748, 0.999, -0.641, 1.96]
+5. day 2 E2 CRPS against today 0.8918 [-0.824, 0.997, -0.762, 2.355]
+   E3, one factor per station: 0.9645
+  judged: E1 
+3. day 5 tuning winter
+  under 5% observers {n: 22783, old: 0.304, new: 0.304, pct: -0.17, lo: -0.28, hi: -0.11, nbig: 285, big: 0.0, tot_old: 7.9, tot_new: 7.7, zeroed: 3.2, had_1in: 0.55}
+            SNOTEL    {n: 34990, old: 2.286, new: 2.284, pct: -0.11, lo: -0.28, hi: -0.02, nbig: 1810, big: 0.0, tot_old: -39.2, tot_new: -39.3, zeroed: 3.7, had_1in: 16.16} fails a limit
+  under 10% observers {n: 22783, old: 0.304, new: 0.302, pct: -0.72, lo: -1.67, hi: -0.22, nbig: 285, big: 0.0, tot_old: 7.9, tot_new: 6.9, zeroed: 5.2, had_1in: 1.59}
+            SNOTEL    {n: 34990, old: 2.286, new: 2.282, pct: -0.21, lo: -0.51, hi: -0.05, nbig: 1810, big: 0.0, tot_old: -39.2, tot_new: -39.4, zeroed: 6.2, had_1in: 16.55} fails a limit
+  under 15% observers {n: 22783, old: 0.304, new: 0.3, pct: -1.22, lo: -2.61, hi: -0.48, nbig: 285, big: 0.0, tot_old: 7.9, tot_new: 6.4, zeroed: 7.5, had_1in: 1.41}
+            SNOTEL    {n: 34990, old: 2.286, new: 2.279, pct: -0.31, lo: -0.72, hi: -0.09, nbig: 1810, big: 0.0, tot_old: -39.2, tot_new: -39.5, zeroed: 8.6, had_1in: 17.76} fails a limit
+  under 20% observers {n: 22783, old: 0.304, new: 0.298, pct: -2.05, lo: -4.61, hi: -0.7, nbig: 285, big: 0.0, tot_old: 7.9, tot_new: 5.2, zeroed: 9.7, had_1in: 1.72}
+            SNOTEL    {n: 34990, old: 2.286, new: 2.277, pct: -0.43, lo: -0.92, hi: -0.15, nbig: 1810, big: 0.0, tot_old: -39.2, tot_new: -39.8, zeroed: 10.9, had_1in: 19.19} fails a limit
+  under 30% observers {n: 22783, old: 0.304, new: 0.293, pct: -3.57, lo: -7.27, hi: -1.46, nbig: 285, big: 0.01, tot_old: 7.9, tot_new: 3.1, zeroed: 13.8, had_1in: 1.75}
+            SNOTEL    {n: 34990, old: 2.286, new: 2.271, pct: -0.68, lo: -1.3, hi: -0.32, nbig: 1810, big: 0.01, tot_old: -39.2, tot_new: -40.1, zeroed: 15.2, had_1in: 19.49} fails a limit
+  under 40% observers {n: 22783, old: 0.304, new: 0.29, pct: -4.57, lo: -8.55, hi: -2.32, nbig: 285, big: 0.02, tot_old: 7.9, tot_new: 1.6, zeroed: 17.4, had_1in: 2.45}
+            SNOTEL    {n: 34990, old: 2.286, new: 2.264, pct: -1.0, lo: -1.75, hi: -0.53, nbig: 1810, big: 0.04, tot_old: -39.2, tot_new: -40.7, zeroed: 19.8, had_1in: 20.78} fails a limit
+  chosen None
+5. day 5 E1 CRPS against today 0.9455 [-0.989, 0.913, -0.681, 1.685]
+5. day 5 E2 CRPS against today 0.9652 [-0.925, 0.902, 0.807, 2.399]
+   E3, one factor per station: 1.1041
+  judged: E1 
+
+2021-22 (tuning winter)
+ 3. day 2: zero when the chance of any snow is under None
+    SNOTEL     no limit qualified
+    observers  no limit qualified
+ 5. day 2: storm odds, E1, against today
+    SNOTEL     n=34181 squared error -4.7% (-6.2 to -3.4); by amount [-4.4%, -5.9%, -5.1%] CRPS -8.6%; days with 6 in at 3+ stations 32
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.26, happened 0.44 (n=3191); nearly no run: new chance 0.004, happened 0.124
+        1 in today  said/happened 0.00/0.19 0.12/0.40 0.30/0.50 0.50/0.60 0.70/0.64 0.88/0.73 0.99/0.89
+        1 in new    said/happened 0.01/0.16 0.11/0.33 0.30/0.49 0.49/0.67 0.70/0.83 0.87/0.94 0.97/0.98
+        6 in today  said/happened 0.00/0.02 0.12/0.34 0.29/0.47 0.50/0.61 0.70/0.66 0.88/0.82 0.99/0.89
+        6 in new    said/happened 0.00/0.01 0.11/0.19 0.29/0.46 0.49/0.63 0.69/0.82 0.87/0.91 0.97/0.94
+    observers  n=23934 squared error -16.0% (-19.7 to -12.1); by amount [-18.3%, -8.2%, +0.3%] CRPS -14.5%; days with 6 in at 3+ stations 17
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.27, happened 0.22 (n=1421); nearly no run: new chance 0.003, happened 0.003
+        1 in today  said/happened 0.00/0.02 0.12/0.19 0.29/0.26 0.50/0.42 0.70/0.41 0.88/0.45 0.99/0.71
+        1 in new    said/happened 0.01/0.01 0.11/0.07 0.29/0.24 0.49/0.44 0.70/0.61 0.86/0.88 0.97/0.96
+        6 in today  said/happened 0.00/0.00 0.11/0.22 0.30/0.20 0.49/0.15 0.68/0.31 0.88/0.59 0.98/0.83
+        6 in new    said/happened 0.00/0.00 0.11/0.09 0.29/0.24 0.48/0.19 0.69/0.54 0.87/0.92 0.96/1.00
+    both kinds together -10.4% (-12.7 to -8.2); by amount [-11.4%, -7.0%, -2.4%]
+ 3. day 5: zero when the chance of any snow is under None
+    SNOTEL     no limit qualified
+    observers  no limit qualified
+ 5. day 5: storm odds, E1, against today
+    SNOTEL     n=34990 squared error -2.0% (-3.8 to -0.3); by amount [-2.4%, -0.3%, -0.9%] CRPS -1.9%; days with 6 in at 3+ stations 37
+      where the site says 5 to 40% for 1 in: said 0.18, new 0.24, happened 0.45 (n=6440); nearly no run: new chance 0.002, happened 0.105
+        1 in today  said/happened 0.01/0.18 0.12/0.40 0.29/0.54 0.50/0.63 0.71/0.77 0.87/0.85 0.98/0.92
+        1 in new    said/happened 0.01/0.15 0.12/0.33 0.29/0.50 0.50/0.72 0.69/0.87 0.86/0.92 0.96/1.00
+        6 in today  said/happened 0.00/0.02 0.12/0.27 0.30/0.42 0.49/0.63 0.70/0.79 0.87/0.78 0.97/0.92
+        6 in new    said/happened 0.00/0.01 0.11/0.20 0.29/0.41 0.48/0.69 0.68/0.81 0.85/0.88
+    observers  n=22783 squared error -8.1% (-11.4 to -3.4); by amount [-8.5%, -6.6%, -1.8%] CRPS -9.0%; days with 6 in at 3+ stations 14
+      where the site says 5 to 40% for 1 in: said 0.16, new 0.23, happened 0.16 (n=2663); nearly no run: new chance 0.002, happened 0.002
+        1 in today  said/happened 0.00/0.01 0.11/0.12 0.29/0.26 0.49/0.37 0.70/0.38 0.88/0.55 0.98/0.71
+        1 in new    said/happened 0.01/0.01 0.11/0.06 0.28/0.22 0.49/0.43 0.68/0.59 0.85/0.88 0.96/1.00
+        6 in today  said/happened 0.00/0.00 0.12/0.08 0.29/0.16 0.49/0.20 0.70/0.30 0.88/0.63 0.98/0.93
+        6 in new    said/happened 0.00/0.00 0.10/0.06 0.28/0.13 0.48/0.30 0.69/0.60 0.88/0.88
+    both kinds together -5.0% (-7.1 to -2.6); by amount [-5.5%, -3.4%, -1.4%]
+
+2020-21
+ 3. day 2: zero when the chance of any snow is under None
+    SNOTEL     no limit qualified
+    observers  no limit qualified
+ 5. day 2: storm odds, E1, against today
+    SNOTEL     n=34820 squared error -4.9% (-6.6 to -3.2); by amount [-5.1%, -3.7%, -4.6%] CRPS -7.7%; days with 6 in at 3+ stations 33
+      where the site says 5 to 40% for 1 in: said 0.20, new 0.25, happened 0.46 (n=2920); nearly no run: new chance 0.004, happened 0.094
+        1 in today  said/happened 0.00/0.17 0.12/0.42 0.30/0.51 0.50/0.60 0.70/0.68 0.88/0.73 0.99/0.89
+        1 in new    said/happened 0.01/0.13 0.11/0.35 0.29/0.51 0.50/0.70 0.70/0.83 0.87/0.92 0.97/0.95
+        6 in today  said/happened 0.00/0.02 0.12/0.24 0.29/0.39 0.50/0.58 0.70/0.68 0.88/0.80 0.98/0.90
+        6 in new    said/happened 0.00/0.01 0.11/0.18 0.29/0.36 0.49/0.62 0.69/0.78 0.86/0.91 0.97/0.95
+    observers  n=23558 squared error -19.3% (-23.3 to -14.6); by amount [-21.9%, -6.6%, +11.6%] CRPS -16.4%; days with 6 in at 3+ stations 18
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.27, happened 0.13 (n=1732); nearly no run: new chance 0.003, happened 0.003
+        1 in today  said/happened 0.00/0.02 0.12/0.10 0.30/0.17 0.50/0.22 0.70/0.37 0.88/0.42 0.99/0.68
+        1 in new    said/happened 0.01/0.01 0.12/0.07 0.29/0.15 0.50/0.39 0.70/0.56 0.87/0.76 0.97/0.94
+        6 in today  said/happened 0.00/0.00 0.11/0.11 0.29/0.26 0.48/0.23 0.71/0.40 0.87/0.61 0.97/0.82
+        6 in new    said/happened 0.00/0.00 0.10/0.05 0.29/0.21 0.50/0.29 0.66/0.64 0.85/0.72
+    both kinds together -12.1% (-14.4 to -9.4); by amount [-13.5%, -5.1%, +3.5%]
+ 3. day 5: zero when the chance of any snow is under None
+    SNOTEL     no limit qualified
+    observers  no limit qualified
+ 5. day 5: storm odds, E1, against today
+    SNOTEL     n=32458 squared error -2.2% (-4.0 to -0.5); by amount [-2.0%, -3.6%, -2.2%] CRPS -4.4%; days with 6 in at 3+ stations 29
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.25, happened 0.41 (n=6251); nearly no run: new chance 0.002, happened 0.074
+        1 in today  said/happened 0.01/0.16 0.12/0.35 0.29/0.49 0.50/0.62 0.70/0.73 0.87/0.78 0.98/0.87
+        1 in new    said/happened 0.01/0.12 0.12/0.28 0.29/0.47 0.49/0.70 0.68/0.79 0.86/0.87 0.96/0.83
+        6 in today  said/happened 0.00/0.02 0.11/0.19 0.29/0.31 0.49/0.46 0.69/0.63 0.87/0.72 0.97/0.69
+        6 in new    said/happened 0.00/0.02 0.11/0.19 0.28/0.34 0.48/0.48 0.69/0.71 0.84/0.87
+    observers  n=25385 squared error -7.8% (-12.3 to -3.2); by amount [-8.3%, -4.2%, -10.5%] CRPS -8.8%; days with 6 in at 3+ stations 18
+      where the site says 5 to 40% for 1 in: said 0.18, new 0.25, happened 0.12 (n=4343); nearly no run: new chance 0.002, happened 0.001
+        1 in today  said/happened 0.01/0.02 0.12/0.09 0.30/0.17 0.50/0.33 0.70/0.42 0.87/0.52 0.97/0.75
+        1 in new    said/happened 0.01/0.01 0.12/0.07 0.29/0.17 0.49/0.37 0.69/0.58 0.86/0.75 0.95/0.00
+        6 in today  said/happened 0.00/0.00 0.11/0.04 0.30/0.14 0.48/0.31 0.71/0.43 0.84/0.66 0.97/0.27
+        6 in new    said/happened 0.00/0.00 0.11/0.04 0.29/0.17 0.49/0.30 0.70/0.59 0.84/0.52
+    both kinds together -5.0% (-7.4 to -2.6); by amount [-5.1%, -3.9%, -6.4%]
+
+2022-23
+ 3. day 2: zero when the chance of any snow is under None
+    SNOTEL     no limit qualified
+    observers  no limit qualified
+ 5. day 2: storm odds, E1, against today
+    SNOTEL     n=34933 squared error -4.0% (-5.3 to -2.6); by amount [-3.7%, -5.4%, -3.2%] CRPS -8.7%; days with 6 in at 3+ stations 40
+      where the site says 5 to 40% for 1 in: said 0.20, new 0.26, happened 0.43 (n=3589); nearly no run: new chance 0.004, happened 0.152
+        1 in today  said/happened 0.00/0.21 0.12/0.42 0.30/0.46 0.50/0.58 0.70/0.66 0.88/0.76 0.99/0.89
+        1 in new    said/happened 0.01/0.17 0.12/0.34 0.30/0.49 0.50/0.67 0.70/0.83 0.88/0.92 0.98/0.95
+        6 in today  said/happened 0.00/0.02 0.12/0.22 0.29/0.39 0.50/0.52 0.70/0.64 0.88/0.75 0.98/0.86
+        6 in new    said/happened 0.00/0.01 0.11/0.18 0.29/0.35 0.49/0.55 0.70/0.77 0.87/0.87 0.97/0.94
+    observers  n=23824 squared error -14.8% (-17.2 to -12.2); by amount [-17.4%, -6.9%, +1.0%] CRPS -13.5%; days with 6 in at 3+ stations 24
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.27, happened 0.21 (n=2359); nearly no run: new chance 0.004, happened 0.004
+        1 in today  said/happened 0.00/0.02 0.12/0.19 0.30/0.23 0.50/0.38 0.70/0.46 0.87/0.55 0.99/0.73
+        1 in new    said/happened 0.01/0.01 0.11/0.08 0.29/0.23 0.50/0.48 0.68/0.69 0.87/0.84 0.97/0.90
+        6 in today  said/happened 0.00/0.01 0.12/0.16 0.28/0.19 0.49/0.30 0.70/0.40 0.88/0.49 0.98/0.59
+        6 in new    said/happened 0.00/0.00 0.11/0.08 0.28/0.19 0.50/0.33 0.68/0.49 0.87/0.62 0.97/0.33
+    both kinds together -9.4% (-10.9 to -7.8); by amount [-10.6%, -6.2%, -1.1%]
+ 3. day 5: zero when the chance of any snow is under None
+    SNOTEL     no limit qualified
+    observers  no limit qualified
+ 5. day 5: storm odds, E1, against today
+    SNOTEL     n=34923 squared error -2.8% (-4.3 to -1.2); by amount [-2.7%, -3.5%, -2.1%] CRPS -4.1%; days with 6 in at 3+ stations 38
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.25, happened 0.49 (n=7228); nearly no run: new chance 0.003, happened 0.118
+        1 in today  said/happened 0.01/0.22 0.12/0.44 0.30/0.55 0.50/0.63 0.70/0.74 0.88/0.82 0.98/0.90
+        1 in new    said/happened 0.01/0.17 0.12/0.36 0.29/0.53 0.49/0.70 0.69/0.84 0.86/0.90 0.97/0.99
+        6 in today  said/happened 0.00/0.03 0.12/0.19 0.29/0.32 0.49/0.44 0.70/0.63 0.86/0.74 0.98/0.90
+        6 in new    said/happened 0.00/0.02 0.11/0.19 0.29/0.35 0.49/0.49 0.69/0.74 0.84/0.85 0.98/1.00
+    observers  n=22650 squared error -5.7% (-9.3 to -1.1); by amount [-6.7%, -0.9%, -5.3%] CRPS -6.0%; days with 6 in at 3+ stations 22
+      where the site says 5 to 40% for 1 in: said 0.19, new 0.26, happened 0.19 (n=4538); nearly no run: new chance 0.002, happened 0.003
+        1 in today  said/happened 0.01/0.02 0.11/0.15 0.30/0.24 0.50/0.39 0.70/0.41 0.87/0.57 0.98/0.75
+        1 in new    said/happened 0.01/0.01 0.12/0.07 0.29/0.23 0.49/0.42 0.69/0.61 0.86/0.61 0.96/0.85
+        6 in today  said/happened 0.00/0.01 0.11/0.08 0.29/0.13 0.50/0.23 0.69/0.40 0.86/0.54 0.98/0.70
+        6 in new    said/happened 0.00/0.01 0.11/0.06 0.28/0.15 0.49/0.24 0.67/0.42 0.86/0.62 0.95/1.00
+    both kinds together -4.2% (-6.4 to -1.8); by amount [-4.7%, -2.2%, -3.7%]
+
+Afterwards, only to explain question 5:
+day 2 2020-21 SNOTEL against today: one width -1.7 % | width from the average -2.3 % | width from the disagreement (E1) -4.9 %
+day 2 2020-21 observers against today: one width -15.4 % | width from the average -20.1 % | width from the disagreement (E1) -19.3 %
+day 2 2022-23 SNOTEL against today: one width -0.4 % | width from the average -1.8 % | width from the disagreement (E1) -4.0 %
+day 2 2022-23 observers against today: one width -7.8 % | width from the average -13.6 % | width from the disagreement (E1) -14.8 %
+day 5 2020-21 SNOTEL against today: one width 6.2 % | width from the average 1.7 % | width from the disagreement (E1) -2.2 %
+day 5 2020-21 observers against today: one width -4.0 % | width from the average -9.5 % | width from the disagreement (E1) -7.8 %
+day 5 2022-23 SNOTEL against today: one width 5.9 % | width from the average 2.7 % | width from the disagreement (E1) -2.8 %
+day 5 2022-23 observers against today: one width 1.8 % | width from the average -5.4 % | width from the disagreement (E1) -5.7 %

@@ -1,6 +1,6 @@
 # Outside projects, methods and data that could help
 
-**December 28, 2026.** Twelve searches covered snow density, forecast correction, new weather models, past-forecast archives, GitHub, ski area data, snowpack, agencies, hobby projects, other countries, site features, and wind and temperature. **Nothing here has been tested on this site.** Skill numbers are the authors' own.
+**December 28, 2026.** Twelve searches covered snow density, forecast correction, new weather models, past-forecast archives, GitHub, ski area data, snowpack, agencies, hobby projects, other countries, site features, and wind and temperature. **Nothing here had been tested on this site when it was written.** Parts of numbers 1, 2 and 3 were tested later that day, and none passed: [past-winters](past-winters/results.md). Skill numbers are the authors' own.
 
 "Checked" means the repo, data listing or page was opened and read a second time on December 28. The rest comes from one reading. "No license" means ideas can be used, but don't copy the code without asking.
 
