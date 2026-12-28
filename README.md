@@ -137,6 +137,7 @@ The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a s
   - Canada: the average of ECMWF, ICON, GFS and Canada's 2.5 km HRDPS, with the same 4%.
   - Austria: SPARTACUS, not tested. Everywhere else the page keeps ECMWF alone. An average did worse at Swiss stations and no better at Alaska's.
   - Tried and left out: the province's stations in British Columbia, and snow depth stations in Switzerland, Japan and the Northeast.
+- **Alaska near a station:** `pillow()` in `local.mjs` compares the snow water on the nearest station's pillow with what a simple reckoning leaves there, and gives a factor for the winter's rain and snow. At 13 stations hidden in turn over three winters, the typical miss in snow water went from 39% to 21% (124 readings). In pits near a station the typical miss in depth went from 30% to 27% (47 pits) and from 134% to 68% (19 other pits). Depth there stays poor. `gaugesFor()` in `weather.mjs` uses it in Alaska only.
 - **Rain or snow:** `phase.mjs` gives the share of a storm that falls as snow from the air temperature, the weather model's own snow share and the height of the point. Learned on winters 2020-21 and 2021-22. `forcing.mjs` puts a day's rain in its least snowy and warmest hours, so a storm that starts wet leaves a crust. The scores with PRISM and the new rule also have 9% more water, for snow the gauges miss, and slower melt.
 - **How close the snow water comes** at hand surveys of winters that nothing was chosen on, each scored once (typical miss, then average miss capped at 100%):
 

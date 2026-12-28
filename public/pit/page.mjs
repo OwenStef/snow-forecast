@@ -1,5 +1,5 @@
 // The modeled snow pit page: #39.6800,-105.8800. It asks for the weather, runs SNOWPACK in the reader's browser and draws the result.
-import { ground, hourly, stations, map, forcing } from './weather.mjs';
+import { ground, hourly, stations, map, gaugesFor, forcing } from './weather.mjs';
 import { daily } from './surfaces.mjs';
 import { layers, weak, stretch, deeper, KINDS, HARD } from './layers.mjs';
 import { observe } from './observer.mjs';
@@ -68,7 +68,7 @@ function show(P, info, side) {
   };
   $('out').innerHTML = `<h2>Pick an aspect</h2><div class="sides">${SIDES.map(k => `<button data-side="${k}" aria-label="${NAMES[k]}">${k}${strip(all[k], most)}</button>`).join('')}</div>
     <div class="ctl"><button data-side="flat">Flat ground</button><label>Slope <select id="angle">${[25, 30, 35, 40, 45].map(a => `<option value="${a}"${a === info.angle ? ' selected' : ''}>${a}°</option>`).join('')}</select></label></div>
-    <div id="one"></div><div id="pros">${pros}</div>${here(info.place)}${TESTED}
+    <div id="one"></div><div id="pros">${pros}</div>${here(info.place, info.lat)}${TESTED}
     <h2>What it was made from</h2><p>${info.map ? `Rain and snow: <a href="${E(info.map.link)}">${E(info.map.name)}</a>, ${E(info.map.credit)}, ${E(new URL(info.map.link).host)}, read ${md(info.map.read + 'T12:00')}. ` : ''}${info.stations.length ? `Snow, water and temperature from ${info.stations.map(s => `${E(s.name)} (${high(s.elev)}, ${far(s.km)} away)`).join(', ')}.` : `<b>No SNOTEL station is within 15 miles,</b> so ${info.map ? 'temperature here is only the weather model’s.' : 'snowfall and temperature here are only the weather model’s. Expect it to be worse than the test results.'}`} Sun, cloud, humidity and wind from ECMWF’s 9 km model.</p>
     <ul class="s"><li><b>Handled:</b> sun on each aspect and steepness, height, air and snow temperature, rain, melting, settling and how grains change.</li><li><b>Not handled:</b> snow moved by wind, shade from ridges and trees, the exact terrain, and avalanches that already ran. Wind loading can bury a weak layer much deeper than this shows.</li><li>Model: <a href="https://www.slf.ch/en/services-and-products/snowpack/">SNOWPACK</a> by the WSL Institute for Snow and Avalanche Research SLF, LGPL 3.0, <a href="SOURCE.md">changed slightly</a> and run on your device. SLF did not check or endorse this page. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, ECMWF, CC BY 4.0. Stations: USDA NRCS SNOTEL.</li></ul>`;
   $('out').onclick = e => { const b = e.target.closest('[data-side]'); if (b) draw(b.dataset.side); };
@@ -88,11 +88,11 @@ async function go(angle, side) {
     const { g, gauges, raw, near } = kept, facing = SIDES[Math.round(g.aspect / 45) % 8];
     $('where').textContent = `${at.lat.toFixed(4)}, ${at.lon.toFixed(4)}, at ${high(g.elev)}. ${g.slope < 5 ? 'The ground here is close to flat.' : `The ground here faces ${NAMES[facing].toLowerCase()}, about ${Math.round(g.slope)}° on a coarse map.`}`;
     angle ??= Math.min(45, Math.max(25, Math.round(g.slope / 5) * 5)); if (g.slope < 20 && angle === 25) angle = 35;
-    const tz = Math.round(at.lon / 15), weather = forcing(raw, gauges ? [gauges, ...near] : near, g.elev, tz); step('Building the snowpack hour by hour since October 1, on flat ground and 8 aspects. This can take a minute on a phone.', 25);
+    const tz = Math.round(at.lon / 15), weather = forcing(raw, gaugesFor(gauges, near, raw, at.lat, at.lon, tz), g.elev, tz); step('Building the snowpack hour by hour since October 1, on flat ground and 8 aspects. This can take a minute on a phone.', 25);
     let n = 25; const creep = setInterval(() => { n += (94 - n) * .03; $('bar').value = n; }, 500);
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
     for (const [k, p] of Object.entries(P)) observe(p, { lat: at.lat, lon: at.lon, elev: g.elev, aspect: k === 'flat' ? null : SIDES.indexOf(k) * 45 });
-    if (mine === turn) show(P, { angle, place: place(at.lat, at.lon), stations: near, map: gauges, days: daily(weather, tz), tz, elev: g.elev }, side ?? (g.slope < 5 ? 'N' : facing));
+    if (mine === turn) show(P, { angle, place: place(at.lat, at.lon), lat: at.lat, stations: near, map: gauges, days: daily(weather, tz), tz, elev: g.elev }, side ?? (g.slope < 5 ? 'N' : facing));
   } catch (e) { if (mine === turn) { $('bar').value = 0; $('step').innerHTML = `The pit could not be built. ${E(e.message ?? e)} <button id="again">Try again</button>`; $('again').onclick = () => go(angle, side); } }
 }
 addEventListener('hashchange', () => go());

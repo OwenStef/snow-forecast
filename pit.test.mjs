@@ -57,7 +57,7 @@ test('the map and the pit page offer the same places', () => {
   const canPit = Function('return ' + readFileSync('public/maps.js', 'utf8').match(/const canPit = (.+);/)[1])();
   for (let lat = 30.25; lat < 73; lat += .5) for (let lng = -172.25; lng < -99; lng += .5) assert.equal(canPit({ lat, lng }), !!place(lat, lng), `${lat}, ${lng}`);
   const at = { us: [39.68, -105.88], interior: [51.25, -117.9], rockies: [51.4, -116.2], coast: [50.06, -122.9], alaska: [61.1, -149.7] }; for (const [k, p] of Object.entries(at)) assert.equal(place(...p), k);
-  assert.equal(place(58.3, -134.4), 'alaska'); assert.equal(place(46, 7.7), null); assert.equal(here('us'), ''); assert.match(here('alaska'), /no better than a guess/); assert.doesNotMatch(here('rockies'), /no better/);
+  assert.equal(place(58.3, -134.4), 'alaska'); assert.equal(place(46, 7.7), null); assert.equal(here('us'), ''); assert.match(here('alaska'), /no better than a guess/); assert.doesNotMatch(here('rockies', 51), /no better|this far north/); assert.match(here('rockies', 52.9), /this far north/);
 });
 test('the pit page reads the center’s problems through avalanche.js, at the version the site uses', () => {
   const v = f => readFileSync(f, 'utf8').match(/avalanche\.js\?v=\d+/)[0]; assert.equal(v('public/pit/index.html'), v('public/index.html'));
