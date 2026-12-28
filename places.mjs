@@ -527,33 +527,36 @@ export const WEIGHTS = {
   },
   alaska: Object.fromEntries(Object.entries(WESTERN).map(([id, [first]]) => [id, [first]])),
 };
-// How much each model counts toward the gust, on days 1 to 3 in the western US. The ones left out give no gusts. Fitted to station gusts
-// from Sept 26 to Nov 20, 2026, then checked once on winter 2024-25, which no gust test had used: it missed by 4.8% less than an equal
-// average (3.1% less within 12 miles of a ski area) and told more days of 45 mph right. Days 2 and 3 were checked on Nov 21 to
-// Dec 26, 2026, and missed by 4.0% and 3.5% less. The lift warnings and chances were set on the equal average, so they keep it: see `even` and `steady` in engine.mjs.
+// How much each model counts toward the gust. The ones left out give no gusts. Fitted to western station gusts from Sept 26 to
+// Nov 20, 2026, then checked once on winter 2024-25, which no gust test had used: it missed by 4.8% less than an equal average (3.1% less
+// within 12 miles of a ski area) and told more days of 45 mph right. Days 2 and 3 were checked on Nov 21 to Dec 26, 2026, and missed by
+// 4.0% and 3.5% less. The lift warnings and chances were set on the equal average, so they keep it: see `even` and `steady` in engine.mjs.
 export const GUSTS = {
-  west: {
-    ecmwf_ifs025: 0.8, gfs_global: 0.5, ncep_nbm_conus: 2.7, gfs_hrrr: 1.4, icon_global: 0.6, gem_global: 0.5,
-    ukmo_global_deterministic_10km: 1.1, meteofrance_arpege_world: 0.5, cma_grapes_global: 0.8,
-  },
+  ecmwf_ifs025: 0.8, gfs_global: 0.5, ncep_nbm_conus: 2.7, gfs_hrrr: 1.4, icon_global: 0.6, gem_global: 0.5,
+  ukmo_global_deterministic_10km: 1.1, meteofrance_arpege_world: 0.5, cma_grapes_global: 0.8,
 };
-// How much each model counts toward the low temperature, on days 1 to 7 in the western US. Fitted to 840 SNOTEL stations on winter 2024-25.
-// Checked on winter 2025-26 it missed by 16% less than an equal average, and on real forecasts from fall 2026 by 10% less on day 1, 9% on day 2
-// and 3% on day 7. The UK Met and CMA models run far too cold at night. At 602 airport, road and fire weather stations it was 6% to 17% closer too.
+// How much each model counts toward the low temperature. Fitted to 840 SNOTEL stations on winter 2024-25. Checked on winter 2025-26 it
+// missed by 16% less than an equal average, and on real forecasts from fall 2026 by 10% less on day 1, 9% on day 2 and 3% on day 7. The UK Met
+// and CMA models run far too cold at night. At 602 airport, road and fire weather stations it was 6% to 17% closer too.
 export const LOWS = {
-  west: {
-    ecmwf_ifs025: 1, ecmwf_aifs025_single: 0.5, gfs_global: 0.5, ncep_nbm_conus: 5, gfs_hrrr: 0.5, icon_global: 0.6, gem_global: 0.5,
-    ukmo_global_deterministic_10km: 0.8, meteofrance_arpege_world: 0.7, jma_gsm: 0.5, cma_grapes_global: 0.5,
-  },
+  ecmwf_ifs025: 1, ecmwf_aifs025_single: 0.5, gfs_global: 0.5, ncep_nbm_conus: 5, gfs_hrrr: 0.5, icon_global: 0.6, gem_global: 0.5,
+  ukmo_global_deterministic_10km: 0.8, meteofrance_arpege_world: 0.7, jma_gsm: 0.5, cma_grapes_global: 0.5,
 };
-// The same for the high of the day. The models run about 2 F too cold there, so `add` is put on top, in F. Weights alone did not hold up in fall.
+// The same for the high of the day. The models run about 2 F too cold there, so ADD is put on top, in F. Weights alone did not hold up in fall.
 // Together they missed by 15% less on winter 2025-26 and 6% to 8% less this fall at SNOTEL stations, and by 14% to 27% less at the other 602.
 export const HIGHS = {
-  west: {
-    ecmwf_ifs025: 1, ecmwf_aifs025_single: 0.5, gfs_global: 0.5, ncep_nbm_conus: 3.6, gfs_hrrr: 0.5, icon_global: 1.7, gem_global: 0.5,
-    ukmo_global_deterministic_10km: 0.5, meteofrance_arpege_world: 0.6, jma_gsm: 0.5, cma_grapes_global: 1, add: 1.6,
-  },
+  ecmwf_ifs025: 1, ecmwf_aifs025_single: 0.5, gfs_global: 0.5, ncep_nbm_conus: 3.6, gfs_hrrr: 0.5, icon_global: 1.7, gem_global: 0.5,
+  ukmo_global_deterministic_10km: 0.5, meteofrance_arpege_world: 0.6, jma_gsm: 0.5, cma_grapes_global: 1,
 };
+export const ADD = 1.6;
+// Where those three lists are used, and through which day. Outside the West nothing was fitted: the same numbers were checked at 217 airport
+// stations near ski areas on winter 2025-26 and fall 2026, and kept where both seasons were at least 2% closer. Highs were 17% to 32% closer in
+// the East and Midwest, and lows 3% to 9%. What is missing here did not pass, such as gusts in the East and highs in British Columbia.
+export const AIR = {
+  west: { gust: 3, low: 7, high: 7 }, northeast: { low: 5, high: 5 }, 'mid-atlantic': { low: 3, high: 5 }, midwest: { low: 3, high: 5 },
+  'canada-bc': { low: 5 }, 'canada-alberta': { gust: 3, low: 5 }, alaska: { gust: 3, high: 5 },
+};
+const NORTHEAST = ['vermont', 'new-england', 'new-york', 'bc-new-england'];
 // Who looks after a backcountry spot, for its parking and access rules. These are links only: their maps and words are their own.
 const GBA = 'Granite Backcountry Alliance', gba = 'https://granitebackcountryalliance.org/', CTA = 'Catamount Trail Association', cta = 'https://catamounttrail.org/bc-zones/bc-zones/';
 export const GUIDES = {
@@ -571,8 +574,9 @@ export const REGIONS = Object.entries(LIST).map(([key, text]) => {
   const [id, name, tz, area] = key.split('|');
   const abroad = area === 'Japan' || area === 'Europe', touring = area === 'Backcountry';
   const west = WEST.includes(id) || (touring && !['bc-alaska', 'bc-new-england'].includes(id));
-  // weights = which list in WEIGHTS its average uses, or null for an equal one.
-  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west, weights: west ? 'west' : id === 'bc-alaska' ? 'alaska' : WEIGHTS[id] ? id : null, every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
+  // weights = which list in WEIGHTS its snow average uses, or null for an equal one. air = its line in AIR, for gusts, highs and lows, or null.
+  const air = west ? 'west' : id === 'bc-alaska' ? 'alaska' : NORTHEAST.includes(id) ? 'northeast' : AIR[id] ? id : null;
+  return { id, name, tz, area, abroad, touring, scale: SCALE[id] ?? 1, west, weights: west ? 'west' : id === 'bc-alaska' ? 'alaska' : WEIGHTS[id] ? id : null, air, every: WEST.includes(id) ? 3 : abroad || touring ? 12 : 6, resorts: text.trim().split('\n').map(line => {
     const [n, ...v] = line.split('|'), [lat, lon, base, summit] = v.map(Number);
     return { id: slug(n), name: n, lat, lon, base, mid: Math.round((base + summit) / 2), summit };
   }) };
