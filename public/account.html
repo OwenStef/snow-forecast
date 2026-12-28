@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Sign in · Storm Sense</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22395f">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="account.css?v=2"></head><body>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="account.css?v=3"></head><body>
 <main>
 <p><a href="./">‹ Back to the forecast</a></p>
 <section id="out">
@@ -13,12 +13,12 @@
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
 <button class="main" type="submit">Sign in</button>
 </form>
-<button type="button" id="reset">Forgot password</button>
+<p><a class="tap" id="forgot" href="reset.html">Forgot password?</a></p>
 </section>
 <section id="in" hidden>
 <h1>Your account</h1>
 <p id="who"></p>
-<p>Your favorites, their order, your page layout and your settings save by themselves. Sign in on another device to see them there.</p>
+<p>Your favorites, their order and your page layout save by themselves. Sign in on another device to see them there.</p>
 <a class="main" href="./">Done</a>
 <p class="al"><a href="alerts.html">Set up storm alerts</a></p>
 <button type="button" id="leave">Sign out</button>
@@ -26,5 +26,5 @@
 </section>
 <p id="say" role="status"></p>
 </main>
-<script src="account.js?v=5"></script><script src="alerts.js"></script><script src="account-page.js?v=7"></script>
+<script src="account.js?v=6"></script><script src="alerts.js"></script><script src="account-page.js?v=10"></script>
 </body></html>

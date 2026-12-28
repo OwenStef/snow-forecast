@@ -10,4 +10,4 @@ button{font:inherit;background:none;border:0;padding:0;min-height:48px;display:b
 #say{color:light-dark(#cb2f22,#ff8377);min-height:1.5em;font-weight:600}
 .plain{background:var(--fill);color:var(--blue)}.tabs button{flex:1;min-height:44px;border-radius:11px}.tabs [aria-pressed=true]{background:var(--blue);color:var(--bg)}h2{font-size:21px;margin:28px 0 10px}ol{padding-left:22px}li{padding:4px 0}button:disabled{opacity:.5}
 html:not([data-alerts]) .al{display:none}
-#say.good{color:var(--ink)}button:disabled{opacity:.6}#who{overflow-wrap:anywhere}main>p:first-child a{display:inline-flex;align-items:center;min-height:44px}
+#say.good{color:var(--ink)}button:disabled{opacity:.6}#who{overflow-wrap:anywhere}main>p:first-child a,.tap{display:inline-flex;align-items:center;min-height:44px}

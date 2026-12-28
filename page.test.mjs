@@ -45,6 +45,12 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
     if (q.method() === 'OPTIONS') return say(200, {});
     const d = JSON.parse(q.postData() || '{}'), uid = url.split('/users/')[1];
     if (url.includes('accounts:signUp')) accounts.users[d.email] = d.password;
+    if (url.includes('accounts:sendOobCode')) { (accounts.sent ??= []).push(d); return say(200, { email: d.email }); }
+    if (url.includes('accounts:resetPassword')) {
+      const email = accounts.codes?.[d.oobCode]; if (!email) return say(400, { error: { message: 'INVALID_OOB_CODE' } });
+      if (d.newPassword) { accounts.users[email] = d.newPassword; delete accounts.codes[d.oobCode]; } return say(200, { email, requestType: 'PASSWORD_RESET' });
+    }
+    if (accounts.strict && url.includes('accounts:signInWithPassword') && accounts.users[d.email] !== d.password) return say(400, { error: { message: 'INVALID_LOGIN_CREDENTIALS' } });
     if (url.includes('accounts:sign')) return say(200, { localId: d.email, email: d.email, idToken: 't', refreshToken: 'r', expiresIn: '3600' });
     if (url.includes('accounts:delete')) { accounts.deleted = true; return say(200, {}); }
     if (url.includes('securetoken')) return say(200, { id_token: 't', refresh_token: 'r', expires_in: '3600' });
@@ -73,6 +79,9 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
 }
 // A section of a ski area's page is a row that opens. The storm row waits for the hourly forecast.
 const unfold = (page, k) => page.click(`[data-row=${k}]`), whole = page => page.click('[data-all]');
+// Everything that is not weather is behind the cog. A Customize screen has two steps back: to the settings, then to the page.
+const settings = async page => { await page.click('#cog'); await page.h1('Settings'); }, customize = async (page, k) => { await settings(page); await page.click(`[href="#settings/${k}"]`); await page.locator('[data-edit]').waitFor(); };
+const done = async page => { if (await page.locator('[data-edit]').count()) await page.click('[data-edit]'); await page.click('[data-done]'); };
 const names = page => page.$$eval('.row h3', a => a.map(x => x.textContent));
 const run = (name, f) => test(name, { skip }, async () => { const pages = []; try { await f(async (...a) => { const p = await open(...a); pages.push(p); return p; }); for (const p of pages) assert.deepEqual(p.errors, []); } finally { for (const p of pages) await p.context().close(); } });
 
@@ -132,7 +141,7 @@ run('starring keeps the row in place, and undo puts one favorite back', async op
   const p = await open('', { prefs: { fav: ['alta', 'kirkwood', 'vail'] } });
   await p.locator('.row').first().waitFor(); const was = await names(p);
   await p.click('.row [data-fav=homewood]'); assert.deepEqual(await names(p), was);
-  await p.click('nav a[href="#favorites"]'); await p.locator('.row [data-go=alta]').waitFor(); await p.click('[data-edit="1"]');
+  await p.click('nav a[href="#favorites"]'); await p.locator('.row [data-go=alta]').waitFor(); await customize(p, 'favorites');
   await p.dblclick('[data-fav=kirkwood]', { delay: 20 }); assert.deepEqual((await p.prefs()).fav, ['alta', 'vail', 'homewood']);
   await p.click('li[data-id=homewood] .grip'); await p.click('li[data-id=homewood] [data-move="-1"]');
   assert.equal(await p.locator('li[data-id=alta] > button').isVisible(), false, 'Remove is out of reach while a row is moved');
@@ -140,10 +149,10 @@ run('starring keeps the row in place, and undo puts one favorite back', async op
 });
 run('favorites that cannot be loaded say so and keep their places', async open => {
   const data = { utah: 500 }, p = await open('#favorites', { prefs: { fav: ['kirkwood', 'alta', 'heavenly'] }, data });
-  await p.locator('text=Alta could not be loaded').waitFor(); await p.click('[data-edit="1"]');
+  await p.locator('text=Alta could not be loaded').waitFor(); await customize(p, 'favorites');
   await p.click('li[data-id=heavenly] .grip'); await p.click('li[data-id=heavenly] [data-move="-1"]');
   assert.deepEqual((await p.prefs()).fav, ['heavenly', 'alta', 'kirkwood']);
-  await p.click('[data-edit=""]'); delete data.utah; await p.click('[data-again]'); await p.locator('.row [data-go=alta]').waitFor();
+  await done(p); delete data.utah; await p.click('[data-again]'); await p.locator('.row [data-go=alta]').waitFor();
 });
 run('two open tabs keep each other\'s favorites', async open => {
   const a = await open('#kirkwood'); await a.h1('Kirkwood'); const b = await a.context().newPage(); await b.goto(base + '#heavenly');
@@ -152,17 +161,18 @@ run('two open tabs keep each other\'s favorites', async open => {
 });
 run('resetting one region leaves the others arranged', async open => {
   const p = await open('#utah', { prefs: { sort: 'mine', mine: { tahoe: ['homewood', 'boreal'], utah: ['brighton'] } } });
-  await p.click('[data-edit="1"]'); await p.click('[data-reset=home]'); const s = await p.prefs();
+  await customize(p, 'forecast'); await p.click('[data-reset=home]'); const s = await p.prefs();
   assert.equal(s.sort, 'mine'); assert.deepEqual(s.mine, { tahoe: ['homewood', 'boreal'] });
 });
 run('the keyboard keeps its place', async open => {
   const p = await open(), on = () => p.evaluate(() => document.activeElement.tagName + (document.activeElement.dataset.go ?? '')); await whole(p);
   await p.focus('.row [data-go=kirkwood]'); await p.keyboard.press('Enter'); await p.h1('Kirkwood'); await p.waitForTimeout(50); assert.equal(await on(), 'H1');
-  await p.focus('[data-edit="1"]'); await p.keyboard.press('Enter'); await p.h1('Customize'); await p.keyboard.press('Escape'); await p.h1('Kirkwood');
+  await p.focus('#cog'); await p.keyboard.press('Enter'); await p.h1('Settings'); assert.equal(await on(), 'H1'); await p.focus('[href="#settings/areas"]'); await p.keyboard.press('Enter'); await p.h1('Ski area pages');
+  await p.keyboard.press('Escape'); await p.h1('Settings'); assert.equal(await p.evaluate(() => document.activeElement.hash), '#settings/areas'); await p.keyboard.press('Escape'); await p.h1('Kirkwood'); assert.equal(await p.evaluate(() => document.activeElement.id), 'cog');
 });
 run('no page scrolls sideways on a small phone', async open => {
   const p = await open('', { width: 320, prefs: { win: 15, fav: ['alta', 'crystal-mountain-mi'] } });
-  for (const h of ['tahoe', 'kirkwood', 'favorites', 'regions', 'new-england', 'snowpack', 'outlook', 'sources', 'backcountry', 'donner-pass', 'wolf-creek-pass-co', 'bc-colorado']) {
+  for (const h of ['tahoe', 'kirkwood', 'favorites', 'regions', 'new-england', 'snowpack', 'outlook', 'sources', 'backcountry', 'donner-pass', 'wolf-creek-pass-co', 'bc-colorado', 'settings', 'settings/forecast', 'settings/areas', 'settings/favorites', 'settings/regions', 'settings/backcountry']) {
     await p.goto(base + '#' + h); await p.waitForTimeout(150);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 320, h);
     const clash = await p.$$eval('.row', rows => rows.filter(r => { const s = r.querySelector('.star').getBoundingClientRect(), x = document.createRange(); x.selectNodeContents(r.querySelector('.n')); return x.getBoundingClientRect().left < s.right - 1; }).length);
@@ -174,6 +184,27 @@ run('an account takes two slow taps to delete, and signing out says what stays',
   await p.fill('#username', 'a@example.com'); await p.fill('#password', 'secret12'); await p.click('button.main'); await p.locator('text=Signed in as').waitFor();
   await p.dblclick('#delete'); await p.waitForTimeout(100); assert.ok(!accounts.deleted);
   await p.click('#leave'); await p.locator('text=Your favorites stay on this device').waitFor(); assert.deepEqual((await p.prefs()).fav, ['alta']);
+});
+run('a forgotten password is reset from the sign-in page', async open => {
+  const accounts = { strict: true, users: { 'a@example.com': 'old-one' }, docs: { 'a@example.com': { fields: { options: { stringValue: JSON.stringify({ prefs: { fav: ['vail'] } }) } } } }, codes: { c1: 'a@example.com' } };
+  const p = await open('account.html', { accounts, prefs: { fav: ['alta'] } });
+  await p.fill('#username', 'a@example.com'); await p.click('#forgot'); await p.h1('Reset your password'); assert.equal(await p.inputValue('#email'), 'a@example.com');
+  await p.click('#send button'); await p.h1('Check your email'); assert.deepEqual(accounts.sent, [{ requestType: 'PASSWORD_RESET', email: 'a@example.com' }]);
+  // The link in the email
+  await p.goto(base + 'reset.html?mode=resetPassword&oobCode=c1'); await p.h1('Choose a new password'); assert.equal(await p.inputValue('#username'), 'a@example.com'); assert.equal(accounts.users['a@example.com'], 'old-one');
+  await p.fill('#password', 'new-one'); await p.click('#change button'); await p.locator('text=Signed in as a@example.com').waitFor();
+  assert.equal(accounts.users['a@example.com'], 'new-one'); assert.deepEqual((await p.prefs()).fav, ['vail', 'alta']);
+  // The same link again
+  await p.goto(base + 'reset.html?mode=resetPassword&oobCode=c1'); await p.locator('text=expired or was already used').waitFor(); await p.h1('Reset your password');
+});
+run('resetting on a phone that is still signed in keeps its settings, and never mixes two accounts', async open => {
+  const doc = fav => ({ fields: { options: { stringValue: JSON.stringify({ prefs: { fav } }) } } }), saved = m => JSON.parse(accounts.docs[m].fields.options.stringValue).prefs.fav;
+  const accounts = { strict: true, users: { 'a@example.com': 'old-one', 'b@example.com': 'old-two' }, docs: { 'a@example.com': doc(['vail', 'alta']), 'b@example.com': doc(['taos-ski-valley']) }, codes: { c1: 'a@example.com', c2: 'b@example.com' } };
+  const p = await open('account.html', { accounts }), change = async code => { await p.goto(base + 'reset.html?mode=resetPassword&oobCode=' + code); await p.fill('#password', 'new-one'); await p.click('#change button'); };
+  await p.fill('#username', 'a@example.com'); await p.fill('#password', 'old-one'); await p.click('form button'); await p.waitForURL(u => !u.pathname.endsWith('account.html')); await p.waitForTimeout(300);
+  accounts.docs['a@example.com'] = doc(['vail']); // alta was removed on another device
+  await change('c1'); await p.locator('text=Signed in as a@').waitFor(); assert.deepEqual((await p.prefs()).fav, ['vail']);
+  await change('c2'); await p.locator('text=Signed in as b@').waitFor(); assert.deepEqual((await p.prefs()).fav, ['taos-ski-valley']); assert.deepEqual(saved('b@example.com'), ['taos-ski-valley']); assert.deepEqual(saved('a@example.com'), ['vail']);
 });
 // How the widget in a copied Claude request says that it stays up to date
 const updates = text => JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)[1]).updates.map(u => u.kind);
@@ -201,14 +232,14 @@ run('a warning on a far-off ski area opens the outlook there', async open => {
   await p.goto(base + '#outlook/utah'); await p.h1('Utah alerts and notes'); await p.goto(base + '#outlook'); await p.h1('Utah alerts and notes'); await p.click('[data-go="outlook/tahoe"]'); await p.h1('Tahoe alerts and notes');
 });
 run('favorites removed elsewhere during a drag stay removed, and none is lost', async open => {
-  const p = await open('#favorites', { prefs: { fav: ['alta', 'kirkwood', 'heavenly'] } }); await p.locator('.row [data-go=alta]').waitFor(); await p.click('[data-edit="1"]'); await p.evaluate(() => scrollTo(0, 300));
+  const p = await open('#favorites', { prefs: { fav: ['alta', 'kirkwood', 'heavenly'] } }); await p.locator('.row [data-go=alta]').waitFor(); await customize(p, 'favorites'); await p.evaluate(() => scrollTo(0, 300));
   const from = await p.locator('li[data-id=heavenly] .grip').boundingBox(), to = await p.locator('li[data-id=alta] .grip').boundingBox();
   await p.mouse.move(from.x + 20, from.y + 20); await p.mouse.down(); await p.mouse.move(to.x + 20, to.y, { steps: 5 });
   await p.evaluate(() => { localStorage.setItem('snow-prefs', JSON.stringify({ fav: ['kirkwood', 'heavenly'] })); dispatchEvent(new Event('snow-options')); });
   await p.mouse.up(); assert.deepEqual((await p.prefs()).fav, ['heavenly', 'kirkwood']); assert.equal(await p.locator('li[data-id=alta]').count(), 0);
 });
 run('customizing keeps an order you made, and a reset can be undone', async open => {
-  const p = await open('', { prefs: { sort: 'name', mine: { tahoe: ['homewood', 'boreal'] } } }); await p.click('[data-edit="1"]');
+  const p = await open('', { prefs: { sort: 'name', mine: { tahoe: ['homewood', 'boreal'] } } }); await customize(p, 'forecast');
   assert.equal(await p.locator('[data-list=areas] li').first().getAttribute('data-id'), 'homewood');
   await p.click('[data-reset=home]'); await p.click('.toast button'); assert.deepEqual((await p.prefs()).mine.tahoe, ['homewood', 'boreal']);
 });
@@ -308,9 +339,19 @@ run('a later day never shows the rating of today', async open => {
   const next = zoneOf(4, at(30)); next.zones[1].from = at(6); const q = await open(`#donner-pass/${day(1)}`, { clock, data: { avalanche: next } }); await q.locator('.avy .av.a4').waitFor();
   assert.ok((await q.textContent('.avy')).includes(' for ' + new Date(day(1) + 'T12:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' })));
 });
+run('the Backcountry tab: cat and heli skiing, British Columbia first', async open => {
+  for (const width of [320, 390, 1200]) {
+    const p = await open('#backcountry', { width }); await p.h1('Find a touring spot'); await p.click('[data-cats]'); assert.ok(await p.locator('#cats h2').evaluate(x => x.getBoundingClientRect().top < 200));
+    assert.match(await p.locator('#cats .st').first().textContent(), /^Kootenays14 to choose from/);
+    await p.click('.ops:has-text("Kootenays") summary'); const lodge = p.locator('.op', { hasText: 'Island Lake Lodge' }); assert.match(await lodge.textContent(), /Cat skiing, Fernie.*Dec 11 to Apr 5.*Forecast: Fernie, 3 miles away/); assert.equal(await lodge.locator('a').getAttribute('href'), 'https://www.islandlakelodge.com/catskiing');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`);
+    await p.click('[data-kind=heli]'); assert.equal(await p.locator('.op', { hasText: 'Island Lake Lodge' }).count(), 0); assert.ok(await p.locator('.op', { hasText: 'Stellar' }).isVisible(), 'the area stays open');
+    await p.fill('#find', 'chatter'); assert.match(await p.locator('#found .op').textContent(), /^Chatter Creek/); await p.fill('#find', 'fernie'); await p.click('.op [data-go=fernie]'); await p.h1('Fernie'); assert.deepEqual(p.errors, []);
+  }
+});
 run('the Backcountry tab: states, search, stars, and back to the same state', async open => {
   const p = await open('#backcountry', { prefs: { fav: ['kirkwood', 'tony-grove'], region: 'tahoe' } }); await p.h1('Find a touring spot');
-  await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st').count(), 17);
+  await p.locator('.row [data-go=tony-grove]').waitFor(); assert.equal(await p.locator('.row [data-go=kirkwood]').count(), 0); assert.equal(await p.locator('.st:not(.ops)').count(), 17);
   await p.click('.st:has-text("Montana") summary'); await p.click('.ln[data-go=mount-ellis]'); await p.h1('Mount Ellis'); assert.ok(await p.locator('nav a[href="#backcountry"][aria-current]').count());
   await p.click('[data-back]'); await p.locator('.st[open]', { hasText: 'Montana' }).waitFor(); assert.ok(await p.locator('.ln[data-go=mount-ellis]').isVisible());
   await p.fill('#find', 'MT'); assert.equal(await p.locator('#found .ln').count(), 12); await p.fill('#find', 'moab'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'La Sal Mountains'); await p.fill('#find', 'tuckerman'); assert.equal(await p.locator('#found .ln b').first().textContent(), 'Tuckerman Ravine');
@@ -407,7 +448,7 @@ run('the map shows forecast snow, opens a place, and comes back to where it was'
   const all = await p.locator('.mtop').textContent(); await p.click('[data-span="1,2"]'); assert.notEqual(await p.locator('.mtop').textContent(), all);
   await p.click('[data-see] >> nth=0'); await p.click('.leaflet-popup-content a'); await p.locator('.pick[data-back]', { hasText: 'Map' }).waitFor(); assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
   await p.click('.pick[data-back]'); await p.locator('[data-layer=snow][aria-pressed=true]').waitFor(); assert.equal(new URL(p.url()).hash, '#map/alta');
-  await p.click('[data-units]'); await p.locator('.mtop b', { hasText: 'cm' }).first().waitFor();
+  await settings(p); await p.click('[data-units=metric]'); await p.click('[data-done]'); await p.locator('.mtop b', { hasText: 'cm' }).first().waitFor();
 });
 run('the map never calls missing data no snow, or places without radar clear', async open => {
   const p = await open('#map/alta'); await services(p); const old = (await p.evaluate(() => fetch('data/regions.json').then(r => r.json()))).map(g => ({ ...g, resorts: g.resorts.map(({ lat, lon, ...r }) => r) }));
@@ -462,9 +503,9 @@ run('old Snowpack links open the outlook at the snow on the ground', async open 
   await p.goto(base + '#snowpack/utah'); await p.h1('Utah alerts and notes');
 });
 run('Backcountry regions keep their own order and hiding, and ski regions keep theirs', async open => {
-  const p = await open('#regions', { prefs: { regions: { order: ['utah', 'bc-utah', 'tahoe'], off: ['bc-alaska', 'midwest'] } } }); await p.click('[data-edit="1"]'); assert.equal(await p.locator('li[data-id^="bc-"]').count(), 0); await p.click('[data-reset=regions]');
+  const p = await open('#regions', { prefs: { regions: { order: ['utah', 'bc-utah', 'tahoe'], off: ['bc-alaska', 'midwest'] } } }); await customize(p, 'regions'); assert.equal(await p.locator('li[data-id^="bc-"]').count(), 0); await p.click('[data-reset=regions]');
   assert.deepEqual((await p.prefs()).regions, { order: ['bc-utah'], off: ['bc-alaska'] });
-  await p.goto(base + '#backcountry'); await p.locator('.st').first().waitFor(); assert.match(await p.locator('.st').first().textContent(), /^Utah/); assert.equal(await p.locator('.st:has-text("Alaska")').count(), 0);
+  await p.goto(base + '#backcountry'); await p.locator('.st:not(.ops)').first().waitFor(); assert.match(await p.locator('.st:not(.ops)').first().textContent(), /^Utah/); assert.equal(await p.locator('.st:not(.ops):has-text("Alaska")').count(), 0);
 });
 run('a tap on the widget connects it, and later stars follow by themselves', async open => {
   const accounts = { users: {}, docs: {} }, code = 'k'.repeat(28), p = await open('#widget/' + code, { prefs: { fav: ['alta', 'kirkwood'] }, accounts });
@@ -499,15 +540,15 @@ run('European ski areas show their service\'s own rating with its credit, or onl
   assert.match(await box('#zugspitze', 'Zugspitze'), /does not have permission/); assert.match(await box('#chamonix', 'Chamonix'), /could not be loaded/); assert.match(await box('#trysil', 'Trysil'), /No avalanche service forecasts/);
   assert.equal(await box('#niseko-united', 'Niseko'), ''); assert.equal(await box('#kirkwood', 'Kirkwood'), '');
 });
-run('Back closes Customize, and leads to the row that was tapped', async open => {
-  const p = await open('#idaho'); await p.locator('.row').first().waitFor(); await p.click('[data-edit="1"]'); await p.h1('Customize'); await p.goBack(); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
-  await p.click('[data-edit="1"]'); await p.click('[data-edit=""]'); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
+run('Back and Done close Customize, and leads to the row that was tapped', async open => {
+  const p = await open('#idaho'); await p.locator('.row').first().waitFor(); await customize(p, 'forecast'); await p.goBack(); await p.h1('Settings'); await p.goBack(); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
+  await customize(p, 'forecast'); await done(p); await p.locator('.pick', { hasText: 'Idaho' }).waitFor();
   await whole(p); await p.click('.row [data-go=brundage]'); await p.h1('Brundage'); await p.goBack(); await p.locator('.row').first().waitFor(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => document.activeElement.dataset.go), 'brundage');
 });
 run('units switch to metric everywhere, and stay out of the synced options', async open => {
-  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await p.click('[data-units]'); await unfold(p, 'storm'); await p.locator('.when').waitFor(); const text = await p.textContent('#app');
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await settings(p); await p.click('[data-units=metric]'); await p.click('[data-done]'); await p.h1('Kirkwood'); await unfold(p, 'storm'); await p.locator('.when').waitFor(); const text = await p.textContent('#app');
   assert.doesNotMatch(text, /″|\bmph\b|°F|\d ft\b/); assert.match(text, /km\/h/); await p.goto(base + `#kirkwood/${day(1)}`); await p.locator('.when, .hr').first().waitFor(); assert.doesNotMatch(await p.textContent('#app'), /″|\bmph\b|°F|\d ft\b/);
-  assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('snow-') && localStorage[k].includes('metric'))), false); await p.reload(); await p.locator('[data-units]', { hasText: 'Switch to inches' }).waitFor();
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('snow-') && localStorage[k].includes('metric'))), false); await p.reload(); await settings(p); await p.locator('[data-units=metric][aria-pressed=true]').waitFor();
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390);
 });
 run('a shared comparison shows its ski areas without changing stars', async open => {
@@ -579,6 +620,16 @@ run('strong gusts by day say that lifts may go on hold, where that was checked',
   await p.goto(base + `#kirkwood/${day(2)}`); await p.h1('Kirkwood'); assert.match(await p.textContent('.hero'), /gusts 90 mph/); assert.equal(await p.getByText('Lifts may go on hold').count(), 0); // that gust comes at night
   await p.goto(base + `#homewood/${day(1)}`); await p.h1('Homewood'); assert.equal(await p.getByText('Lifts may go on hold').count(), 0);
 });
+run('Palisades Tahoe gives the chance of a lift hold, by day and by lift', async open => {
+  const p = await open(); await p.locator('.row').first().waitFor(); const f = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())); f.resorts.forEach(r => { r.wx.gust = r.wx.gust.map(() => 45); r.wx.steady = r.wx.gust.map((_, k) => k === 2 ? 34 : 8); });
+  await p.context().route('**/data/tahoe.json', r => r.fulfill({ json: f })); await p.goto(base + '#palisades-tahoe'); await p.reload(); await p.h1('Palisades Tahoe');
+  assert.match(await p.textContent('[data-row=weather]'), /gusts 45 mph, 70% chance of lift wind holds$/); await unfold(p, 'weather'); await p.getByText(/Chance of lift wind holds:.*70%/).waitFor();
+  await p.goto(base + `#palisades-tahoe/${day(1)}`); await p.getByText('70% chance that two or more lifts').waitFor(); await p.getByText('Siberia Express').waitFor(); assert.equal(await p.getByText('Lifts may go on hold').count(), 0); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await p.goto(base + `#palisades-tahoe/${day(2)}`); await p.getByText(/(Under )?\d+% chance that two or more lifts/).waitFor(); assert.equal(await p.getByText('Siberia Express').isVisible(), false);
+  await p.goto(base + `#palisades-tahoe/${day(7)}`); await p.h1('Palisades Tahoe'); assert.equal(await p.getByText('Lift wind holds').count(), 0);
+  await p.goto(base + `#kirkwood/${day(1)}`); await p.getByText('went on hold about 6 times in 10').waitFor();
+});
+
 run('new alerts come straight from the Weather Service, and the page says when it checked', async open => {
   const p = await open(); await p.locator('.row').first().waitFor(); const file = await p.evaluate(() => fetch('data/tahoe.json').then(r => r.json())), ends = new Date(Date.now() + 2 * 864e5).toISOString(); let down = true, asked = '';
   file.resorts.forEach(r => { r.zones = [r.id === 'kirkwood' ? 'CAZ133' : 'CAZ072', 'CAC003']; }); file.alerts = []; file.alertsAt = new Date(Date.now() - 5 * 36e5).toISOString();
@@ -644,4 +695,66 @@ run('chain controls have a row at California ski areas only, and say so when Cal
 run('with the chain control row hidden, the storm section still says who knows the roads', async open => {
   const p = await open('#northstar', { prefs: { page: { order: [], off: ['roads'] } } }); await p.locator('[data-row=storm]').waitFor(); assert.equal(await p.locator('[data-row=roads]').count(), 0);
   await unfold(p, 'storm'); await p.locator('#p-storm >> text=This site does not cover roads').waitFor();
+});
+run('the cog is in the same corner of every page, and what moved behind it is on no other page', async open => {
+  const p = await open('', { prefs: { fav: ['alta', 'donner-pass'] } }); await p.h1('Most at');
+  for (const h of ['forecast', 'kirkwood', `kirkwood/${day(1)}`, 'favorites', 'regions', 'backcountry', 'bc-california', 'donner-pass', 'outlook', 'compare/alta,vail', 'sources', 'map', 'backcountry/map']) {
+    await p.goto(base + '#' + h); await p.waitForTimeout(150); const b = await p.locator('#cog').boundingBox();
+    assert.equal(await p.locator('#cog').count(), 1, h); assert.ok(b.width >= 44 && b.height >= 44, h); assert.equal(Math.round(b.x + b.width), 374, h); assert.ok(b.y < 90, `${h} at ${b.y}`);
+    assert.equal(await p.locator('[data-units], [data-account], [href="alerts.html"], [href="account.html"], [href^="widget/"], [data-set=start], [href^="#settings/"]').count(), 0, h);
+    assert.equal(await p.locator('footer a').count(), 1, h);
+  }
+});
+run('Done leads back to the page and the control you came from', async open => {
+  const p = await open('#alta', { prefs: { region: 'tahoe' } }); await p.h1('Alta'); await customize(p, 'forecast'); assert.match(await p.textContent('#app'), /Ski areas in Utah/); await done(p); await p.h1('Alta');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'cog'); assert.equal((await p.prefs())?.region ?? 'tahoe', 'tahoe');
+  await settings(p); await p.click('[href="#sources"]'); await p.h1('How this forecast is made'); assert.match(await p.textContent('[data-back]'), /Settings/); await p.click('#cog'); await p.h1('Settings'); await p.click('[data-done]'); await p.h1('Alta');
+  const q = await open('#settings/areas'); await q.h1('Ski area pages'); await q.click('[data-edit]'); await q.h1('Settings'); await q.click('[data-done]'); await q.h1('Most at');
+});
+run('every Customize screen has an address, and a wrong one shows the settings', async open => {
+  const p = await open('#settings/nothing', { prefs: { fav: ['alta'] } }); await p.h1('Settings');
+  for (const [k, title] of [['forecast', 'Forecast page'], ['areas', 'Ski area pages'], ['favorites', 'Favorites'], ['regions', 'Regions'], ['backcountry', 'Backcountry']]) { await p.goto(base + '#settings/' + k); await p.h1(title); assert.ok(await p.locator('.drag li').count(), k); }
+  await p.click('nav a[href="#regions"]'); await p.h1('Find a ski area'); await p.reload(); await p.h1('Find a ski area');
+});
+run('the widget is folded away, and its link knows the ski area you came from', async open => {
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await settings(p); assert.equal(await p.locator('#widget .get').isVisible(), false); await p.click('#widget summary'); assert.equal(await p.locator('#widget .get').isVisible(), true);
+  assert.equal(await p.getAttribute('#widget .get', 'href'), 'widget/?area=kirkwood'); await p.click('[data-units=metric]'); assert.equal(await p.locator('#widget .get').isVisible(), true);
+  await p.click('[href="#settings/areas"]'); await p.h1('Ski area pages'); await p.click('[data-edit]'); await p.h1('Settings'); assert.equal(await p.locator('#widget .get').isVisible(), true, 'open while you look around the settings');
+  await done(p); await p.h1('Kirkwood'); await settings(p); assert.equal(await p.locator('#widget .get').isVisible(), false, 'closed the next time');
+  const q = await open('#kirkwood', { prefs: { fav: ['alta'] } }); await q.h1('Kirkwood'); await settings(q); assert.equal(await q.getAttribute('#widget .get', 'href'), 'widget/');
+});
+run('the settings open and save when no forecast can be loaded', async open => {
+  const p = await open('', { data: { regions: 500, tahoe: 500 } }); await p.h1('could not be loaded'); await settings(p); await p.click('[data-done]'); await p.h1('could not be loaded'); await settings(p); await p.click('[data-units=metric]'); await p.locator('[data-units=metric][aria-pressed=true]').waitFor(); await p.click('[data-set=start][data-v=fav]'); await p.locator('[data-v=fav][aria-pressed=true]').waitFor(); assert.equal((await p.prefs()).start, 'fav');
+  await p.reload(); await p.h1('Settings'); await p.waitForTimeout(1200); await p.h1('Settings');
+});
+run('the account and alerts pages lead back to the settings, and from there to the page', async open => {
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); await settings(p); await p.click('[data-account]'); await p.locator('text=Back to settings').waitFor(); await p.click('a[href="./#settings"]'); await p.h1('Settings'); await p.click('[data-done]'); await p.h1('Kirkwood');
+  await settings(p); await p.goto(base + 'alerts.html'); await p.locator('#back', { hasText: 'Back to settings' }).waitFor(); await p.click('#back'); await p.h1('Settings'); await p.click('[data-done]'); await p.h1('Kirkwood');
+  const q = await open('#kirkwood'); await q.h1('Kirkwood'); await q.click('[data-row=storm]'); await q.locator('#p-storm').waitFor(); await settings(q); await q.goto(base + 'account.html'); await q.click('a[href="./#settings"]'); await q.h1('Settings'); await q.click('[data-done]'); await q.h1('Kirkwood'); await q.locator('#p-storm').waitFor();
+});
+run('moving a row says where it is now', async open => {
+  const p = await open('#settings/areas'); await p.h1('Ski area pages'); await p.click('li[data-id=roads] .grip'); await p.click('li[data-id=roads] [data-move="-1"]'); assert.equal(await p.textContent('#count'), 'Chain controls, 2 of 10');
+  await p.click('li[data-id=roads] [data-move="-1"]'); assert.equal(await p.textContent('#count'), 'Chain controls, 1 of 10'); assert.equal(await p.evaluate(() => document.activeElement.className), 'grip', 'the next tap does not move it back');
+});
+run('a tap on the handle opens the arrows and changes no order', async open => {
+  const p = await open('#settings/forecast'); await p.h1('Forecast page'); const g = p.locator('li[data-id=kirkwood] .grip'); assert.equal(await g.getAttribute('aria-expanded'), 'false'); await g.click();
+  assert.equal(await g.getAttribute('aria-expanded'), 'true'); assert.equal((await p.prefs())?.mine?.tahoe, undefined); assert.notEqual((await p.prefs())?.sort, 'mine');
+  await g.click(); assert.equal(await g.getAttribute('aria-expanded'), 'false'); await p.waitForTimeout(700);
+  await p.evaluate(() => document.querySelector('li[data-id=kirkwood] .grip').click()); assert.equal(await g.getAttribute('aria-expanded'), 'true', 'a click with no pointer works too');
+});
+run('Customize opened straight from a page closes back to it', async open => {
+  const p = await open('#regions', { prefs: { regions: { order: [], off: ['utah', 'tahoe'] } } }); await p.h1('Find a ski area'); await p.click('[data-pass=ikon]'); await p.click('a[href="#settings/regions"]'); await p.h1('Regions');
+  assert.equal(await p.textContent('[data-edit]'), 'Done'); await p.click('[data-edit]'); await p.h1('Find a ski area');
+  await customize(p, 'regions'); assert.match(await p.textContent('[data-edit]'), /Settings/);
+});
+run('the forecast settings follow the backcountry region on screen', async open => {
+  const p = await open('#bc-california'); await p.h1('Most at'); await customize(p, 'forecast'); assert.match(await p.textContent('#app'), /Ski areas in California/); await done(p); assert.equal(await p.evaluate(() => location.hash), '#bc-california');
+});
+run('a new order for your favorites shows on the Favorites page', async open => {
+  const p = await open('#favorites', { prefs: { fav: ['alta', 'kirkwood'] } }); await p.h1('Most at'); await p.selectOption('#fsort', 'name'); await customize(p, 'favorites');
+  await p.click('li[data-id=kirkwood] .grip'); await p.click('li[data-id=kirkwood] [data-move="-1"]'); await done(p); await p.h1('Most at'); assert.equal(await p.inputValue('#fsort'), 'mine'); assert.match(await p.locator('.list .go').first().textContent(), /Kirkwood/);
+});
+run('no tab is lit in the settings', async open => {
+  const p = await open('#kirkwood'); await p.h1('Kirkwood'); assert.equal(await p.locator('nav [aria-current]').count(), 1); await settings(p); assert.equal(await p.locator('nav [aria-current]').count(), 0);
+  await p.click('[href="#settings/areas"]'); await p.h1('Ski area pages'); assert.equal(await p.locator('nav [aria-current]').count(), 0);
 });

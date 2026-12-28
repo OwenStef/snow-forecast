@@ -32,6 +32,8 @@ In Europe, `europe.mjs` reads the official bulletins that avalanche.report colle
 
 **Lift holds.** For Palisades Tahoe, Mammoth, Heavenly, Kirkwood and Deer Valley, `HOLDS` in `public/extras.js` gives the daytime gust from which "lifts may go on hold" shows. The numbers were set on winter 2025-26 and checked on December 8 to 27, 2026: 15 of 21 days with 2 or more lifts on hold were caught the day before, with 5 false alarms on 79 other days. The old rule of 55 mph caught none of them, and still applies everywhere else. Heavenly and Kirkwood do not say why a lift is on hold, so some of those days may not be wind. Wind direction was tried and did not help. The site uses no lift status.
 
+**Chance of a lift hold.** Palisades Tahoe shows a chance instead, for the ski area (2 or more lifts) and for 17 single lifts, up to 5 days ahead. It comes from `steady`, the average of the hourly gusts from 6 AM to 6 PM, through the curves in `CHANCE` in `public/extras.js`. It was tested on 413 days in three winters with whole weeks left out of the tuning: days given 50 to 70% had holds on 35 of 47, and days given under 10% on 1 of 157. For a single lift the chances said 1, 7, 15, 24, 39, 62 and 75% came true 1, 6, 16, 27, 36, 59 and 71% of the time. A place gets a chance only when it has 15 or more hold days on record and beats the warning in at least 90% of resampled weeks. Mammoth, Heavenly, Kirkwood and Deer Valley did not get there on one winter, so they keep the warning. The lift records came from two public archives, [ski-run-scraper](https://github.com/jacobschulman/ski-run-scraper) and [tahoe-lift-rulebook](https://github.com/evmonaha880/tahoe-lift-rulebook).
+
 ## Storm times and day pages
 
 Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The storm box, the rain or snow line and the day page take their hours from `event()` and their words from `falls()` in `index.html`, so that they cannot disagree. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). Our own snow level is the height where wet bulb (air temperature corrected for humidity) is 1 °C. The humidity comes from the Weather Service grid that is already fetched, so in Canada, abroad and past about 7 days the line is where air is 1 °C. Snow totals don't use humidity: the same rule did not pass on snow totals over two past winters. A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
@@ -60,6 +62,10 @@ Forecast and Outlook stay with the region of the ski area you just looked at (`f
 
 A total can count models that stop before its period ends. The table marks those with a star, and the range uses only models that reach at least 80% of the period.
 
+## Settings, behind the cog
+
+Weather pages show only weather. Everything else is behind the cog at the top right (`cog`), on `#settings`: the account, units, the page the app opens to, storm alerts, Customize, how the forecast is made, and the widget in a drop-down that is closed on every visit. `settings()` draws it and needs no forecast. Each Customize screen has an address (`EDITS`, like `#settings/areas`). Done goes back in the trail to the last page that is not a menu page (`base()`, `leave()`), and `storm-from` and `storm-place` remember that page for the tab while someone is on the account or alerts page. A new option goes in `settings()`, not on a weather page.
+
 ## How a page unfolds
 
 A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. The four sections on the models (`DETAIL`) share one row, "How sure is this forecast?", unless someone moved them up. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
@@ -71,6 +77,8 @@ A ski area's page opens as rows. Each row gives its short answer (`answers()` in
 ## Backcountry tab and spot pages
 
 `#backcountry` lists the touring spots: search, Near me, starred spots, then states. `#backcountry/map` loads Leaflet (`public/leaflet.js`, BSD license beside it) with USGS Topo tiles only when it is opened. Pins are never colored by danger.
+
+**Cat and heli skiing** is a section of the same tab, British Columbia first. `public/cats.js` lists each company with its type, town, season, link and, where the skiing is near one, a place we forecast. It holds facts and links only, never their words, photos, maps or prices, and costs no forecast calls. "Not confirmed" means their site gave no sign of this winter, not that they closed. The rows show no avalanche rating, because the nearest place can be in another zone. **Check every company each fall**; from `until` on, the page drops the old dates by itself. The search on the tab finds them too.
 
 Weather alerts are asked for on every run for all US regions, whatever the age of their forecast, and the page asks the Weather Service again when it opens (`alertsNow()`). `alertsAt` says when they were last checked.
 
