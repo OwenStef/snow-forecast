@@ -1,0 +1,25 @@
+233 pits 52 sites
+depth miss   model 0.149 (0.116 to 0.186)  another winter 0.381
+depth bias   model -0.046 (-0.085 to 0.027)  another winter 0.000
+types        model 0.601 (0.550 to 0.647)  another winter 0.499
+hardness     model 0.938 (0.882 to 0.993)  another winter 1.152
+crust        model 0.657 (0.578 to 0.722)  another winter 0.506
+base         model 0.820 (0.752 to 0.882)  another winter 0.700
+always crust 0.5278969957081545 always base 0.721030042918455
+density bias 0.127 (0.084 to 0.155) real 277.14409722222223 model 294.3509834469328 raw depth bias -0.152 (-0.215 to -0.103)
+  American River Basin           5 depth 0.20 -0.20 types 0.33 base 1.00 density +0.27
+  Boise River Basin             40 depth 0.08 -0.01 types 0.54 base 0.65 density +0.15
+  Cameron Pass                  20 depth 0.38 +0.38 types 0.66 base 0.75 density +0.00
+  East River                    22 depth 0.16 -0.11 types 0.52 base 0.59 density +0.14
+  Fraser Experimental Forest    62 depth 0.11 +0.01 types 0.63 base 0.97 density +0.17
+  Grand Mesa                    24 depth 0.16 -0.01 types 0.67 base 1.00 density +0.10
+  Jemez River                   10 depth 0.30 -0.30 types 0.44 base 0.90 density +0.42
+  Little Cottonwood Canyon      20 depth 0.25 -0.21 types 0.73 base 0.70 density +0.02
+  Niwot Ridge                   10 depth 0.51 +0.51 types 0.59 base 0.90 density +0.01
+  Sagehen Creek                  5 depth 0.10 -0.10 types 0.89 base 1.00 density +0.17
+  Senator Beck                  15 depth 0.19 -0.16 types 0.53 base 0.73 density -0.01
+  1                             53 depth 0.12 +0.04 types 0.68 base 0.77 density +0.07
+  2                             81 depth 0.14 -0.07 types 0.63 base 0.86 density +0.15
+  3                             64 depth 0.19 -0.08 types 0.56 base 0.89 density +0.11
+  4                             21 depth 0.14 -0.14 types 0.34 base 0.48 density +0.17
+  12                            14 depth 0.22 +0.19 types 0.66 base 0.93 density +0.05
