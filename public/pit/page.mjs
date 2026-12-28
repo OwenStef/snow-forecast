@@ -1,6 +1,7 @@
 // The modeled snow pit page: #39.6800,-105.8800. It asks for the weather, runs SNOWPACK in the reader's browser and draws the result.
 import { ground, hourly, stations, forcing } from './weather.mjs';
 import { layers, weak, KINDS, HARD } from './layers.mjs';
+import { observe } from './observer.mjs';
 import { TESTED } from './tested.mjs';
 const $ = id => document.getElementById(id), E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const SIDES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], NAMES = { N: 'North', NE: 'Northeast', E: 'East', SE: 'Southeast', S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest', flat: 'Flat ground' };
@@ -80,6 +81,7 @@ async function go(angle, side) {
     const weather = forcing(raw, near, g.elev, Math.round(at.lon / 15)); step('Building the snowpack hour by hour since October 1, on flat ground and 8 aspects. This can take a minute on a phone.', 25);
     let n = 25; const creep = setInterval(() => { n += (94 - n) * .03; $('bar').value = n; }, 500);
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
+    for (const [k, p] of Object.entries(P)) observe(p, { lat: at.lat, lon: at.lon, elev: g.elev, aspect: k === 'flat' ? null : SIDES.indexOf(k) * 45 });
     if (mine === turn) show(P, { angle, stations: near, elev: g.elev }, side ?? (g.slope < 5 ? 'N' : facing));
   } catch (e) { if (mine === turn) { $('bar').value = 0; $('step').innerHTML = `The pit could not be built. ${E(e.message ?? e)} <button id="again">Try again</button>`; $('again').onclick = () => go(angle, side); } }
 }

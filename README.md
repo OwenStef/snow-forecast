@@ -34,6 +34,8 @@ In Europe, `europe.mjs` reads the official bulletins that avalanche.report colle
 
 **Chance of a lift hold.** Palisades Tahoe shows a chance instead, for the ski area (2 or more lifts) and for 17 single lifts, up to 5 days ahead. It comes from `steady`, the average of the hourly gusts from 6 AM to 6 PM, through the curves in `CHANCE` in `public/extras.js`. It was tested on 413 days in three winters with whole weeks left out of the tuning: days given 50 to 70% had holds on 35 of 47, and days given under 10% on 1 of 157. For a single lift the chances said 1, 7, 15, 24, 39, 62 and 75% came true 1, 6, 16, 27, 36, 59 and 71% of the time. A place gets a chance only when it has 15 or more hold days on record and beats the warning in at least 90% of resampled weeks. Mammoth, Heavenly, Kirkwood and Deer Valley did not get there on one winter, so they keep the warning. The lift records came from two public archives, [ski-run-scraper](https://github.com/jacobschulman/ski-run-scraper) and [tahoe-lift-rulebook](https://github.com/evmonaha880/tahoe-lift-rulebook).
 
+**Where holds show.** Ski areas in `HOLDS` or `CHANCE` get a "Lift wind holds" row on their page: the worst day and its lifts in one line, then each day with a lift at 20% or more, and one line for the calm days. Opening a day lists its lifts. Seven or more lifts at risk are counted, not named. Without a chance, the row gives the days of the warning. The Weather row mentions holds only when someone has hidden this row. A new place in `CHANCE` needs no change to the page.
+
 ## Storm times and day pages
 
 Each refresh also writes `data/hours-REGION.json`: the average hour by hour for 7 days, from the same forecasts, so it costs no extra calls. `public/hours.js` turns it into storm start, peak and stop times. Only ski area and day pages load it. The storm box, the rain or snow line and the day page take their hours from `event()` and their words from `falls()` in `index.html`, so that they cannot disagree. The rain or snow line uses the same file, which also carries the Weather Service's own snow level, wind and cloud (`nws`). Our own snow level is the height where wet bulb (air temperature corrected for humidity) is 1 °C. The humidity comes from the Weather Service grid that is already fetched, so in Canada, abroad and past about 7 days the line is where air is 1 °C. Snow totals don't use humidity: the same rule did not pass on snow totals over two past winters. A single day has its own address, `#AREA/YYYY-MM-DD`, such as `#kirkwood/2026-12-29`. A date that is over opens the ski area instead.
@@ -53,6 +55,10 @@ Blower (20:1 or lighter) is the light end of the scale, but no forecast is calle
 The totals use `snowRatio()`, which gives 10 or more in cold snow however wet the storm is, so in big, wet storms they run deeper than this scale would. New snow also settles before observers measure it.
 
 `Hours.coldClear()` is true for a cold, clear night after a thaw. In February to April 2026, 73% of those nights were measured below freezing and clear at 46 western airports, against 31% of all nights after a thaw. Whether the snow refroze was not measured, so never write that it did.
+
+## How each number is worked out
+
+"How this is calculated", and the i on the best day card, open a short brief over the page. The briefs are in `public/methods.js`, one for each kind of number, and "How this forecast is made" lists them all. **When a rule or a test result changes, change its brief too.** To add one, add it to `LIST` and put `${method('KEY')}` at the end of the section's small print, so that it takes no line of its own. A brief gets the region and place on the screen, so it can say what applies there. Pages that mix regions get the general version. A ski area that gets a lift hold chance (`CHANCE`) also needs a line in `HOLD_TESTS`, and a test fails without one.
 
 ## Units, regions and sharing
 
@@ -110,6 +116,7 @@ The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a s
 - **Model:** SNOWPACK by SLF (LGPL 3.0), compiled for browsers. `snowpack/build.sh` builds it again from a pinned commit with our small patch. Keep `SOURCE.md` and the license beside it.
 - **Weather:** ECMWF's 9 km hourly model since October 1, from Open-Meteo. Its normal address goes back about 90 days. After that the page asks its archive, `historical-forecast-api.open-meteo.com`.
 - **Snow and temperature:** `forcing.mjs` takes how much fell from up to 3 SNOTEL stations within 25 km, and when it fell from the weather model. `stations.json` lists the stations. Snow a station reports on a dry day waits for wet hours, because drizzle on sunny days stops SNOWPACK.
+- **Layer names:** `observer.mjs` turns SNOWPACK's numbers for each layer into the grain type an observer would most likely write. It was fitted on 600 pits, because SNOWPACK calls about twice as much of the snow facets as pits do. Fit it again after any change to the model or its inputs.
 - **Not handled:** wind loading, shade from terrain and trees, and past avalanches.
 - **Safety:** it is an estimate and says so first, links to the avalanche center for that point, gives no rating and never says a slope is safe. How it did against real pits is in `tested.mjs`. Change the model or its inputs only if it does better on pits it wasn't tuned on.
 
