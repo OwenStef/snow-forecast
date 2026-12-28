@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { order } from './public/pit/order.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -106,6 +106,19 @@ test('a thick block of model crust becomes one thin, hard crust', () => {
   for (let i = 10; i < 40; i++) { p.g[i] = 772; p.hard[i] = -5; p.rho[i] = 400; p.gs[i] = 1.2; }
   observe(p, { lat: 44, lon: -115.7, elev: 2300, aspect: 180 }); const C = p.kinds.flatMap((k, i) => k === 'C' ? [i] : []);
   assert.equal(C.length, 2, 'two layers of 2 cm'); assert.equal(C[1] - C[0], 1); assert.ok(C.every(i => i >= 10 && i < 40 && p.hard[i] >= 3.5)); assert.ok(p.kinds.every(k => KINDS[k]) && p.hard.every(Number.isFinite));
+});
+test('layers are named together: no week-old new snow under a crust, facets beside it, no depth hoar on facets', () => {
+  // Six layers of 5 cm from the ground up. Each has a slight lead for a name that does not fit its neighbors.
+  const row = o => [...'NRXFDSCM'].map(c => o[c] ?? .01), top = [25, 20, 15, 10, 5, 0], bot = [30, 25, 20, 15, 10, 5], odds = [row({ F: .4, D: .35 }), row({ D: .4, F: .38 }), row({ R: .4, F: .35 }), row({ N: .8, F: .1, R: .05 }), row({ C: 1 }), row({ N: .9 })];
+  const run = age => { const k = ['F', 'D', 'R', 'N', 'C', 'N']; order(k, odds, top, bot, age); return k.join(''); };
+  assert.match(run([60, 50, 30, 8, 6, 1]), /^[FD]+F+CN$/); assert.doesNotMatch(run([60, 50, 30, 8, 6, 1]), /FD/); // the ground comes first, so FD is depth hoar on facets
+  assert.equal(run([60, 50, 30, 2, 1.5, 1])[3], 'N', 'snow two days old can still be new under a crust');
+  const one = ['N']; order(one, [row({ F: .6, N: .3 })], [0], [10], [1]); assert.deepEqual(one, ['F']);
+});
+test('a weak layer at a crust, or at the bottom of new snow, is described by the facets beside it', () => {
+  const d = { day: [], p: [], rain: [], t: [], hi: [], lo: [] }; for (let i = 0; i < 80; i++) { d.day.push(T0 + i * DAY); d.p.push(i < 20 || i === 45 || i === 70 ? 1 : 0); d.rain.push(0); d.t.push(-9); d.hi.push(-4); d.lo.push(-16); }
+  const at = (depth, g) => weak({ t: T0 + 80 * DAY, h: [40, 60, 80, 110], g, hard: [3, 2, 4, 1], gs: [1, 1, 1, .5], sp: [.5, .5, .5, .5], rho: [250, 250, 200, 200], T: [-1, -2, -4, -8], age: [70, 62, 34.5, 9] }, d, 0).find(l => l.at === depth).kind;
+  assert.equal(at(50, [330, 450, 772, 110]), 'F'); assert.equal(at(30, [330, 450, 772, 110]), 'F', 'facets under the crust'); assert.equal(at(30, [330, 450, 330, 110]), 'R', 'facets 20 cm away');
 });
 test('old surfaces close together count as one weak zone', () => {
   // Storms on days 45 and 49 bury surfaces 5 cm apart. The best surface alone scores 1, and a neighbor adds to that.

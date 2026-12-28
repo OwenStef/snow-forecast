@@ -121,3 +121,12 @@ Lidar found the depth at full steepness as close or closer (Idaho 17 against 22%
 - 368 tuning pits: layer types -0.4 points (0.4 either way), first weak layer +3.2 (2.7), typical depth miss 18.4 against 18.7%.
 - 191 other sunny pits, none shared: layer types -1.2 (1.0), first weak layer -2.1 (3.5), depth 17.8 against 16.8%.
 The gain in weak layers did not repeat and full steepness lost on layer types both times. Half stays.
+
+## Layers that make sense together (Dec 28)
+Asked by a professional's review: no fresh snow under a crust, and facets nearly always above and below one.
+- Cause: the naming step names each layer alone. Raw SNOWPACK has facets beside 90% of its buried crusts, the page 65%, real pits 80%.
+- What the science says: facets near crusts are common, not certain (avalanche.org encyclopedia). Dry snow over a wet layer can facet within hours. One study that followed six crusts found facets at one (ISSW 2012, 084).
+- order.mjs: the names of all layers are chosen together (Viterbi), from the naming step's chances per cm and ln(share) of what lies right under what in 3,152 pits. Those pits leave out the tv, wlock and round 3 sets, and winters after 2020-21. Chosen on 599 tuning pits: weight 1 per cm (.3 to 1 the same, 3 and more worse), 1 extra for facets beside a crust, 2 cm shown at least, new snow no older than 3 days right under a crust and 14 days anywhere, and a crust from a 10% chance.
+- Checked on 1,056 other pits, 152 sunny ones and 218 SnowEx pits, all scored before: results/layer-order.txt. Layer types up on all four (+0.9 to +1.6). Crust yes or no in the top meter down 2 to 4 points on three of them, each within chance, because half as many crusts are drawn.
+- First pick and three picks: unchanged by design, they use the model's own grain sizes. A bonus for old surfaces next to a crust did not help the first pick (+0.8, -0.3 and -1.0, 1.3 to 2.7 either way), so it is not used.
+- The page itself, opened at 12 places with saved weather for a real winter day, 9 sides each: new snow under a crust in 8 of 108 pits before and 0 after, crusts with no facets beside them 50 of 154 and 20 of 107.

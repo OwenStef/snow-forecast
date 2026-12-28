@@ -2,7 +2,7 @@
 // profile = one entry of read() in model.mjs. Depths here are in cm from the snow surface.
 import { surfaces, rank } from './surfaces.mjs';
 export const KINDS = {
-  N: ['New snow', 'PP, DF', '#8fd16a'], R: ['Rounded grains', 'RG', '#f5b7c4'], X: ['Rounding facets', 'FCxr', '#cfe3ef'], F: ['Facets', 'FC', '#9cc8e8'],
+  N: ['New or recent snow', 'PP, DF', '#8fd16a'], R: ['Rounded grains', 'RG', '#f5b7c4'], X: ['Rounding facets', 'FCxr', '#cfe3ef'], F: ['Facets', 'FC', '#9cc8e8'],
   D: ['Depth hoar', 'DH', '#3f63d6'], S: ['Surface hoar', 'SH', '#d94fd3'], C: ['Crust or ice', 'MFcr, IF', '#e2483d'], M: ['Wet or melted grains', 'MF', '#f0a19a'],
 };
 export const HARD = ['Fist', 'Four finger', 'One finger', 'Pencil', 'Knife', 'Ice'];
@@ -38,7 +38,9 @@ export function weak(p, days, tz, list = layers(p), most = 3) {
   // Neighboring surfaces count together, less the farther apart they are, because the snow between them is part of the same weak zone.
   const sum = found.map(s => found.reduce((a, o) => a + Math.exp(o.score - found[0].score) * Math.max(0, 1 - Math.abs(o.at - s.at) / (.75 * near)), 0));
   found.forEach((s, i) => { s.score = sum[i]; }); found.sort((a, b) => b.score - a.score);
+  // The layer at a surface. When it is not facets or hoar, but those are within 3 cm or right beside a crust there, they are the weak part.
+  const what = at => { const i = list.findIndex(l => at < l.bottom), l = list.at(i), near = o => o && 'XFDS'.includes(o.kind) && (l.kind === 'C' || o.top - at < 3 && at - o.bottom < 3); return near(l) ? l : [list[i + 1], list[i - 1]].find(near) ?? l; };
   // Well apart at first, so the picks are different layers. Closer ones fill the list when there are too few.
-  for (const gap of [2 * near, near]) for (const s of found) if (out.length < most && out.every(o => Math.abs(o.at - s.at) > gap)) out.push({ ...list.find(l => s.at < l.bottom) ?? list.at(-1), ...s });
+  for (const gap of [2 * near, near]) for (const s of found) if (out.length < most && out.every(o => Math.abs(o.at - s.at) > gap)) out.push({ ...what(s.at), ...s });
   return out;
 }
