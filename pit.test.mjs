@@ -57,8 +57,8 @@ test('the map and the pit page offer the same places', () => {
   const canPit = Function('return ' + readFileSync('public/maps.js', 'utf8').match(/const canPit = (.+);/)[1])();
   for (let lat = -58.25; lat < 73; lat += .5) for (let lng = -179.75; lng < 180; lng += .5) assert.equal(canPit({ lat, lng }), !!place(lat, lng), `${lat}, ${lng}`);
   const at = { us: [39.68, -105.88], interior: [51.25, -117.9], rockies: [51.4, -116.2], coast: [50.06, -122.9], alaska: [61.1, -149.7], nordic: [63.4, 13.1], south: [-43.5, 170.9] }; for (const [k, p] of Object.entries(at)) assert.equal(place(...p), k);
-  assert.equal(place(58.3, -134.4), 'alaska'); assert.equal(place(46, 7.7), null); assert.equal(here('us'), ''); for (const p of [[-36.4, 148.3], [-33.4, -70.3], [68.4, 18.1]]) assert.ok(place(...p)); for (const p of [[46.5, 8], [43.2, -4.8], [65.5, -19], [36.7, 137.8]]) assert.equal(place(...p), null);
-  assert.match(here('nordic'), /no better than a guess/); assert.doesNotMatch(here('alaska'), /no better than a guess/); assert.doesNotMatch(here('rockies', 51), /this far north/); assert.match(here('rockies', 52.9), /this far north/);
+  assert.equal(place(58.3, -134.4), 'alaska'); assert.equal(here('us'), ''); for (const p of [[-36.4, 148.3], [-33.4, -70.3], [68.4, 18.1], [46.5, 8], [45.9, 6.9], [47.1, 11.3], [44.3, 6.6], [49.2, 20.1], [42.6, 1.5]]) assert.ok(place(...p)); for (const p of [[43.2, -4.8], [44.2, 10.7], [45, 9], [45.4, 14.5], [65.5, -19], [36.7, 137.8]]) assert.equal(place(...p), null);
+  assert.match(here('nordic'), /no better than a guess/); assert.match(here('alps'), /on 149 real pits/); assert.doesNotMatch(here('tatras'), /no better than a guess/); assert.doesNotMatch(here('alaska'), /no better than a guess/); assert.doesNotMatch(here('rockies', 51), /this far north/); assert.match(here('rockies', 52.9), /this far north/);
 });
 test('the pit page reads the center’s problems through avalanche.js, at the version the site uses', () => {
   const v = f => readFileSync(f, 'utf8').match(/avalanche\.js\?v=\d+/)[0]; assert.equal(v('public/pit/index.html'), v('public/index.html'));
