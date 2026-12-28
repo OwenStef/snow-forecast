@@ -220,7 +220,7 @@
           card.querySelector('.mtop').innerHTML = top.length ? `<h3>Most snow on this map</h3>${top.map(r => `<button data-see="${E(r.id)}"><span>${E(r.name)}</span><b>${inch(r.v)}</b></button>`).join('')}` : `<p>${!all.length || inside.length && !rows.length ? 'The forecast could not be shown on the map. Reload the page to try again.' : inside.length ? 'No snow in the forecast on this map.' : 'No ski areas on this map. Move it or zoom out.'}</p>`;
         };
         const days = [['5 days', 0, 5], ...Array.from({ length: 7 }, (_, i) => [i ? dayName(noon(i)) : 'Today', i, i + 1])];
-        card.innerHTML = `<div class="mdays" role="group" aria-label="Days">${days.map(([n, a, z], i) => `<button data-span="${a},${z}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div class="mtop"></div><p class="ms">New snow at mid-mountain. Tap a dot for its forecast.</p>`;
+        card.innerHTML = `<div class="mdays" role="group" aria-label="Days">${days.map(([n, a, z], i) => `<button data-span="${a},${z}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div class="mtop"></div><p class="ms">New snow at mid-mountain. Tap a dot for its forecast. <button class="how" data-how="lists">How this is calculated</button></p>`;
         const click = e => {
           const s = e.target.closest('[data-span]'), r = e.target.closest('[data-see]');
           if (s) { span = s.dataset.span.split(',').map(Number); card.querySelectorAll('[data-span]').forEach(x => x.setAttribute('aria-pressed', x === s)); draw(); }
