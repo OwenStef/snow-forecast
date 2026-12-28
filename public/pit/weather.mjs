@@ -43,8 +43,12 @@ export async function stations(list, lat, lon, now = Date.now()) {
 }
 // The best daily rain and snow for a point, where there is something better than one weather model: a map drawn from gauges, or in
 // Canada an average of weather models. It counts as a gauge 2 km away. Gauges miss some
-// snow in wind, and on tuning pits the map alone came out 16% too shallow, so a map is raised 12%.
-export async function map(lat, lon, elev, now = Date.now()) { const m = await local(lat, lon, elev, seasonStart(now, lat), now); return m && { ...m, km: 2, more: m.id === 'models' ? 1 : 1.12 }; }
+// snow in wind. The map was raised 12% for that until the sky's heat was put right (sky() below). Now its own numbers give the right depth.
+export async function map(lat, lon, elev, now = Date.now()) { const m = await local(lat, lon, elev, seasonStart(now, lat), now); return m && { ...m, km: 2 }; }
+// Options for forcing() at a point. An overcast sky counted as .976 of a perfect emitter gives the snow 20 W/m2 too much heat at three NOAA
+// stations with this cloud data, so snow melted too early. .88 is close (research/snowpack-physics). Outside the western US the grain types
+// were learned with the old number, so it stays there until they are learned again.
+export const sky = (lat, lon) => place(lat, lon) === 'us' ? { overcast: .88 } : {};
 // In Alaska the nearest station's own snow says how much too much, or too little, the season's snow comes out there. Everything measured
 // nearby is multiplied by that. Not used elsewhere, where correcting to nearby stations did not help.
 export function gaugesFor(gauges, near, raw, lat, lon, tz) {

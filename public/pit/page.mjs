@@ -1,6 +1,6 @@
 // The Snowpack tab. pit/ picks a point, and pit/#39.6800,-105.8800 asks for its weather, runs SNOWPACK in the reader's browser and
 // draws the result. Other files can use current(), open() and the 'snowpack-report' event on document.
-import { ground, hourly, stations, map, gaugesFor, forcing } from './weather.mjs';
+import { ground, hourly, stations, map, gaugesFor, forcing, sky } from './weather.mjs';
 import { daily } from './surfaces.mjs';
 import { observe } from './observer.mjs';
 import { beyond } from './far.mjs';
@@ -101,7 +101,7 @@ async function go(angle, side) {
     } else if (angle == null) local(at);
     const { g, gauges, near } = kept, raw = wetter(kept.raw, at.lat, at.lon, g.elev), faces = SIDES[Math.round(g.aspect / 45) % 8];
     angle ??= Math.min(45, Math.max(25, Math.round(g.slope / 5) * 5)); if (g.slope < 20 && angle === 25) angle = 35;
-    const tz = Math.round(at.lon / 15), weather = forcing(raw, gaugesFor(gauges, near, raw, at.lat, at.lon, tz), g.elev, tz); step(`Building the snowpack hour by hour since ${since(at.lat)}, on flat ground and 8 aspects. This can take a minute on a phone.`, 25);
+    const tz = Math.round(at.lon / 15), weather = forcing(raw, gaugesFor(gauges, near, raw, at.lat, at.lon, tz), g.elev, tz, sky(at.lat, at.lon)); step(`Building the snowpack hour by hour since ${since(at.lat)}, on flat ground and 8 aspects. This can take a minute on a phone.`, 25);
     let n = 25; const creep = setInterval(() => { n += (94 - n) * .03; $('bar').value = n; }, 500);
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
     if (mine !== turn) return;

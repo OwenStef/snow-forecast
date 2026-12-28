@@ -1,9 +1,10 @@
 // Hourly weather for one point, from a weather model corrected with the SNOTEL stations around it.
-import { snowShare } from './phase.mjs';
+import { modelShare, snowShare } from './phase.mjs';
 // raw: { t [ms], ta [C at elev], td [C], p [mm], sn [mm of p that fell as snow, if known], sw [W/m2], cc [%], vw [m/s], dw, elev [m] of the weather's own ground }
 // stations: [{ km, elev [m], more [times the snow and rain, for a gauge map that catches too little], days: { 'YYYY-MM-DD': { fall, water [in, running totals], avg [F] } } }]
 const DAY = 864e5, H = 36e5, day = (t, tz) => new Date(t + tz * H).toISOString().slice(0, 10);
-export const DEFAULT = { lapse: 5, grad: 0.04, tfix: 1, wind: 1, max: 4, cloud: 1, sw: 1 };
+// overcast is how much heat an overcast sky gives off, against a perfect emitter. sky() in weather.mjs says which to use where.
+export const DEFAULT = { overcast: .976, lapse: 5, grad: 0.04, tfix: 1, wind: 1, max: 4, cloud: 1, sw: 1 };
 // A total is read at the end of its day, so a day's snow is that day's total less the day before's.
 const before = d => new Date(Date.parse(d) - DAY).toISOString().slice(0, 10);
 const es = t => 6.1078 * Math.exp(17.08 * t / (234.2 + t));
@@ -43,12 +44,12 @@ export function forcing(raw, stations, elev, tz = -7, o = {}) {
     for (const ix of by.values()) {
       let w = 0, T = 0, all = 0, white = 0, tot = 0; for (const i of ix) { const k = raw.p[i] + .002; w += k; T += k * raw.ta[i]; all += raw.p[i]; white += raw.sn[i]; tot += psum[i]; }
       if (!tot) continue;
-      let rain = (1 - snowShare(T / w - 6.5 * above / 1000, white / Math.max(all, .05), above)) * tot;
+      const temp = T / w - 6.5 * above / 1000; let rain = (1 - snowShare(temp, modelShare(all, white, temp), above)) * tot;
       const wet = ix.filter(i => psum[i] > 0).map(i => [i, (raw.p[i] ? 1 - raw.sn[i] / raw.p[i] : .5) * 10 + ta[i]]).sort((a, b) => b[1] - a[1]);
       for (const [i] of wet) { const x = Math.min(psum[i], rain); ph[i] = x / psum[i]; rain -= x; if (rain <= 1e-6) break; }
     }
   }
   const rh = ta.map((t, i) => Math.max(.05, Math.min(1, es(td[i]) / es(t))));
-  const ilwr = ta.map((t, i) => { const T = t + 273.15, c = Math.min(1, raw.cc[i] / 100 * o.cloud), e = rh[i] * es(t), clear = 0.23 + 0.484 * (e * 100 / T) ** (1 / 8); return ((clear * (1 - c * c) + .976 * c * c)) * 5.67e-8 * T ** 4; });
+  const ilwr = ta.map((t, i) => { const T = t + 273.15, c = Math.min(1, raw.cc[i] / 100 * o.cloud), e = rh[i] * es(t), clear = 0.23 + 0.484 * (e * 100 / T) ** (1 / 8); return ((clear * (1 - c * c) + o.overcast * c * c)) * 5.67e-8 * T ** 4; });
   return { t: raw.t, ta, rh, vw: raw.vw.map(x => x * o.wind), dw: raw.dw, iswr: raw.sw.map(x => Math.max(0, x * o.sw)), ilwr, psum, ph, used, filled };
 }

@@ -1,0 +1,4 @@
+import fs from 'fs';const R='/home/user/snow-forecast/public/pit/';const {daily}=await import(R+'surfaces.mjs'),{forcing}=await import(R+'forcing.mjs');
+let n=0,pits=0,cm=0,all=0,T=[],dryIfs=0;for(const id of fs.readdirSync('in/tw').slice(0,300)){let g;try{g=JSON.parse(fs.readFileSync('prism/'+id))}catch{continue}const d=JSON.parse(fs.readFileSync('in/tw/'+id)),q=d.pit,S=JSON.parse(fs.readFileSync('snow/'+id)),raw={...d.raw,t:Array.from({length:d.raw.n},(_,i)=>d.raw.t0+i*36e5),sn:S.swe?S.swe.map(v=>v??0):S.s.map(v=>(v??0)/.7)},tz=q.lon<-114?-8:-7,w=forcing(raw,[{...g,km:2,more:1.12},...d.stations],q.el,tz),y=daily(w,tz),r0=daily({...w,psum:raw.p},tz);pits++;let any=0;
+ y.day.forEach((_,i)=>{all+=y.p[i]+y.rain[i];if(y.rain[i]>.05&&y.hi[i]<0){n++;cm+=y.rain[i];any=1;T.push(y.t[i]);if(r0.p[i]+r0.rain[i]<.05)dryIfs++}});}
+T.sort((a,b)=>a-b);console.log({pits,days:n,perPit:n/pits,share:cm/all,dryIfs,T:[.05,.25,.5,.75,.95].map(f=>T[Math.floor(f*T.length)])});

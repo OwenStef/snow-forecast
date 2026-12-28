@@ -7,12 +7,14 @@
 import { kind } from './layers.mjs';
 import { KIND, spot } from './far.mjs';
 import { order } from './order.mjs';
+import { place as where } from './places.mjs';
 const CLASSES = 'NRXFDSCM', DAY = 864e5, { log1p, log, min, max, abs } = Math, clamp = (x, a, b) => min(b, max(a, x));
 // Observers mark a crust in only about 1 in 10 of the places where the model has one, and theirs are a few cm thick where the model's can
 // fill half the pit. So each block of model crust that this step gives at least this chance keeps one crust this thick [cm], where the
-// chance is best, and the rest gets its next best grain type. Real crusts are about pencil hard. The chance asked for is .015 lower facing
-// away from the sun and as much higher facing it, which gives each side about as many pits with a crust as real ones have.
-const CRUST = .09, SHADY = .015, FAR = .1, THICK = 3, FIRM = 3.5;
+// chance is best, and the rest gets its next best grain type. Real crusts are about pencil hard. The chance asked for gives each side about
+// as many pits with a crust as real ones have. Canada and places beyond run with more heat from the sky (sky() in weather.mjs), which makes
+// more crusts, so they ask for more. In southern Canada that is .015 less facing away from the sun and as much more facing it.
+const CRUST = .05, CANADA = .09, SHADY = .015, FAR = .1, THICK = 3, FIRM = 3.5;
 // place.air, from beyond() in far.mjs, asks for the grain types learned far from the western US. place.rows
 // has the ones for the Alps.
 // profile = one entry of read() in model.mjs. place = { lat, lon, elev, aspect in degrees, or null on flat ground }. Adds profile.kinds and
@@ -25,7 +27,7 @@ export function observe(p, place) {
   const free = (p.t - Date.UTC(y, first, 1)) / DAY / 100, lon = (clamp(place.lon, -123, -104) + 112) / 6, lat = (clamp(abs(place.lat), 35, 49) - 42) / 4, north = flat ? 0 : Math.cos(a) * (place.lat < 0 ? -1 : 1), // toward the shady side
     east = flat ? 0 : Math.sin(a), high = (clamp(place.elev, 1200, 3900) - 2800) / 500;
   const most = (v, i, j, none) => { let m = -Infinity; for (let k = max(0, i); k < min(n, j); k++) m = max(m, v[k]); return m === -Infinity ? none : m; }, at = i => clamp(i, 0, n - 1);
-  const rows = place.rows ?? KIND, least = place.air ? FAR : CRUST - SHADY * north;
+  const rows = place.rows ?? KIND, least = place.air ? FAR : where(place.lat, place.lon) === 'us' ? CRUST : CANADA - SHADY * north;
   let water = 0, slab = 0, thick = 0; const kinds = new Array(n), firm = new Array(n), wide = new Array(n), crust = new Array(n), odds = new Array(n);
   for (let i = n - 1; i >= 0; i--) {
     const th = bot[i] - top[i], over = thick ? slab / thick : 1, z = (top[i] + bot[i]) / 2 / H, size = log(max(p.gs[i], .1)), old = log1p(max(age[i], 0)); water += p.rho[i] * th / 1e4;
