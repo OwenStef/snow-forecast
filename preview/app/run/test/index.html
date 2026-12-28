@@ -852,7 +852,7 @@ function sources(){const ok=D.sources.filter(s=>s.ok).length;return hero(0,`<h1>
 // WANT is the region the address asks for. While it loads, or when it could not be, the page says so instead.
 let WANT=null;
 // Finds the same control again after the page is redrawn.
-const spot=()=>{const x=document.activeElement;if(!app.contains(x))return null;if(x.id)return'#'+x.id;const k=['go','fav','set','units','done','edit','reset','hide','back','account','again','near','share','row','all'].find(k=>k in x.dataset);
+const spot=()=>{const x=document.activeElement;if(!app.contains(x))return null;if(x.id)return'#'+x.id;if(x.matches('.links a'))return`[href="${x.getAttribute('href')}"]`;const k=['go','fav','set','units','done','edit','reset','hide','back','account','again','near','share','row','all'].find(k=>k in x.dataset);
  return k?`[data-${k}="${CSS.escape(x.dataset[k])}"]${x.dataset.v?`[data-v="${x.dataset.v}"]`:''}`:'h1'};
 const settle=q=>{if(!q)return;const x=app.querySelector(q)||app.querySelector('h1');if(!x)return;if(x.tagName==='H1')x.tabIndex=-1;x.focus({preventScroll:true});if(q==='#find')x.setSelectionRange(x.value.length,x.value.length)};
 let LAST=null;
@@ -895,7 +895,7 @@ addEventListener('storage',e=>{if(e.key==='snow-prefs'||e.key===null)adopt()});a
 history.scrollRestoration='manual';
 // Forecast and Outlook stay with the ski area you were just looking at, without making its region yours. A touring spot leads only to the
 // outlook there: its forecasts have a tab of their own.
-const follows=(h,from,seen)=>{const tab=h||'forecast';if(!['forecast','outlook','snowpack','map','settings'].includes(tab))return;if(sub()&&tab!=='settings')return REG.some(g=>g.id===sub())?sub():undefined;
+const follows=(h,from,seen)=>{const tab=(h||'forecast').replace(/^settings\/.*/,'settings');if(!['forecast','outlook','snowpack','map','settings'].includes(tab))return;if(sub()&&tab!=='settings')return REG.some(g=>g.id===sub())?sub():undefined;
  const x=(from||'').split('/')[0],g=REG.find(g=>g.resorts.some(r=>r.id===x)),id=g?.id??(['forecast','outlook','snowpack','map','settings',seen].includes(x)?seen:undefined);
  return['forecast','settings'].includes(tab)&&REG.find(g=>g.id===id)?.touring?undefined:id};
 const keepTrail=()=>{try{sessionStorage.setItem('storm-trail',JSON.stringify({TRAIL,AT,WAS,SEEN}));sessionStorage.setItem('storm-at',path());if(base()>=0)sessionStorage.setItem('storm-from',from())}catch{}};
