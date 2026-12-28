@@ -1,13 +1,15 @@
 // How the model did against real pits. Run the test again and change these numbers whenever the model or its inputs change.
 const ROWS = [
-  ['Snow depth, typical miss', '18%', '28%', '18%'],
-  ['Layer types that match', '64%', '55%', '66%'],
-  ['Crust in the top 3 feet, yes or no', '62%', '54%', '70%'],
-  ['Facets or depth hoar at the base, yes or no', '72%', '69%', '76%'],
-  ['Weak layer found within 4″ or 10% of the depth', '78%', '78%', '88%'],
+  ['Snow depth, typical miss', '21%', '30%', '18%'],
+  ['Layer types that match', '59%', '53%', '67%'],
+  ['Hardness, typical miss in steps (fist, four finger, one finger…)', '0.8', '1.0', '0.9'],
+  ['Crust in the top 3 feet, yes or no', '66%', '56%', '62%'],
+  ['Facets or depth hoar at the base, yes or no', '63%', '63%', '80%'],
+  ['First weak layer listed is one the observer marked', '69%', '57%', '69%'],
+  ['One of the three listed is', '94%', '94%', ''],
 ];
 export const TESTED = `<h2 id="tested">How it did against real pits</h2>
-<p><b>It gets the depth and the types of layers nearly as well as another real pit nearby. It finds the weak layer that matters about as often as a simple guess does, not better.</b> We compared it with 435 real pits in the western US, from winters and places that were not used to set it up. It stopped early on 11 of them.</p>
+<p><b>The first weak layer it lists is one the observer marked in 7 of 10 pits. In 3 of 10 it is not.</b> Naming three gets one right in 9 of 10, but three fixed depths do as well, so the help is in the order. We scored it once, on 1,145 real pits in the western US from winters and places not used to set it up.</p>
 <table><thead><tr><th scope="col"></th><th scope="col">Model</th><th scope="col">Simple guess</th><th scope="col">Real pit nearby</th></tr></thead><tbody>${ROWS.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>
-<p class="s">The simple guess is a pit from another winter for the first two rows, always yes for the next two, and always half and 80% of the way down for weak layers. A real pit nearby was dug within 3 days and 3 miles on the same aspect.</p>
-<ul><li><b>North aspects:</b> these are its best. The model for the right aspect fit better than the one for the opposite aspect in 80% of pits. This and the next number are from before we fixed the dates of snowfall on December 28.</li><li><b>South aspects:</b> only 32%. It changes sunny slopes too much, so trust those least.</li><li><b>False alarms:</b> about 4 in 10 weak layers it lists were not weak layers in the pit.</li><li><b>Buried surface hoar:</b> it never names it. In 16 of 24 cases it did list the old surface where the hoar was.</li><li><b>Washington, Oregon and California:</b> it does worst there. In 27 pits it missed the depth by 52%.</li></ul>`;
+<p class="s">A weak layer counts when it is within 4″ or 10% of the depth. The simple guess is a pit from another winter, and for weak layers it is 60% of the way down, or 25, 50 and 75%. A real pit nearby was dug within 3 days and 3 miles on the same aspect. Only 289 pits had one, and there the model’s first pick was hardly better than the simple guess (69% and 66%). The first five rows use the 648 most complete pits.</p>
+<ul><li><b>North aspects:</b> these are its best. The model for the right aspect fit better than the one for the opposite aspect in 82% of pits.</li><li><b>South aspects:</b> only 23%. It changes sunny slopes too much, so trust those least.</li><li><b>Pits with more than one weak layer:</b> the first pick finds 60% of all marked layers, and the three together 91%.</li><li><b>Depth:</b> it tends to be too shallow, by 17% in the middle of the range. In Washington, Oregon and California the typical miss is 27%.</li><li><b>False alarms:</b> about half of the weak layers it lists were not marked in the pit. It lists three on purpose, because missing one is worse.</li><li><b>Buried surface hoar:</b> it cannot name it. In 95 of 110 cases one of the three was at the old surface where the hoar was.</li></ul>`;

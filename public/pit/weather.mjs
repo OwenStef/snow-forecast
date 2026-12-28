@@ -1,6 +1,7 @@
 // Gets what the model needs for one point, straight from the reader's browser: hourly weather from Open-Meteo, daily snow,
 // water and temperature from SNOTEL, and the height of the ground. Nothing passes through our refresh or uses its daily limit.
 import { forcing } from './forcing.mjs';
+import { local } from './local.mjs';
 const DAY = 864e5, NOW = 'https://api.open-meteo.com/v1/', PAST = 'https://historical-forecast-api.open-meteo.com/v1/', SNOTEL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?';
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const get = async (url, tries = 2) => { for (;;) { try { const r = await fetch(url), j = await r.json(); if (!r.ok) throw new Error(j.reason ?? r.status); return j; } catch (e) { if (!--tries) throw e; await new Promise(ok => setTimeout(ok, 1500)); } } };
@@ -12,10 +13,11 @@ export async function ground(lat, lon) {
   const north = (z[1] - z[2]) / 180, east = (z[3] - z[4]) / 180;
   return { elev: z[0], slope: Math.atan(Math.hypot(north, east)) * 180 / Math.PI, aspect: (Math.atan2(-east, -north) * 180 / Math.PI + 360) % 360 };
 }
-export const seasonStart = now => { const d = new Date(now), y = d.getUTCFullYear() - (d.getUTCMonth() < 9); return Date.UTC(y, 9, 1); };
+// October 1, or April 1 south of the equator.
+export const seasonStart = (now, lat = 45) => { const m = lat < 0 ? 3 : 9, d = new Date(now), y = d.getUTCFullYear() - (d.getUTCMonth() < m); return Date.UTC(y, m, 1); };
 export async function hourly(lat, lon, now = Date.now()) {
-  const from = seasonStart(now), host = now - from < 90 * DAY ? NOW + 'forecast' : PAST + 'forecast';
-  const j = await get(`${host}?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&elevation=nan&cell_selection=nearest&models=ecmwf_ifs&start_date=${iso(from)}&end_date=${iso(now)}&wind_speed_unit=ms&timeformat=unixtime&hourly=temperature_2m,dew_point_2m,precipitation,shortwave_radiation,cloud_cover,wind_speed_10m,wind_direction_10m`), h = j.hourly;
+  const from = seasonStart(now, lat), host = now - from < 90 * DAY ? NOW + 'forecast' : PAST + 'forecast';
+  const j = await get(`${host}?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&elevation=nan&cell_selection=nearest&models=ecmwf_ifs&start_date=${iso(from)}&end_date=${iso(now)}&wind_speed_unit=ms&timeformat=unixtime&hourly=temperature_2m,dew_point_2m,precipitation,snowfall_water_equivalent,shortwave_radiation,cloud_cover,wind_speed_10m,wind_direction_10m`), h = j.hourly;
   let n = h.time.findLastIndex(t => t * 1000 <= now) + 1;
   const V = { ta: 'temperature_2m', td: 'dew_point_2m', p: 'precipitation', sw: 'shortwave_radiation', cc: 'cloud_cover', vw: 'wind_speed_10m', dw: 'wind_direction_10m' };
   const raw = { t: h.time.slice(0, n).map(t => t * 1000), elev: j.elevation };
@@ -24,6 +26,8 @@ export async function hourly(lat, lon, now = Date.now()) {
     for (let i = 0; i < n; i++) v[i] ??= v[i - 1] ?? v.find(x => x != null); // a missing hour takes the one before it
     raw[k] = v;
   }
+  // How much of it was snow. Without that, the snow model goes by temperature alone.
+  const sn = h.snowfall_water_equivalent?.slice(0, n); if (sn?.some(x => x != null)) raw.sn = sn.map((x, i) => Math.min(raw.p[i], x ?? 0));
   return raw;
 }
 // The nearest stations, with their days. A station that does not answer is left out.
@@ -34,4 +38,8 @@ export async function stations(list, lat, lon, now = Date.now()) {
   for (const s of near) { s.days = {}; for (const e of j.find(x => x.stationTriplet === s.id)?.data ?? []) for (const v of e.values) if (v.value != null) (s.days[v.date.slice(0, 10)] ??= {})[K[e.stationElement.elementCode]] = v.value; }
   return near.filter(s => Object.values(s.days).filter(d => d.fall != null).length > 5);
 }
+// The best daily rain and snow for a point, where there is something better than one weather model: a map drawn from gauges, or in
+// Canada an average of weather models. It counts as a gauge 2 km away. Gauges miss some
+// snow in wind, and on tuning pits the map alone came out 16% too shallow, so a map is raised 12%.
+export async function map(lat, lon, elev, now = Date.now()) { const m = await local(lat, lon, elev, seasonStart(now, lat), now); return m && { ...m, km: 2, more: m.id === 'models' ? 1 : 1.12 }; }
 export { forcing };

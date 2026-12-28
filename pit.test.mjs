@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { files, read, run } from './public/pit/model.mjs'; import { kind, layers, weak, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { files, read, run } from './public/pit/model.mjs'; import { kind, layers, weak, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -15,7 +15,7 @@ test('snow a station reports on a dry day waits for wet hours, and noise on dry 
   const noise = forcing(raw(5), [station(5, () => .1)], 3000, 0); assert.equal(sum(noise.psum), 0);
 });
 test('without a station the weather model is used alone, and the air is colder higher up', () => {
-  const f = forcing(raw(10), [], 4000, 0); near(sum(f.psum), 24, .01); near(f.ta[0] - raw(10).ta[0], -6.5, .01); assert.equal(f.used, 0);
+  const f = forcing(raw(10), [], 4000, 0); near(sum(f.psum), 24, .01); near(f.ta[0] - raw(10).ta[0], -5, .01); assert.equal(f.used, 0);
 });
 test('grain codes become the classes people know', () => { assert.deepEqual([110, 220, 330, 450, 550, 660, 772, 750, 880, 990].map(kind), ['N', 'N', 'R', 'F', 'D', 'S', 'C', 'M', 'C', 'X']); });
 test('layers are named the way an observer would, from what the model says about their grains', () => {
@@ -24,11 +24,18 @@ test('layers are named the way an observer would, from what the model says about
   const p = make(1, .3, 30, 440); p.g[10] = 772; const k = observe(p, at).kinds; assert.equal(k.length, 20); assert.ok(k.every((c, i) => c !== 'C' || i === 10)); assert.ok(layers(p).every(l => k.includes(l.kind)));
   assert.equal(observe({ h: [] }, at).kinds, undefined); assert.ok(observe(make(1, .3, 30, 440), { ...at, lat: 61, lon: -149, aspect: null }).kinds.every(c => KINDS[c]));
 });
-test('the weak layers listed are old surfaces from the longest dry spells, the softer first', () => {
-  const p = { t: 0, h: [20, 25, 60, 80], g: [440, 550, 330, 110, 0], hard: [3, 1, 3, 1], gs: [1, 2, .3, .5], sp: [.2, .1, .6, .5], rho: [250, 220, 250, 80], T: [-1, -2, -4, -8], age: [60, 50, 20, 1] }, L = layers(p);
-  assert.deepEqual(L.map(l => [l.top, l.bottom, l.kind]), [[0, 20, 'N'], [20, 55, 'R'], [55, 60, 'D'], [60, 80, 'F']]); const [first, second] = weak(p, L);
-  assert.equal(first.kind, 'D'); assert.equal(Math.round(first.dry), 30); assert.equal(first.buried, 20); assert.ok(Math.abs(first.at - second.at) > 20); assert.ok(weak(p, L, 9).every(w => w.at >= 8));
-  assert.deepEqual(layers({ h: [] }), []); assert.deepEqual(weak({ h: [] }), []);
+test('the weak layers listed are old surfaces, dry and cold spells under a storm first, placed by the age of the snow', () => {
+  // Snow for 20 days, 25 cold dry days, then a storm 3 days ago: the old surface under it is the first pick.
+  const n = 48, on = f => Array.from({ length: n }, (_, i) => f(i)), days = { day: on(i => T0 + i * DAY), p: on(i => i < 20 ? .6 : i >= 45 ? 1.5 : 0), rain: on(() => 0), t: on(() => -9), hi: on(() => -4), lo: on(() => -16) };
+  const p = { t: T0 + n * DAY, h: [40, 70, 75, 100], g: [440, 330, 550, 110, 0], hard: [3, 3, 1, 1], gs: [1, .5, 2, .5], sp: [.2, .6, .1, .5], rho: [250, 250, 220, 80], T: [-1, -2, -4, -8], age: [45, 35, 29, 2] }, L = layers(p), W = weak(p, days, 0, L);
+  assert.deepEqual(L.map(l => [l.top, l.bottom, l.kind]), [[0, 25, 'N'], [25, 30, 'D'], [30, 60, 'R'], [60, 100, 'F']]);
+  assert.equal(W[0].kind, 'D'); assert.equal(W[0].at, 25); assert.equal(W[0].dry, 25); assert.equal(W[0].buried, T0 + 45 * DAY); assert.ok(W.length <= 3); for (const a of W) for (const b of W) assert.ok(a === b || Math.abs(a.at - b.at) > 20);
+  assert.equal(WEIGHTS.length, surfaces(days, 100)[0].x.length); assert.deepEqual(surfaces({ p: [], rain: [], t: [], hi: [], lo: [] }, 100), []); assert.deepEqual(layers({ h: [] }), []); assert.deepEqual(weak({ h: [] }, days, 0), []);
+});
+test('a storm that starts as rain and ends as snow puts its rain first, and days are summed in local time', () => {
+  const w = raw(8), i5 = 5 * 24; w.ta = w.t.map((_, i) => i < i5 + 6 ? 1 : -5); w.sn = w.p.map((p, i) => i < i5 + 6 ? 0 : p); const f = forcing(w, [], 3000, 0), storm = f.ph.slice(i5, i5 + 24);
+  assert.ok(storm[2] > .99 && storm[22] < .01, storm.join()); assert.ok(files({ lat: 1, lon: 1, elev: 1 }, f).out['/in/P.smet'].includes('TSG PSUM_PH\n')); assert.equal(forcing(raw(8), [], 3000, 0).ph, null);
+  const d = daily(f, 0); assert.equal(d.day.length, 8); near(d.p[5] + d.rain[5], 2.4, .01); assert.ok(d.rain[5] > .1 && d.p[5] > .8); assert.equal(daily(f, -7).day[0], T0);
 });
 test('the model runs, gives sunny and shady slopes different snow, and reaches the last day', { timeout: 120000 }, async () => {
   const Snowpack = (await import('./public/pit/snowpack.mjs')).default, w = forcing(raw(45), [station(45, d => d % 10 === 5 ? 1.2 : 0)], 3000, 0);
