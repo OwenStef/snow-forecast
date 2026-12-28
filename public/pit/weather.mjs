@@ -3,12 +3,14 @@
 import { forcing } from './forcing.mjs';
 import { local, pillow } from './local.mjs';
 import { place } from './places.mjs';
+import { point } from './terrain.mjs';
 const DAY = 864e5, NOW = 'https://api.open-meteo.com/v1/', PAST = 'https://historical-forecast-api.open-meteo.com/v1/', SNOTEL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?';
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const get = async (url, tries = 2) => { for (;;) { try { const r = await fetch(url), j = await r.json(); if (!r.ok) throw new Error(j.reason ?? r.status); return j; } catch (e) { if (!--tries) throw e; await new Promise(ok => setTimeout(ok, 1500)); } } };
 export const km = (a, b, c, d) => Math.hypot((a - c) * 111.2, (b - d) * 111.2 * Math.cos(a * Math.PI / 180));
-// The ground at a point, from a 90 m elevation grid: height, steepness and the way it faces.
-export async function ground(lat, lon) {
+// The ground at a point: height, steepness and the way it faces. When the finer map does not answer, a 90 m grid does.
+export async function ground(lat, lon, fine = point) { try { return await fine(lat, lon); } catch { return coarse(lat, lon); } }
+async function coarse(lat, lon) {
   const s = 90 / 111200, e = s / Math.cos(lat * Math.PI / 180), P = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
   const { elevation: z } = await get(`${NOW}elevation?latitude=${P.map(p => (lat + p[0] * s).toFixed(5))}&longitude=${P.map(p => (lon + p[1] * e).toFixed(5))}`);
   const north = (z[1] - z[2]) / 180, east = (z[3] - z[4]) / 180;

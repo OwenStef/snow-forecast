@@ -162,6 +162,16 @@ The Snowpack tab is `pit/`, a page of its own with the site's tab bar. It starts
 - **Forecasters' problems:** below the layers the page lists the avalanche problems from the center's own forecast for that point, read by the browser through `avalanche.js`. The model takes nothing from them, and the page says to go by them where the two differ.
 - **Sunny slopes:** `tilt()` in `model.mjs` runs southeast to southwest slopes at half their steepness. On 357 pits there, 61.2% of layer types matched against 60.3% at the real steepness (gain of 0.5 to 1.6 points), with the same depth. Flat ground gained 1.6 points but lost crusts. Cutting the sun to 60% gained 1.8 but made the depth worse by 4 points.
 - **Thin snow:** the model left it too thin, so `stretch()` in `layers.mjs` thickens the finished layers by up to a third, less with depth and not at all from 125 cm. It took the typical miss from 18% to 17% on 1,488 pits it was fitted on, and from 22% to 20% on 171 hand-measured surveys it was not.
+- **The ground:** `terrain.mjs` reads height, steepness and aspect from [Mapterhorn](https://mapterhorn.com/) tiles at zoom 13, about 7 m a pixel. They hold open government data, mostly laser scans, and the 30 m Copernicus map where there is none. It is free with a credit linking to its attribution page, which many of the countries' licenses need, so keep that link on every page that uses it. When it does not answer, or a browser changes the colors a page reads, `ground()` in `weather.mjs` uses the old 90 m grid. Checked on December 28, 2026 against the steepness and aspect written at pits whose written height fits the map. The widths, 20 m for steepness and 50 m for aspect, were picked on 3,995 pits, and these 3,983 were kept aside:
+
+  | | Steepness, typical miss | Pits of 30° or more shown as 30° or more | Aspect, typical miss |
+  |---|---|---|---|
+  | Western US (1,912): 90 m grid | 7.1° | 23% | 23° |
+  | Western US: now | 3.9° | 56% | 18° |
+  | All (3,983): 90 m grid | 7.4° | 21% | 23° |
+  | All: now | 5.0° | 46% | 20° |
+
+  Written positions can be 100 m off and aspect is written to the nearest 45°, so part of each miss is the pit's. It still reads steep ground too gentle, so never use it to say that a slope is under 30°.
 - **Where it is offered:** `places.mjs` holds the places and what the page says about each. `maps.js` has the same limits. Every place outside the lower 48 was scored once, on pits picked at random, before the two changes above:
 
   | | Pits | Depth, typical miss | Layer types | First weak layer | 60% of the way down |
