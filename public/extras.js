@@ -251,7 +251,7 @@ const mayHold = (id, gust, i) => gust != null && i <= 5 && gust >= (HOLDS[id] ??
 // The eastern areas share one steepness and ceiling for `any`, fitted on nine mountains together: that beat separate ones. Their records check each lift
 // about every 30 minutes (November 2025 on). Sugarloaf and Sunday River also use older winters, checked once or twice a day, for how their lifts compare.
 // last = the last day, 0 to 5, a lift's chance passed on real forecasts, where that is less than 5. days = the same for the whole place.
-// snow = how much new snow adds, for places where wind alone did not pass but wind and new snow together did: the inches at mid-mountain in the 24
+// snow = how much new snow adds, for places where wind alone did not pass but wind and new snow together did (at Kirkwood that meant beating its warning): the inches at mid-mountain in the 24
 // hours before 6 AM that day (`before`), as ln(1 + inches). Their records do not say why a lift was on hold, so the words leave out wind.
 // closed: Whistler's records say whether an upper lift opened at all that day, not why. So it is the chance that a lift stays closed, never a wind hold.
 const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k: 0.355, top: 0.759, lifts: {
@@ -267,6 +267,9 @@ const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k:
   // At Snowbird snow does most of the work, so its `any` barely climbs with the wind and its mid is far past any real gust.
   snowbird: { any: { mid: 95.7, k: 0.03, top: 0.822, snow: 1.72 }, k: 0.062, top: 0.845, snow: 1.59, last: { Baldy: 2 }, lifts: { All: { Baldy: 49.5, 'Mineral Basin': 54.3 } } },
   'park-city': { any: { mid: 31.1, k: 0.11, top: 0.808, snow: 1.35 }, k: 0.11, top: 0.808, lifts: { All: {} } },
+  // Where the snow is not known, Kirkwood falls back to its warning in HOLDS.
+  kirkwood: { any: { mid: 28.2, k: 0.174, top: 0.761, snow: 1.52 }, k: 0.159, top: 0.497, snow: 1.27, lifts: {
+    All: { 'The Wall': 14.9, Sunrise: 24.7, 'Caples Crest': 29.9, 'Cornice Express': 30.9, 'The Reut': 33.5 } } },
   // Big Sky's steepness and ceiling for `any` come from 22 mountains fitted together. On its own records alone it did not pass.
   'big-sky': { any: { mid: 25.4, k: 0.181, top: 0.776 }, k: 0.089, top: 0.774, lifts: { All: { 'Shedhorn 4': 33.1, 'Lone Peak Tram': 39.3 } } },
   'whistler-blackcomb': { closed: true, any: { mid: 19.3, k: 0.408, top: 0.829 }, k: 0.373, top: 0.905, lifts: {
