@@ -113,7 +113,7 @@ html:not([data-alerts]) .al{display:none!important}a.pill{display:inline-flex;al
 <footer class="w"><a href="#sources">How this forecast is made</a></footer>
 <dialog id="how" aria-labelledby="howt"></dialog>
 <div class="toast" id="toast" role="status"></div><div class="vh" id="count" role="status"></div>
-<script src="extras.js?v=13"></script><script src="passes.js"></script><script src="cats.js"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=3"></script><script src="fell.js"></script><script src="season.js"></script><script src="roads.js?v=2"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="methods.js"></script><script src="account.js?v=6"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
+<script src="extras.js?v=14"></script><script src="passes.js"></script><script src="cats.js"></script><script src="avalanche.js?v=4"></script><script src="hours.js?v=3"></script><script src="fell.js"></script><script src="season.js"></script><script src="roads.js?v=2"></script><script src="snowpack.js"></script><script src="morning.js?v=2"></script><script src="forecasters.js"></script><script src="methods.js"></script><script src="account.js?v=6"></script><script src="alerts.js"></script><script src="widget-link.js"></script>
 <script>
 {
 const app=document.getElementById('app'),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -242,7 +242,7 @@ const md=s=>new Date(s.slice(0,10)+'T12:00Z').toLocaleDateString('en-US',{timeZo
 const method=(k,text='How this is calculated')=>`<button class="how" data-how="${k}">${text}</button>`,INFO='<button class="how i" data-how="best" aria-label="How the best day is picked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg></button>';
 const HOW=document.getElementById('how');let ASKER='';
 function showHow(k){const mix=!D||['favorites','regions','backcountry','compare','sources','map'].includes(here()),d=mix?null:D,r=d&&d.resorts.find(x=>x.id===here());
- const u={temp:degs,mph,inch,warmer:CM?'0.65°C':'3.6°F',climb:CM?'100 m':'1,000 ft'},c={d,r,u,holds:X.HOLDS,chance:!!r&&!!X.CHANCE[r.id]&&r.wx.steady?.some(v=>v!=null),runs:d&&ODDS[d.region]?.runs};
+ const u={temp:degs,mph,inch,warmer:CM?'0.65°C':'3.6°F',climb:CM?'100 m':'1,000 ft'},c={d,r,u,holds:X.HOLDS,chance:!!r&&!!X.CHANCE[r.id]&&r.wx.steady?.some((v,b)=>!(b%2)&&X.holdChance(r.id,v,b/2,r.wx.before?.[b/2])),runs:d&&ODDS[d.region]?.runs};
  HOW.innerHTML=`<div class="bar"><h2 id="howt" tabindex="-1">${Methods.LIST[k].name}</h2><button class="x" data-close aria-label="Close">✕</button></div>${Methods.draw(k,c,E)}`;
  if(!HOW.open){ASKER=k;HOW.showModal()}HOW.scrollTop=0;document.getElementById('howt').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-how]');if(b)showHow(b.dataset.how);else if(e.target===HOW||e.target.closest?.('#how [data-close],#how a'))HOW.close()});
@@ -626,22 +626,22 @@ const TWO=()=>`The first wind number is the average of the models. The Weather S
 const holdOn=(r,i)=>X.mayHold(r.id,(r.wx.even??r.wx.gust)[i*2],i);
 const HELD='<b>Lifts may go on hold.</b> On days when our forecast had gusts this strong, two or more lifts went on hold about 6 times in 10, across the five ski areas we could check. Ask the ski area before you drive. '+method('holds');
 // Where the chance itself held up, it takes the warning's place. See CHANCE in extras.js.
-const holdWords=(r,i)=>X.holdWord(r.id,r.wx.steady?.[i*2],i)??(holdOn(r,i)?'lifts may go on hold':'');
+const holdWords=(r,i)=>X.holdWord(r.id,r.wx.steady?.[i*2],i,r.wx.before?.[i])??(holdOn(r,i)?'lifts may go on hold':'');
 // The chance for each lift on day i, most likely first. Null where no chance is worked out.
-const liftsOn=(r,i)=>X.holdChance(r.id,r.wx.steady?.[i*2],i)?.lifts.flatMap(l=>l[1]).sort((a,b)=>b[1]-a[1])??null;
+const chanceOn=(r,i)=>X.holdChance(r.id,r.wx.steady?.[i*2],i,r.wx.before?.[i]),liftsOn=(r,i)=>chanceOn(r,i)?.lifts.flatMap(l=>l[1]).sort((a,b)=>b[1]-a[1])??null;
 // From here up a lift is named. It rounds to 20%.
 const LIKELY=17.5,atRisk=l=>l.filter(x=>x[1]>=LIKELY),listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 // Every lift for one day: a bar for each one at risk, the first 6 in view, and the rest in a sentence.
 const liftList=l=>{const up=atRisk(l),low=l.filter(x=>x[1]<LIKELY).map(x=>E(x[0])),bar=([n,p])=>`<div class="lift"><span>${E(n)}</span><div class="meter"><div style="width:${p}%"></div></div><b>${X.percent(p)}</b></div>`,more=up.length>7?up.slice(6):[];
  return up.slice(0,up.length-more.length).map(bar).join('')+(more.length?`<details><summary>${more.length} more lifts</summary>${more.map(bar).join('')}</details>`:'')+(low.length?`<p class="s" style="margin:10px 0 0"><b>Unlikely, under 20%:</b> ${listed(low)}</p>`:'')};
 // Whistler's records say if an upper lift opened that day, not why, so there it is never called a wind hold.
-const SHUT=r=>!!X.CHANCE[r.id]?.closed,HOLD_NAME=r=>SHUT(r)?'Upper lifts closed':PARTS.page.holds;
+const SHUT=r=>!!X.CHANCE[r.id]?.closed,SNOWY=r=>!!X.CHANCE[r.id]?.any.snow,HOLD_NAME=r=>SHUT(r)?'Upper lifts closed':SNOWY(r)?'Lift holds':PARTS.page.holds;
 const ANY_TWO=r=>`two or more ${SHUT(r)?'upper ':''}lifts`;
-const anyHold=(r,i)=>{const c=X.holdChance(r.id,r.wx.steady?.[i*2],i);return`<b>${c.any<5?'Under 5%':X.percent(c.any)} chance that two or more ${SHUT(r)?'upper lifts stay closed all day':'lifts go on wind hold'}</b>`};
-const ASK=r=>`<p class="s" style="margin:12px 0 0">${SHUT(r)?'This counts days when a lift never opens, once it has opened for the season. It comes from the wind forecast alone, but snow, visibility and avalanche work close lifts too.':'A hold counts from 8 AM to 3:30 PM, even a short one.'} Lifts not listed had too few records or did not pass our test. Ask the ski area before you drive. ${method('holds')}</p>`;
+const anyHold=(r,i)=>{const c=chanceOn(r,i);return`<b>${c.any<5?'Under 5%':X.percent(c.any)} chance that two or more ${SHUT(r)?'upper lifts stay closed all day':SNOWY(r)?'lifts go on hold':'lifts go on wind hold'}</b>`};
+const ASK=r=>`<p class="s" style="margin:12px 0 0">${SHUT(r)?'This counts days when a lift never opens, once it has opened for the season. It comes from the wind forecast alone, but snow, visibility and avalanche work close lifts too.':`A hold counts from 8 AM to 3:30 PM, even a short one.${SNOWY(r)?' Many here follow new snow, when avalanche work can keep lifts waiting.':''}`} ${X.CHANCE[r.id].lifts.All&&!Object.keys(X.CHANCE[r.id].lifts.All).length?'Single lifts':'Lifts not listed'} had too few records or did not pass our test. Ask the ski area before you drive. ${method('holds')}</p>`;
 const holdsOn=(r,i)=>{const l=liftsOn(r,i);return l?`<h2>${HOLD_NAME(r)}</h2><p>${anyHold(r,i)}.</p>${liftList(l)}${ASK(r)}`:holdOn(r,i)?`<h2>Lift wind holds</h2><p>${HELD}</p>`:''};
 // The next 6 days with holds in them, for the ski area page. peak = the highest chance that day, of one lift or of any two. A day whose lifts have stopped for the evening is left out.
-const holdDays=r=>{const f=H[D.region],now=f?.areas[r.id]?T.current(f,D.tz):0;return[0,1,2,3,4,5].filter(i=>{const p=f&&T.dayHours(f,X.plus(D.start,i));return r.wx.gust[i*2]!=null&&!(p&&p[0]+9.5<=now)}).map(i=>{const l=liftsOn(r,i),up=l?atRisk(l):[],any=l?X.holdChance(r.id,r.wx.steady?.[i*2],i).any:0;return{i,l,up,any,peak:Math.max(any,up[0]?.[1]??0),windy:!l&&holdOn(r,i)}}).filter(d=>d.l||X.HOLDS[r.id])};
+const holdDays=r=>{const f=H[D.region],now=f?.areas[r.id]?T.current(f,D.tz):0;return[0,1,2,3,4,5].filter(i=>{const p=f&&T.dayHours(f,X.plus(D.start,i));return r.wx.gust[i*2]!=null&&!(p&&p[0]+9.5<=now)}).map(i=>{const l=liftsOn(r,i),up=l?atRisk(l):[],any=l?chanceOn(r,i).any:0;return{i,l,up,any,peak:Math.max(any,up[0]?.[1]??0),windy:!l&&holdOn(r,i)}}).filter(d=>d.l||X.HOLDS[r.id])};
 const daysOf=L=>listed(L.map(d=>dow(d.i)));
 function holdPart(r){if(!X.HOLDS[r.id]&&!X.CHANCE[r.id])return'';
  const L=holdDays(r),windy=L.filter(d=>d.windy),some=L.filter(d=>d.peak>=LIKELY),calm=L.filter(d=>!d.windy&&d.peak<LIKELY);if(!L.length)return'';

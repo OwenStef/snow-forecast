@@ -234,7 +234,7 @@ function skiDays(blend, wx, feet, mid, base, last = 6) {
     if (rain) score *= 0.3;
     if (temp > 40) score *= 0.7; else if (temp < 5) score *= 0.85;
     const after = blend[i * 2 + 1], below = !rain && base != null && [i * 2 - 1, i * 2].some(b => wx.level[b] > base + 500 && wx.liquid[b] >= 0.1);
-    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, even: (wx.even ?? wx.gust)[i * 2], steady: wx.steady?.[i * 2], temp, rain, below });
+    out.push({ i, score, night, day, all: day + (after || 0), fresh, gust, even: (wx.even ?? wx.gust)[i * 2], steady: wx.steady?.[i * 2], before: wx.before?.[i], temp, rain, below });
   }
   return out.sort((a, b) => b.score - a.score);
 }
@@ -251,6 +251,8 @@ const mayHold = (id, gust, i) => gust != null && i <= 5 && gust >= (HOLDS[id] ??
 // The eastern areas share one steepness and ceiling for `any`, fitted on nine mountains together: that beat separate ones. Their records check each lift
 // about every 30 minutes (November 2025 on). Sugarloaf and Sunday River also use older winters, checked once or twice a day, for how their lifts compare.
 // last = the last day, 0 to 5, a lift's chance passed on real forecasts, where that is less than 5. days = the same for the whole place.
+// snow = how much new snow adds, for places where wind alone did not pass but wind and new snow together did: the inches at mid-mountain in the 24
+// hours before 6 AM that day (`before`), as ln(1 + inches). Their records do not say why a lift was on hold, so the words leave out wind.
 // closed: Whistler's records say whether an upper lift opened at all that day, not why. So it is the chance that a lift stays closed, never a wind hold.
 const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k: 0.355, top: 0.759, lifts: {
   Palisades: { Emigrant: 19.1, 'Base to Base Gondola': 20.4, 'Aerial Tram': 25, Solitude: 25.4, Belmont: 27.3, 'Siberia Express': 28.3, 'Big Blue Express': 29.3, 'Wa She Shu': 31.3, 'Shirley Lake Express': 31.4, 'Gold Coast Express': 31.9, Funitel: 33.2 },
@@ -262,6 +264,9 @@ const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k:
   stowe: { any: { mid: 27.9, k: 0.188, top: 0.815 }, k: 0.236, top: 0.759, lifts: {
     All: { 'Mansfield Gondola': 24.3, 'Sensation Quad': 25.2, 'Sunny Spruce Quad': 25.5, 'FourRunner Quad': 26.2 } } },
   stratton: { any: { mid: 29.6, k: 0.188, top: 0.815 }, k: 0.27, top: 0.823, lifts: { All: { Gondola: 25.7, 'Snow Bowl Express': 26.5 } } },
+  // At Snowbird snow does most of the work, so its `any` barely climbs with the wind and its mid is far past any real gust.
+  snowbird: { any: { mid: 95.7, k: 0.03, top: 0.822, snow: 1.72 }, k: 0.062, top: 0.845, snow: 1.59, last: { Baldy: 2 }, lifts: { All: { Baldy: 49.5, 'Mineral Basin': 54.3 } } },
+  'park-city': { any: { mid: 31.1, k: 0.11, top: 0.808, snow: 1.35 }, k: 0.11, top: 0.808, lifts: { All: {} } },
   // Big Sky's steepness and ceiling for `any` come from 22 mountains fitted together. On its own records alone it did not pass.
   'big-sky': { any: { mid: 25.4, k: 0.181, top: 0.776 }, k: 0.089, top: 0.774, lifts: { All: { 'Shedhorn 4': 33.1, 'Lone Peak Tram': 39.3 } } },
   'whistler-blackcomb': { closed: true, any: { mid: 19.3, k: 0.408, top: 0.829 }, k: 0.373, top: 0.905, lifts: {
@@ -269,18 +274,18 @@ const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k:
 // How far the forecast of that gust is off (standard deviation, mph) 0 to 5 days ahead, measured in fall 2026. The chance is averaged over
 // that spread, so it moves toward the middle for days further out.
 const OFF = [1.2, 1.7, 2.6, 3.6, 5, 6.7], SPREAD = [[-1.6, 0.112], [-0.8, 0.236], [0, 0.304], [0.8, 0.236], [1.6, 0.112]];
-const holdChance = (id, steady, i) => {
-  const c = CHANCE[id]; if (!c || steady == null || !(i in OFF) || i > (c.days ?? 5)) return null;
-  const p = (mid, k, top) => 100 * SPREAD.reduce((s, [z, w]) => s + w * top / (1 + Math.exp(-k * (steady + z * OFF[i] - mid))), 0);
-  return { any: p(c.any.mid, c.any.k, c.any.top), lifts: Object.entries(c.lifts).map(([side, l]) => [side, Object.entries(l).filter(([name]) => i <= (c.last?.[name] ?? 5)).map(([name, mid]) => [name, p(mid, c.k, c.top)])]) };
+const holdChance = (id, steady, i, before) => {
+  const c = CHANCE[id]; if (!c || steady == null || !(i in OFF) || i > (c.days ?? 5) || (c.any.snow && before == null)) return null;
+  const p = (mid, k, top, snow = 0) => 100 * SPREAD.reduce((s, [z, w]) => s + w * top / (1 + Math.exp(-k * (steady + z * OFF[i] - mid) - (snow && snow * Math.log1p(before)))), 0);
+  return { any: p(c.any.mid, c.any.k, c.any.top, c.any.snow), lifts: Object.entries(c.lifts).map(([side, l]) => [side, Object.entries(l).filter(([name]) => i <= (c.last?.[name] ?? 5)).map(([name, mid]) => [name, p(mid, c.k, c.top, c.snow)])]) };
 };
 // The words for it. null = no chance worked out here, so the warning applies instead.
-const holdWord = (id, steady, i) => { const c = holdChance(id, steady, i); return c && (c.any < 17.5 ? '' : `${percent(c.any)} chance ${CHANCE[id].closed ? 'that upper lifts stay closed' : 'of lift wind holds'}`); };
+const holdWord = (id, steady, i, before) => { const c = holdChance(id, steady, i, before); return c && (c.any < 17.5 ? '' : `${percent(c.any)} chance ${CHANCE[id].closed ? 'that upper lifts stay closed' : CHANCE[id].any.snow ? 'of lift holds' : 'of lift wind holds'}`); };
 const windWord = (g, u, hold, chance) => chance != null && g != null ? [`${g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? 'windy' : 'very windy'}${g < 40 && !chance ? '' : `, gusts ${u.wind(g)}`}`, chance].filter(Boolean).join(', ') : hold ? `${g < 40 ? 'breezy' : g < 55 ? 'windy' : 'very windy'}, gusts ${u.wind(g)}, lifts may go on hold` : g == null ? '' : g < 25 ? 'light wind' : g < 40 ? 'breezy' : g < 55 ? `windy, gusts ${u.wind(g)}` : `very windy, gusts ${u.wind(g)}, lifts may close`;
 const US = { snow: v => (v < 1 ? v.toFixed(1) : String(Math.round(v))) + '″', wind: g => g + ' mph', temp: t => t + '°F' };
 // id = the ski area, for its own wind limit. Without one, only very strong gusts mention the lifts.
 const reason = (d, u = US, id) => [d.night >= 0.5 ? `${u.snow(d.night)} the night before${d.all >= 0.5 ? `, ${u.snow(d.all)} more that day and night` : ''}` : d.all >= 0.5 ? `${u.snow(d.all)} that day and night` : 'little or no new snow',
-  windWord(d.gust, u, mayHold(id, d.even ?? d.gust, d.i), holdWord(id, d.steady, d.i)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
+  windWord(d.gust, u, mayHold(id, d.even ?? d.gust, d.i), holdWord(id, d.steady, d.i, d.before)), d.rain ? 'rain possible' : `high ${u.temp(d.temp)}`, d.below ? 'rain at the base' : ''].filter(Boolean).join(', ');
 
 // Each refresh keeps what the last one said, so the page can show what changed. Kept: full-day snow for 10 days,
 // one copy at least every 5 hours, for up to 40 hours.
@@ -297,6 +302,17 @@ function keepPast(old, made) {
   const past = [...old.past ?? []], last = past.at(-1);
   if (!last || Date.parse(old.made) - Date.parse(last.made) >= 5 * HOUR) past.push(snapshot(old));
   return past.filter(p => Date.parse(made) - Date.parse(p.made) <= 40 * HOUR);
+}
+// Mid-mountain snow in the 24 hours before 6 AM on days 0 to 5, for the lift hold chances that use it. Hours already over are gone from a
+// forecast, so for yesterday and today it takes what the last copy made before that day said, or else the day's first copy.
+function snowBefore(data, id) {
+  const a = data.resorts.find(r => r.id === id)?.average?.mid ?? [], past = data.past ?? [];
+  return Array.from({ length: 6 }, (_, i) => {
+    const day = plus(data.start, i - 1), now = i && a[i * 2 - 2] != null && a[i * 2 - 1] != null ? a[i * 2 - 2] + a[i * 2 - 1] : null;
+    if (i > 1) return now == null ? null : +now.toFixed(1);
+    const p = past.filter(x => x.start < day).at(-1) ?? past.find(x => x.start === day), was = p?.r[id]?.mid?.[gap(p.start, day)];
+    return was == null && now == null ? null : +Math.max(was ?? 0, now ?? 0).toFixed(1);
+  });
 }
 // The saved forecast closest to a day old, at least 5 hours older than this one.
 function earlier(data) {
@@ -339,5 +355,5 @@ const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%
 const alertZones = resorts => [...new Set(resorts.flatMap(r => (r.zones ?? []).filter(z => /^[A-Z]{2}Z\d{3}$/.test(z))))];
 const alertsUrl = zones => 'https://api.weather.gov/alerts/active?zone=' + zones.join();
 const readAlerts = j => j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires, zones: p.geocode?.UGC }));
-globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, HOLDS, CHANCE, mayHold, holdChance, holdWord, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
+globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, HOLDS, CHANCE, mayHold, holdChance, holdWord, snowBefore, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
 })();

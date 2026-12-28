@@ -12,6 +12,8 @@ const HOLD_TESTS = {
   stowe: 'It was tested on 147 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 7 of 10. Days given under 10% had them on 3 of 77.',
   stratton: 'It was tested on 152 days since November 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 13 of 20. Days given under 10% had them on 2 of 63.',
   'big-sky': 'It was tested on 121 days since January 2026, always on weeks left out of the tuning. Days given 50% or more had holds on 10 of 15. Days given under 10% had them on 4 of 46.',
+  snowbird: 'It was tested on 142 days since January 2026, always on weeks left out of the tuning. Days given 50% or more had holds on 9 of 12. Days given under 10% had them on 8 of 94. In December 2026 it ran low: it said 4 such days and there were 7 out of 20.',
+  'park-city': 'It was tested on 133 days since December 2025, always on weeks left out of the tuning. Days given 50% or more had holds on 8 of 13. Days given under 10% had them on 4 of 49.',
   'whistler-blackcomb': 'It was tested on 594 days in winters 2016-17 to 2020-21 and since November 2025, always on weeks left out of the tuning. Days given 50% or more had two or more upper lifts closed on 19 of 30. Days given under 10% had that on 11 of 384. Last winter it ran low: it said about 10 such days and there were 17 out of 98.',
 };
 // Which models count more in the average, for the region on the screen.
@@ -86,14 +88,15 @@ const LIST = {
     tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas.' : '',
     misses: 'At windy stations in the West this fall, the average ran too low on the windiest days.', more: ['holds', 'line'] }) },
   holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance }) => {
-    const at = r && holds[r.id], given = r && chance, shut = r?.id === 'whistler-blackcomb';
+    const at = r && holds[r.id], given = r && chance, shut = r?.id === 'whistler-blackcomb', snowy = r?.id === 'snowbird' || r?.id === 'park-city';
     if (given) return {
-      lead: `The chance comes from our wind forecast and past lift records at ${r.name}.`,
+      lead: `The chance comes from our wind ${snowy ? 'and snow forecasts' : 'forecast'} and past lift records at ${r.name}.`,
       how: [
-        'We average the forecast gusts from 6 AM to 6 PM, with every model counted the same, then look up how often lifts were ' + (shut ? 'closed' : 'held') + ' on past days with that much wind.',
+        'We average the forecast gusts from 6 AM to 6 PM, with every model counted the same, then look up how often lifts were ' + (shut ? 'closed' : 'held') + ' on past days with that much wind' + (snowy ? ' and new snow.' : '.'),
+        snowy ? 'New snow is what we forecast at mid-mountain for the 24 hours before 6 AM. Here wind alone did not beat the usual rate of holds, but wind and new snow together did.' : '',
         'The chance also allows for how far off the wind forecast usually is. So it moves toward the middle for days further out.',
-        'Each lift has its own number, because some stand in more wind than others.',
-        shut ? 'It counts days when a lift never opened, once it had opened for the season. The records do not say why, so snow, visibility and avalanche work are in there too.' : 'A hold counts if it came between 8 AM and 3:30 PM, even a short one.',
+        r.id === 'park-city' ? 'No single lift there had enough holds yet for a chance of its own.' : 'Each lift has its own number, because some stand in more wind than others.',
+        shut ? 'It counts days when a lift never opened, once it had opened for the season. The records do not say why, so snow, visibility and avalanche work are in there too.' : 'A hold counts if it came between 8 AM and 3:30 PM, even a short one.' + (snowy ? ' The records do not say why, so avalanche work and other delays are in there too.' : ''),
       ],
       tested: HOLD_TESTS[r.id], misses: 'Wind direction was tried and did not clearly make it better. It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     if (at) return {
@@ -102,7 +105,7 @@ const LIST = {
       tested: 'Across five ski areas from December 8 to 27, 2026, it caught 15 of 21 days with two or more lifts on hold the day before, with 5 false alarms on 79 other days.',
       misses: 'It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     return {
-      lead: 'At Palisades Tahoe, Sugarloaf, Sunday River, Stowe, Stratton and Big Sky we give the chance that lifts go on wind hold, worked out from the gust forecast and past lift records. At Whistler Blackcomb it is the chance that upper lifts stay closed all day.',
+      lead: 'At Palisades Tahoe, Sugarloaf, Sunday River, Stowe, Stratton and Big Sky we give the chance that lifts go on wind hold, worked out from the gust forecast and past lift records. At Snowbird and Park City the chance also counts new snow, and covers holds for any reason. At Whistler Blackcomb it is the chance that upper lifts stay closed all day.',
       how: ['At Mammoth, Heavenly, Kirkwood and Deer Valley, “lifts may go on hold” shows when gusts pass a number set on each one’s own lift records.', `Everywhere else we have not tested a number. “Lifts may close” shows only for gusts of ${u.mph(55)} or more.`],
       misses: 'None of this uses live lift status.', more: ['weather'] }; } },
   ground: { name: 'Snow on the ground', brief: ({ d }) => d?.region === 'bc-new-england' ? {
