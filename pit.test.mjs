@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -73,4 +73,25 @@ test('a report is plain data for all aspects or a few, and draws the same after 
   assert.equal(side(back, 'NE'), side(r, 'NE')); assert.match(side(r, 'NE'), /You: 12″, facets|You: 30 cm, facets/); assert.match(side(r, 'NE'), /&#60;img/); assert.doesNotMatch(side(r, 'flat'), /You/); assert.equal(sides(r).match(/data-side/g).length, 1); assert.equal(problems(r), '');
   back.seen.sides.NE.on = new Date(t - 9 * DAY).toISOString().slice(0, 10); assert.ok(daysOld(back.seen.sides.NE.on, t) >= 8); assert.doesNotMatch(side(back, 'NE'), /You: /); assert.match(side(back, 'NE'), /buried these layers deeper/);
   assert.match(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'Wind Slab', likely: 'likely', where: [['Above treeline', ['N', 'NE']]] }] } }), /Wind Slab.*Above treeline: N, NE/); assert.doesNotMatch(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'x', where: [] }] } }), /href/);
+});
+
+// Tiles of a made-up slope: height rises north and east by so many meters per meter, near 40 N, 106 W
+const tiles = (north, east, { missing = false, noise = 0 } = {}) => async (z, x, y) => {
+  if (missing && z === Z) return null;
+  const d = new Uint8ClampedArray(SIZE * SIZE * 4), n = SIZE * 2 ** z, M = 111195, c = Math.cos(40 * Math.PI / 180);
+  for (let j = 0; j < SIZE; j++) { const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y * SIZE + j + .5) / n))) * 180 / Math.PI; for (let i = 0; i < SIZE; i++) { const lon = (x * SIZE + i + .5) / n * 360 - 180, h = Math.round((3000 + (lat - 40) * M * north + (lon + 106) * M * c * east + 32768) * 256), k = (j * SIZE + i) * 4; d[k] = (h >> 16) + (noise && (i * 7 + j) % noise === 0 ? 1 : 0); d[k + 1] = h >> 8 & 255; d[k + 2] = h & 255; } }
+  return d;
+};
+test('the ground gives height, steepness and the way it faces, across tile edges and from the coarser map', async () => {
+  for (const [n, e, aspect] of [[-.7, 0, 0], [0, -.7, 90], [.7, 0, 180], [0, .7, 270], [-.5, .5, 315]]) for (const missing of [false, true]) {
+    const g = await point(40, -106, tiles(n, e, { missing })); near(g.elev, 3000, .5); near(g.slope, Math.atan(Math.hypot(n, e)) * 180 / Math.PI, .3); near(Math.abs((g.aspect - aspect + 180) % 360 - 180), 0, .3); assert.equal(g.fine, !missing);
+  }
+  // The corner where four tiles meet, both ways
+  const m = 2 ** Z, x = Math.floor(74 / 360 * m), lon = x / m * 360 - 180, y = Math.round((.5 - Math.asinh(Math.tan(40 * Math.PI / 180)) / 2 / Math.PI) * m), lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / m))) * 180 / Math.PI;
+  for (const missing of [false, true]) { const asked = new Set(), t = tiles(-.7, 0, { missing }), g = await point(lat, lon, (...a) => { asked.add(a.join()); return t(...a); }); near(g.slope, 35, .5); assert.ok([...asked].filter(k => k.startsWith(Z)).length === 4, [...asked].join(' ')); }
+});
+test('a browser that changes the colors, or a map that does not answer, gives the old 90 m grid', async () => {
+  await assert.rejects(point(40, -106, tiles(-.7, 0, { noise: 50 })), /changes the map/); await assert.rejects(point(40, -106, async () => null), /no map/);
+  const was = globalThis.fetch; globalThis.fetch = async u => { assert.match(String(u), /elevation\?/); return { ok: true, json: async () => ({ elevation: [3000, 2937, 3063, 3000, 3000] }) }; };
+  try { const g = await ground(40, -106, async () => { throw new Error('off'); }); assert.equal(g.elev, 3000); near(g.slope, 35, .1); near(g.aspect, 0, .1); } finally { globalThis.fetch = was; }
 });
