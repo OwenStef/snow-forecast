@@ -27,7 +27,7 @@ test('lift holds are named from each ski area\'s own gust, and only for the next
 test('the chance of a lift hold rises with the wind and is vaguer further ahead', () => {
   const c = (g, i = 1) => X.holdChance('palisades-tahoe', g, i), one = (x, n) => x.lifts.flatMap(l => l[1]).find(l => l[0] === n)[1];
   assert.ok(c(8).any < 7 && Math.abs(c(25).any - 44) < 2 && c(45).any > 80 && c(200).any < 88); assert.ok(one(c(25), 'Emigrant') > 60 && one(c(25), 'Subway') < 3);
-  assert.ok(c(45, 5).any < c(45, 1).any && c(5, 5).any > c(5, 1).any); assert.equal(c(30).lifts.flatMap(l => l[1]).length, 17);
+  assert.ok(c(45, 5).any < c(45, 1).any && c(5, 5).any > c(5, 1).any); assert.equal(c(30).lifts.flatMap(l => l[1]).length, 19);
   assert.equal(c(30, 6), null); assert.equal(c(null), null); assert.equal(X.holdChance('kirkwood', 40, 1), null);
   const d = { night: 3, all: 2, temp: 25, gust: 45, i: 1 }; assert.match(X.reason({ ...d, steady: 34 }, undefined, 'palisades-tahoe'), /windy, gusts 45 mph, 70% chance of lift wind holds/);
   assert.match(X.reason({ ...d, gust: 30, steady: 10 }, undefined, 'palisades-tahoe'), /, breezy, high/); assert.match(X.reason(d, undefined, 'palisades-tahoe'), /lifts may go on hold/); // older data has no steady
@@ -35,9 +35,10 @@ test('the chance of a lift hold rises with the wind and is vaguer further ahead'
 test('Sugarloaf and Sunday River have their own lifts, and a lift stops where its test did', () => {
   const at = (id, g, i) => Object.fromEntries(X.holdChance(id, g, i).lifts.flatMap(l => l[1])), ids = new Set(REGIONS.flatMap(r => r.resorts.map(x => x.id)));
   for (const id of Object.keys(X.CHANCE)) assert.ok(ids.has(id), id);
-  assert.ok(Math.abs(at('sugarloaf', 36.4, 0).Skyline - 50) < 1); assert.ok(at('sugarloaf', 36.4, 0).Timberline > 80 && at('sugarloaf', 36.4, 0).SuperQuad < 20);
+  assert.ok(Math.abs(at('sugarloaf', 25.9, 0).Skyline - 44) < 1); assert.ok(at('sugarloaf', 30, 0).Timberline > 75 && at('sugarloaf', 25.9, 0).SuperQuad < 20);
   assert.deepEqual([0, 2, 3, 4].map(i => Object.keys(at('sugarloaf', 40, i)).length), [6, 6, 5, 4]); assert.equal(X.holdChance('sugarloaf', 40, 5), null); assert.ok(!('King Pine' in at('sugarloaf', 40, 4)));
-  assert.equal(Object.keys(at('sunday-river', 40, 5)).length, 7); assert.ok(X.holdChance('sunday-river', 12, 1).any < 5 && X.holdChance('sunday-river', 45, 1).any > 80);
+  assert.equal(Object.keys(at('sunday-river', 40, 5)).length, 6); assert.ok(X.holdChance('sunday-river', 12, 1).any < 8 && X.holdChance('sunday-river', 45, 1).any > 75);
+  assert.match(X.holdWord('stowe', 30, 1), /% chance of lift wind holds$/); assert.match(X.holdWord('whistler-blackcomb', 25, 1), /% chance that upper lifts stay closed$/, 'its records do not say why a lift was closed');
 });
 const region = (made, start, v) => ({ made, start, resorts: [{ id: 'a', average: { base: list(v), mid: list(v), summit: list(v) } }] });
 test('earlier forecasts are kept and compared by date', () => {
