@@ -537,6 +537,23 @@ export const GUSTS = {
     ukmo_global_deterministic_10km: 1.1, meteofrance_arpege_world: 0.5, cma_grapes_global: 0.8,
   },
 };
+// How much each model counts toward the low temperature, on days 1 to 7 in the western US. Fitted to 840 SNOTEL stations on winter 2024-25.
+// Checked on winter 2025-26 it missed by 16% less than an equal average, and on real forecasts from fall 2026 by 10% less on day 1, 9% on day 2
+// and 3% on day 7. The UK Met and CMA models run far too cold at night. At 602 airport, road and fire weather stations it was 6% to 17% closer too.
+export const LOWS = {
+  west: {
+    ecmwf_ifs025: 1, ecmwf_aifs025_single: 0.5, gfs_global: 0.5, ncep_nbm_conus: 5, gfs_hrrr: 0.5, icon_global: 0.6, gem_global: 0.5,
+    ukmo_global_deterministic_10km: 0.8, meteofrance_arpege_world: 0.7, jma_gsm: 0.5, cma_grapes_global: 0.5,
+  },
+};
+// The same for the high of the day. The models run about 2 F too cold there, so `add` is put on top, in F. Weights alone did not hold up in fall.
+// Together they missed by 15% less on winter 2025-26 and 6% to 8% less this fall at SNOTEL stations, and by 14% to 27% less at the other 602.
+export const HIGHS = {
+  west: {
+    ecmwf_ifs025: 1, ecmwf_aifs025_single: 0.5, gfs_global: 0.5, ncep_nbm_conus: 3.6, gfs_hrrr: 0.5, icon_global: 1.7, gem_global: 0.5,
+    ukmo_global_deterministic_10km: 0.5, meteofrance_arpege_world: 0.6, jma_gsm: 0.5, cma_grapes_global: 1, add: 1.6,
+  },
+};
 // Who looks after a backcountry spot, for its parking and access rules. These are links only: their maps and words are their own.
 const GBA = 'Granite Backcountry Alliance', gba = 'https://granitebackcountryalliance.org/', CTA = 'Catamount Trail Association', cta = 'https://catamounttrail.org/bc-zones/bc-zones/';
 export const GUIDES = {

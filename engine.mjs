@@ -1,6 +1,6 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
 import { GAUGES } from './gauges.mjs';
-import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS, GUSTS } from './places.mjs';
+import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS, GUSTS, LOWS, HIGHS } from './places.mjs';
 import { program } from './own.mjs';
 import { wall } from './clock.mjs';
 import './public/extras.js';
@@ -121,6 +121,14 @@ export function average(lists) {
 export const weight = (id, day, weights) => day <= 4 ? WEIGHTS[weights]?.[id]?.[day === 1 ? 0 : 1] ?? 1 : 1;
 // The same for gusts, from the region's list in GUSTS.
 export const gustWeight = (id, day, weights) => day <= 3 ? GUSTS[weights]?.[id] ?? 1 : 1;
+// And for low temperatures, from LOWS.
+export const lowWeight = (id, day, weights) => day <= 7 ? LOWS[weights]?.[id] ?? 1 : 1;
+export const highWeight = (id, day, weights) => day <= 7 ? HIGHS[weights]?.[id] ?? 1 : 1;
+// The high of the day. list = its 12-hour averages. Only the 6 AM to 6 PM blocks were checked, so nights keep the equal average.
+export function highs(by, weights) {
+  const even = blend(by, null), up = blend(by, weights, highWeight);
+  return even.map((x, b) => x == null || b % 2 || b >= 14 ? x : up[b] + (HIGHS[weights]?.add ?? 0));
+}
 export function blend(by, weights, count = weight) {
   return Array.from({ length: BLOCKS }, (_, b) => {
     let v = 0, w = 0;
@@ -389,7 +397,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
     for (const e of ['base', 'mid', 'summit']) r.average[e] = blend(Object.fromEntries(all.map(([id, x]) => [id, x.snow[e]])), weights).map(x => round(x, 2));
     const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
     // even and steady count every model the same. The lift warnings and chances were set on them.
-    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: blend(Object.fromEntries(all.map(([id, x]) => [id, x.gust])), weights, gustWeight).map(x => round(x, 0)), even: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: blend(Object.fromEntries(all.map(([id, x]) => [id, x.lo])), weights, lowWeight).map(x => round(x, 0)), hi: highs(Object.fromEntries(all.map(([id, x]) => [id, x.hi])), weights).map(x => round(x, 0)), wind: mean(x => x.wind, 0), gust: blend(Object.fromEntries(all.map(([id, x]) => [id, x.gust])), weights, gustWeight).map(x => round(x, 0)), even: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+    r.wx.lo = r.wx.lo.map((x, b) => x == null || r.wx.hi[b] == null ? x : Math.min(x, r.wx.hi[b])); // weighed differently, so on a flat day they could cross
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
     areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, weights, region.scale, drops[r.id])])) };

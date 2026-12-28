@@ -251,7 +251,7 @@ const md=s=>new Date(s.slice(0,10)+'T12:00Z').toLocaleDateString('en-US',{timeZo
 const method=(k,text='How this is calculated')=>`<button class="how" data-how="${k}">${text}</button>`,INFO='<button class="how i" data-how="best" aria-label="How the best day is picked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg></button>';
 const HOW=document.getElementById('how');let ASKER='';
 function showHow(k){const mix=!D||['favorites','regions','backcountry','compare','sources','map'].includes(here()),d=mix?null:D,r=d&&d.resorts.find(x=>x.id===here());
- const u={temp:degs,mph,inch,warmer:CM?'0.65°C':'3.6°F',climb:CM?'100 m':'1,000 ft'},c={d,r,u,holds:X.HOLDS,chance:!!r&&!!X.CHANCE[r.id]&&r.wx.steady?.some((v,b)=>!(b%2)&&X.holdChance(r.id,v,b/2,r.wx.before?.[b/2])),runs:d&&ODDS[d.region]?.runs};
+ const u={temp:degs,mph,inch,warmer:CM?'0.65°C':'3.6°F',add:CM?'0.9°C':'1.6°F',climb:CM?'100 m':'1,000 ft'},c={d,r,u,holds:X.HOLDS,chance:!!r&&!!X.CHANCE[r.id]&&r.wx.steady?.some((v,b)=>!(b%2)&&X.holdChance(r.id,v,b/2,r.wx.before?.[b/2])),runs:d&&ODDS[d.region]?.runs};
  HOW.innerHTML=`<div class="bar"><h2 id="howt" tabindex="-1">${Methods.LIST[k].name}</h2><button class="x" data-close aria-label="Close">✕</button></div>${Methods.draw(k,c,E)}`;
  if(!HOW.open){ASKER=k;HOW.showModal()}HOW.scrollTop=0;document.getElementById('howt').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-how]');if(b)showHow(b.dataset.how);else if(e.target===HOW||e.target.closest?.('#how [data-close],#how a'))HOW.close()});
