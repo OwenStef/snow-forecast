@@ -4033,7 +4033,7 @@ run("Done leads back to the page and the control you came from", async (open2) =
 run("every Customize screen has an address, and a wrong one shows the settings", async (open2) => {
   const p = await open2("#settings/nothing", { prefs: { fav: ["alta"] } });
   await p.h1("Settings");
-  for (const [k, title] of [["forecast", "Forecast page"], ["areas", "Ski area pages"], ["favorites", "Favorites"], ["regions", "Regions"], ["backcountry", "Backcountry regions"]]) {
+  for (const [k, title] of [["forecast", "Forecast page"], ["areas", "Ski area pages"], ["favorites", "Favorites"], ["regions", "Regions"], ["backcountry", "Backcountry"]]) {
     await p.goto(base + "#settings/" + k);
     await p.h1(title);
     shim_assert_default.ok(await p.locator(".drag li").count(), k);
@@ -4053,6 +4053,15 @@ run("the widget is folded away, and its link knows the ski area you came from", 
   shim_assert_default.equal(await p.getAttribute("#widget .get", "href"), "widget/?area=kirkwood");
   await p.click("[data-units=metric]");
   shim_assert_default.equal(await p.locator("#widget .get").isVisible(), true);
+  await p.click('[href="#settings/areas"]');
+  await p.h1("Ski area pages");
+  await p.click("[data-edit]");
+  await p.h1("Settings");
+  shim_assert_default.equal(await p.locator("#widget .get").isVisible(), true, "open while you look around the settings");
+  await done(p);
+  await p.h1("Kirkwood");
+  await settings(p);
+  shim_assert_default.equal(await p.locator("#widget .get").isVisible(), false, "closed the next time");
   const q = await open2("#kirkwood", { prefs: { fav: ["alta"] } });
   await q.h1("Kirkwood");
   await settings(q);
@@ -4099,4 +4108,61 @@ run("moving a row says where it is now", async (open2) => {
   await p.click('li[data-id=roads] [data-move="-1"]');
   shim_assert_default.equal(await p.textContent("#count"), "Chain controls, 1 of 10");
   shim_assert_default.equal(await p.evaluate(() => document.activeElement.className), "grip", "the next tap does not move it back");
+});
+run("a tap on the handle opens the arrows and changes no order", async (open2) => {
+  const p = await open2("#settings/forecast");
+  await p.h1("Forecast page");
+  const g = p.locator("li[data-id=kirkwood] .grip");
+  shim_assert_default.equal(await g.getAttribute("aria-expanded"), "false");
+  await g.click();
+  shim_assert_default.equal(await g.getAttribute("aria-expanded"), "true");
+  shim_assert_default.equal((await p.prefs())?.mine?.tahoe, void 0);
+  shim_assert_default.notEqual((await p.prefs())?.sort, "mine");
+  await g.click();
+  shim_assert_default.equal(await g.getAttribute("aria-expanded"), "false");
+  await p.waitForTimeout(700);
+  await p.evaluate(() => document.querySelector("li[data-id=kirkwood] .grip").click());
+  shim_assert_default.equal(await g.getAttribute("aria-expanded"), "true", "a click with no pointer works too");
+});
+run("Customize opened straight from a page closes back to it", async (open2) => {
+  const p = await open2("#regions", { prefs: { regions: { order: [], off: ["utah", "tahoe"] } } });
+  await p.h1("Find a ski area");
+  await p.click("[data-pass=ikon]");
+  await p.click('a[href="#settings/regions"]');
+  await p.h1("Regions");
+  shim_assert_default.equal(await p.textContent("[data-edit]"), "Done");
+  await p.click("[data-edit]");
+  await p.h1("Find a ski area");
+  await customize(p, "regions");
+  shim_assert_default.match(await p.textContent("[data-edit]"), /Settings/);
+});
+run("the forecast settings follow the backcountry region on screen", async (open2) => {
+  const p = await open2("#bc-california");
+  await p.h1("Most at");
+  await customize(p, "forecast");
+  shim_assert_default.match(await p.textContent("#app"), /Ski areas in California/);
+  await done(p);
+  shim_assert_default.equal(await p.evaluate(() => location.hash), "#bc-california");
+});
+run("a new order for your favorites shows on the Favorites page", async (open2) => {
+  const p = await open2("#favorites", { prefs: { fav: ["alta", "kirkwood"] } });
+  await p.h1("Most at");
+  await p.selectOption("#fsort", "name");
+  await customize(p, "favorites");
+  await p.click("li[data-id=kirkwood] .grip");
+  await p.click('li[data-id=kirkwood] [data-move="-1"]');
+  await done(p);
+  await p.h1("Most at");
+  shim_assert_default.equal(await p.inputValue("#fsort"), "mine");
+  shim_assert_default.match(await p.locator(".list .go").first().textContent(), /Kirkwood/);
+});
+run("no tab is lit in the settings", async (open2) => {
+  const p = await open2("#kirkwood");
+  await p.h1("Kirkwood");
+  shim_assert_default.equal(await p.locator("nav [aria-current]").count(), 1);
+  await settings(p);
+  shim_assert_default.equal(await p.locator("nav [aria-current]").count(), 0);
+  await p.click('[href="#settings/areas"]');
+  await p.h1("Ski area pages");
+  shim_assert_default.equal(await p.locator("nav [aria-current]").count(), 0);
 });

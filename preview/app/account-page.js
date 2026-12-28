@@ -6,8 +6,10 @@ const run=async f=>{say('');try{await f()}catch(e){show();say(e.message)}};
 const form=$('signin')||$('signup'),go=form.querySelector('button');
 function show(){const s=A.session();$('out').hidden=!!s&&!!$('in');if($('in')){$('in').hidden=!s;if(s)$('who').textContent='Signed in as '+s.email+'.';calm()}}
 // Back to the page of the app you came from
-try{const h=sessionStorage.getItem('storm-at');if(h)for(const a of document.querySelectorAll('a[href="./"]')){a.href='./#'+encodeURIComponent(h);if(h==='settings'&&a.textContent.startsWith('‹'))a.textContent='‹ Back to settings'}}catch{}
+try{const h=sessionStorage.getItem('storm-at');if(h)for(const a of document.querySelectorAll('a[href="./"]')){a.href='./#'+encodeURIComponent(h);if(a.textContent.startsWith('‹')&&h!=='forecast')a.textContent=h==='settings'?'‹ Back to settings':'‹ Back'}}catch{}
 const home=()=>document.querySelector('a[href^="./"]').href;
+// The link back returns to the very page you left, still open where it was, when that page is the one before this.
+addEventListener('click',e=>{const a=e.target.closest('a[href^="./"]');if(!a?.textContent.startsWith('‹'))return;const was=document.referrer&&new URL(document.referrer);if(was&&history.length>1&&was.origin===location.origin&&[new URL('./',location).pathname,new URL('index.html',location).pathname].includes(was.pathname)){e.preventDefault();history.back()}});
 let busy=false;
 form.addEventListener('submit',e=>{e.preventDefault();if(busy)return;run(async()=>{
  if(!form.username.value.trim()||!form.password.value)return say('Enter your email and a password.');
