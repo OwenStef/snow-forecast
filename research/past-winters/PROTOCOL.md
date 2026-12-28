@@ -4,7 +4,8 @@ Written December 28, 2026, from the "Worth trying first" list in `../outside-pro
 
 ## Data
 - **Forecasts as issued, 00Z runs**, every second day, November 1 to April 30, days 1 to 7 ahead. Day 1 runs from 06Z to 06Z the next day, and so on.
-  - ECMWF's single run and its 50-run ensemble, from WeatherBench 2 (single run ends early January 2023).
+  For US observers, who mostly read in the morning, days run from 12Z to 12Z.
+  - ECMWF's single run and its 50-run ensemble, from WeatherBench 2 (single run to the end of 2022, then ECMWF's open data from January 18, 2023, on a coarser grid).
   - NOAA's 31-run GEFS and GFS, from dynamical.org. Its GFS starts in May 2021, so in 2020-21 the GEFS control run stands in.
   - NBM, water, from NOAA's archive on Amazon.
 - **Missing: 8 of the site's 11 models.** No free archive of them reaches these winters. Every "average" below is made of ECMWF, GFS and NBM only.
