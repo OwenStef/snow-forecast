@@ -3,6 +3,7 @@
 // needs nothing new: { id, name, credit, link, read, km, elev, days: { 'YYYY-MM-DD': { fall } } }, where fall is the running total in inches at the end of that local day.
 // Canada gets the average of several weather models, which came much closer to hand-measured snow than the page's one model (README, Modeled
 // snow pits). In Alaska and Switzerland an average did no better or worse, so every other point keeps the page's one model.
+import { place } from './places.mjs';
 import { dayShare, snowShare } from './phase.mjs';
 const DAY = 864e5, H = 36e5, iso = t => new Date(t).toISOString().slice(0, 10);
 const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
@@ -73,9 +74,10 @@ export async function local(lat, lon, elev, from, now = Date.now(), tz = Math.ro
 }
 // The weather model has far too little rain and snow in Australia's high country: at Spencers Creek it left 40% of the measured snow over 8
 // winters, and at 1,460 m, at Three Mile Dam, about the right amount. So there it gets more, up to 2.4 times from 1,600 m up.
+// In the Tatras its snow was 30% too shallow on 149 pits, about the same every winter, and 1.6 times as much was right.
 export function wetter(raw, lat, lon, elev) {
-  if (!(lat < -33 && lat > -44 && lon > 140 && lon < 155 && elev > 1400)) return raw;
-  const by = 1 + 1.4 * Math.min(1, (elev - 1400) / 200); return { ...raw, p: raw.p.map(x => x * by), ...(raw.sn && { sn: raw.sn.map(x => x * by) }) };
+  const au = lat < -33 && lat > -44 && lon > 140 && lon < 155 && elev > 1400, tatras = place(lat, lon) === 'tatras' && elev > 800; if (!au && !tatras) return raw;
+  const by = au ? 1 + 1.4 * Math.min(1, (elev - 1400) / 200) : 1 + .6 * Math.min(1, (elev - 800) / 200); return { ...raw, p: raw.p.map(x => x * by), ...(raw.sn && { sn: raw.sn.map(x => x * by) }) };
 }
 // NOAA's own estimate of the snow on the ground today, on a 1 km map of the lower 48 and southern Canada: { swe [mm of water], depth [cm] } or null.
 const NOAA = 'https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer/identify?';

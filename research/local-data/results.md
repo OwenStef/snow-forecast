@@ -114,3 +114,15 @@ Depth in 47 pits near 3 stations, full model: as now 30%, 48%; adjusted 27%, 40%
 Pull request 58 changed the weak layer order after that. The page shows the same locked pits run through it, with nothing chosen from them: first weak layer 52% interior BC, 65% Rockies, 38% coast, 74% Alaska, 50% Scandinavia, 48% south.
 Against the bar in PROTOCOL.md: interior BC, Alaska and the Southern Hemisphere pass everything. The Rockies, coastal BC and Scandinavia pass on types and depth only. The Alps group (82 pits, 55 from northern Spain) passed on paper, but stays closed because of the 17 pits from the Alps proper.
 These 588 pits are now used. 398 of locked-round2.json are not.
+
+# Round 3, December 28: the Alps, the Tatras, the Pyrenees and Norway
+1,488 learning pits from LAWIS and regObs (new-pits), then 382 locked ones scored once (results-round3-final.txt).
+- Learning pits, another winter's pit in brackets: types Alps 53% (44%), Tatras 52% (42%), Pyrenees 52% (39%), Norway 54% (42%). Depth misses: 24% (36%), 33% (32%), 22% (31%).
+- Own grain types for a region, on squares left out: Alps 53.3% to 56.0% (give or take 0.5), Tatras 52.0% to 53.4% (0.9), Pyrenees no gain, Norway +1 (0.6). Used for the Alps and Tatras.
+- Tatras: 30% too shallow, every winter. 1.6 times the precipitation brings the miss from 33% to 24%.
+- Norway: regObs keeps a depth only when the pit reached the ground, about 58% of pits, which favors thin snow. The model reads 22% too deep on those (median pit is 0.82 of ours). With 150 pits that stopped short counted as lower limits, the median pit is 0.92 of ours. No change.
+- Northern Spain: 30% too shallow, but all 125 learning pits are from one valley, so nothing was fitted.
+- First weak layer on 214 Alps learning pits 55%, best fixed depth (30%) 54%.
+- Final: Alps 149 pits, depth 22%, types 54%, first weak layer 68% in 37 pits (fixed depth 70%). Tatras 80, 19%, 54%, 77% in 13 (62%). Pyrenees 54, 22%, 52%, 54% in 13 (54%). Norway 99, 33%, 50%, 46% in 28 (50%).
+- Against the bar: the Tatras pass everything. The Alps and Pyrenees pass on types and depth, and open with the plain warning about weak layers.
+- The locked Alps pits are all from Austria (97) and Italy (52). The 17 round 2 pits from across the Alps, looked at again: types 36%, against 31% before. They are used, so this only shows that Switzerland and France are less sure.
