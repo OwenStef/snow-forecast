@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Modeled snow pit · Storm Sense</title>
+<html lang="en"><head><meta charset="utf-8"><title>Snowpack · Storm Sense</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#22395f"><meta name="robots" content="noindex">
 <link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="pit.css"></head><body><main>
-<p class="back"><a href="../#map">‹ Back to the map</a></p>
-<h1>Modeled snow pit (a test)</h1>
+<link rel="stylesheet" href="pit.css?v=2"></head><body><nav aria-label="Sections"><a href="../#favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>Favorites</a><a href="../#forecast"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Forecast</a><a href="../#regions"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>Regions</a><a href="../#backcountry"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-12 4 7 2-3L21 19z"/></svg>Backcountry</a><a href="../#map"><svg viewBox="0 0 24 24"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>Map</a><a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5c3-2 5 2 8 0s5-2 8 0v15H4zM4 10.5c3-2 5 2 8 0s5-2 8 0M4 15.5h16"/></svg>Snowpack</a></nav><main>
+<p class="back" id="back" hidden><a href="./#">‹ Pick another place</a></p>
+<h1>Snowpack</h1>
 <p id="where" class="s"></p>
-<div class="caution"><b>This is a test of a computer model, not a real pit.</b> Nobody measured these layers. It can miss weak layers that are there and show ones that are not, so never use it to judge whether a slope is safe. In our test, the first weak layer it listed was not one the observer marked in <span id="odds">3 of 10</span> pits. <span id="center"></span></div>
-<section id="wait" aria-live="polite"><p id="step">Starting.</p><progress id="bar" max="100" value="2"></progress></section>
+<div class="caution"><b>This is a test of a computer model, not a real pit.</b> Nobody measured these layers. It can miss weak layers that are there and show ones that are not, so never use it to judge whether a slope is safe. <span id="test" hidden>In our test, the first weak layer it listed was not one the observer marked in <span id="odds">3 of 10</span> pits. <span id="center"></span></span></div>
+<section id="start" hidden><div id="saved"></div><div id="pick"></div></section>
+<section id="wait" aria-live="polite" hidden><p id="step">Starting.</p><progress id="bar" max="100" value="2"></progress></section>
 <section id="out" hidden></section>
 </main><script src="../avalanche.js?v=5"></script><script type="module" src="page.mjs"></script></body></html>

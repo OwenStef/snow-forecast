@@ -127,9 +127,13 @@ The Snowpack section draws snow depth at a station, from the last bare ground to
 
 Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces that later storms buried, and names what the weather then can form: rain, thaw and freeze (crusts), or air that was cold for the depth or swung widely (facets). `stack()` settles each day's snow to the measured depth to place them. It is an estimate from one station: it misses surface hoar and wind, and says nothing about stability. On 2026-12-27 it found 4 of 7 dated layers that forecasters had described near its stations, within about 2 days: the misses were the December 15 crust at Stevens Pass and the December 23 layers at Stevens and Snoqualmie.
 
-## Modeled snow pits
+## Snowpack tab
 
-The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a snowpack for flat ground and 8 aspects at any point in the western US, western Canada and Alaska. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`).
+The Snowpack tab is `pit/`, a page of its own with the site's tab bar. It starts with a map, a search and your location (`pick.mjs`), and the map's Snowpack layer leads to it too. `pit/#LAT,LON` builds a snowpack for flat ground and 8 aspects at any point in the western US, western Canada and Alaska. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`). The tab bar is written in both `index.html` files, so change them together.
+
+- **Name:** the model is SNOWPACK, by SLF. The page credits it and says that this tab is not an SLF product. Keep both.
+- **Report:** `view.mjs` turns the model's output into one plain object, `make()`, and draws it, `side()`. A stored report can be drawn again with `open()` in `page.mjs`, without the model. `center.mjs` finds the avalanche center and its problems.
+- **What a skier adds:** `add.mjs` is the form and `seen.mjs` says what it holds: depth, layers, wind, signs and a note for each aspect. It is kept on the device by point. It is shown beside the model, labeled as theirs, and changes nothing the model says, because the test results are only for the model. Layers more than 2 days old are listed but not drawn. Never let it say that a slope is fine.
 
 - **Model:** SNOWPACK by SLF (LGPL 3.0), compiled for browsers. `snowpack/build.sh` builds it again from a pinned commit with our small patch. Keep `SOURCE.md` and the license beside it.
 - **Weather:** ECMWF's 9 km hourly model since October 1, from Open-Meteo. Its normal address goes back about 90 days. After that the page asks its archive, `historical-forecast-api.open-meteo.com`.
