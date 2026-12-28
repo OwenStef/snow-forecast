@@ -151,3 +151,9 @@ Forecasters name a layer by the day it was buried and the weather that made it. 
 - Not used to choose: results/weather-errors.txt. Depth from 3.9% too shallow to 1.1% too deep, average log miss .218 to .208, typical miss the same at 16%. Layer types +0.6 (0.5 either way), sunny slopes +2.0 (1.1), hardness a little better, base -2.1 (2.1). First pick unchanged, one of three about +1. On the tuning pits layer types changed by -0.4 (0.5), so the gain in types is small and unsure.
 - These pits have all been scored before. locked-round3.json is still unread.
 - Outside the western US only the rain fix applies. far.mjs was learned with the old sky and needs new runs first. Swiss and Finnish stations agree with .88 (research/local-data).
+
+## Are the nights too cold in the western US? (Dec 28)
+Asked by the local data work, which found ECMWF's nights 3 to 5 C too cold at Swiss stations. forcing.mjs moves only the daily mean to SNOTEL, so cold nights would leave warm days.
+- 54 SNOTEL stations, 4,093 days from November on, in the winters of the tuning pits. Median error of the model at the station's height: low -1.1 C, high -2.8, mean -1.4. Clear days: -2.0, -3.6, -1.8.
+- After the daily mean is moved: low +0.3, high -1.1 (clear days -0.1 and -1.5). So the days do not end up too warm. If anything they are a little cool, and SNOTEL sensors can read warm in the sun, so some of that may be the sensor.
+- No change made. Script: scripts/weather-errors/night.py.
