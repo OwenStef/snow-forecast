@@ -11,7 +11,7 @@ const CLASSES = 'NRXFDSCM', DAY = 864e5, { log1p, log, min, max, abs } = Math, c
 // chance is best, and the rest gets its next best grain type. Real crusts are about pencil hard.
 const CRUST = .07, THICK = 3, FIRM = 3.5;
 // profile = one entry of read() in model.mjs. place = { lat, lon, elev, aspect in degrees, or null on flat ground }. Adds profile.kinds and
-// replaces hard and gs. own keeps the model's hardness, which weak() was tested with.
+// replaces hard and gs. grain keeps the model's grain size, which weak() was tested with.
 export function observe(p, place) {
   const n = p?.h?.length ?? 0; if (n < 3) return p;
   const H = p.h[n - 1], top = p.h.map(x => H - x), bot = p.h.map((_, i) => H - (i ? p.h[i - 1] : 0)), hard = p.hard.slice(0, n).map(abs), T = p.T.slice(-n), age = p.age, own = p.g.slice(0, n).map(kind);
@@ -41,7 +41,7 @@ export function observe(p, place) {
     let b = a; while (bot[a] - top[b] < THICK && (a > i || b < k)) a > i ? a-- : b++;
     for (let j = a; j <= b; j++) { kinds[j] = 'C'; firm[j] = max(firm[j], FIRM); }
   }
-  return Object.assign(p, { kinds, hard: firm, gs: wide, own: hard });
+  return Object.assign(p, { kinds, hard: firm, gs: wide, grain: p.gs.slice(0, n) });
 }
 const WEIGHTS = [
   [3.908, 1.5573, 0.14674, 1.7948, -2.6152, -1.9077, -0.38417, -2.4998, 1.0988, -0.31645],
