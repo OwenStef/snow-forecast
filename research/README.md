@@ -45,6 +45,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 | [wind-snow](wind-snow/PROTOCOL.md) | Can wind tell which slopes are loaded? | **Not used.** Every version scored below the 0.70 set beforehand on the main test |
 | [weather-models](weather-models/results-hrrr-analysis-winters.txt) | Which HRRR hours can be trusted for snow? | Hours 7 to 12 came closest to the gauges. The first hours miss a lot of mountain snow. Not used yet |
 | [snow-science](snow-science/snow-science-for-better-forecasts.md) | What do published studies and forecasters say? | Reading, ranked ideas, and small tests |
+| [forecaster-methods](forecaster-methods/README.md) | How do forecasters get from weather to layers, and do their rules hold in real pits? | Crusts follow aspect in the western US but hardly in the Alps or Norway. Facets sit beside 47 to 70% of crusts, depending on the region |
 | [professional-reports](professional-reports/README.md) | Do simple dry-spell rules find the weak layer? | **Not used.** Guessing the usual depth did better |
 | [forecast-source.md](forecast-source.md) | Can the site stop depending on the daily call limit? | **Used** for Tahoe. The plan for the other regions is in the file |
 | [feature-ideas](feature-ideas/ideas.md) | What do skiers wish for? | Most of the list is now built |

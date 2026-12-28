@@ -1,0 +1,95 @@
+pits Counter({'Alps': 8074, 'Norway/Sweden': 3972, 'other': 2389, 'US West': 600, 'Canada': 308})
+other buried crusts/pit 1.55 facets above 34% facets below 43% facets either 55% facets both 22% pits new snow right under crust 6.4%
+Alps buried crusts/pit 1.56 facets above 46% facets below 57% facets either 70% facets both 34% pits new snow right under crust 8.6%
+Norway/Sweden buried crusts/pit 1.33 facets above 25% facets below 38% facets either 47% facets both 16% pits new snow right under crust 6.2%
+US West buried crusts/pit 1.04 facets above 45% facets below 58% facets either 69% facets both 33% pits new snow right under crust 9.2%
+Canada buried crusts/pit 1.55 facets above 34% facets below 40% facets either 51% facets both 23% pits new snow right under crust 9.4%
+('ALL', 'fail depth cm 100+') 131 propagated 76%
+('ALL', 'fail depth cm 30-60') 1674 propagated 63%
+('ALL', 'fail depth cm 60-100') 642 propagated 82%
+('ALL', 'fail depth cm <30') 1870 propagated 32%
+('ALL', 'weak layer hardness 1F') 294 propagated 42%
+('ALL', 'weak layer hardness 4F') 1335 propagated 44%
+('ALL', 'weak layer hardness F') 2617 propagated 59%
+('ALL', 'weak layer hardness P+') 71 propagated 32%
+('Alps', 'weak layer hardness 1F') 156 propagated 32%
+('Alps', 'weak layer hardness 4F') 689 propagated 32%
+('Alps', 'weak layer hardness F') 1649 propagated 52%
+('Alps', 'weak layer hardness P+') 44 propagated 25%
+('Norway/Sweden', 'weak layer hardness 1F') 54 propagated 56%
+('Norway/Sweden', 'weak layer hardness 4F') 342 propagated 68%
+('Norway/Sweden', 'weak layer hardness F') 446 propagated 77%
+('Norway/Sweden', 'weak layer hardness P+') 10 propagated 70%
+('US West', 'weak layer hardness 1F') 36 propagated 50%
+('US West', 'weak layer hardness 4F') 122 propagated 47%
+('US West', 'weak layer hardness F') 221 propagated 60%
+('US West', 'weak layer hardness P+') 4 propagated 50%
+('other', 'weak layer hardness 1F') 48 propagated 54%
+('other', 'weak layer hardness 4F') 182 propagated 46%
+('other', 'weak layer hardness F') 301 propagated 70%
+('other', 'weak layer hardness P+') 13 propagated 23%
+Alps Dec-Jan E/W 773 crust in top meter 68%
+Alps Dec-Jan N 1756 crust in top meter 68%
+Alps Dec-Jan S 857 crust in top meter 73%
+Alps Feb E/W 388 crust in top meter 71%
+Alps Feb N 943 crust in top meter 65%
+Alps Feb S 427 crust in top meter 77%
+Alps Mar-Apr E/W 357 crust in top meter 79%
+Alps Mar-Apr N 991 crust in top meter 69%
+Alps Mar-Apr S 326 crust in top meter 82%
+Canada Dec-Jan E/W 23 crust in top meter 74%
+Canada Dec-Jan N 31 crust in top meter 65%
+Canada Dec-Jan S 27 crust in top meter 67%
+Canada Feb E/W 15 crust in top meter 67%
+Canada Feb N 21 crust in top meter 48%
+Canada Feb S 15 crust in top meter 67%
+Canada Mar-Apr E/W 10 crust in top meter 60%
+Canada Mar-Apr N 29 crust in top meter 69%
+Canada Mar-Apr S 13 crust in top meter 85%
+Norway/Sweden Dec-Jan E/W 139 crust in top meter 79%
+Norway/Sweden Dec-Jan N 154 crust in top meter 66%
+Norway/Sweden Dec-Jan S 140 crust in top meter 61%
+Norway/Sweden Feb E/W 58 crust in top meter 71%
+Norway/Sweden Feb N 102 crust in top meter 74%
+Norway/Sweden Feb S 62 crust in top meter 77%
+Norway/Sweden Mar-Apr E/W 93 crust in top meter 72%
+Norway/Sweden Mar-Apr N 114 crust in top meter 81%
+Norway/Sweden Mar-Apr S 110 crust in top meter 71%
+US West Dec-Jan E/W 94 crust in top meter 47%
+US West Dec-Jan N 175 crust in top meter 39%
+US West Dec-Jan S 91 crust in top meter 79%
+US West Feb E/W 29 crust in top meter 38%
+US West Feb N 44 crust in top meter 36%
+US West Feb S 31 crust in top meter 81%
+US West Mar-Apr E/W 25 crust in top meter 84%
+US West Mar-Apr N 24 crust in top meter 50%
+US West Mar-Apr S 11 crust in top meter 73%
+other Dec-Jan E/W 104 crust in top meter 69%
+other Dec-Jan N 254 crust in top meter 67%
+other Dec-Jan S 167 crust in top meter 65%
+other Feb E/W 79 crust in top meter 70%
+other Feb N 145 crust in top meter 69%
+other Feb S 124 crust in top meter 77%
+other Mar-Apr E/W 104 crust in top meter 72%
+other Mar-Apr N 213 crust in top meter 79%
+other Mar-Apr S 113 crust in top meter 78%
+--- hardness at 30-100 cm
+F 1410 76%
+1F or harder 217 49%
+4F 689 59%
+--- facets beside buried crust by side, slope>=20
+Alps EW 2400 68%
+Alps N 5779 75%
+Alps S 3070 64%
+Canada EW 65 51%
+Canada N 112 54%
+Canada S 82 48%
+Norway/Sweden EW 431 48%
+Norway/Sweden N 497 48%
+Norway/Sweden S 386 44%
+US West EW 132 67%
+US West N 189 63%
+US West S 234 74%
+other EW 526 44%
+other N 1021 60%
+other S 701 58%
