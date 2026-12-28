@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -61,4 +61,16 @@ test('the map and the pit page offer the same places', () => {
 });
 test('the pit page reads the center’s problems through avalanche.js, at the version the site uses', () => {
   const v = f => readFileSync(f, 'utf8').match(/avalanche\.js\?v=\d+/)[0]; assert.equal(v('public/pit/index.html'), v('public/index.html'));
+});
+test('what a skier adds is cleaned, whatever it came from', () => {
+  for (const x of [null, 5, 'x', [], { sides: [] }, { sides: { N: null } }, { sides: { N: { on: 'soon', depth: 5 } } }, { sides: { N: { on: '2026-12-28' } } }]) assert.deepEqual(clean(x), { v: 1, sides: {} });
+  const layer = at => ({ at, kind: 'constructor', test: 'x'.repeat(99) }), e = clean({ sides: { N: { on: '2026-12-28', depth: '40', wind: 'toString', signs: ['whumpf', '<b>'], note: ' hi ', extra: 1, layers: [layer(50), layer(-1), layer(1e9), layer(20), layer(30), layer(40), layer(45)] }, Z: { on: '2026-12-28', note: 'x' } } }).sides;
+  assert.deepEqual(Object.keys(e), ['N']); assert.deepEqual(Object.keys(e.N).sort(), ['layers', 'note', 'on', 'signs']); assert.deepEqual(e.N.signs, ['whumpf']); assert.deepEqual(e.N.layers.map(l => l.at), [20, 30, 40, 50]); assert.equal(e.N.layers[0].kind, undefined); assert.equal(e.N.layers[0].test.length, 40); assert.deepEqual(clean({ sides: e }).sides, e);
+});
+test('a report is plain data for all aspects or a few, and draws the same after it is stored', () => {
+  const f = v => Array(20).fill(v), t = Date.now(), p = { t, h: f(0).map((_, i) => 5 * (i + 1)), g: f(440), hard: f(2), gs: f(1), sp: f(.2), rho: f(250), T: f(-5), age: f(0).map((_, i) => 60 - 3 * i) }, days = { day: [], p: [], rain: [], t: [], hi: [], lo: [] };
+  const on = new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 10), r = make({ flat: p, NE: p }, { lat: 40, lon: -106, elev: 3000, angle: 35, side: 'NE', place: 'us', stations: [], map: null, days, tz: -7, seen: clean({ sides: { NE: { on, layers: [{ at: 30, kind: 'F' }], note: '<img>' } } }) }), back = JSON.parse(JSON.stringify(r));
+  assert.equal(side(back, 'NE'), side(r, 'NE')); assert.match(side(r, 'NE'), /You: 12″, facets|You: 30 cm, facets/); assert.match(side(r, 'NE'), /&#60;img/); assert.doesNotMatch(side(r, 'flat'), /You/); assert.equal(sides(r).match(/data-side/g).length, 1); assert.equal(problems(r), '');
+  back.seen.sides.NE.on = new Date(t - 9 * DAY).toISOString().slice(0, 10); assert.ok(daysOld(back.seen.sides.NE.on, t) >= 8); assert.doesNotMatch(side(back, 'NE'), /You: /); assert.match(side(back, 'NE'), /buried these layers deeper/);
+  assert.match(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'Wind Slab', likely: 'likely', where: [['Above treeline', ['N', 'NE']]] }] } }), /Wind Slab.*Above treeline: N, NE/); assert.doesNotMatch(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'x', where: [] }] } }), /href/);
 });

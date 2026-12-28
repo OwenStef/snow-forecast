@@ -28,7 +28,7 @@ export async function open(path, { width = 390, asked = [], fail = false } = {})
   await context.route(u => u.hostname !== '127.0.0.1', r => {
     const u = new URL(r.request().url()), headers = { 'access-control-allow-origin': '*' }; asked.push(u.hostname);
     if (u.pathname.includes('/terrarium/')) return r.fulfill({ headers, contentType: 'image/png', body: tile(+u.pathname.split('/').at(-2)) });
-    if (u.hostname === 'api.open-meteo.com') return fail ? r.fulfill({ status: 429, headers, json: { error: true, reason: 'Daily API request limit exceeded.' } }) : r.fulfill({ headers, json: weather(u) }); return r.abort();
+    if (u.pathname.endsWith('/elevation')) return r.fulfill({ headers, json: { elevation: [3400, 3345, 3455, 3400, 3400] } }); if (u.hostname === 'api.open-meteo.com') return fail ? r.fulfill({ status: 429, headers, json: { error: true, reason: 'Daily API request limit exceeded.' } }) : r.fulfill({ headers, json: weather(u) }); return r.abort();
   });
   const page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.clock.setFixedTime(NOW); await page.goto(base + path); return { page, context, errors, asked };
 }
@@ -56,4 +56,12 @@ test('a file that is too long, elsewhere or empty is refused, and a failed run s
   const { page, context, errors } = await open('route.html', { fail: true }), facts = () => page.textContent('#facts'), put = async (f, w) => { await page.setInputFiles('#gpx', f); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('#facts').textContent), w); };
   await put(gpx(TOP, TOP + .5), 'The most this can do'); await put(gpx(7, 7.01), 'leaves the western US'); await put(gpx(), 'no track'); await put(gpx(TOP - .004, TOP + .004), 'so far'); assert.match(await facts(), /mi/);
   await page.click('#build'); await page.click('#model'); await page.waitForFunction(() => /could not be modeled.*limit/.test(document.querySelector('#step').textContent)); assert.ok(await page.isEnabled('#model')); assert.deepEqual(errors, []); await context.close();
+});
+test('a report is saved from the Snowpack tab, listed there, opened again without the model, and deleted in two taps', { skip, timeout: 120000 }, async () => {
+  const { page, context, errors, asked } = await open('#39.6800,-105.8800'); await page.waitForSelector('#save input', { timeout: 90000 }); await page.click('[data-side=S]'); const was = await page.textContent('#one h2');
+  await page.fill('#save input', '<b>Test slope'); await page.click('#save button'); await page.waitForFunction(() => /this device only/.test(document.querySelector('#save').textContent));
+  await page.click('.add summary'); await page.fill('[name=note]', 'Hollow'); await page.click('.add .go'); await page.waitForSelector('.mine');
+  await page.click('#back a'); await page.waitForSelector('#saved li'); const n = asked.filter(h => /open-meteo/.test(h)).length; await page.click('#saved li a'); await page.waitForSelector('.mine'); assert.equal(await page.textContent('#one h2'), was); assert.match(await page.textContent('.mine'), /Hollow/); assert.equal(await page.inputValue('#save input'), '<b>Test slope'); assert.equal(asked.filter(h => /open-meteo/.test(h)).length, n);
+  await page.fill('#save input', 'Renamed'); await page.click('#save button'); await page.reload(); await page.waitForSelector('#save input'); assert.equal(await page.inputValue('#save input'), 'Renamed');
+  await page.click('#back a'); await page.click('#saved [data-id]'); assert.equal(await page.locator('#saved li').count(), 1); await page.click('#saved [data-id]'); await page.waitForFunction(() => !document.querySelector('#saved li')); assert.deepEqual(errors, []); await context.close();
 });

@@ -94,7 +94,7 @@ export function mix(raw, days, elev, theirs, tz, gauge = 1.09) {
 }
 // How far off the same simple reckoning is at a snow station: the snow water its pillow holds today over what its own rain, snow and
 // temperature would leave there. On mild coasts too much of a storm counts as snow, and this shows by how much. Multiply the winter's rain
-// and snow at points near the station by it. Tested in Alaska with each of 13 stations hidden in turn (README, Modeled snow pits).
+// and snow at points near the station by it. Tested in Alaska with each of 13 stations hidden in turn (README, Snowpack tab).
 // station is one entry from stations(), raw the hourly weather with sn [mm of water that fell as snow]. 1 when the station has no pillow today.
 export function pillow(raw, station, tz) {
   const by = new Map(), up = station.elev - raw.elev, days = station.days; let snow = 0, last = null;

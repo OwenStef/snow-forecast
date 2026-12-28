@@ -1,0 +1,4 @@
+/* The save box, the list of saved reports and routes, and the way to the route page */
+.save{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.save input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:12px;min-height:44px;padding:0 12px;flex:1 1 220px;max-width:420px}.save p{flex-basis:100%;margin:0}
+.shelf li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.shelf li>a,.shelf li>span{flex:1 1 220px;text-decoration:none;color:inherit;padding:4px 0}.shelf li b{color:var(--blue)}.shelf small{display:block;color:var(--soft);font-size:14px}
+.plan{display:block;background:var(--fill);border-radius:14px;padding:12px 16px;margin:0 0 16px;max-width:520px;text-decoration:none;color:var(--ink)}.plan b{display:block;color:var(--blue)}.plan span{font-size:14px;color:var(--soft)}

@@ -4,15 +4,14 @@ import { stations, hourly, map as daily, gaugesFor, forcing } from './weather.mj
 import { daily as days } from './surfaces.mjs';
 import { observe } from './observer.mjs';
 import { place } from './places.mjs';
-import { make, side } from './view.mjs';
-import { forecasters, told } from './center.mjs';
+import { E, NAMES, CM, deep, make, side, problems } from './view.mjs';
+import { recall } from './seen.mjs';
+import { center } from './center.mjs';
 import { SIDES, LONGEST, STEEP, ground, around, lie, walk, choose, climb, length, apart } from './path.mjs';
 import { find } from './saved.mjs';
 import { saver } from './shelf.mjs';
-const $ = id => document.getElementById(id), E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), DRAFT = 'storm-route', MOST = 8, ASIDE = 2;
-const NAMES = { N: 'North', NE: 'Northeast', E: 'East', SE: 'Southeast', S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest', flat: 'Gentle ground' };
-let CM = false; try { const u = localStorage.getItem('storm-units'); CM = u ? /cm|metric/i.test(u) : !/^en-US/i.test(navigator.language); } catch {}
-const deep = cm => CM ? `${Math.round(cm)} cm` : `${Math.round(cm / 2.54)}″`, tall = m => CM ? Math.round(m / 10) * 10 : Math.round(m * 3.28084 / 50) * 50, high = m => tall(m).toLocaleString('en-US') + (CM ? ' m' : ' ft'), far = km => CM ? `${km.toFixed(1)} km` : `${(km / 1.609344).toFixed(1)} mi`;
+const $ = id => document.getElementById(id), DRAFT = 'storm-route', MOST = 8, ASIDE = 2;
+const tall = m => CM ? Math.round(m / 10) * 10 : Math.round(m * 3.28084 / 50) * 50, high = m => tall(m).toLocaleString('en-US') + (CM ? ' m' : ' ft'), far = km => CM ? `${km.toFixed(1)} km` : `${(km / 1.609344).toFixed(1)} mi`;
 const step = (text, n) => { $('wait').hidden = false; $('bar').hidden = n == null; $('step').textContent = text; if (n != null) $('bar').value = n; };
 
 // --- The line and the map
@@ -91,13 +90,13 @@ async function build() {
   const r = route, queue = r?.points.filter(p => !p.report) ?? []; if (busy || !queue.length) return; busy = true; show(null); let creep;
   try {
     const mid = r.line[r.line.length >> 1], tz = Math.round(mid[1] / 15), all = queue.length; step('Getting this winter’s weather and SNOTEL readings.', 8);
-    sky ??= await Promise.all([hourly(...mid), fetch('stations.json').then(x => x.json()).then(l => stations(l, ...mid)).catch(() => []), forecasters(...mid).catch(() => null)]); const [raw, near, warned] = sky;
+    sky ??= await Promise.all([hourly(...mid), fetch('stations.json').then(x => x.json()).then(l => stations(l, ...mid)).catch(() => []), center(...mid).then(c => c?.problems ?? null).catch(() => null)]); const [raw, near, warned] = sky;
     let n = 20, done = 0; const say = () => step(`Building the snowpack hour by hour since October 1. ${done} of ${all} points done. This can take a few minutes on a phone. Keep the page open.`, n); say(); creep = setInterval(() => { n += (20 + 75 * (done + .9) / all - n) * .02; $('bar').value = n; }, 500);
     const next = async () => {
       for (let p; p = queue.shift();) {
         const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
         const P = flat ? { flat: got[0] } : { flat: got[0], [p.side]: got[1] }; for (const [s, x] of Object.entries(P)) observe(x, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45 });
-        p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz }); done++; n = Math.max(n, 20 + 75 * done / all); say();
+        p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz, slope: p.slope, faces: p.side, side: p.side, seen: recall(`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`) }); done++; n = Math.max(n, 20 + 75 * done / all); say();
       }
     };
     await Promise.all([next(), next()]); r.made ??= Date.now(); r.problems = warned; $('wait').hidden = true;
@@ -119,7 +118,7 @@ function open(i, on) {
   if (on) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function show(id) {
-  const r = route, mid = r.line[r.line.length >> 1], left = r.points.filter(p => !p.report).length, n = r.points.length, done = n && !left; line = r.line; $('plan').hidden = $('build').hidden = true; $('problems').innerHTML = r.problems ? told(r.problems, r.made) : '';
+  const r = route, mid = r.line[r.line.length >> 1], left = r.points.filter(p => !p.report).length, n = r.points.length, done = n && !left; line = r.line; $('plan').hidden = $('build').hidden = true; $('problems').innerHTML = r.problems ? problems(r) : '';
   $('facts').textContent = `${far(r.km)}, climbing ${high(r.up)} and dropping ${high(r.down)}.`;
   $('out').innerHTML = `${done ? '<div id="save"></div>' : ''}${profile(r)}<h2>${n === 1 ? 'The point' : `The ${n || 'missing'} points`} to look at</h2>
     <p>${r.steep ? `We picked points where steep ground touches your line or sits above it. They stand for ${far(r.covered)} of the ${far(r.steep)} where that is so.` : '<b>We found no steep ground on or above your line.</b> The map misses some, so look for yourself.'} Tap the map to add a point, or drag one to move it.</p>

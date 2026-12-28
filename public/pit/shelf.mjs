@@ -1,6 +1,6 @@
 // The parts of the page for saved snowpack reports and routes: the save box on a report or route, and the list of everything saved.
 import * as S from './saved.mjs';
-const E = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+import { E } from './view.mjs';
 export const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', ...new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' } });
 const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 export const link = e => e.kind === 'route' ? `route.html#saved/${e.id}` : `./#saved/${e.id}`;
@@ -19,7 +19,7 @@ export async function near(lat, lon) {
 // Draws the save box in box. it: { id [when it is a saved one], kind, lat, lon, data: () => what to save }. After the first save, later calls update that one.
 export function saver(box, it) {
   const e = it.id && S.find(it.id), first = `${it.lat.toFixed(3)}, ${it.lon.toFixed(3)}, ${day(Date.now())}`;
-  box.className = 'save'; box.innerHTML = `<input aria-label="Name" maxlength="80" value="${E(e ? e.name : first)}"><button>${e ? 'Rename' : 'Save'}</button><p class="s" role="status">${e ? `Made ${when(e.data.made ?? e.at)}, from the weather up to then. It does not change.` : ''}</p>`;
+  box.className = 'save'; box.innerHTML = `<input aria-label="Name" maxlength="80" value="${E(e ? e.name : first)}"><button>${e ? 'Rename' : 'Save'}</button><p class="s" role="status">${e ? `Made ${when(e.data.made ?? e.at)}, from the weather up to then. ${it.kind === 'report' ? `The model’s part does not change. <a href="./#${it.lat.toFixed(4)},${it.lon.toFixed(4)}">Build it with today’s weather</a>` : 'It does not change.'}` : ''}</p>`;
   const [name, go, say] = box.children; let typed = false; name.oninput = () => { typed = true; };
   if (!e) near(it.lat, it.lon).then(n => { if (n && !typed) name.value = `${n}, ${day(Date.now())}`; });
   go.onclick = async () => {
