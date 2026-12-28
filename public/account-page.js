@@ -18,7 +18,8 @@ form.addEventListener('submit',e=>{e.preventDefault();if(busy)return;run(async()
  // Leaving the page after a sign-in is what prompts the phone to offer to save the password.
  const next=$('in')&&sessionStorage.getItem('next')==='alerts.html'?'alerts.html':home();if($('in'))sessionStorage.removeItem('next');
  location.assign($('in')?next:'account.html')})});
-$('reset')?.addEventListener('click',()=>run(async()=>{const m=form.username.value.trim();if(!m)return say('Type your email above first.');await A.reset(m);say('If that email has an account, a reset link is on its way.',true)}));
+// An email typed here is already filled in on the reset page.
+$('forgot')?.addEventListener('click',()=>{try{sessionStorage.setItem('storm-email',form.username.value.trim())}catch{}});
 $('leave')?.addEventListener('click',()=>run(async()=>{say('Signing out…',true);await Promise.race([(async()=>{await globalThis.StormAlerts?.off().catch(()=>{});await A.sync().catch(()=>{})})(),new Promise(r=>setTimeout(r,4000))]);A.leave();show();say('Signed out. Your favorites stay on this device.',true)}));
 // Deleting takes two separate taps, and the first one wears off.
 const del=$('delete');let sure=0,off;

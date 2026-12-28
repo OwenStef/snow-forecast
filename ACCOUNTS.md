@@ -9,6 +9,18 @@ Accounts are optional. They use the `storm-sense` Firebase project set in `CONFI
 
 Sign-in and sign-up are the static pages `account.html` and `signup.html`. Keep their forms in the page HTML: an iPhone would not fill passwords into the earlier script-built pop-up.
 
+## Forgotten passwords
+
+`reset.html` asks Firebase to email a reset link. The page says the same thing whether or not the email has an account. The free plan sends up to 150 of these emails a day.
+
+By default the link opens Firebase's own plain page, and the person then comes back and signs in. To have it open `reset.html`, which saves the new password and signs in:
+
+1. Open https://console.firebase.google.com/project/storm-sense/authentication/emails
+2. Choose Password reset, then the pencil, then "customize action URL".
+3. Enter `https://owenstef.github.io/snow-forecast/reset.html` and save. Do this only after `reset.html` is live.
+
+Firebase uses that address for every kind of account email, so `reset.html` passes anything but a password reset on to Firebase's own page. A reset signs the person out on their other devices.
+
 Every `localStorage` key that starts with `snow-` (except `snow-account`) is saved to the account,
 so a new option is synced as long as it is stored through the app's `LS` helper.
 
