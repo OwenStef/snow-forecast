@@ -35,6 +35,9 @@ export function weak(p, days, tz, list = layers(p), most = 3) {
     const gap = Math.max(0, ...[-1, 0, 1].map(k => age(i - k) - age(i + 1 - k)));
     return { at, dry: s.dry, buried, score: s.score + .3 * Math.log1p(gap) - .18 * soft };
   }).filter(s => s.at >= 8 && s.at <= H - 1).sort((a, b) => b.score - a.score);
+  // Neighboring surfaces count together, less the farther apart they are, because the snow between them is part of the same weak zone.
+  const sum = found.map(s => found.reduce((a, o) => a + Math.exp(o.score - found[0].score) * Math.max(0, 1 - Math.abs(o.at - s.at) / (.75 * near)), 0));
+  found.forEach((s, i) => { s.score = sum[i]; }); found.sort((a, b) => b.score - a.score);
   // Well apart at first, so the picks are different layers. Closer ones fill the list when there are too few.
   for (const gap of [2 * near, near]) for (const s of found) if (out.length < most && out.every(o => Math.abs(o.at - s.at) > gap)) out.push({ ...list.find(l => s.at < l.bottom) ?? list.at(-1), ...s });
   return out;
