@@ -10,6 +10,14 @@ test('day starts at 6am local, and 3am belongs to the night before', () => {
   assert.equal(new Date(dayZero(now - 3 * H, TZ)).toISOString(), '2026-12-24T06:00:00.000Z');
 });
 test('snow depends on temperature', () => { assert.equal(snowInches(25.4, 5), 0); assert.equal(snowInches(25.4, 0), 10); assert.ok(snowInches(25.4, -10) > 15); });
+test('snow near freezing counts as wetter in the East and Midwest, and cold snow is unchanged', () => {
+  assert.equal(snowInches(25.4, 0, true), 9); assert.equal(snowInches(25.4, 2, true), 0); assert.ok(snowInches(25.4, 2) > 0);
+  for (const t of [-20, -8, -3]) assert.equal(snowInches(25.4, t, true), snowInches(25.4, t)); assert.ok(Math.abs(snowInches(25.4, -2.999, true) - snowInches(25.4, -3)) < .01);
+  assert.deepEqual(REGIONS.filter(g => g.thaw).map(g => g.id).sort(), ['bc-new-england', 'mid-atlantic', 'midwest', 'new-england', 'new-york', 'vermont']);
+  const h = hours(24, 2.54, 0), old = toBlocks(h, R, start, wall(now, TZ)), wet = toBlocks(h, R, start, wall(now, TZ), 1, null, true), by = byHour([['a', h, wet]], R, start, wall(now, TZ), null, 1, null, null, true);
+  assert.ok(Math.abs(wet.snow.mid[0] / old.snow.mid[0] - .9) < .01); assert.equal(wet.liquid[0], old.liquid[0]); assert.equal(by.rain, 2);
+  assert.ok(Math.abs(by.snow.mid.slice(0, 12).reduce((x, y) => x + y, 0) - wet.snow.mid[0]) < .15);
+});
 test('hours land in the right block, and a partial block is blank', () => {
   const b = toBlocks(hours(31, 2.54, 0), R, start, wall(now, TZ)); // 30 whole hours
   assert.ok(Math.abs(b.snow.mid[0] - 12) < .01); assert.ok(Math.abs(b.snow.mid[1] - 12) < .01); assert.equal(b.snow.mid[2], null);
@@ -39,7 +47,7 @@ test('daily forecast calls stay under the free limit', () => {
   assert.ok(calls + 1400 < 9500, `${Math.round(calls)} plus 1,400 for storm odds`);
 });
 test('the West refreshes every time, other regions once per slot, before the lifts open', () => {
-  const at = s => Date.parse(s), old = (s, g = {}) => ({ made: s, resorts: g.resorts }), west = REGIONS.find(g => g.id === 'tahoe'), japan = REGIONS.find(g => g.id === 'hokkaido'), east = REGIONS.find(g => g.id === 'vermont');
+  const at = s => Date.parse(s), old = (s, g = {}) => ({ made: s, resorts: g.resorts, thaw: g.thaw }), west = REGIONS.find(g => g.id === 'tahoe'), japan = REGIONS.find(g => g.id === 'hokkaido'), east = REGIONS.find(g => g.id === 'vermont');
   assert.ok(due(west, old('2026-12-25T13:00:00Z', west), at('2026-12-25T14:00:00Z'))); assert.ok(due(japan, null, now));
   assert.ok(!due(japan, old('2026-12-25T07:00:00Z', japan), at('2026-12-25T17:59:00Z'))); // 4pm to 2:59am in Japan
   assert.ok(due(japan, old('2026-12-25T07:00:00Z', japan), at('2026-12-25T18:01:00Z'))); // 3:01am
@@ -123,7 +131,7 @@ test('Alaska is scaled down for every model, and a change of scale makes a regio
   const g = REGIONS.find(x => x.id === 'alaska'), h = hours(24, 2.54, 0), full = toBlocks(h, R, start, wall(now, TZ)), cut = toBlocks(h, R, start, wall(now, TZ), g.scale);
   assert.ok(Math.abs(cut.snow.mid[0] / full.snow.mid[0] - 0.7) < .01 && Math.abs(cut.liquid[0] / full.liquid[0] - 0.7) < .02); assert.equal(cut.hi[0], full.hi[0]);
   const old = { made: new Date(now).toISOString(), resorts: g.resorts }, west = REGIONS.find(x => x.id === 'vermont');
-  assert.ok(due(g, old, now)); assert.ok(!due(g, { ...old, scale: 0.7 }, now)); assert.ok(!due(west, { ...old, resorts: west.resorts }, now));
+  assert.ok(due(g, old, now)); assert.ok(!due(g, { ...old, scale: 0.7 }, now)); assert.ok(!due(west, { ...old, thaw: true, resorts: west.resorts }, now) && due(west, { ...old, resorts: west.resorts }, now));
 });
 test('every guide link belongs to a backcountry spot', () => { const ids = REGIONS.filter(g => g.touring).flatMap(g => g.resorts.map(r => r.id)); for (const [id, [, url]] of Object.entries(GUIDES)) assert.ok(ids.includes(id) && url.startsWith('https://'), id); });
 test('western model weights stay in the West', () => {

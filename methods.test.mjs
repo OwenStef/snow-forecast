@@ -15,7 +15,7 @@ test('every link to a brief has one, and every brief can be reached', async () =
 });
 test('every brief reads well in every region, and without one', () => {
   for (const g of [null, ...REGIONS]) {
-    const d = g && { region: g.id, touring: g.touring, abroad: g.abroad, scale: g.scale, weighted: g.west, air: AIR[g.air], leans: !g.west && !!g.weights, models: Array(11) };
+    const d = g && { region: g.id, touring: g.touring, abroad: g.abroad, scale: g.scale, thaw: g.thaw, weighted: g.west, air: AIR[g.air], leans: !g.west && !!g.weights, models: Array(11) };
     for (const r of g ? [undefined, g.resorts[0]] : [undefined]) for (const k in LIST) {
       const html = draw(k, { d, r, u, holds: X.HOLDS, chance: !!r && !!X.CHANCE[r.id] }, s => s);
       assert.doesNotMatch(html, /undefined|null|NaN|<li><\/li>|\[object/, `${k} in ${g?.id}`);
