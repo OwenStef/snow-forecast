@@ -1,6 +1,6 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
 import { GAUGES } from './gauges.mjs';
-import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS } from './places.mjs';
+import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS, GUSTS } from './places.mjs';
 import { program } from './own.mjs';
 import { wall } from './clock.mjs';
 import './public/extras.js';
@@ -89,7 +89,7 @@ export function toBlocks(h, resort, start, nowWall, scale = 1, drop = null) {
 export const HOURS = 24 * 7;
 export function byHour(list, resort, start, nowWall, weights, scale = 1, drop = null) {
   const mk = () => Array(HOURS).fill(null), out = { snow: { base: mk(), mid: mk(), summit: mk() }, water: mk(), temp: mk(), level: mk(), gust: mk(), agree: mk() };
-  const acc = Array.from({ length: HOURS }, () => ({ w: 0, n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: 0, g: 0, gn: 0, yes: 0 }));
+  const acc = Array.from({ length: HOURS }, () => ({ w: 0, n: 0, base: 0, mid: 0, summit: 0, liq: 0, t: 0, g: 0, gw: 0, yes: 0 }));
   for (const [id, h, blocks] of list) h.time.forEach((iso, k) => {
     const t = Date.parse(iso + 'Z') - HOUR, i = Math.round((t - start) / HOUR), a = acc[i], p = h.precipitation?.[k] * scale, c = h.temperature_2m?.[k];
     if (!a || t + HOUR <= nowWall || !isFinite(p) || h.precipitation[k] == null || c == null || blocks.snow.mid[Math.floor(i / 12)] == null) return;
@@ -97,13 +97,13 @@ export function byHour(list, resort, start, nowWall, weights, scale = 1, drop = 
     a.w += w; a.n++; a.liq += w * p; a.t += c;
     for (const e of ['base', 'mid', 'summit']) a[e] += w * snowInches(p, c - (resort[e] - resort.mid) * M * LAPSE);
     if (snowInches(p, c) >= 0.01) a.yes++;
-    if (h.wind_gusts_10m?.[k] != null) { a.g += h.wind_gusts_10m[k]; a.gn++; }
+    if (h.wind_gusts_10m?.[k] != null) { const q = gustWeight(id, Math.floor(i / 24) + 1, weights); a.g += q * h.wind_gusts_10m[k]; a.gw += q; }
   });
   acc.forEach((a, i) => {
     if (!a.n) return;
     const c = a.t / a.n;
     for (const e of ['base', 'mid', 'summit']) out.snow[e][i] = round(a[e] / a.w, 2);
-    out.water[i] = round(a.liq / a.w / 25.4, 2); out.temp[i] = Math.round(cToF(c)); out.gust[i] = a.gn ? Math.round(a.g / a.gn) : null;
+    out.water[i] = round(a.liq / a.w / 25.4, 2); out.temp[i] = Math.round(cToF(c)); out.gust[i] = a.gw ? Math.round(a.g / a.gw) : null;
     out.level[i] = Math.round(Math.max(0, snowLevel(resort.mid, c, drop?.[i])) / 100) * 100; out.agree[i] = Math.round(a.yes / a.n * 100);
   });
   return out;
@@ -119,10 +119,12 @@ export function average(lists) {
 // The snow average. by = { model id: list of 12-hour amounts }. weights = the region's list in WEIGHTS: models that did better
 // there count more through day 4, or on day 1 only. A model with no value is left out and the others share its weight.
 export const weight = (id, day, weights) => day <= 4 ? WEIGHTS[weights]?.[id]?.[day === 1 ? 0 : 1] ?? 1 : 1;
-export function blend(by, weights) {
+// The same for gusts, from the region's list in GUSTS.
+export const gustWeight = (id, day, weights) => day <= 3 ? GUSTS[weights]?.[id] ?? 1 : 1;
+export function blend(by, weights, count = weight) {
   return Array.from({ length: BLOCKS }, (_, b) => {
     let v = 0, w = 0;
-    for (const [id, list] of Object.entries(by)) if (list[b] != null) { const k = weight(id, (b >> 1) + 1, weights); v += k * list[b]; w += k; }
+    for (const [id, list] of Object.entries(by)) if (list[b] != null) { const k = count(id, (b >> 1) + 1, weights); v += k * list[b]; w += k; }
     return w ? v / w : null;
   });
 }
@@ -144,15 +146,15 @@ export const nextStationDay = (now, zone = -8) => { const t = now + zone * HOUR;
 // What "what actually fell" is compared with: the average for each hour of the next whole station day, at the station's height.
 // Rain and snow are in inches, gusts in mph. list = [[model id, its hourly response, seconds from UTC]].
 export function nextDay(list, midFt, stationFt, first, weights, scale = 1) {
-  const acc = Array.from({ length: 24 }, () => ({ w: 0, snow: 0, water: 0, g: 0, gn: 0 }));
+  const acc = Array.from({ length: 24 }, () => ({ w: 0, snow: 0, water: 0, g: 0, gw: 0 }));
   for (const [id, h, offset] of list) h.time.forEach((iso, k) => {
     const a = acc[Math.round((Date.parse(iso + 'Z') - offset * 1000 - HOUR - first) / HOUR)], p = h.precipitation?.[k], c = h.temperature_2m?.[k];
     if (!a || p == null || c == null) return;
     const w = weight(id, 1, weights);
     a.w += w; a.water += w * p * scale / 25.4; a.snow += w * snowInches(p * scale, c - (stationFt - midFt) * M * LAPSE);
-    if (h.wind_gusts_10m?.[k] != null) { a.g += h.wind_gusts_10m[k]; a.gn++; }
+    if (h.wind_gusts_10m?.[k] != null) { const q = gustWeight(id, 1, weights); a.g += q * h.wind_gusts_10m[k]; a.gw += q; }
   });
-  return { snow: acc.map(a => a.w ? round(a.snow / a.w, 2) : null), water: acc.map(a => a.w ? round(a.water / a.w, 3) : null), gust: acc.map(a => a.gn ? Math.round(a.g / a.gn) : null) };
+  return { snow: acc.map(a => a.w ? round(a.snow / a.w, 2) : null), water: acc.map(a => a.w ? round(a.water / a.w, 3) : null), gust: acc.map(a => a.gw ? Math.round(a.g / a.gw) : null) };
 }
 
 const seconds = d => { const m = d.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/) || []; return (+(m[1] || 0) * 24 + +(m[2] || 0)) * 3600 + +(m[3] || 0) * 60; };
@@ -386,7 +388,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
     r.average = {};
     for (const e of ['base', 'mid', 'summit']) r.average[e] = blend(Object.fromEntries(all.map(([id, x]) => [id, x.snow[e]])), weights).map(x => round(x, 2));
     const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
-    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+    // even and steady count every model the same. The lift warnings and chances were set on them.
+    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: mean(x => x.lo, 0), hi: mean(x => x.hi, 0), wind: mean(x => x.wind, 0), gust: blend(Object.fromEntries(all.map(([id, x]) => [id, x.gust])), weights, gustWeight).map(x => round(x, 0)), even: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,
     areas: Object.fromEntries(resorts.map((r, i) => [r.id, byHour(Object.keys(raw).map(id => [id, hourly[id][i].h, raw[id][i]]), r, start, nowWall, weights, region.scale, drops[r.id])])) };

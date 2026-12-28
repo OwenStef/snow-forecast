@@ -11,6 +11,11 @@ test('best day has the most fresh snow, unless wind or rain spoil it', () => {
   assert.match(X.reason(X.skiDays(b, w, 8000, 8000)[0]), /^9″ the night before, light wind, high 25°F$/);
   w.level[3] = 9500; w.liquid[3] = 1; assert.ok(X.skiDays(b, w, 8000, 8000).find(d => d.i === 2).rain);
 });
+test('the lift warning reads the equal average, not the gust shown', () => {
+  const d = { i: 2, night: 0, all: 0, temp: 25 };
+  assert.match(X.reason({ ...d, gust: 27, even: 29 }, undefined, 'palisades-tahoe'), /lifts may go on hold/); assert.doesNotMatch(X.reason({ ...d, gust: 31, even: 28 }, undefined, 'palisades-tahoe'), /lifts/);
+  const w = wx(); w.even = list(12); assert.equal(X.skiDays(list(1), w, 8000, 8000)[0].even, 12);
+});
 test('lift holds are named from each ski area\'s own gust, and only for the next 5 days', () => {
   const d = (gust, i = 2) => ({ i, night: 0, all: 0, gust, temp: 25 }), says = (id, gust, i) => X.reason(d(gust, i), undefined, id);
   assert.match(says('palisades-tahoe', 29), /breezy, gusts 29 mph, lifts may go on hold/); assert.doesNotMatch(says('palisades-tahoe', 28), /lifts/);
