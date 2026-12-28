@@ -274,6 +274,19 @@ const CHANCE = { 'palisades-tahoe': { any: { mid: 25, k: 0.167, top: 0.876 }, k:
   'big-sky': { any: { mid: 25.4, k: 0.181, top: 0.776 }, k: 0.089, top: 0.774, lifts: { All: { 'Shedhorn 4': 33.1, 'Lone Peak Tram': 39.3 } } },
   'whistler-blackcomb': { closed: true, any: { mid: 19.3, k: 0.408, top: 0.829 }, k: 0.373, top: 0.905, lifts: {
     All: { Symphony: 18.6, Peak: 19.1, Harmony: 20.3, '7th Heaven': 21.2, Crystal: 25.5 } } } };
+// Limits a ski area publishes itself, for forecast gusts (mph). We have no lift records there to test, so the page gives no chance, only which of
+// its limits the Weather Service's gust reaches. from = the wind directions it names, in degrees; none = any direction. Strongest limit first.
+const OWN_LIMITS = {
+  monarch: { url: 'https://skimonarch.com/wind-hold/', limits: [{ gust: 70, says: 'expect all lifts to close' }, { gust: 60, says: 'expect some lifts to close, maybe all' },
+    { gust: 50, from: [202.5, 292.5], way: 'west or southwest', lifts: ['Breezeway', 'Tumbelina', 'Pioneer'], says: 'holds possible on Breezeway, Tumbelina and Pioneer' }] },
+  'mt-ashland': { url: 'https://www.mtashland.com/wind-holds-delays/', limits: [{ gust: 55, says: 'expect all lifts to close' }, { gust: 45, says: 'expect some lifts to close, maybe all' },
+    { gust: 35, from: [67.5, 157.5], way: 'east or southeast', lifts: ['Sonnet', 'Comer', 'Ariel'], says: 'holds possible on Sonnet, Comer and Ariel' }] },
+};
+// gusts, dirs = one value for each daytime hour. Returns { gust: the strongest, limit: the strongest limit reached, or null }. Null without at least 6 hours.
+const ownLimit = (id, gusts, dirs = []) => {
+  const g = gusts.filter(v => v != null); if (!OWN_LIMITS[id] || g.length < 6) return null;
+  return { gust: Math.max(...g), limit: OWN_LIMITS[id].limits.find(l => gusts.some((v, k) => v != null && v >= l.gust && (!l.from || (dirs[k] != null && dirs[k] >= l.from[0] && dirs[k] <= l.from[1])))) ?? null };
+};
 // How far the forecast of that gust is off (standard deviation, mph) 0 to 5 days ahead, measured in fall 2026. The chance is averaged over
 // that spread, so it moves toward the middle for days further out.
 const OFF = [1.2, 1.7, 2.6, 3.6, 5, 6.7], SPREAD = [[-1.6, 0.112], [-0.8, 0.236], [0, 0.304], [0.8, 0.236], [1.6, 0.112]];
@@ -358,5 +371,5 @@ const percent = p => p == null ? '–' : p < 5 ? 'under 5%' : p > 95 ? 'over 95%
 const alertZones = resorts => [...new Set(resorts.flatMap(r => (r.zones ?? []).filter(z => /^[A-Z]{2}Z\d{3}$/.test(z))))];
 const alertsUrl = zones => 'https://api.weather.gov/alerts/active?zone=' + zones.join();
 const readAlerts = j => j.features.map(({ properties: p }) => ({ event: p.event, area: p.areaDesc, text: p.description, action: p.instruction, ends: p.ends || p.expires, zones: p.geocode?.UGC }));
-globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, HOLDS, CHANCE, mayHold, holdChance, holdWord, snowBefore, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
+globalThis.Extras = { alertZones, alertsUrl, readAlerts, ELEVS, plus, gap, advance, norm, search, skiDays, reason, HOLDS, CHANCE, OWN_LIMITS, ownLimit, mayHold, holdChance, holdWord, snowBefore, snapshot, keepPast, earlier, change, chances, percent, CLOSE, NAMES, SHARED };
 })();

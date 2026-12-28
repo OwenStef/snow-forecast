@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { files, read, run } from './public/pit/model.mjs'; import { kind, layers, weak, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -44,3 +44,71 @@ test('the model runs, gives sunny and shady slopes different snow, and reaches t
   const top = p => p.T.at(-1); assert.ok(top(north) < top(south), `${top(north)} ${top(south)}`); assert.ok(layers(north).some(l => 'FD'.includes(l.kind)));
 });
 test('its license and the way to rebuild it are kept beside it', () => { assert.match(readFileSync('public/pit/LICENSE-SNOWPACK.txt', 'utf8'), /LESSER GENERAL PUBLIC LICENSE/); const c = readFileSync('public/pit/SOURCE.md', 'utf8').match(/[0-9a-f]{40}/)[0]; assert.ok(readFileSync('snowpack/build.sh', 'utf8').includes(c)); assert.ok(files({ lat: 1, lon: 1, elev: 1 }, { t: [0], ta: [0], rh: [1], vw: [0], dw: [0], iswr: [0], ilwr: [0], psum: [0] }).out['/io.ini'].includes('NUMBER_SLOPES = 9')); });
+
+test('sunny slopes run at half their steepness, on the side the sun is on', () => {
+  assert.deepEqual([0, 45, 90, 135, 180, 225, 270, 315].map(z => tilt(40, z, 40)), [40, 40, 40, 20, 20, 20, 40, 40]); assert.deepEqual([0, 45, 135, 180, 315].map(z => tilt(40, z, -40)), [20, 20, 40, 40, 20]);
+  const { out } = files({ lat: 40, lon: -106, elev: 3000 }, forcing(raw(3), [], 3000, 0), { angle: 40 }); assert.match(out['/in/P1.sno'], /SlopeAngle = 40\n/); assert.match(out['/in/P5.sno'], /SlopeAngle = 20\n/); assert.match(out['/in/P.sno'], /SlopeAngle = 0\n/);
+});
+test('thin snow is stretched, deep snow is left alone, and more snow never comes out thinner', () => {
+  assert.equal(stretch(5), 1); near(stretch(40), 1.35, .001); assert.equal(stretch(150), 1); for (let h = 1; h < 300; h++) assert.ok((h + 1) * stretch(h + 1) > h * stretch(h));
+  assert.deepEqual(deeper([{ top: 0, bottom: 10, kind: 'N' }, { at: 10, top: 10, bottom: 20 }], 1.2), [{ top: 0, bottom: 12, kind: 'N' }, { at: 12, top: 12, bottom: 24 }]);
+});
+test('the map and the pit page offer the same places', () => {
+  const canPit = Function('return ' + readFileSync('public/maps.js', 'utf8').match(/const canPit = (.+);/)[1])();
+  for (let lat = 30.25; lat < 73; lat += .5) for (let lng = -172.25; lng < -99; lng += .5) assert.equal(canPit({ lat, lng }), !!place(lat, lng), `${lat}, ${lng}`);
+  const at = { us: [39.68, -105.88], interior: [51.25, -117.9], rockies: [51.4, -116.2], coast: [50.06, -122.9], alaska: [61.1, -149.7] }; for (const [k, p] of Object.entries(at)) assert.equal(place(...p), k);
+  assert.equal(place(58.3, -134.4), 'alaska'); assert.equal(place(46, 7.7), null); assert.equal(here('us'), ''); assert.match(here('alaska'), /no better than a guess/); assert.doesNotMatch(here('rockies', 51), /no better|this far north/); assert.match(here('rockies', 52.9), /this far north/);
+});
+test('the pit page reads the center’s problems through avalanche.js, at the version the site uses', () => {
+  const v = f => readFileSync(f, 'utf8').match(/avalanche\.js\?v=\d+/)[0]; assert.equal(v('public/pit/index.html'), v('public/index.html'));
+});
+test('what a skier adds is cleaned, whatever it came from', () => {
+  for (const x of [null, 5, 'x', [], { sides: [] }, { sides: { N: null } }, { sides: { N: { on: 'soon', depth: 5 } } }, { sides: { N: { on: '2026-12-28' } } }]) assert.deepEqual(clean(x), { v: 1, sides: {} });
+  const layer = at => ({ at, kind: 'constructor', test: 'x'.repeat(99) }), e = clean({ sides: { N: { on: '2026-12-28', depth: '40', wind: 'toString', signs: ['whumpf', '<b>'], note: ' hi ', extra: 1, layers: [layer(50), layer(-1), layer(1e9), layer(20), layer(30), layer(40), layer(45)] }, Z: { on: '2026-12-28', note: 'x' } } }).sides;
+  assert.deepEqual(Object.keys(e), ['N']); assert.deepEqual(Object.keys(e.N).sort(), ['layers', 'note', 'on', 'signs']); assert.deepEqual(e.N.signs, ['whumpf']); assert.deepEqual(e.N.layers.map(l => l.at), [20, 30, 40, 50]); assert.equal(e.N.layers[0].kind, undefined); assert.equal(e.N.layers[0].test.length, 40); assert.deepEqual(clean({ sides: e }).sides, e);
+});
+test('a report is plain data for all aspects or a few, and draws the same after it is stored', () => {
+  const f = v => Array(20).fill(v), t = Date.now(), p = { t, h: f(0).map((_, i) => 5 * (i + 1)), g: f(440), hard: f(2), gs: f(1), sp: f(.2), rho: f(250), T: f(-5), age: f(0).map((_, i) => 60 - 3 * i) }, days = { day: [], p: [], rain: [], t: [], hi: [], lo: [] };
+  const on = new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 10), r = make({ flat: p, NE: p }, { lat: 40, lon: -106, elev: 3000, angle: 35, side: 'NE', place: 'us', stations: [], map: null, days, tz: -7, seen: clean({ sides: { NE: { on, layers: [{ at: 30, kind: 'F' }], note: '<img>' } } }) }), back = JSON.parse(JSON.stringify(r));
+  assert.equal(side(back, 'NE'), side(r, 'NE')); assert.match(side(r, 'NE'), /You: 12″, facets|You: 30 cm, facets/); assert.match(side(r, 'NE'), /&#60;img/); assert.doesNotMatch(side(r, 'flat'), /You/); assert.equal(sides(r).match(/data-side/g).length, 1); assert.equal(problems(r), '');
+  back.seen.sides.NE.on = new Date(t - 9 * DAY).toISOString().slice(0, 10); assert.ok(daysOld(back.seen.sides.NE.on, t) >= 8); assert.doesNotMatch(side(back, 'NE'), /You: /); assert.match(side(back, 'NE'), /buried these layers deeper/);
+  assert.match(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'Wind Slab', likely: 'likely', where: [['Above treeline', ['N', 'NE']]] }] } }), /Wind Slab.*Above treeline: N, NE/); assert.doesNotMatch(problems({ made: t, problems: { center: 'A', link: 'javascript:1', list: [{ name: 'x', where: [] }] } }), /href/);
+});
+
+test('the map colors each slope by the way it faces, and flat ground not at all', () => {
+  [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]].forEach(([e, s], i) => { const o = facing((x, y) => (e * x + s * y) * 4, 7, 32); assert.ok(o.every(v => v === i), `${WAYS[i][1]} came out as ${o[0]}`); });
+  assert.ok(facing((x, y) => x * .3, 7, 32).every(v => v === 255)); // 2.5 degrees
+  assert.equal(new Set(WAYS.map(w => w[2])).size, 8);
+});
+// Tiles of a made-up slope: height rises north and east by so many meters per meter, near 40 N, 106 W
+const tiles = (north, east, { missing = false, noise = 0 } = {}) => async (z, x, y) => {
+  if (missing && z === Z) return null;
+  const d = new Uint8ClampedArray(SIZE * SIZE * 4), n = SIZE * 2 ** z, M = 111195, c = Math.cos(40 * Math.PI / 180);
+  for (let j = 0; j < SIZE; j++) { const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y * SIZE + j + .5) / n))) * 180 / Math.PI; for (let i = 0; i < SIZE; i++) { const lon = (x * SIZE + i + .5) / n * 360 - 180, h = Math.round((3000 + (lat - 40) * M * north + (lon + 106) * M * c * east + 32768) * 256), k = (j * SIZE + i) * 4; d[k] = (h >> 16) + (noise && (i * 7 + j) % noise === 0 ? 1 : 0); d[k + 1] = h >> 8 & 255; d[k + 2] = h & 255; } }
+  return d;
+};
+test('the ground gives height, steepness and the way it faces, across tile edges and from the coarser map', async () => {
+  for (const [n, e, aspect] of [[-.7, 0, 0], [0, -.7, 90], [.7, 0, 180], [0, .7, 270], [-.5, .5, 315]]) for (const missing of [false, true]) {
+    const g = await point(40, -106, tiles(n, e, { missing })); near(g.elev, 3000, .5); near(g.slope, Math.atan(Math.hypot(n, e)) * 180 / Math.PI, .3); near(Math.abs((g.aspect - aspect + 180) % 360 - 180), 0, .3); assert.equal(g.fine, !missing);
+  }
+  // The corner where four tiles meet, both ways
+  const m = 2 ** Z, x = Math.floor(74 / 360 * m), lon = x / m * 360 - 180, y = Math.round((.5 - Math.asinh(Math.tan(40 * Math.PI / 180)) / 2 / Math.PI) * m), lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / m))) * 180 / Math.PI;
+  for (const missing of [false, true]) { const asked = new Set(), t = tiles(-.7, 0, { missing }), g = await point(lat, lon, (...a) => { asked.add(a.join()); return t(...a); }); near(g.slope, 35, .5); assert.ok([...asked].filter(k => k.startsWith(Z)).length === 4, [...asked].join(' ')); }
+});
+test('a browser that changes the colors, or a map that does not answer, gives the old 90 m grid', async () => {
+  await assert.rejects(point(40, -106, tiles(-.7, 0, { noise: 50 })), /changes the map/); await assert.rejects(point(40, -106, async () => null), /no map/);
+  const was = globalThis.fetch; globalThis.fetch = async u => { assert.match(String(u), /elevation\?/); return { ok: true, json: async () => ({ elevation: [3000, 2937, 3063, 3000, 3000] }) }; };
+  try { const g = await ground(40, -106, async () => { throw new Error('off'); }); assert.equal(g.elev, 3000); near(g.slope, 35, .1); near(g.aspect, 0, .1); } finally { globalThis.fetch = was; }
+});
+test('a thick block of model crust becomes one thin, hard crust', () => {
+  const n = 60, f = v => Array(n).fill(v), p = { t: Date.UTC(2026, 0, 20), h: f(0).map((_, i) => 2 * (i + 1)), g: f(330), hard: f(-3), gs: f(.6), sp: f(.8), rho: f(260), T: f(-3), age: f(0).map((_, i) => 60 - i) };
+  for (let i = 10; i < 40; i++) { p.g[i] = 772; p.hard[i] = -5; p.rho[i] = 400; p.gs[i] = 1.2; }
+  observe(p, { lat: 44, lon: -115.7, elev: 2300, aspect: 180 }); const C = p.kinds.flatMap((k, i) => k === 'C' ? [i] : []);
+  assert.equal(C.length, 2, 'two layers of 2 cm'); assert.equal(C[1] - C[0], 1); assert.ok(C.every(i => i >= 10 && i < 40 && p.hard[i] >= 3.5)); assert.ok(p.kinds.every(k => KINDS[k]) && p.hard.every(Number.isFinite));
+});
+test('old surfaces close together count as one weak zone', () => {
+  // Storms on days 45 and 49 bury surfaces 5 cm apart. The best surface alone scores 1, and a neighbor adds to that.
+  const make = storms => { const d = { day: [], p: [], rain: [], t: [], hi: [], lo: [] }; for (let i = 0; i < 80; i++) { d.day.push(T0 + i * DAY); d.p.push(i < 20 || storms.includes(i) ? 1 : 0); d.rain.push(0); d.t.push(-9); d.hi.push(-4); d.lo.push(-16); } return d; };
+  const p = { t: T0 + 80 * DAY, h: [50, 55, 60, 80, 110], g: [330, 330, 330, 330, 110], hard: [3, 3, 3, 3, 1], gs: [1, 1, 1, 1, .5], sp: [.5, .5, .5, .5, .5], rho: [250, 250, 250, 200, 80], T: [-1, -2, -4, -8, -9], age: [62, 34.5, 30.5, 9.5, 2] };
+  const best = d => Math.max(...weak(p, d, 0).map(l => l.score)); assert.ok(best(make([45, 49])) > 1.01);
+});

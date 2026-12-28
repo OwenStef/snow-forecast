@@ -94,7 +94,7 @@ export function mix(raw, days, elev, theirs, tz, gauge = 1.09) {
 }
 // How far off the same simple reckoning is at a snow station: the snow water its pillow holds today over what its own rain, snow and
 // temperature would leave there. On mild coasts too much of a storm counts as snow, and this shows by how much. Multiply the winter's rain
-// and snow at points near the station by it. Tested in Alaska with each of 13 stations hidden in turn (README, Modeled snow pits).
+// and snow at points near the station by it. Tested in Alaska with each of 13 stations hidden in turn (README, Snowpack tab).
 // station is one entry from stations(), raw the hourly weather with sn [mm of water that fell as snow]. 1 when the station has no pillow today.
 export function pillow(raw, station, tz) {
   const by = new Map(), up = station.elev - raw.elev, days = station.days; let snow = 0, last = null;
@@ -109,10 +109,4 @@ export function pillow(raw, station, tz) {
     if (b?.water != null) last = { t: Date.parse(d), ratio: (b.water * 25.4 + 20) / (snow + 20) };
   }
   return last && raw.t.at(-1) - last.t < 4 * DAY ? Math.max(.3, Math.min(3, last.ratio)) : 1;
-}
-// The parts of western Canada where the pit was scored (README, Modeled snow pits): 'interior' British Columbia, the 'rockies', or null for
-// the coast and everywhere the scored pits did not reach. The lines are the ones the score used, cut off at the last pits.
-export function canada(lat, lon) {
-  if (lat < 49 || lat > 53.6 || lon < -121 || lon > -113.9) return null;
-  return lon < -116.9 ? 'interior' : lat <= 51.8 ? 'rockies' : null;
 }

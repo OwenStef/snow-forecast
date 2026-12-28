@@ -48,6 +48,13 @@ test('at Snowbird and Park City new snow raises the chance of lift holds, and no
   assert.ok(any('kirkwood', 15, 0) < 15 && any('kirkwood', 25, 10) > 60); assert.equal(X.holdChance('kirkwood', 25, 1, 5).lifts[0][1].length, 5); assert.ok(X.mayHold('kirkwood', 40, 1), 'the warning still stands in when the snow is not known');
   assert.equal(any('stowe', 25, 12), any('stowe', 25, 0), 'elsewhere snow changes nothing');
 });
+test('a ski area’s own wind limits need the gust, and the direction where it names one', () => {
+  const day = (g, d) => X.ownLimit('monarch', Array(12).fill(g), Array(12).fill(d)), ids = new Set(REGIONS.flatMap(r => r.resorts.map(x => x.id)));
+  assert.equal(day(52, 250).limit.gust, 50); assert.equal(day(52, 90).limit, null, 'east wind is not in that limit'); assert.equal(day(52, null).limit, null);
+  assert.equal(day(62, 90).limit.gust, 60); assert.equal(day(75, 250).limit.gust, 70); assert.equal(day(20, 250).gust, 20); assert.equal(X.ownLimit('monarch', [60, null, 60], []), null, 'too few hours'); assert.equal(X.ownLimit('alta', Array(12).fill(90), []), null);
+  const g = Array(12).fill(20), d = Array(12).fill(90); g[3] = 40; d[3] = 250; assert.equal(X.ownLimit('mt-ashland', g, d).limit, null, 'the strong hour came from the west'); d[3] = 120; assert.equal(X.ownLimit('mt-ashland', g, d).limit.gust, 35);
+  for (const [id, o] of Object.entries(X.OWN_LIMITS)) { assert.ok(ids.has(id), id); assert.match(o.url, /^https:/); assert.ok(!X.CHANCE[id] && !X.HOLDS[id], 'a tested number takes its place'); assert.ok(o.limits.every((l, i, a) => !i || a[i - 1].gust > l.gust)); }
+});
 test('the snow before each day comes from earlier copies once its hours have passed', () => {
   const mid = [0, 1, 2, 3, 0, 0, 4, 0.5, 0, 0, 0, 0, 0, 0], copy = (made, start, days) => ({ made, start, r: { a: { mid: days } } });
   const d = { made: '2026-12-26T23:00:00Z', start: '2026-12-26', resorts: [{ id: 'a', average: { mid } }] };

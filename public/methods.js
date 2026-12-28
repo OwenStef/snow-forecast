@@ -32,7 +32,7 @@ function better(d, u) {
   const air = d?.air, far = d?.region.includes('alaska');
   return !air ? [] : [
     air.gust ? `For gusts on days 1 to ${air.gust}, the models that came closest at western wind stations count more: ${far ? 'UK Met most' : 'NBM most, then HRRR and UK Met'}.` : '',
-    air.high ? `Highs count ${far ? 'ICON' : 'NBM'} most through day ${air.high}, and get ${u.add} more, because the models run too cold by day.` : '',
+    air.high ? `Highs count ${far ? 'ICON' : 'NBM'} most through day ${air.high}, and get ${air.swing ? `a little more on days with a wide gap between high and low, because the models run too cold on sunny days. After day ${air.swing} every day gets ${u.add} more` : `${u.add} more, because the models run too cold by day`}.` : '',
     air.low ? `Lows count NBM most through day ${air.low}.` : ''];
 }
 const LIST = {
@@ -97,7 +97,7 @@ const LIST = {
     tested: d?.weighted ? 'At about 1,900 western stations in winter 2024-25, the first hours of this gust average missed by about 5% less than counting every model the same, and by 3% less near ski areas. This fall, day 1 lows at 840 snow stations missed by 10% less, and highs by 6% less.'
       : d?.air ? 'Checked at airports near ski areas, last winter and this fall, against counting every model the same. Nearly all of them are in valleys.' : '',
     misses: 'At windy stations in the West this fall, the average ran too low on the windiest days.', more: ['holds', 'line'] }) },
-  holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance }) => {
+  holds: { name: 'Lift wind holds', brief: ({ r, u, holds = {}, chance, own = {} }) => {
     const at = r && holds[r.id], given = r && chance, shut = r?.id === 'whistler-blackcomb', snowy = ['snowbird', 'park-city', 'kirkwood'].includes(r?.id);
     if (given) return {
       lead: `The chance comes from our wind ${snowy ? 'and snow forecasts' : 'forecast'} and past lift records at ${r.name}.`,
@@ -114,9 +114,13 @@ const LIST = {
       how: ['That number was set for this ski area on last winter’s lift records. The gust we show counts some models more, so it can be a little different. The wind on the ridges is far stronger than it.', HOLD_TESTS[r.id] ? '' : 'There were too few records here to give a tested percentage.'],
       tested: 'Across five ski areas from December 8 to 27, 2026, it caught 15 of 21 days with two or more lifts on hold the day before, with 5 false alarms on 79 other days.',
       misses: 'It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
+    if (r && own[r.id]) return {
+      lead: `${r.name} publishes the wind speeds at which it expects to hold or close lifts. We show which of them the forecast reaches.`,
+      how: ['The gusts are the Weather Service’s, hour by hour from 6 AM to 6 PM, for as many days as it gives them.', 'Where a limit is for wind from one side only, the forecast wind has to come from that side in the same hour.'],
+      misses: 'We have no lift records there, so we could not test the limits or give a chance. It does not use live lift status, so ask the ski area before you drive.', more: ['weather'] };
     return {
       lead: 'At Palisades Tahoe, Sugarloaf, Sunday River, Stowe, Stratton and Big Sky we give the chance that lifts go on wind hold, worked out from the gust forecast and past lift records. At Snowbird, Park City and Kirkwood the chance also counts new snow, and covers holds for any reason. At Whistler Blackcomb it is the chance that upper lifts stay closed all day.',
-      how: ['At Mammoth, Heavenly and Deer Valley, “lifts may go on hold” shows when gusts pass a number set on each one’s own lift records.', `Everywhere else we have not tested a number. “Lifts may close” shows only for gusts of ${u.mph(55)} or more.`],
+      how: ['At Mammoth, Heavenly and Deer Valley, “lifts may go on hold” shows when gusts pass a number set on each one’s own lift records.', 'At Monarch and Mt. Ashland we show the wind limits the ski area publishes itself.', `Everywhere else we have not tested a number. “Lifts may close” shows only for gusts of ${u.mph(55)} or more.`],
       misses: 'None of this uses live lift status.', more: ['weather'] }; } },
   ground: { name: 'Snow on the ground', brief: ({ d }) => d?.region === 'bc-new-england' ? {
     lead: 'These are depths that Weather Service observers measured. They are not a forecast.',

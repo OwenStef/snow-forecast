@@ -1,6 +1,6 @@
 // Fetches every source, tolerates any of them failing, and returns one plain object for the page.
 import { GAUGES } from './gauges.mjs';
-import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS, GUSTS, LOWS, HIGHS, ADD, AIR } from './places.mjs';
+import { ALSO, REGIONS, MODELS, NEAR, LONG, GUIDES, WEIGHTS, GUSTS, LOWS, HIGHS, ADD, SWING, AIR } from './places.mjs';
 import { program } from './own.mjs';
 import { wall } from './clock.mjs';
 import './public/extras.js';
@@ -122,10 +122,15 @@ export const weight = (id, day, weights) => day <= 4 ? WEIGHTS[weights]?.[id]?.[
 // The same for gusts, lows and daytime highs. air = the region's line in AIR, which says through which day each list is used.
 const airWeight = (kind, list) => (id, day, air) => day <= (AIR[air]?.[kind] ?? 0) ? list[id] ?? 1 : 1;
 export const gustWeight = airWeight('gust', GUSTS), lowWeight = airWeight('low', LOWS), highWeight = airWeight('high', HIGHS);
-// The high of the day. by = each model's 12-hour highs. Only the 6 AM to 6 PM blocks were checked, so nights keep the equal average.
-export function highs(by, air) {
-  const even = blend(by, null), up = blend(by, air, highWeight), last = AIR[air]?.high ?? 0;
-  return even.map((x, b) => x == null || b % 2 || (b >> 1) >= last ? x : up[b] + ADD);
+// The high of the day. by = each model's 12-hour highs, lows = the averaged 12-hour lows. Only the 6 AM to 6 PM blocks were checked, so
+// nights keep the equal average. The day's low is the lower of the day and the night after it, which comes closest to a midnight to midnight low.
+export function highs(by, air, lows = []) {
+  const even = blend(by, null), up = blend(by, air, highWeight), last = AIR[air]?.high ?? 0, swing = AIR[air]?.swing ?? 0;
+  return even.map((x, b) => {
+    if (x == null || b % 2 || (b >> 1) >= last) return x;
+    const low = Math.min(...[lows[b], lows[b + 1]].filter(v => v != null));
+    return up[b] + ((b >> 1) < swing && Number.isFinite(low) ? SWING.start + SWING.share * Math.max(0, up[b] - low) : ADD);
+  });
 }
 export function blend(by, weights, count = weight) {
   return Array.from({ length: BLOCKS }, (_, b) => {
@@ -395,7 +400,8 @@ export async function build(region, common = shared(), log = () => {}, track = n
     for (const e of ['base', 'mid', 'summit']) r.average[e] = blend(Object.fromEntries(all.map(([id, x]) => [id, x.snow[e]])), weights).map(x => round(x, 2));
     const mean = (f, n) => average(all.map(([, x]) => f(x))).map(x => round(x, n));
     // even and steady count every model the same. The lift warnings and chances were set on them.
-    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: blend(Object.fromEntries(all.map(([id, x]) => [id, x.lo])), air, lowWeight).map(x => round(x, 0)), hi: highs(Object.fromEntries(all.map(([id, x]) => [id, x.hi])), air).map(x => round(x, 0)), wind: mean(x => x.wind, 0), gust: blend(Object.fromEntries(all.map(([id, x]) => [id, x.gust])), air, gustWeight).map(x => round(x, 0)), even: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
+    const lows = blend(Object.fromEntries(all.map(([id, x]) => [id, x.lo])), air, lowWeight);
+    r.wx = { liquid: blend(Object.fromEntries(all.map(([id, x]) => [id, x.liquid])), weights).map(x => round(x, 2)), lo: lows.map(x => round(x, 0)), hi: highs(Object.fromEntries(all.map(([id, x]) => [id, x.hi])), air, lows).map(x => round(x, 0)), wind: mean(x => x.wind, 0), gust: blend(Object.fromEntries(all.map(([id, x]) => [id, x.gust])), air, gustWeight).map(x => round(x, 0)), even: mean(x => x.gust, 0), steady: mean(x => x.steady, 1), level: mean(x => x.level, 0).map(x => x == null ? null : Math.round(x / 100) * 100) };
     r.wx.lo = r.wx.lo.map((x, b) => x == null || r.wx.hi[b] == null ? x : Math.min(x, r.wx.hi[b])); // weighed differently, so on a flat day they could cross
   });
   const hours = { made: new Date(now).toISOString(), start: new Date(start).toISOString().slice(0, 10), hours: HOURS,

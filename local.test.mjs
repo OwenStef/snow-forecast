@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { canada, covered, local, mix, noaa, pillow, totals } from './public/pit/local.mjs';
+import { gaugesFor } from './public/pit/weather.mjs'; import { covered, local, mix, noaa, pillow, totals } from './public/pit/local.mjs';
 const DAY = 864e5, FROM = Date.UTC(2026, 9, 1), iso = t => new Date(t).toISOString().slice(0, 10);
 const fell = (days, d) => { const a = days[iso(Date.parse(d) - DAY)], b = days[d]; return a && b ? +(b.fall - a.fall).toFixed(3) : null; };
 async function ask(reply, ...where) { const real = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(String(u)); return { ok: true, json: async () => reply }; }; try { return { got: await local(...where), asked }; } finally { globalThis.fetch = real; } }
@@ -70,6 +70,9 @@ test('a station pillow shows how far off the snow reckoning is there', () => {
   assert.equal(pillow(raw, at(0), 0), .3); assert.equal(pillow(raw, { elev: 500, days: {} }, 0), 1);
   const old = at(.5); for (let i = 5; i < 10; i++) delete old.days[iso(FROM + i * DAY)].water; assert.equal(pillow(raw, old, 0), 1, 'a pillow that stopped days ago says nothing about today');
 });
-test('the scored parts of western Canada', () => {
-  assert.deepEqual([[51.3, -117.5], [51.1, -115.6], [50.1, -122.9], [54.8, -127.2], [48.5, -117], [53.5, -115]].map(p => canada(...p)), ['interior', 'rockies', null, null, null, null]);
+test('only Alaska is corrected to the snow at its nearest station', () => {
+  const n = 240, raw = { elev: 500, t: Array.from({ length: n }, (_, i) => FROM + i * 36e5), ta: new Array(n).fill(-10), p: new Array(n).fill(1), sn: new Array(n).fill(1) };
+  const s = { elev: 500, km: 3, days: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [iso(FROM + i * DAY), { fall: i, water: i / 2, avg: 14 }])) }, by = pillow(raw, s, 0); assert.ok(by < .7);
+  assert.deepEqual(gaugesFor({ more: 1.12 }, [s], raw, 61, -149.7, 0).map(x => x.more), [1.12 * by, by]); assert.equal(gaugesFor(null, [s], raw, 39.7, -105.9, 0)[0].more, undefined);
+  assert.deepEqual(gaugesFor(null, [], raw, 61, -149.7, 0), []); assert.deepEqual(gaugesFor(null, [s], { ...raw, sn: undefined }, 61, -149.7, 0), [s]);
 });

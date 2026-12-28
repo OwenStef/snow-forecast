@@ -13,7 +13,7 @@ import { spotsFile } from './spots.mjs';
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch {}
 const skip = playwright ? false : 'Playwright is not installed';
-const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', txt: 'text/plain' };
+const TYPE = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', png: 'image/png', txt: 'text/plain' };
 let server, browser, base;
 before(async () => {
   if (skip) return;
@@ -434,7 +434,7 @@ run('the map of layers: radar, its next hours, snow on the ground, warnings, and
   await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: 'Heavy rain' }).waitFor(); assert.match(await p.textContent('.mnote'), /one model/);
   await p.click('[data-layer=depth]'); await p.locator('.mscale').waitFor(); await p.locator('.mimg').waitFor(); await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: '20 to 39 inches' }).waitFor();
   await p.click('[data-layer=warn]'); await p.locator('.mkey', { hasText: 'Advisory' }).waitFor(); await p.locator('.mmap path.leaflet-interactive').click(); await p.locator('.leaflet-popup-content a[href*="cwa=rev&wwa=winter%20storm%20warning"]').waitFor();
-  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 7); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 8); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
 });
 run('the map shows the chance of a big storm by day and size, and the satellite picture by day', async open => {
   const p = await open('#map', { width: 320 }), asked = await services(p); await p.context().route(/wpc_prob_winter_precip/, r => { const id = r.request().url().match(/MapServer\/(\d+)/)[1]; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { type: 'FeatureCollection', features: id === '8' ? [] : [{ type: 'Feature', properties: { outlook: 'High (70-100%)', start_time: '2026-12-28 12:00:00', end_time: '2026-12-29 12:00:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 36]]] } }] } }); });
@@ -442,6 +442,19 @@ run('the map shows the chance of a big storm by day and size, and the satellite 
   await p.click('[data-ahead="2"]'); await p.click('[data-least="12"]'); await p.locator('.mnote', { hasText: 'No area has a 10% chance' }).waitFor(); assert.equal(await p.locator('.mmap path[fill="#2a2a86"]').count(), 0);
   await p.click('[data-layer=sat]'); await p.click('[data-ago="3"]'); const day = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10); await p.waitForTimeout(300); assert.ok(asked.some(u => u.includes('gibs.earthdata.nasa.gov') && u.includes(`/${day}/`)));
   assert.equal(await p.locator('[data-layer=runs]').count(), 0); assert.ok(!asked.some(u => u.includes('opensnowmap'))); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.mpick b')].filter(b => b.offsetWidth > b.parentElement.clientWidth).length), 0);
+});
+run('the map colors slopes by the way they face, close up only, and never by steepness', async open => {
+  const p = await open('#map', { width: 1280 }); await services(p); let down = false, tiles = 0;
+  // Ground that drops 40 m a pixel to the south
+  const picture = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), d = g.createImageData(512, 512); for (let i = 0; i < 512 * 512; i++) { const h = 32768 + 3000 - (i >> 9) * 40; d.data.set([h >> 8, h & 255, 0, 255], i * 4); } g.putImageData(d, 0, 0); return c.toDataURL('image/png').split(',')[1]; });
+  await p.context().route(/tiles\.mapterhorn\.com/, r => { tiles++; return down ? r.abort() : r.fulfill({ body: Buffer.from(picture, 'base64'), contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.click('[data-west]'); await p.click('[data-layer=aspect]'); await p.locator('.mcard', { hasText: 'Zoom in to a mountain' }).waitFor(); assert.equal(tiles, 0);
+  for (let i = 0; i < 9 && !await p.locator('.mkey.aspect').count(); i++) { await p.click('.leaflet-control-zoom-in'); await p.waitForTimeout(400); }
+  await p.locator('.mkey.aspect', { hasText: 'Northwest' }).waitFor(); await p.locator('.mmap canvas.leaflet-tile-loaded').first().waitFor(); assert.match(await p.textContent('.mcard'), /not how steep or safe/);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelector('.mmap canvas.leaflet-tile-loaded').getContext('2d').getImageData(200, 200, 1, 1).data]), [245, 179, 46, 255]);
+  await tapMap(p, .4); await p.locator('.leaflet-popup-content', { hasText: 'Faces south' }).waitFor(); assert.doesNotMatch(await p.textContent('.leaflet-popup-content'), /°|steep/); await p.locator('.leaflet-control-attribution a[href*="mapterhorn"]').waitFor();
+  down = true; await p.click('.leaflet-control-zoom-in'); await p.locator('text=Some of the map of the ground did not load.').first().waitFor();
+  await p.click('[data-layer=sat]'); assert.equal(await p.locator('.mmap canvas.leaflet-tile').count(), 0);
 });
 run('the map shows forecast snow, opens a place, and comes back to where it was', async open => {
   const p = await open('#alta', { prefs: { region: 'tahoe' } }); await services(p); await p.click('[data-go="map/alta"]'); await p.click('[data-layer=snow]'); await p.locator('.mpin[title=Alta]').waitFor({ state: 'attached' });
@@ -456,10 +469,36 @@ run('the map never calls missing data no snow, or places without radar clear', a
   await p.click('[data-layer=snow]'); await p.locator('.mtop', { hasText: 'could not be shown' }).waitFor(); assert.equal(await p.locator('text=No snow').count(), 0);
   const d = await open('#map/alta'); await services(d); await d.click('[data-layer=depth]'); await d.locator('.mimg').waitFor(); await d.locator('.mpin.here i').click(); await d.locator('.leaflet-popup-content', { hasText: 'Snow on the ground' }).waitFor(); assert.doesNotMatch(await d.textContent('.leaflet-popup-content'), /5 days/);
 });
-run('the Snow pit layer links a tapped point to its modeled pit, and says what it is', async open => {
+run('the Snowpack layer links a tapped point to its modeled snowpack, and says what it is', async open => {
   const p = await open('#map/alta'); await services(p); await p.click('[data-layer=pit]'); await p.locator('.mcard', { hasText: 'not a real pit' }).waitFor(); await tapMap(p, .3);
   const a = p.locator('.leaflet-popup-content a[href^="pit/#"]'); await a.waitFor(); assert.match(await a.getAttribute('href'), /^pit\/#4\d\.\d{4},-11\d\.\d{4}$/);
-  const z = await open('#map/zermatt'); await services(z); await z.click('[data-layer=pit]'); await tapMap(z, .3); await z.locator('.leaflet-popup-content', { hasText: 'western US and Alaska only' }).waitFor();
+  const z = await open('#map/zermatt'); await services(z); await z.click('[data-layer=pit]'); await tapMap(z, .3); await z.locator('.leaflet-popup-content', { hasText: 'only in the western US, western Canada and Alaska' }).waitFor();
+});
+// The Snowpack tab with made-up weather, and made-up profiles in place of the model, which pit.test.mjs runs for real.
+const snowpack = async (open, at = '', o) => {
+  const p = await open('#sources', o), json = r => ({ headers: { 'access-control-allow-origin': '*' }, json: r }), c = p.context();
+  await c.route(/api\.open-meteo\.com|historical-forecast-api/, x => { const u = new URL(x.request().url()); if (u.pathname.endsWith('/elevation')) return x.fulfill(json({ elevation: [3400, 3345, 3455, 3400, 3400] }));
+    const t = Array.from({ length: (Date.parse(u.searchParams.get('end_date')) - Date.parse(u.searchParams.get('start_date'))) / 36e5 + 24 }, (_, i) => Date.parse(u.searchParams.get('start_date')) / 1000 + i * 3600); return x.fulfill(json({ elevation: 3400, hourly: { time: t, ...Object.fromEntries(['temperature_2m', 'dew_point_2m', 'precipitation', 'shortwave_radiation', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m'].map(k => [k, t.map((_, i) => k === 'precipitation' ? +(i % 240 < 24) : k === 'wind_speed_10m' ? 3 : -5)])) } })); });
+  await c.route(/rcc-acis|sc\.egov\.usda/, x => x.fulfill(json({})));
+  await c.route('**/pit/worker.mjs', x => x.fulfill({ contentType: 'text/javascript', body: `onmessage = ({ data }) => { const f = v => Array(20).fill(v), one = { t: data.weather.t.at(-1), h: f(0).map((_, i) => 5 * (i + 1)), g: f(440), hard: f(-2), gs: f(1.5), sp: f(.1), rho: f(260), T: f(-6), age: f(0).map((_, i) => 60 - 3 * i) }; postMessage({ profiles: [0, ...data.options.slopes].map(() => structuredClone(one)) }); };` }));
+  await p.goto(base + 'pit/' + at); return p;
+};
+run('Snowpack is a tab of its own, and starts by asking for a place', async open => {
+  const p = await snowpack(open); await p.h1('Snowpack'); assert.equal(await p.textContent('nav [aria-current]'), 'Snowpack'); assert.match(await p.textContent('.caution'), /not a real pit/); assert.equal(await p.locator('#out').isVisible(), false);
+  await p.fill('#find', 'alta'); await p.click('#found button'); await p.locator('#say', { hasText: 'tap the slope' }).waitFor(); const b = await p.locator('#tap').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await p.click('#tap .leaflet-popup-content a'); await p.locator('#one h2').waitFor(); assert.match(p.url(), /pit\/#40\.\d{4},-111\.\d{4}$/);
+  await p.click('nav a[href="../#favorites"]'); await p.locator('nav a[href="#favorites"][aria-current]').waitFor(); await p.click('nav a[href="pit/"]'); await p.h1('Snowpack'); await p.locator('#find').waitFor();
+  const slow = await snowpack(open); await slow.context().route('**/leaflet.js', async x => { await new Promise(r => setTimeout(r, 900)); await x.continue(); }); await slow.reload({ waitUntil: 'commit' }); await slow.fill('#find', 'alta'); await slow.click('#found button'); await slow.locator('#say', { hasText: 'tap the slope' }).waitFor(); assert.equal(new URL(slow.url()).hash, ''); // a result picked before the map is there
+  const q = await open('', { width: 320 }); await q.locator('nav a').last().waitFor(); assert.ok(await q.$$eval('nav a', a => a.length === 6 && a.every(x => x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().right <= innerWidth + 1)));
+});
+run('what a skier adds to an aspect is shown apart from the model, stays after a reload, and can be taken out', async open => {
+  const p = await snowpack(open, '#39.6800,-105.8800'); await p.locator('#one h2', { hasText: 'North' }).waitFor(); const model = () => p.locator('#one h3:has-text("in the model") ~ ol').first().textContent(); await p.click('[data-side=NE]'); const was = await model();
+  await p.click('.add summary'); await p.fill('[name=at]', '12'); await p.selectOption('[name=kind]', 'S'); await p.fill('[name=test]', '<i>ECTP 12'); await p.click('[data-more]'); await p.locator('[name=at]').nth(1).fill('20'); await p.check('[value=cracking]'); await p.selectOption('[name=wind]', 'loaded'); await p.click('.add .go');
+  assert.match(await p.textContent('.mine'), /cracks shooting.*sign of unstable snow.*leaves wind out.*12″ down: surface hoar.*<i>ECTP 12/s); assert.match(await p.textContent('.pit svg'), /You: 12″, surface hoar/); assert.equal(await model(), was);
+  await p.click('[data-side=S]'); assert.equal(await p.locator('.mine').count(), 0); await p.click('.add summary'); await p.fill('[name=note]', 'Thin'); await p.click('[data-side=N]'); // typed but not saved
+  await p.reload(); await p.locator('#one h2').waitFor(); await p.click('[data-side=S]'); assert.match(await p.textContent('.mine'), /Thin/); await p.click('[data-side=NE]'); await p.click('.add summary'); assert.deepEqual(await p.$$eval('[name=at]', a => a.map(x => x.value)), ['12', '20']);
+  const saved = await p.evaluate(async () => { const m = await import('./page.mjs'), r = structuredClone(m.current()); location.hash = ''; await new Promise(f => setTimeout(f, 100)); const none = m.current(); let said = 0; m.open({ ...r, seen: { sides: { S: r.seen.sides.S, XX: 1 } } }, () => said++); globalThis.edits = () => said; return { none, side: r.side, problems: r.problems }; }); assert.deepEqual(saved, { none: null, side: 'NE', problems: null });
+  assert.match(await p.textContent('#where'), /Made on/); assert.equal(await p.locator('#angle').count(), 0); await p.click('[data-side=S]'); await p.click('.add summary'); await p.click('[data-remove]'); assert.equal(await p.locator('.mine').count(), 0); assert.equal(await p.evaluate(() => edits()), 1);
+  await p.goto(base + 'pit/#39.6800,-105.8800'); await p.locator('#one h2', { hasText: 'North' }).waitFor(); await p.click('[data-side=S]'); assert.equal(await p.locator('.mine').count(), 1); // a saved copy is changed on its own
 });
 run('each layer picks its own source for the part of the world on the map', async open => {
   const look = async (p, layer, key, popup) => { await p.click(`[data-layer=${layer}]`); await p.locator(layer === 'warn' ? '.mmap path.leaflet-interactive' : '.mimg').waitFor(); await p.locator('.mcard', { hasText: key }).waitFor(); if (popup) { await p.waitForTimeout(350); await tapMap(p, .3); await p.locator('.leaflet-popup-content', { hasText: popup }).waitFor(); } };

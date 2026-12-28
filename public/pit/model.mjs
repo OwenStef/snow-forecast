@@ -2,6 +2,9 @@
 const iso = t => new Date(t).toISOString().slice(0, 16);
 export const ASPECTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const f = (v, d) => v == null || !Number.isFinite(v) ? '-999' : v.toFixed(d);
+// The sunny side gets half its steepness, southeast to southwest (northeast to northwest south of the equator). At its real steepness the
+// model melts and crusts those slopes more than real pits show.
+export const tilt = (angle, azimuth, lat) => Math.abs((azimuth - (lat < 0 ? 0 : 180) + 540) % 360 - 180) <= 45 ? angle / 2 : angle;
 export function files(p, w, opt = {}) {
   const angle = opt.angle ?? 35, slopes = opt.slopes ?? ASPECTS.map((_, i) => i * 45), t0 = w.t[0];
   const head = (id) => `SMET 1.1 ASCII\n[HEADER]\nstation_id = ${id}\nstation_name = ${id}\nlatitude = ${p.lat.toFixed(5)}\nlongitude = ${p.lon.toFixed(5)}\naltitude = ${p.elev.toFixed(0)}\nnodata = -999\ntz = 0\n`;
@@ -11,7 +14,7 @@ export function files(p, w, opt = {}) {
   out['/in/P.smet'] = s;
   const sno = (id, a, z) => head(id) + `ProfileDate = ${iso(t0 + 3 * 36e5)}\nHS_Last = 0.0000\nSlopeAngle = ${a}\nSlopeAzi = ${z}\nnSoilLayerData = 0\nnSnowLayerData = 0\nSoilAlbedo = 0.15\nBareSoil_z0 = 0.02\nCanopyHeight = 0.00\nCanopyLeafAreaIndex = 0.00\nCanopyDirectThroughfall = 1.00\nWindScalingFactor = 1.00\nErosionLevel = 0\nTimeCountDeltaHS = 0.000000\nfields = timestamp Layer_Thick T Vol_Frac_I Vol_Frac_W Vol_Frac_V Vol_Frac_S Rho_S Conduc_S HeatCapac_S rg rb dd sp mk mass_hoar ne CDot metamo\n[DATA]\n`;
   out['/in/P.sno'] = sno('P', 0, 0);
-  slopes.forEach((z, i) => { out[`/in/P${i + 1}.sno`] = sno('P' + (i + 1), angle, z); });
+  slopes.forEach((z, i) => { out[`/in/P${i + 1}.sno`] = sno('P' + (i + 1), tilt(angle, z, p.lat), z); });
   out['/io.ini'] = `[General]
 BUFFER_SIZE = 370
 BUFF_BEFORE = 1.5
