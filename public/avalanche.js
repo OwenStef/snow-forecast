@@ -43,5 +43,32 @@ const covers = (z, date, tz) => {
 // A European zone can carry tomorrow's rating. It takes over when it starts, also without signal.
 const turn = (z, now = Date.now()) => z?.next && Date.parse(z.next.from) <= now ? { ...z, ...z.next, next: undefined } : z;
 
-globalThis.Avalanche = { LEVELS, BANDS, DETAIL, mapUrl, productUrl, zone, detail, where, live, day, covers, turn };
+// Europe's bulletins, in the CAAML format.
+const EU_LEVEL = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 };
+// Bavaria asks for its own file to be read (its CC BY 4.0 terms: lawinenwarndienst.bayern.de/presse/). It only ever holds the newest bulletin.
+const BAVARIA = 'https://static.de-by.lawinen-warnung.eu/bulletins/latest/DE-BY_en_CAAMLv6.json';
+// The bulletin in force for a region now, or the last one that was, on top of the zone's name and credit. One already out that
+// starts later goes in `next`, and the page changes over by itself. `detail` adds when it was published and each rating in it.
+function current(bulletins, region, base, now = Date.now(), detail = false) {
+  const start = b => Date.parse(b.validTime.startTime), mine = bulletins.filter(b => b.regions?.some(r => r.regionID === region) && start(b));
+  mine.sort((a, b) => start(b) - start(a) || Date.parse(b.publicationTime ?? 0) - Date.parse(a.publicationTime ?? 0)); // newest first
+  const b = mine.find(b => start(b) <= now), first = mine.filter(b => start(b) > now).at(-1), then = first && mine.find(b => start(b) === start(first));
+  const next = then && rate(then, detail), z = { ...base, ...b && rate(b, detail) };
+  return next?.level ? { ...z, next } : z;
+}
+function rate(b, detail) {
+  const iso = t => t && !isNaN(Date.parse(t)) ? new Date(t).toISOString() : null, until = iso(b.validTime.endTime);
+  // A bulletin can rate two elevations or two halves of the day. The highest is the headline, and the page says so.
+  const level = until ? Math.max(0, ...(b.dangerRatings ?? []).map(d => EU_LEVEL[d.mainValue] ?? 0)) : 0;
+  const x = { level, from: iso(b.validTime.startTime), until };
+  if (detail) Object.assign(x, { issued: iso(b.publicationTime), parts: (b.dangerRatings ?? []).map(d => ({ level: EU_LEVEL[d.mainValue] ?? 0, word: d.mainValue, above: d.elevation?.lowerBound, below: d.elevation?.upperBound, time: d.validTimePeriod })) });
+  return x;
+}
+// What to show after reading a file that may hold only a bulletin that has not started: the one in force stays until it does.
+function follow(found, before, now = Date.now()) {
+  const was = turn(before, now);
+  return !found.from && found.next && was?.level && live(was, now) ? { ...was, next: found.next, stale: undefined } : found;
+}
+
+globalThis.Avalanche = { BAVARIA, current, follow, LEVELS, BANDS, DETAIL, mapUrl, productUrl, zone, detail, where, live, day, covers, turn };
 })();
