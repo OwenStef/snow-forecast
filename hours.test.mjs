@@ -49,7 +49,7 @@ test('refreshes that skip a region keep its hourly file', () => assert.match(rea
 
 test('rain or snow follows the same rule as the snow totals', async () => {
   const { snowShare, nwsHours } = await import('./engine.mjs');
-  for (const f of [20, 33, 34.7, 36, 40]) assert.ok(Math.abs(globalThis.Hours.share(f) - snowShare((f - 32) / 1.8)) < 1e-9);
+  for (const f of [20, 33, 34.7, 36, 40]) assert.ok(Math.abs(globalThis.Hours.share(f) - snowShare((f - 32) / 1.8)) < 1e-9 && Math.abs(globalThis.Hours.share(f, 2) - snowShare((f - 32) / 1.8, true)) < 1e-9);
   const T = globalThis.Hours, by = f => Array.from({ length: 168 }, (_, i) => f(i));
   const a = { temp: by(i => i < 20 ? 40 : 30), water: by(i => i >= 10 && i < 30 ? .1 : 0) };
   assert.deepEqual(T.wetSpell(a, 5), { from: 5, to: 41, step: 1 }); assert.deepEqual(T.wetSpell({ ...a, water: by(i => i > 80 ? .1 : 0) }, 5), { from: 78, to: 126, step: 3 });
