@@ -758,3 +758,15 @@ run('no tab is lit in the settings', async open => {
   const p = await open('#kirkwood'); await p.h1('Kirkwood'); assert.equal(await p.locator('nav [aria-current]').count(), 1); await settings(p); assert.equal(await p.locator('nav [aria-current]').count(), 0);
   await p.click('[href="#settings/areas"]'); await p.h1('Ski area pages'); assert.equal(await p.locator('nav [aria-current]').count(), 0);
 });
+run('a number says how it was worked out, in a brief that closes the usual ways', async open => {
+  const p = await open('#kirkwood', { prefs: { fav: ['kirkwood', 'vail'] } }), up = () => p.locator('#how[open]').count(), title = () => p.textContent('#howt');
+  await p.h1('Kirkwood'); await p.click('.hero .how'); assert.equal(await title(), 'Snow totals'); assert.match(await p.textContent('#how'), /the 2 weather models/);
+  await p.click('#how [data-how=agree]'); assert.equal(await title(), 'How much the models agree');
+  await p.keyboard.press('Escape'); assert.equal(await up(), 0); assert.equal(await p.evaluate(() => document.activeElement.dataset.how), 'total');
+  await p.click('.best + .how'); assert.equal(await title(), 'Best day to ski'); assert.equal(new URL(p.url()).hash, '#kirkwood'); await p.click('#how [data-close]'); assert.equal(await up(), 0);
+  await unfold(p, 'weather'); await p.click('#p-weather [data-how=weather]'); await p.mouse.click(200, 20); assert.equal(await up(), 0);
+  // On a page that mixes regions the brief speaks of all of them, and its link closes it.
+  await p.click('nav a[href="#favorites"]'); await p.locator('.row').nth(1).waitFor(); await p.click('.hero .how'); assert.match(await p.textContent('#how'), /up to 11 weather models/);
+  await p.click('#how a[href="#sources"]'); await p.h1('How this forecast is made'); assert.equal(await up(), 0);
+  await p.click('.pill[data-how=holds]'); await p.goBack(); await p.locator('.row').nth(1).waitFor(); assert.equal(await up(), 0);
+});

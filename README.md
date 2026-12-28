@@ -54,6 +54,10 @@ The totals use `snowRatio()`, which gives 10 or more in cold snow however wet th
 
 `Hours.coldClear()` is true for a cold, clear night after a thaw. In February to April 2026, 73% of those nights were measured below freezing and clear at 46 western airports, against 31% of all nights after a thaw. Whether the snow refroze was not measured, so never write that it did.
 
+## How each number is worked out
+
+"How this is calculated", and the i on the best day card, open a short brief over the page. The briefs are in `public/methods.js`, one for each kind of number, and "How this forecast is made" lists them all. **When a rule or a test result changes, change its brief too.** To add one, add it to `LIST` and put `${method('KEY')}` at the end of the section's small print, so that it takes no line of its own. A brief gets the region and place on the screen, so it can say what applies there. Pages that mix regions get the general version. A ski area that gets a lift hold chance (`CHANCE`) also needs a line in `HOLD_TESTS`, and a test fails without one.
+
 ## Units, regions and sharing
 
 Everything inside is in inches, feet, °F and mph; `index.html` converts on the screen only. The units and the order of Favorites are saved as `storm-units` and `storm-favorites-sort`, outside the `snow-` options that accounts carry. A phone set to another country starts in metric.
