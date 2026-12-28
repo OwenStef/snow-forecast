@@ -94,7 +94,7 @@ A ski area's page opens as rows. Each row gives its short answer (`answers()` in
 
 Weather alerts are asked for on every run for all US regions, whatever the age of their forecast, and the page asks the Weather Service again when it opens (`alertsNow()`). `alertsAt` says when they were last checked.
 
-`#map` opens on your starred ski areas, or on your region when there are none, and Whole West zooms out. `#map` is a map with six layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `map-sources.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls. The one exception is `data/warnings.json`, which each refresh writes (`world-warnings.mjs`), because a web page can't read that service. Each layer picks its source from the middle of the map (`zone()`): the lower 48, Canada and Alaska, Japan, Europe, or the rest of the world:
+`#map` opens on your starred ski areas, or on your region when there are none, and Whole West zooms out. `#map` is a map with seven layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `map-sources.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls. The one exception is `data/warnings.json`, which each refresh writes (`world-warnings.mjs`), because a web page can't read that service. Each layer picks its source from the middle of the map (`zone()`): the lower 48, Canada and Alaska, Japan, Europe, or the rest of the world:
 
 - **Radar:** the last 3 hours, then a model for the next 18, all redrawn in the same colors. US and Canada: Environment Canada's North American radar, then NOAA's HRRR from Iowa State (US) or Canada's RDPS (Canada and Alaska). Europe: EUMETNET OPERA, read in pieces straight from its GeoTIFF files (CC BY 4.0). Japan: the weather agency's tiles. Neither can tell rain from snow, so they get a color of their own. Elsewhere no radar is shared in a way this page can use, so only Canada's world model (GDPS) shows, and the map says so. Environment Canada asks heavy users, over 86,400 requests a day, to get in touch. Playing the whole loop once makes about 16.
 - **Forecast:** the totals in `data/regions.json`, which also holds each ski area's `lat` and `lon`.
@@ -114,6 +114,18 @@ The Snowpack section draws snow depth at a station, from the last bare ground to
 "Local forecasters" links to people and local offices who write the forecast themselves. `public/forecasters.js` lists each one with the places it covers. It holds links and our own one-line descriptions only, never their words or numbers, and a place nobody covers has no row. On touring spots the links are under "Read more". Open every link each October, and take out anyone who has stopped writing.
 
 Estimated layers is a separate, dashed box. `estimate()` finds the old surfaces that later storms buried, and names what the weather then can form: rain, thaw and freeze (crusts), or air that was cold for the depth or swung widely (facets). `stack()` settles each day's snow to the measured depth to place them. It is an estimate from one station: it misses surface hoar and wind, and says nothing about stability. On 2026-12-27 it found 4 of 7 dated layers that forecasters had described near its stations, within about 2 days: the misses were the December 15 crust at Stevens Pass and the December 23 layers at Stevens and Snoqualmie.
+
+## Modeled snow pits
+
+The map's Snow pit layer opens `pit/#LAT,LON`, a page of its own that builds a snowpack for flat ground and 8 aspects at any point in the western US and Alaska. It uses none of our refresh or its Open-Meteo calls: the reader's browser asks for everything (`weather.mjs`) and runs the model itself, in two workers (`worker.mjs`).
+
+- **Model:** SNOWPACK by SLF (LGPL 3.0), compiled for browsers. `snowpack/build.sh` builds it again from a pinned commit with our small patch. Keep `SOURCE.md` and the license beside it.
+- **Weather:** ECMWF's 9 km hourly model since October 1, from Open-Meteo. Its normal address goes back about 90 days. After that the page asks its archive, `historical-forecast-api.open-meteo.com`.
+- **Snow and temperature:** `forcing.mjs` takes how much fell from up to 3 SNOTEL stations within 25 km, and when it fell from the weather model. `stations.json` lists the stations. Snow a station reports on a dry day waits for wet hours, because drizzle on sunny days stops SNOWPACK.
+- **Layer names:** `observer.mjs` turns SNOWPACK's numbers for each layer into the grain type an observer would most likely write. It was fitted on 600 pits, because SNOWPACK calls about twice as much of the snow facets as pits do. Fit it again after any change to the model or its inputs.
+- **Weak layers:** `weak()` in `layers.mjs` lists the two old surfaces that ended the longest dry spells, softer snow first. Rules for depth, load, crusts and thin snow added nothing on the tuning pits.
+- **Not handled:** wind loading, shade from terrain and trees, and past avalanches.
+- **Safety:** it is an estimate and says so first, links to the avalanche center for that point, gives no rating and never says a slope is safe. How it did against real pits is in `tested.mjs`. Change the model or its inputs only if it does better on pits it wasn't tuned on.
 
 ## Without signal
 

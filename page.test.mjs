@@ -434,7 +434,7 @@ run('the map of layers: radar, its next hours, snow on the ground, warnings, and
   await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: 'Heavy rain' }).waitFor(); assert.match(await p.textContent('.mnote'), /one model/);
   await p.click('[data-layer=depth]'); await p.locator('.mscale').waitFor(); await p.locator('.mimg').waitFor(); await tapMap(p); await p.locator('.leaflet-popup-content', { hasText: '20 to 39 inches' }).waitFor();
   await p.click('[data-layer=warn]'); await p.locator('.mkey', { hasText: 'Advisory' }).waitFor(); await p.locator('.mmap path.leaflet-interactive').click(); await p.locator('.leaflet-popup-content a[href*="cwa=rev&wwa=winter%20storm%20warning"]').waitFor();
-  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 6); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  assert.ok(asked.length < 60, `${asked.length} requests`); assert.equal(await p.locator('.mpick button').count(), 7); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
 });
 run('the map shows the chance of a big storm by day and size, and the satellite picture by day', async open => {
   const p = await open('#map', { width: 320 }), asked = await services(p); await p.context().route(/wpc_prob_winter_precip/, r => { const id = r.request().url().match(/MapServer\/(\d+)/)[1]; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { type: 'FeatureCollection', features: id === '8' ? [] : [{ type: 'Feature', properties: { outlook: 'High (70-100%)', start_time: '2026-12-28 12:00:00', end_time: '2026-12-29 12:00:00' }, geometry: { type: 'Polygon', coordinates: [[[-123, 36], [-108, 36], [-108, 45], [-123, 36]]] } }] } }); });
@@ -455,6 +455,11 @@ run('the map never calls missing data no snow, or places without radar clear', a
   await p.context().route('**/data/regions.json', x => x.fulfill({ json: old })); await p.reload();
   await p.click('[data-layer=snow]'); await p.locator('.mtop', { hasText: 'could not be shown' }).waitFor(); assert.equal(await p.locator('text=No snow').count(), 0);
   const d = await open('#map/alta'); await services(d); await d.click('[data-layer=depth]'); await d.locator('.mimg').waitFor(); await d.locator('.mpin.here i').click(); await d.locator('.leaflet-popup-content', { hasText: 'Snow on the ground' }).waitFor(); assert.doesNotMatch(await d.textContent('.leaflet-popup-content'), /5 days/);
+});
+run('the Snow pit layer links a tapped point to its modeled pit, and says what it is', async open => {
+  const p = await open('#map/alta'); await services(p); await p.click('[data-layer=pit]'); await p.locator('.mcard', { hasText: 'not a real pit' }).waitFor(); await tapMap(p, .3);
+  const a = p.locator('.leaflet-popup-content a[href^="pit/#"]'); await a.waitFor(); assert.match(await a.getAttribute('href'), /^pit\/#4\d\.\d{4},-11\d\.\d{4}$/);
+  const z = await open('#map/zermatt'); await services(z); await z.click('[data-layer=pit]'); await tapMap(z, .3); await z.locator('.leaflet-popup-content', { hasText: 'western US and Alaska only' }).waitFor();
 });
 run('each layer picks its own source for the part of the world on the map', async open => {
   const look = async (p, layer, key, popup) => { await p.click(`[data-layer=${layer}]`); await p.locator(layer === 'warn' ? '.mmap path.leaflet-interactive' : '.mimg').waitFor(); await p.locator('.mcard', { hasText: key }).waitFor(); if (popup) { await p.waitForTimeout(350); await tapMap(p, .3); await p.locator('.leaflet-popup-content', { hasText: popup }).waitFor(); } };
