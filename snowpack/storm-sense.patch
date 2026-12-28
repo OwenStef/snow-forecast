@@ -1,0 +1,153 @@
+--- a/Source/snowpack/applications/profeval/CMakeLists.txt
++++ b/Source/snowpack/applications/profeval/CMakeLists.txt
+@@ -20,7 +20,7 @@
+ 	LIST(APPEND SN_LINKS "-framework CoreServices")
+ ENDIF(APPLE)
+ 
+-INCLUDE("${CMAKE_MODULE_PATH}/BuildVersion.cmake")
++INCLUDE("${CMAKE_SOURCE_DIR}/tools/cmake/BuildVersion.cmake")
+ BuildVersionGIT()
+ 
+ IF(UNIX)
+--- a/Source/snowpack/applications/snowpack/CMakeLists.txt
++++ b/Source/snowpack/applications/snowpack/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ #SPDX-License-Identifier: LGPL-3.0-or-later
+ INCLUDE_DIRECTORIES("${PROJECT_SOURCE_DIR}/")
+-INCLUDE("${CMAKE_MODULE_PATH}/BuildVersion.cmake")
++INCLUDE("${CMAKE_SOURCE_DIR}/tools/cmake/BuildVersion.cmake")
+ BuildVersionGIT()
+ SET(SN_BINARY "snowpack.app")
+ 
+--- a/Source/snowpack/applications/snowpack/Main.cc
++++ b/Source/snowpack/applications/snowpack/Main.cc
+@@ -38,6 +38,7 @@
+ 	#include <getopt.h> //for getopt_long
+ #endif
+ 
++#include <memory>
+ using namespace std;
+ using namespace mio;
+ 
+@@ -414,6 +415,8 @@
+ 		run_timer.reset();
+ 		meteoRead_timer.reset();
+ 
++		struct Kept { std::unique_ptr<SnowpackConfig> cfg; std::unique_ptr<Snowpack> model; std::unique_ptr<Stability> stability; std::string key; };
++		std::vector<Kept> kept;
+ 		Slope slope(cfg);
+ 		Cumsum cumsum(slope.nSlopes);
+ 
+@@ -526,7 +529,12 @@
+ 			// START LOOP OVER ASPECTS
+ 			for (unsigned int slope_sequence=0; slope_sequence<slope.nSlopes; slope_sequence++) {
+ 				double tot_mass_in = 0.; // To check mass balance over one CALCULATION_STEP_LENGTH if MASS_BALANCE is set
+-				SnowpackConfig tmpcfg(cfg);
++				// Storm Sense change: keep one configuration and one model object for each slope. Upstream reads them again at
++				// every time step, which was most of the run time. A setting changed below makes a new object.
++				if (kept.size() < slope.nSlopes) kept.resize(slope.nSlopes);
++				Kept &keep = kept[slope_sequence];
++				if (!keep.cfg) keep.cfg.reset(new SnowpackConfig(cfg));
++				SnowpackConfig &tmpcfg = *keep.cfg;
+ 
+ 				//fill Snowpack internal structure with forcing data
+ 				Mdata.setMeteoData(vecMyMeteo[i_stn], slope.prevailing_wind_dir);
+@@ -553,8 +561,16 @@
+ 				}
+ 
+ 				// SNOWPACK model (Temperature and Settlement computations)
+-				Snowpack snowpack(tmpcfg); //the snowpack model to use
+-				Stability stability(tmpcfg, classify_profile);
++				std::string key;
++				for (const char* k : {"SW_MODE", "MEAS_TSS", "CHANGE_BC", "ENFORCE_MEASURED_SNOW_HEIGHTS"}) { const std::string v = tmpcfg.get(k, "Snowpack", ""); key += v + "|"; }
++				{ const std::string v = tmpcfg.get("DETECT_GRASS", "SnowpackAdvanced", ""); key += v; }
++				if (!keep.model || key != keep.key) {
++					keep.model.reset(new Snowpack(tmpcfg)); //the snowpack model to use
++					keep.stability.reset(new Stability(tmpcfg, classify_profile));
++					keep.key = key;
++				}
++				Snowpack &snowpack = *keep.model;
++				Stability &stability = *keep.stability;
+ 				snowpack.runSnowpackModel(Mdata, vecXdata[slope.sector], cumsum.precip, sn_Bdata, surfFluxes);
+ 
+ 				if (grooming)
+--- a/Source/snowpack/snowpack/snowpackCore/Snowpack.cc
++++ b/Source/snowpack/snowpack/snowpackCore/Snowpack.cc
+@@ -2125,11 +2125,11 @@
+                                 BoundCond& Bdata, SurfaceFluxes& Sdata)
+ {
+ 	// HACK -> couldn't the following objects be created once in init ?? (with only a reset method ??)
+-	WaterTransport watertransport(cfg);
+-	VapourTransport vapourtransport(cfg);
+-	Metamorphism metamorphism(cfg);
+-	SnowDrift snowdrift(cfg);
+-	PhaseChange phasechange(cfg);
++	static WaterTransport watertransport(cfg);
++	static VapourTransport vapourtransport(cfg);
++	static Metamorphism metamorphism(cfg);
++	static SnowDrift snowdrift(cfg);
++	static PhaseChange phasechange(cfg);
+ 	if (Xdata.Seaice != NULL) Xdata.Seaice->ConfigSeaIce(cfg);
+ 
+ 	// ADJUST_HEIGHT_OF_METEO_VALUE is checked at each call to allow different
+@@ -2229,7 +2229,7 @@
+ 			if (forcing=="MASSBAL" && Mdata.surf_melt != mio::IOUtils::nodata)	Mdata.surf_melt *= sn_dt;	// scale the mass balance components like the precipiation
+ 		}
+ 
+-		Meteo meteo(cfg);
++		static Meteo meteo(cfg);
+ 		do {
+ 			// After the first sub-time step, update Meteo object to reflect on the new stability state
+ 			if (ii >= 1){
+--- a/Source/snowpack/tools/cmake/SetCompilerOptions.cmake
++++ b/Source/snowpack/tools/cmake/SetCompilerOptions.cmake
+@@ -143,7 +143,7 @@
+ 		SET(WARNINGS "-Wall -Wswitch -Weverything ${WARNINGS_OFF}") #obviously, we should try to fix the warnings! Keeping in mind that some of these W are half buggy...
+ 		SET(DEEP_WARNINGS "-Wunused-value -Wshadow -Wpointer-arith -Wconversion -Winline -Wdisabled-optimization -Wctor-dtor-privacy") #-Rpass=.* for static analysis
+ 		SET(EXTRA_WARNINGS "-Wextra -pedantic -Weffc++ ${DEEP_WARNINGS}")
+-		SET(OPTIM "-g -O3 -DNDEBUG -DNOSAFECHECKS -flto")
++		SET(OPTIM "-O2 -DNDEBUG -DNOSAFECHECKS")
+ 		IF(APPLE)
+ 			OPTION(BUILD_FAT_BINARIES "Compile fat binaries, for x86_64 and arm64" OFF)
+ 			IF(BUILD_FAT_BINARIES)
+--- a/Source/meteoio/applications/CMakeLists.txt
++++ b/Source/meteoio/applications/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ #SPDX-License-Identifier: LGPL-3.0-or-later
+ INCLUDE_DIRECTORIES("${PROJECT_SOURCE_DIR}/")
+-INCLUDE("${CMAKE_MODULE_PATH}/BuildVersion.cmake")
++INCLUDE("${CMAKE_SOURCE_DIR}/tools/cmake/BuildVersion.cmake")
+ BuildVersionGIT()
+ SET(MIO_BINARY "meteoio_timeseries")
+ 
+--- a/Source/meteoio/meteoio/Config.cc
++++ b/Source/meteoio/meteoio/Config.cc
+@@ -16,6 +16,7 @@
+     You should have received a copy of the GNU Lesser General Public License
+     along with MeteoIO.  If not, see <http://www.gnu.org/licenses/>.
+ */
++#include <stack>
+ #include <meteoio/IOUtils.h>
+ #include <meteoio/IOExceptions.h>
+ #include <cstddef>
+--- a/Source/meteoio/meteoio/dataClasses/MeteoData.cc
++++ b/Source/meteoio/meteoio/dataClasses/MeteoData.cc
+@@ -16,6 +16,7 @@
+     You should have received a copy of the GNU Lesser General Public License
+     along with MeteoIO.  If not, see <http://www.gnu.org/licenses/>.
+ */
++#include <iterator>
+ #include <meteoio/dataClasses/MeteoData.h>
+ #include <meteoio/dataClasses/StationData.h>
+ #include <meteoio/IOUtils.h>
+--- a/Source/meteoio/tools/cmake/SetCompilerOptions.cmake
++++ b/Source/meteoio/tools/cmake/SetCompilerOptions.cmake
+@@ -143,7 +143,7 @@
+ 		SET(WARNINGS "-Wall -Wswitch -Weverything ${WARNINGS_OFF}") #obviously, we should try to fix the warnings! Keeping in mind that some of these W are half buggy...
+ 		SET(DEEP_WARNINGS "-Wunused-value -Wshadow -Wpointer-arith -Wconversion -Winline -Wdisabled-optimization -Wctor-dtor-privacy") #-Rpass=.* for static analysis
+ 		SET(EXTRA_WARNINGS "-Wextra -pedantic -Weffc++ ${DEEP_WARNINGS}")
+-		SET(OPTIM "-g -O3 -DNDEBUG -DNOSAFECHECKS -flto")
++		SET(OPTIM "-O2 -DNDEBUG -DNOSAFECHECKS")
+ 		IF(APPLE)
+ 			OPTION(BUILD_FAT_BINARIES "Compile fat binaries, for x86_64 and arm64" OFF)
+ 			IF(BUILD_FAT_BINARIES)

@@ -44,6 +44,7 @@
     ['warn', 'Warnings', 'Winter weather warnings from each country\'s weather service'],
     ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
     ['sat', 'Satellite', 'What the ground and clouds looked like from space'],
+    ['pit', 'Snow pit', 'Tap a point for a modeled snow pit on each aspect'],
     // Waits for OpenSnowMap's permission to use its map here. Set RUNS to true to show it.
     ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
@@ -375,6 +376,13 @@
         // How high the sun gets at noon in the middle of the map. The picture needs daylight.
         const light = () => { const sun = -23.4 * Math.cos((Date.now() / 864e5 + 10) % 365.25 / 365.25 * 2 * Math.PI); cover(90 - Math.abs(spot()[0] - sun) < 4 ? 'Too little daylight for a picture here at this time of year.' : ''); };
         light(); return { moved: light, stop() { tiles?.remove(); card.removeEventListener('click', click); } };
+      },
+
+      // --- A modeled snow pit for any point in the western US and Alaska, where SNOTEL stations are. Its own page does the work.
+      pit() {
+        const west = ll => ll.lat > 31 && ll.lat < 72 && ll.lng > -170 && ll.lng < -102;
+        const say = () => { card.innerHTML = `<p><b>${m.getZoom() < 10 ? 'Zoom in, then tap a slope.' : 'Tap a slope.'}</b> A snow model builds the layers since October 1 for all 8 aspects.</p><p class="ms">It is a computer estimate, not a real pit. Never use it to judge whether a slope is safe.</p>`; };
+        say(); return { moved: say, tap: ll => { ll = ll.wrap(); return west(ll) ? `<b>Modeled snow pit</b><br>${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}<a href="pit/#${ll.lat.toFixed(4)},${ll.lng.toFixed(4)}">Build it ›</a>` : 'This works in the western US and Alaska only, where SNOTEL stations measure the snow.'; } };
       },
 
       // --- Lifts and runs from OpenStreetMap
