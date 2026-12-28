@@ -1,0 +1,36 @@
+hours 121313 copy of the page formula differs by 0.0 | page air minus measured -1.58 C mean cloud 0.70
+mean error / typical error, W/m2
+page now                       Alps  12.9/33 | 2022-23  16.4/36 2024-25   9.2/30 | clear  -0.9/21 mid   5.9/34 overcast  20.5/36 | Finland  14.2/31 overcast  19.3/33
+   with measured air           Alps  20.0/36 | 2022-23  23.7/40 2024-25  16.3/33 | clear   4.4/16 mid  13.5/34 overcast  27.9/41 | Finland   nan/nan overcast   nan/nan
+.88 squared                    Alps  -6.3/29 | 2022-23  -4.8/31 2024-25  -7.8/28 | clear  -0.9/21 mid  -4.3/31 overcast  -8.9/31 | Finland  -7.1/27 overcast  -9.0/29
+   with measured air           Alps   0.4/28 | 2022-23   1.9/30 2024-25  -1.1/26 | clear   4.4/16 mid   3.0/28 overcast  -2.1/31 | Finland   nan/nan overcast   nan/nan
+.88 straight                   Alps  -4.1/29 | 2022-23  -2.6/31 2024-25  -5.6/28 | clear  -0.6/20 mid   3.0/31 overcast  -8.7/31 | Finland  -5.6/27 overcast  -8.9/29
+   with measured air           Alps   2.6/29 | 2022-23   4.1/30 2024-25   1.0/27 | clear   4.6/16 mid  10.4/30 overcast  -2.0/31 | Finland   nan/nan overcast   nan/nan
+.92 squared                    Alps   1.7/29 | 2022-23   4.1/31 2024-25  -0.7/27 | clear  -0.9/21 mid  -0.1/31 overcast   3.4/30 | Finland   1.8/27 overcast   2.8/27
+.94 squared                    Alps   5.7/30 | 2022-23   8.5/32 2024-25   2.9/27 | clear  -0.9/21 mid   2.1/32 overcast   9.5/31 | Finland   6.2/28 overcast   8.7/28
+.90 squared                    Alps  -2.3/29 | 2022-23  -0.3/30 2024-25  -4.2/27 | clear  -0.9/21 mid  -2.2/31 overcast  -2.8/30 | Finland  -2.7/27 overcast  -3.1/27
+by station, page now and .88 squared, and best overcast value on squared cloud
+BIV 1856 m n10176 6/28 -13 lowest error at 0.93, no bias at 0.95
+DAV 1594 m n10176 11/30 -9 lowest error at 0.91, no bias at 0.92
+GRH 1980 m n10176 8/30 -12 lowest error at 0.93, no bias at 0.94
+JUN 3571 m n10176 21/41 4 lowest error at 0.89, no bias at 0.85
+NAP 1404 m n10176 10/30 -10 lowest error at 0.92, no bias at 0.93
+PIO 990 m n10176 6/29 -14 lowest error at 0.92, no bias at 0.95
+ROB 1078 m n10052 7/32 -11 lowest error at 0.91, no bias at 0.94
+SAM 1709 m n10176 19/35 0 lowest error at 0.88, no bias at 0.88
+SIA 1804 m n10176 14/31 -5 lowest error at 0.90, no bias at 0.91
+ULR 1346 m n10153 23/39 3 lowest error at 0.87, no bias at 0.87
+WFJ 2691 m n9710 16/37 -1 lowest error at 0.89, no bias at 0.89
+SOD 179 m n9990 14/31 -7 lowest error at 0.91, no bias at 0.91
+page air minus measured, C: station, ground height minus model height, all, daytime (10-15 UTC), night (22-4 UTC), December-February
+BIV -639 m -2.1 -2.1 -2.1 -1.9
+DAV -724 m -2.0 -2.0 -1.9 -1.6
+GRH -407 m -3.2 -2.0 -4.0 -3.8
+JUN +1035 m -0.2 +1.3 -1.0 -0.6
+NAP +386 m -0.7 +0.9 -1.7 -1.3
+PIO -975 m -2.9 -2.0 -3.4 -2.2
+ROB -1266 m -2.3 -3.5 -1.7 -1.7
+SAM -701 m -0.4 -1.1 +0.1 +0.9
+SIA -828 m -1.1 -2.1 -0.5 -0.3
+ULR -961 m -0.7 -1.5 -0.0 +1.3
+WFJ +868 m -1.8 +1.6 -4.0 -3.2

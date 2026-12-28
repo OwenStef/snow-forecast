@@ -139,3 +139,13 @@ The rule in `public/pit/order.mjs` names all layers of a pit together. It was le
 - Switzerland and France have few pits of their own. The locked Alps pits were all in Austria and Italy.
 - Weak layers beat a fixed depth in the Tatras, Alaska, interior BC and the south only.
 - Unused locked pits: 398 of round 2, and the rest of new-pits-locked. round2-scored.json and round3-scored.json list the used ones. The pits themselves are not in the repo.
+
+# Heat from the sky in the Alps and Finland, December 28
+Asked by [snowpack-physics](../snowpack-physics/README.md): does an overcast value of 0.88 in place of 0.976 in `forcing.mjs` hold outside the western US? Checked against measured longwave at 11 MeteoSwiss mountain stations (990 to 3,571 m) and Sodankylä in Finland, November to May of 2022-23 and 2024-25, 121,313 hours, with the page's own forcing() and ECMWF weather. Nothing on the site was changed. Table: results-sky-heat-alps.txt. Scripts: sky-get.py, sky-force.mjs, sky-compare.py.
+- **The page is too strong here too:** +13 W/m² on average in the Alps and +21 when overcast, +14 and +19 in Finland.
+- **0.88 is right for the formula itself.** With the stations' own air temperature and humidity the average error goes from +20 to 0 W/m² in the Alps, and overcast from +28 to -2.
+- **With the page's own air it overshoots a little:** -6 W/m² in the Alps, -7 in Finland. 0.91 to 0.92 has no bias there. The reason in the Alps is that the page's air is 1.6 °C too cold on average at these stations, -3.2 to -0.2. At Weissfluhjoch it is 1.6 °C too warm by day and 4 °C too cold at night. Some of these stations sit in valleys below the weather model's ground, so slopes may differ.
+- The typical hourly error barely moves, 33 to 29 W/m², since most of it is cloud the weather model has wrong.
+- Next: the cold air in the Alps needs its own check. The weights in `far.mjs` need a refit if the change goes in.
+
+Data: MeteoSwiss (CC BY 4.0), Finnish Meteorological Institute (CC BY 4.0), ECMWF through Open-Meteo's archive.
