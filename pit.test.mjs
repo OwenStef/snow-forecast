@@ -100,3 +100,15 @@ test('a browser that changes the colors, or a map that does not answer, gives th
   const was = globalThis.fetch; globalThis.fetch = async u => { assert.match(String(u), /elevation\?/); return { ok: true, json: async () => ({ elevation: [3000, 2937, 3063, 3000, 3000] }) }; };
   try { const g = await ground(40, -106, async () => { throw new Error('off'); }); assert.equal(g.elev, 3000); near(g.slope, 35, .1); near(g.aspect, 0, .1); } finally { globalThis.fetch = was; }
 });
+test('a thick block of model crust becomes one thin, hard crust', () => {
+  const n = 60, f = v => Array(n).fill(v), p = { t: Date.UTC(2026, 0, 20), h: f(0).map((_, i) => 2 * (i + 1)), g: f(330), hard: f(-3), gs: f(.6), sp: f(.8), rho: f(260), T: f(-3), age: f(0).map((_, i) => 60 - i) };
+  for (let i = 10; i < 40; i++) { p.g[i] = 772; p.hard[i] = -5; p.rho[i] = 400; p.gs[i] = 1.2; }
+  observe(p, { lat: 44, lon: -115.7, elev: 2300, aspect: 180 }); const C = p.kinds.flatMap((k, i) => k === 'C' ? [i] : []);
+  assert.equal(C.length, 2, 'two layers of 2 cm'); assert.equal(C[1] - C[0], 1); assert.ok(C.every(i => i >= 10 && i < 40 && p.hard[i] >= 3.5)); assert.ok(p.kinds.every(k => KINDS[k]) && p.hard.every(Number.isFinite));
+});
+test('old surfaces close together count as one weak zone', () => {
+  // Storms on days 45 and 49 bury surfaces 5 cm apart. The best surface alone scores 1, and a neighbor adds to that.
+  const make = storms => { const d = { day: [], p: [], rain: [], t: [], hi: [], lo: [] }; for (let i = 0; i < 80; i++) { d.day.push(T0 + i * DAY); d.p.push(i < 20 || storms.includes(i) ? 1 : 0); d.rain.push(0); d.t.push(-9); d.hi.push(-4); d.lo.push(-16); } return d; };
+  const p = { t: T0 + 80 * DAY, h: [50, 55, 60, 80, 110], g: [330, 330, 330, 330, 110], hard: [3, 3, 3, 3, 1], gs: [1, 1, 1, 1, .5], sp: [.5, .5, .5, .5, .5], rho: [250, 250, 250, 200, 80], T: [-1, -2, -4, -8, -9], age: [62, 34.5, 30.5, 9.5, 2] };
+  const best = d => Math.max(...weak(p, d, 0).map(l => l.score)); assert.ok(best(make([45, 49])) > 1.01);
+});

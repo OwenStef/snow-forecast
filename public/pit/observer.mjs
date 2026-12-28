@@ -6,8 +6,10 @@
 // Fit it again if the model changes.
 import { kind } from './layers.mjs';
 const CLASSES = 'NRXFDSCM', DAY = 864e5, { log1p, log, min, max, abs } = Math, clamp = (x, a, b) => min(b, max(a, x));
-// A crust in the model stays a crust when this step gives it at least this chance.
-const CRUST = .07;
+// Observers mark a crust in only about 1 in 10 of the places where the model has one, and theirs are a few cm thick where the model's can
+// fill half the pit. So each block of model crust that this step gives at least this chance keeps one crust this thick [cm], where the
+// chance is best, and the rest gets its next best grain type. Real crusts are about pencil hard.
+const CRUST = .07, THICK = 3, FIRM = 3.5;
 // profile = one entry of read() in model.mjs. place = { lat, lon, elev, aspect in degrees, or null on flat ground }. Adds profile.kinds and
 // replaces hard and gs. own keeps the model's hardness, which weak() was tested with.
 export function observe(p, place) {
@@ -18,7 +20,7 @@ export function observe(p, place) {
   const lon = (clamp(place.lon, -123, -104) + 112) / 6, lat = (clamp(abs(place.lat), 35, 49) - 42) / 4, north = flat ? 0 : Math.cos(a) * (place.lat < 0 ? -1 : 1), // toward the shady side
     east = flat ? 0 : Math.sin(a), high = (clamp(place.elev, 1200, 3900) - 2800) / 500;
   const most = (v, i, j, none) => { let m = -Infinity; for (let k = max(0, i); k < min(n, j); k++) m = max(m, v[k]); return m === -Infinity ? none : m; }, at = i => clamp(i, 0, n - 1);
-  let water = 0, slab = 0, thick = 0; const kinds = new Array(n), firm = new Array(n), wide = new Array(n);
+  let water = 0, slab = 0, thick = 0; const kinds = new Array(n), firm = new Array(n), wide = new Array(n), crust = new Array(n);
   for (let i = n - 1; i >= 0; i--) {
     const th = bot[i] - top[i], over = thick ? slab / thick : 1, z = (top[i] + bot[i]) / 2 / H, size = log(max(p.gs[i], .1)), old = log1p(max(age[i], 0)); water += p.rho[i] * th / 1e4;
     let gap = -Infinity, soft = 9, big = 0, small = 9; // days without snow just above, then the softest snow and the grain sizes within 5 cm
@@ -29,9 +31,15 @@ export function observe(p, place) {
       ...[...CLASSES].map(c => +(own[i] === c)), dry, load, load ** 2, soft / 3, log(max(big, .1)) - log(max(small, .1)), over / 3, (over - h) / 3, dry * size, dry * load,
       sp, sp ** 2, size, size ** 2, rho, rho ** 2, h / 3, old / 3, (old / 3) ** 2, T[i] / 10, up / 3, down / 3, (up - h) / 3, sp * size, old * size / 3];
     const says = c => WEIGHTS[0][c] + x.reduce((sum, v, k) => sum + v * WEIGHTS[k + 1][c], 0), score = [...CLASSES].map((_, c) => says(c)), m = max(...score), e = score.map(v => Math.exp(v - m)), all = e.reduce((q, v) => q + v, 0);
-    if (own[i] === 'C' && e[6] / all >= CRUST) kinds[i] = 'C'; else { e[6] = -1; kinds[i] = CLASSES[e.indexOf(max(...e))]; }
+    crust[i] = own[i] === 'C' && e[6] / all >= CRUST ? e[6] / all : 0; e[6] = -1; kinds[i] = CLASSES[e.indexOf(max(...e))];
     firm[i] = clamp(says(8), .7, 6); wide[i] = clamp(Math.exp(says(9)), .1, 10);
     slab += hard[i] * (th + 1e-6); thick += th + 1e-6;
+  }
+  for (let i = 0, k; i < n; i = k + 1) { // a block of crust from layer i up to layer k
+    k = i; if (!crust[i]) continue; while (crust[k + 1]) k++;
+    let a = i; for (let j = i; j <= k; j++) if (crust[j] > crust[a]) a = j;
+    let b = a; while (bot[a] - top[b] < THICK && (a > i || b < k)) a > i ? a-- : b++;
+    for (let j = a; j <= b; j++) { kinds[j] = 'C'; firm[j] = max(firm[j], FIRM); }
   }
   return Object.assign(p, { kinds, hard: firm, gs: wide, own: hard });
 }
