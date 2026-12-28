@@ -60,6 +60,10 @@ Forecast and Outlook stay with the region of the ski area you just looked at (`f
 
 A total can count models that stop before its period ends. The table marks those with a star, and the range uses only models that reach at least 80% of the period.
 
+## Settings, behind the cog
+
+Weather pages show only weather. Everything else is behind the cog at the top right (`cog`), on `#settings`: the account, units, the page the app opens to, storm alerts, Customize, how the forecast is made, and the widget in a drop-down that is closed on every visit. `settings()` draws it and needs no forecast. Each Customize screen has an address (`EDITS`, like `#settings/areas`). Done goes back in the trail to the last page that is not a menu page (`base()`, `leave()`), and `storm-from` and `storm-place` remember that page for the tab while someone is on the account or alerts page. A new option goes in `settings()`, not on a weather page.
+
 ## How a page unfolds
 
 A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. The four sections on the models (`DETAIL`) share one row, "How sure is this forecast?", unless someone moved them up. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
