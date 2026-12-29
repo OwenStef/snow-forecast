@@ -1,0 +1,49 @@
+chosen start hour {12: 48, -12: 46, -6: 37, 18: 34, 6: 16, 0: 11, 24: 3, -18: 2, 30: 1} median r 0.86
+== canada-east 57 stations
+canada-east all            n17595 miss -8.8% (-10.4 -7.2) sq -12.8% big -5.3% (n1000) skill4 0.331 (348/329)->0.340 (327/248) total +15->+5%
+   24-25                   n8042 miss -8.9% (-11.4 -6.4) sq -13.4% big -4.5% (n470) skill4 0.370 (182/136)->0.388 (177/104) total +16->+7%
+   25-26                   n5473 miss -7.1% (-9.0 -5.3) sq -10.8% big -3.9% (n386) skill4 0.276 (115/136)->0.262 (104/118) total +11->+3%
+   2024                    n4080 miss -13.9% (-18.6 -9.3) sq -19.1% big -12.8% (n144) skill4 0.344 (51/57)->0.399 (46/26) total +17->+1%
+   -60 to -6 C: measured 4004, ours/measured 0.92 -> 0.92
+   -6 to -3 C: measured 2327, ours/measured 0.89 -> 0.88
+   -3 to -1 C: measured 1866, ours/measured 1.04 -> 0.99
+   -1 to 0 C: measured 845, ours/measured 1.49 -> 1.31
+   0 to 1 C: measured 564, ours/measured 2.02 -> 1.55
+   1 to 2 C: measured 138, ours/measured 4.27 -> 2.87
+   2 to 30 C: measured 186, ours/measured 3.45 -> 2.13
+== canada-bc 91 stations
+canada-bc all              n32556 miss -14.0% (-15.4 -12.6) sq -18.8% big -7.4% (n456) skill4 0.296 (137/181)->0.295 (126/147) total +49->+24%
+   24-25                   n13428 miss -11.5% (-13.5 -9.4) sq -17.2% big -5.8% (n208) skill4 0.327 (69/72)->0.301 (61/64) total +36->+16%
+   25-26                   n12815 miss -16.8% (-18.5 -15.3) sq -20.9% big -8.6% (n160) skill4 0.278 (45/75)->0.307 (45/60) total +80->+46%
+   2024                    n6313 miss -13.8% (-17.7 -9.7) sq -17.2% big -8.7% (n88) skill4 0.257 (23/34)->0.256 (20/23) total +32->+6%
+   -60 to -6 C: measured 508, ours/measured 1.15 -> 1.15
+   -6 to -3 C: measured 1041, ours/measured 1.18 -> 1.17
+   -3 to -1 C: measured 1113, ours/measured 1.26 -> 1.19
+   -1 to 0 C: measured 521, ours/measured 1.60 -> 1.39
+   0 to 1 C: measured 468, ours/measured 1.65 -> 1.31
+   1 to 2 C: measured 458, ours/measured 1.76 -> 1.20
+   2 to 30 C: measured 493, ours/measured 2.63 -> 1.47
+== canada-alberta 9 stations
+canada-alberta all         n3313 miss +0.3% (-0.7 +1.3) sq +7.0% big +4.6% (n112) skill4 0.215 (25/18)->0.181 (21/17) total -12->-17%
+   24-25                   n1303 miss -0.5% (-2.3 +1.0) sq +7.3% big +4.8% (n33) skill4 0.206 (7/4)->0.176 (6/4) total -18->-24%
+   25-26                   n1349 miss +0.5% (-0.9 +1.8) sq +5.6% big +3.6% (n53) skill4 0.160 (9/10)->0.145 (8/9) total -6->-10%
+   2024                    n661 miss +1.1% (-1.3 +3.5) sq +9.2% big +6.6% (n26) skill4 0.335 (9/4)->0.259 (7/4) total -14->-20%
+   -60 to -6 C: measured 421, ours/measured 1.14 -> 1.13
+   -6 to -3 C: measured 267, ours/measured 0.81 -> 0.80
+   -3 to -1 C: measured 209, ours/measured 0.88 -> 0.83
+   -1 to 0 C: measured 145, ours/measured 0.72 -> 0.64
+   0 to 1 C: measured 112, ours/measured 0.81 -> 0.67
+   1 to 2 C: measured 105, ours/measured 0.60 -> 0.44
+   2 to 30 C: measured 75, ours/measured 0.50 -> 0.32
+== alaska 30 stations
+alaska all                 n11326 miss -10.0% (-12.0 -8.2) sq -2.8% big +1.9% (n500) skill4 0.275 (143/59)->0.250 (120/23) total +1->-17%
+   24-25                   n4811 miss -15.3% (-19.2 -12.1) sq -7.0% big +1.3% (n129) skill4 0.233 (31/21)->0.175 (21/9) total +25->-4%
+   25-26                   n4358 miss -6.5% (-9.2 -4.2) sq +0.3% big +2.3% (n298) skill4 0.321 (101/24)->0.307 (92/11) total -12->-24%
+   2024                    n2157 miss -7.7% (-11.4 -4.5) sq -2.1% big +1.8% (n73) skill4 0.143 (11/14)->0.109 (7/3) total +4->-17%
+   -60 to -6 C: measured 1173, ours/measured 0.75 -> 0.75
+   -6 to -3 C: measured 840, ours/measured 0.81 -> 0.80
+   -3 to -1 C: measured 990, ours/measured 0.76 -> 0.71
+   -1 to 0 C: measured 542, ours/measured 0.96 -> 0.83
+   0 to 1 C: measured 636, ours/measured 1.08 -> 0.83
+   1 to 2 C: measured 397, ours/measured 1.65 -> 1.05
+   2 to 30 C: measured 343, ours/measured 2.15 -> 1.08

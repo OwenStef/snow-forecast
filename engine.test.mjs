@@ -10,10 +10,10 @@ test('day starts at 6am local, and 3am belongs to the night before', () => {
   assert.equal(new Date(dayZero(now - 3 * H, TZ)).toISOString(), '2026-12-24T06:00:00.000Z');
 });
 test('snow depends on temperature', () => { assert.equal(snowInches(25.4, 5), 0); assert.equal(snowInches(25.4, 0), 10); assert.ok(snowInches(25.4, -10) > 15); });
-test('snow near freezing counts as wetter in the East and Midwest, and cold snow is unchanged', () => {
+test('snow near freezing counts as wetter in the East, Midwest and eastern Canada, and cold snow is unchanged', () => {
   assert.equal(snowInches(25.4, 0, true), 9); assert.equal(snowInches(25.4, 2, true), 0); assert.ok(snowInches(25.4, 2) > 0);
   for (const t of [-20, -8, -3]) assert.equal(snowInches(25.4, t, true), snowInches(25.4, t)); assert.ok(Math.abs(snowInches(25.4, -2.999, true) - snowInches(25.4, -3)) < .01);
-  assert.deepEqual(REGIONS.filter(g => g.thaw).map(g => g.id).sort(), ['bc-new-england', 'mid-atlantic', 'midwest', 'new-england', 'new-york', 'vermont']);
+  assert.deepEqual(REGIONS.filter(g => g.thaw).map(g => g.id).sort(), ['bc-new-england', 'canada-east', 'mid-atlantic', 'midwest', 'new-england', 'new-york', 'vermont']);
   const h = hours(24, 2.54, 0), old = toBlocks(h, R, start, wall(now, TZ)), wet = toBlocks(h, R, start, wall(now, TZ), 1, null, true), by = byHour([['a', h, wet]], R, start, wall(now, TZ), null, 1, null, null, true);
   assert.ok(Math.abs(wet.snow.mid[0] / old.snow.mid[0] - .9) < .01); assert.equal(wet.liquid[0], old.liquid[0]); assert.equal(by.rain, 2);
   assert.ok(Math.abs(by.snow.mid.slice(0, 12).reduce((x, y) => x + y, 0) - wet.snow.mid[0]) < .15);

@@ -511,7 +511,9 @@ export const SCALE = { alaska: 0.7, 'bc-alaska': 0.7 };
 // snowRatio in engine.mjs). Our totals ran 22% high there, nearly all of it near freezing. Fitted at 450 people who measure new snow, on
 // winter 2024-25. On November 2023 to January 2024, which nothing here had used, the average miss was 13% smaller and 11% smaller on days of
 // 4 inches or more. Last winter it was 6% and 3% smaller. The West ran only a few percent high near freezing, so it keeps the older rule.
-const THAW = ['vermont', 'new-england', 'new-york', 'bc-new-england', 'mid-atlantic', 'midwest'];
+// Eastern Canada got the same rule unfitted: 9% smaller at 57 stations over three winters, and 5% smaller on days of 4 inches or more. British
+// Columbia did not clearly gain on big days, big days got worse in Alaska, and Alberta had too few stations to tell.
+const THAW = ['canada-east', 'vermont', 'new-england', 'new-york', 'bc-new-england', 'mid-atlantic', 'midwest'];
 // How much each model counts toward the average, on day 1 and on days 2 to 4. From day 5, on days with no number here, and
 // in regions with no list here, every model counts the same.
 // west: fitted to SNOTEL precipitation from Sept 23 to Dec 24, 2026. Checked since on two full winters of the models' first
