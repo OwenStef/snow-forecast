@@ -100,7 +100,7 @@ async function build() {
       for (let p; p = queue.shift();) {
         const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), raw = wetter(dry, p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz, heat(p.lat, p.lon)), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
         const P = flat ? { flat: got[0] } : { flat: got[0], [p.side]: got[1] }; for (const [s, x] of Object.entries(P)) observe(x, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45, ...beyond(p.lat, p.lon, raw, p.z) });
-        p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz, slope: p.slope, faces: p.side, side: p.side, seen: recall(`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`) }); done++; n = Math.max(n, 20 + 75 * done / all); say();
+        p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz, weather, slope: p.slope, faces: p.side, side: p.side, seen: recall(`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`) }); done++; n = Math.max(n, 20 + 75 * done / all); say();
       }
     };
     await Promise.all([next(), next()]); r.made ??= Date.now(); r.problems = warned; $('wait').hidden = true;
