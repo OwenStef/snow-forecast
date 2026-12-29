@@ -288,11 +288,11 @@ function trailsHere(){const slot=app.querySelector('[data-trails]');if(!slot){if
  if(TM?.key===key){if(TM.box!==slot)slot.replaceWith(TM.box);return}if(f===undefined)return;shutTrails();const me=TM={key,box:slot},d=D,a=f?.areas[r.id],now=a?Math.max(0,T.current(f,d.tz)):0,hours=[];
  if(a?.level)for(let h=now;h<f.hours;h+=h<now+24?1:3)if(a.level[h]!=null)hours.push(h);
  const wet=h=>(a.water?.[h]??0)>=.02,holds=[0,1,2,3,4,5].map(i=>[dow(i),liftsOn(r,i)]).filter(x=>x[1]?.length);
- Promise.all([import('./trail-map.mjs?v=1'),leaf()]).then(([M,L])=>TM===me&&M.open(L,slot,{id:r.id,lat:r.lat,lon:r.lon,metric:CM,ft,inch,base:r.base,mid:r.mid,summit:r.summit,
+ Promise.all([import('./trail-map.mjs?v=2'),leaf()]).then(([M,L])=>TM===me&&M.open(L,slot,{id:r.id,lat:r.lat,lon:r.lon,metric:CM,ft,inch,base:r.base,mid:r.mid,summit:r.summit,
   days:[['5 days',0,5,'in 5 days'],...[0,1,2,3,4,5,6].map(i=>[dow(i),i,i+1,i?'on '+dow(i,'long'):'today'])],total:(p,q)=>Object.fromEntries(['base','mid','summit'].map(e=>[e,within(d,()=>{const was=S.elev;S.elev=e;try{return total(r,p,q)}finally{S.elev=was}})])),
   hours,when:h=>`${T.weekday(f,h,'short')} ${T.clock(f,h)}`,level:h=>a?.level?.[h]??null,wet,first:hours.find(wet),holds,shut:SHUT(r),mode:TMODE,picked:k=>{TMODE=k},full:()=>{LAYER='runs';WHERE={};location.hash='map/'+r.id}})).then(x=>{if(TM===me)me.map=x;else x?.close()}).catch(()=>{if(TM===me){TM=null;slot.innerHTML='<p>The trail map could not be loaded. Check your connection.</p>'}})}
 // The map of the region. region-map.js and its ground load only when a map comes near the screen. RVIEW is what it shows: snow, wind, rain or snow, or snow on the ground.
-let RVIEW='snow',RMAP;const regionJs=()=>RMAP??=new Promise((ok,no)=>{const j=document.createElement('script');j.src='region-map.js?v=1';j.onload=()=>ok(RegionMap);j.onerror=()=>{RMAP=null;j.remove();no()};document.head.append(j)});
+let RVIEW='snow',RMAP;const regionJs=()=>RMAP??=new Promise((ok,no)=>{const j=document.createElement('script');j.src='region-map.js?v=2';j.onload=()=>ok(RegionMap);j.onerror=()=>{RMAP=null;j.remove();no()};document.head.append(j)});
 const mapWait=new IntersectionObserver(L=>{for(const x of L)if(x.isIntersecting){mapWait.disconnect();drawMap(x.target)}},{rootMargin:'600px'});
 function drawMap(m){const d=D,R=d.resorts,of=p=>R.find(r=>r.id===p.id),a=A(),b=B(),k1=Math.max(2,...R.map(r=>total(r,a,b)/22)),blow=r=>{const v=(r.wx.gust??[]).slice(a*2,b*2).filter(x=>x!=null);return v.length?Math.max(...v):null};
  const file=()=>H[d.region],lev=(p,h)=>file()?.areas[p.id]?.level?.[h]??null,now=()=>T.current(file(),d.tz),hours=()=>{const f=file();if(!f)return[];const n=Math.max(0,now()),L=[];for(let h=n;h<f.hours;h+=h<n+24?1:3)if(R.some(r=>lev(r,h)!=null))L.push(h);return L};
@@ -305,7 +305,7 @@ function drawMap(m){const d=D,R=d.resorts,of=p=>R.find(r=>r.id===p.id),a=A(),b=B
    show:(p,h)=>{const v=lev(p,h),r=of(p);return v==null?null:{text:ft(v).replace(/ .*/,''),cls:v>=r.summit?'wet':v>r.base?'h2':'h0'}},
    note:h=>!file()||h==null?'The hours of this forecast could not be loaded.':`${snows(h)?'':'Little or nothing falls at this hour. '}Green ground is below the snow level, where it would rain. Numbers are the snow level in ${CM?'meters':'feet'}: green means rain to the top, blue means rain at the base only.`},
   ...R.some(r=>depthOf(r))&&!d.abroad?[{key:'deep',name:'Depth',show:p=>{const x=depthOf(of(p));return x&&{text:big(deep(x.now)),cls:heat(x.now,6)}},note:()=>'Snow on the ground at the nearest government station. Stations are often lower than the ski area, so upper slopes can hold more.'}]:[]];
- regionJs().then(M=>M.open(m,{id:d.region,start:RVIEW,places:R.map(r=>({id:r.id,name:r.name,short:SHORT[r.id],lat:r.lat,lon:r.lon})),views,picked:k=>{RVIEW=k},more:''})).catch(()=>{if(m.isConnected){m.style.minHeight=0;m.innerHTML='<p>The map could not be loaded. Check your connection.</p>'}})}
+ regionJs().then(M=>M.open(m,{id:d.region,start:RVIEW,places:R.map(r=>({id:r.id,name:r.name,short:SHORT[r.id],lat:r.lat,lon:r.lon})),views,picked:k=>{RVIEW=k}})).catch(()=>{if(m.isConnected){m.style.minHeight=0;m.innerHTML='<p>The map could not be loaded. Check your connection.</p>'}})}
 
 // Which files came from the copy kept on this phone (sw.js) because there was no signal.
 const SAVED={},aged=t=>{const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/6e4)),h=Math.round(m/60),[n,w]=m<60?[m,'minute']:h<48?[h,'hour']:[Math.round(h/24),'day'];return`${n} ${w}${n>1?'s':''}`};
@@ -894,7 +894,7 @@ async function topo(){const el=document.getElementById('topo');let L;
 // The map of layers: radar, forecast, snow on the ground and warnings. maps.js, its styles and Leaflet load only when it is opened.
 let MAPS=null,LAYER,WHERE={},MAPJS;
 const shutMap=()=>{if(!MAPS)return;WHERE={at:MAPS.at,key:MAPS.key,view:MAPS.view()};MAPS.close();MAPS=null};
-const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),k=document.createElement('script'),j=document.createElement('script'),all=[c,k,j];c.rel='stylesheet';c.href='maps.css?v=7';k.src='map-sources.js?v=1';j.src='maps.js?v=14';k.async=j.async=false;let n=0;for(const x of all){x.onload=()=>++n===3&&ok(StormMaps);x.onerror=()=>{MAPJS=null;all.forEach(x=>x.remove());no()}}document.head.append(...all)});
+const mapsJs=()=>MAPJS??=new Promise((ok,no)=>{const c=document.createElement('link'),k=document.createElement('script'),j=document.createElement('script'),all=[c,k,j];c.rel='stylesheet';c.href='maps.css?v=7';k.src='map-sources.js?v=1';j.src='maps.js?v=15';k.async=j.async=false;let n=0;for(const x of all){x.onload=()=>++n===3&&ok(StormMaps);x.onerror=()=>{MAPJS=null;all.forEach(x=>x.remove());no()}}document.head.append(...all)});
 // The wide view the map's button gives: Japan, Europe, or the half of the US your region is in.
 const BROAD=()=>{const a=REG?.find(g=>g.id===D.region)?.area;return['Japan','Europe'].includes(a)?a:D.resorts.some(r=>r.lon>-100)&&!D.abroad&&!CANADA()?'East':'West'};
 const mapPage=()=>`<div class="w" style="max-width:none;padding-top:env(safe-area-inset-top)"><div class="bar" style="margin:8px 0 4px"><h1>Map</h1>${prev()!=null&&sub()?'<button class="pill" data-back>‹ Back</button>':`<button class="pill" data-west>Whole ${BROAD()}</button>`}${cog}</div></div><div id="maps"><p class="w">Loading the map.</p></div>`;

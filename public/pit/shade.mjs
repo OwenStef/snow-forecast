@@ -19,7 +19,7 @@ export function facing(at, m, size = SIZE) {
 // With edges, the eight tiles around it load too, for a paint that looks past the edge. All are kept so that they load once.
 const kept = new Map();
 const read = async (z, x, y) => { const d = await picture(z, x, y); if (d) return decode(d); if (z < 1) throw new Error('No map'); return quarter(await load(z - 1, x >> 1, y >> 1), x & 1, y & 1); };
-const load = (z, x, y) => { const n = 2 ** z, k = [z, x = (x % n + n) % n, y].join('/'); let p = kept.get(k); if (p) kept.delete(k); else { p = read(z, x, y); p.catch(() => kept.delete(k)); } kept.set(k, p); if (kept.size > 48) kept.delete(kept.keys().next().value); return p; };
+export const load = (z, x, y) => { const n = 2 ** z, k = [z, x = (x % n + n) % n, y].join('/'); let p = kept.get(k); if (p) kept.delete(k); else { p = read(z, x, y); p.catch(() => kept.delete(k)); } kept.set(k, p); if (kept.size > 48) kept.delete(kept.keys().next().value); return p; };
 export function grounds(L, options, paint, edges = false) {
   return new (L.GridLayer.extend({
     createTile({ x, y, z }, done) {
