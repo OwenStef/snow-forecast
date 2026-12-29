@@ -78,7 +78,9 @@ async function open(path = '', { prefs, data = {}, wait = {}, width = 390, accou
   return Object.assign(page, { errors, h1: text => page.locator('h1', { hasText: text }).waitFor(), prefs: () => page.evaluate(() => JSON.parse(localStorage.getItem('snow-prefs'))) });
 }
 // A section of a ski area's page is a row that opens. The storm row waits for the hourly forecast.
-const unfold = (page, k) => page.click(`[data-row=${k}]`), whole = page => page.click('[data-all]');
+// Opens what holds section k: nothing where it is simply there, a row, or a heading. Sections on one topic share a row.
+const unfold = async (page, k) => { await page.waitForFunction(k => document.querySelector(`[data-row=${k}]`) ?? document.getElementById('p-' + k), k); if (await page.locator(`[data-row=${k}]`).count()) return page.click(`[data-row=${k}]`);
+  await page.evaluate(k => { const x = document.getElementById('p-' + k), pan = x.closest('.pan'); if (pan?.hidden) document.querySelector(`[data-row=${pan.id.slice(2)}]`).click(); for (let y = x; y = y.parentElement.closest('details');) y.open = true; for (const y of x.querySelectorAll(':scope>details')) y.open = true; }, k); }, whole = page => page.click('[data-all]');
 // Everything that is not weather is behind the cog. A Customize screen has two steps back: to the settings, then to the page.
 const settings = async page => { await page.click('#cog'); await page.h1('Settings'); }, customize = async (page, k) => { await settings(page); await page.click(`[href="#settings/${k}"]`); await page.locator('[data-edit]').waitFor(); };
 const done = async page => { if (await page.locator('[data-edit]').count()) await page.click('[data-edit]'); await page.click('[data-done]'); };
