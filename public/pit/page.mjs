@@ -106,7 +106,7 @@ async function go(angle, side) {
     let P; try { P = await model({ lat: at.lat, lon: at.lon, elev: g.elev }, weather, angle, () => { n = Math.max(n, 70); }); } finally { clearInterval(creep); }
     if (mine !== turn) return;
     const learned = beyond(at.lat, at.lon, raw, g.elev); for (const [k, p] of Object.entries(P)) observe(p, { lat: at.lat, lon: at.lon, elev: g.elev, aspect: k === 'flat' ? null : SIDES.indexOf(k) * 45, ...learned });
-    const r = make(P, { ...at, elev: g.elev, slope: g.slope, faces, angle, side: side ?? (g.slope < 5 ? 'N' : faces), place: place(at.lat, at.lon), map: gauges, stations: near, days: daily(weather, tz), tz, problems: pros, seen: recall(key) });
+    const r = make(P, { ...at, elev: g.elev, slope: g.slope, faces, angle, side: side ?? (g.slope < 5 ? 'N' : faces), place: place(at.lat, at.lon), map: gauges, stations: near, days: daily(weather, tz), tz, weather, problems: pros, seen: recall(key) });
     show(r, { key });
   } catch (e) { if (mine === turn) { $('bar').value = 0; $('step').innerHTML = `The snowpack could not be built. ${E(e.message ?? e)} <button id="again">Try again</button>`; $('again').onclick = () => go(angle, side); } }
 }

@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground, sky } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { order } from './public/pit/order.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { before, daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
+import { hand, grain, water, dense, form, rows } from './public/pit/profile.mjs'; import { forcing } from './public/pit/forcing.mjs'; import { point, Z, SIZE } from './public/pit/terrain.mjs'; import { ground, sky } from './public/pit/weather.mjs'; import { facing, SIDES as WAYS } from './public/pit/shade.mjs'; import { webp } from './public/pit/webp.mjs'; import { files, read, run, tilt } from './public/pit/model.mjs'; import { kind, layers, weak, stretch, deeper, KINDS } from './public/pit/layers.mjs'; import { observe } from './public/pit/observer.mjs'; import { order } from './public/pit/order.mjs'; import { place, here } from './public/pit/places.mjs'; import { clean, daysOld } from './public/pit/seen.mjs'; import { make, side, sides, problems } from './public/pit/view.mjs'; import { before, daily, surfaces, WEIGHTS } from './public/pit/surfaces.mjs';
 const H = 36e5, DAY = 864e5, T0 = Date.UTC(2026, 9, 1);
 // Sunny days, with a wet one every tenth day
 const raw = days => { const n = days * 24, t = Array.from({ length: n }, (_, i) => T0 + i * H), wet = i => Math.floor(i / 24) % 10 === 5, sun = i => Math.max(0, Math.sin((i % 24 - 13) / 11 * Math.PI)); return { t, elev: 3000, ta: t.map((_, i) => -8 + 5 * sun(i)), td: t.map((_, i) => wet(i) ? -8.5 : -18), p: t.map((_, i) => wet(i) ? 1 : 0), sw: t.map((_, i) => (wet(i) ? 100 : 450) * sun(i)), cc: t.map((_, i) => wet(i) ? 100 : 5), vw: t.map(() => 3), dw: t.map(() => 270) }; };
@@ -154,4 +154,19 @@ test('a lossless WebP picture is read exactly, and a broken one is refused', () 
     assert.throws(() => webp(Buffer.from(file, 'base64').subarray(0, 60)), /not a lossless WebP/);
   }
   assert.throws(() => webp(Buffer.from('<html>not a picture at all</html>')), /not a lossless WebP/);
+});
+
+test('a profile follows SWAG: hardness steps with plus and minus, grain size to half a millimeter, water and density, symbols and a readable table', () => {
+  assert.deepEqual([1, 1.3, 1.7, 3, 3.5, 6, 9].map(hand), ['F', 'F+', '4F−', '1F', 'P−', 'I', 'I']); assert.deepEqual([.1, .3, .4, .9, 1.3, 2.6].map(grain), ['0.1', '0.3', '0.5', '1.0', '1.5', '2.5']);
+  assert.deepEqual([undefined, 0, 2, 5, 10, 20].map(water), ['', 'D', 'M', 'W', 'V', 'S']); assert.equal(dense(187), '190'); assert.equal(dense(undefined), '');
+  assert.deepEqual([{ kind: 'N' }, { kind: 'N', pp: .3 }, { kind: 'N', pp: 0 }, { kind: 'C', ice: 1 }, { kind: 'C' }, { kind: 'X' }].map(form), [['PP'], ['DF', 'PP'], ['DF'], ['IF'], ['MFcr'], ['FCxr']]); assert.ok(Object.values(KINDS).every(k => k[2]));
+  const t = rows([0, 1, 2, 50, 98, 99], 100, 10); assert.ok(t.every((v, i) => (t[i + 1] ?? 100) - v >= 10 - 1e-9), t.join()); assert.equal(t[0], 0); assert.equal(rows([0, 50], 100, 10)[1], 50);
+});
+test('the drawing holds temperature, air and density, in light and thin snow too, and a report saved before it had them still draws', () => {
+  const f = v => Array(20).fill(v), t = Date.UTC(2026, 11, 10, 11), p = { t, h: f(0).map((_, i) => 2 * (i + 1)), g: f(440), hard: f(2), gs: f(1), sp: f(.2), rho: f(270), T: f(0).map((_, i) => -i / 2), lwc: f(0), age: f(0).map((_, i) => 60 - 3 * i) };
+  const r = make({ N: p }, { lat: 45, lon: -116, elev: 2000, angle: 35, side: 'N', place: 'us', days: { day: [], p: [], rain: [], t: [], hi: [], lo: [] }, tz: -8, weather: { t: [t - 36e5, t, t + 36e5], ta: [-9, -7, 5] } }), s = r.sides.N;
+  assert.equal(r.air, -7); assert.deepEqual(s.temps[0], [2.7, 0]); assert.deepEqual(s.temps.at(-1), [s.depth, -9.5]); near(s.layers[0].rho, 200, 1); // 40 cm is drawn 1.35 times as deep, with the same water
+  const now = side(r, 'N'); assert.match(now, /not an observed pit/); assert.match(now, /Air −7°C/); assert.match(now, />200</); assert.match(now, /Snow depth 54 cm/); assert.doesNotMatch(now, /NaN|undefined/);
+  const old = JSON.parse(JSON.stringify(r)); delete old.air; delete old.sides.N.temps; for (const l of old.sides.N.layers) for (const k of ['rho', 'wet', 'pp', 'ice']) delete l[k];
+  const was = side(old, 'N'); assert.doesNotMatch(was, /NaN|undefined|Air /); assert.match(was, /class="profile"/);
 });
