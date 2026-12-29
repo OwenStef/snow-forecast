@@ -1,0 +1,37 @@
+usable 65 persistent 44 winters 10
+== all
+guess usual depth                          n=65 median err 15 cm, within 15 cm 55%
+same share of station depth                n=65 median err 30 cm, within 15 cm 17%
+newest dry spell (else usual)              n=65 median err 28 cm, within 15 cm 32%
+longest dry spell (else usual)             n=65 median err 36 cm, within 15 cm 22%
+newest cold dry period (else usual) n=65 median err 31 cm, within 15 cm 28%
+     has one: 58 of 65
+longest cold dry period (else usual) n=65 median err 33 cm, within 15 cm 20%
+     has one: 58 of 65
+last 7 days of snow                        n=65 median err 20 cm, within 15 cm 35%
+any of the spells within 15 cm 40% mean spells 3.2
+== persistent
+guess usual depth                          n=44 median err 16 cm, within 15 cm 50%
+same share of station depth                n=44 median err 31 cm, within 15 cm 27%
+newest dry spell (else usual)              n=44 median err 23 cm, within 15 cm 34%
+longest dry spell (else usual)             n=44 median err 41 cm, within 15 cm 25%
+newest cold dry period (else usual) n=44 median err 23 cm, within 15 cm 34%
+     has one: 37 of 44
+longest cold dry period (else usual) n=44 median err 27 cm, within 15 cm 34%
+     has one: 37 of 44
+last 7 days of snow                        n=44 median err 43 cm, within 15 cm 18%
+any of the spells within 15 cm 36% mean spells 3.2
+== storm/other
+guess usual depth                          n=21 median err 10 cm, within 15 cm 71%
+same share of station depth                n=21 median err 17 cm, within 15 cm 33%
+newest dry spell (else usual)              n=21 median err 23 cm, within 15 cm 29%
+longest dry spell (else usual)             n=21 median err 36 cm, within 15 cm 19%
+newest cold dry period (else usual) n=21 median err 39 cm, within 15 cm 24%
+     has one: 21 of 21
+longest cold dry period (else usual) n=21 median err 36 cm, within 15 cm 19%
+     has one: 21 of 21
+last 7 days of snow                        n=21 median err 11 cm, within 15 cm 67%
+any of the spells within 15 cm 43% mean spells 3.1
+buried_cold_period persistent layer days 77% of 43 all days 73%
+load_25mm persistent layer days 77% of 43 all days 72%
+fresh_25mm persistent layer days 60% of 43 all days 46%

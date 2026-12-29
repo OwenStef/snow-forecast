@@ -16,7 +16,7 @@ export function make(P, info) {
   const sides = {};
   for (const [k, p] of Object.entries(P)) {
     const raw = layers(p), by = stretch(raw.at(-1)?.bottom ?? 0), L = deeper(raw, by);
-    sides[k] = { depth: round(L.at(-1)?.bottom ?? 0, 1), layers: L.map(tidy), weak: deeper(weak(p, info.days, info.tz, raw), by).map(l => ({ ...tidy(l), at: round(l.at, 1), dry: round(l.dry, 1), buried: l.buried })) };
+    sides[k] = { depth: round(L.at(-1)?.bottom ?? 0, 1), layers: L.map(tidy), weak: deeper(weak(p, info.days, info.tz, raw), by).map(l => ({ ...tidy(l), at: round(l.at, 1), dry: round(l.dry, 1), buried: l.buried, air: l.air && Object.fromEntries(Object.entries(l.air).map(([k, v]) => [k, round(v, 1)])) })) };
   }
   const m = info.map;
   return { v: 1, made: Date.now(), t: Object.values(P)[0].t, at: { lat: info.lat, lon: info.lon, elev: info.elev, slope: info.slope, faces: info.faces }, angle: info.angle, side: info.side, place: info.place, map: m ? { name: m.name, credit: m.credit, link: m.link, read: m.read } : null, stations: (info.stations ?? []).map(({ name, elev, km }) => ({ name, elev, km: round(km, 1) })), problems: info.problems ?? null, sides, seen: info.seen ?? { v: 1, sides: {} } };
@@ -56,11 +56,15 @@ export function added(r, k) {
   if (e.note) out.push(`<li class="note">${E(e.note)}</li>`);
   return `<div class="mine"><h3>What you added, ${day(e.on)}</h3>${old > FRESH ? `<p class="s">That was ${old} days before this was made. Snow since then can have buried these layers deeper, so they are not in the drawing.</p>` : ''}<ul>${out.join('')}</ul></div>`;
 }
+// When a weak layer was buried and the weather it sat in before that. These are facts from the weather, not a cause: on layers that observers
+// dated, cold came before facets more often than before crusts, but the difference is modest. Older saved reports have no air.
+const degrees = c => `${String(Math.round(CM ? c : c * 1.8 + 32)).replace('-', '−')}°${CM ? 'C' : 'F'}`;
+const story = ({ dry, buried, air: a }) => `buried about ${md(buried + 432e5)}, ${dry >= 1.5 ? `after ${Math.round(dry)}${a?.mean < -5 ? ' cold' : ''} days with little or no snow` : 'between storms'}${a ? `, ${degrees(a.low)} to ${degrees(a.high)}` : ''}${a?.rain >= .2 ? ', with some rain' : ''}`;
 const fell = (l, t) => { const a = l.age, b = l.oldest ?? a; if (a == null) return ''; const x = md(t - b * 864e5), y = md(t - a * 864e5); return x === y ? `fell about ${x}` : `fell ${x} to ${y}`; };
 export function side(r, k, form = '') {
   const { layers: L, weak: W, depth: H } = r.sides[k], e = r.seen?.sides[k], mine = e?.layers && daysOld(e.on, r.made) <= FRESH ? e.layers : [];
   if (H < 5) return `<h2>${NAMES[k]}</h2><p>The model has no snow here, or almost none.</p>${added(r, k)}${form}`;
   return `<h2>${NAMES[k]}${k === 'flat' ? '' : `, ${E(r.angle)}° slope`}: about ${deep(H)} of snow</h2>${k === 'flat' ? '' : `<p class="s">Depths are straight down. Measured square to a ${E(r.angle)}° slope, the same snow is about ${Math.round(100 * (1 - Math.cos(r.angle * Math.PI / 180)))}% less.</p>`}<div class="pair"><div class="pit">${drawing(L, W, mine)}<div class="key">${Object.entries(KINDS).filter(([c]) => L.some(l => l.kind === c)).map(([, v]) => `<span><i style="background:${v[2]}"></i>${v[0]}</span>`).join('')}</div></div>
-      <div>${added(r, k)}${form}<h3>Most likely weak layers in the model</h3><p class="s">Old surfaces now under newer snow, the most likely first. It lists three because missing one is worse than naming one too many.</p>${W.length ? `<ol>${W.map(l => `<li><b>${deep(l.at)} down:</b> ${l.dry >= 1.5 ? `the surface after ${Math.round(l.dry)} days with little or no snow, buried about ${md(l.buried + 432e5)}` : `an old surface buried about ${md(l.buried + 432e5)}`}. <span class="s">The model has ${PLAIN[l.kind]} here, ${HARDS(l)} hard, grains about ${l.size.toFixed(1)} mm.</span></li>`).join('')}</ol>` : '<p>The model shows none here. That does not mean there are none.</p>'}
+      <div>${added(r, k)}${form}<h3>Most likely weak layers in the model</h3><p class="s">Old surfaces now under newer snow, the most likely first. It lists three because missing one is worse than naming one too many. Burial dates can be off by a few days, sometimes weeks.</p>${W.length ? `<ol>${W.map(l => `<li><b>${deep(l.at)} down:</b> ${story(l)}. <span class="s">The model has ${PLAIN[l.kind]} here, ${HARDS(l)} hard, grains about ${l.size.toFixed(1)} mm.</span></li>`).join('')}</ol>` : '<p>The model shows none here. That does not mean there are none.</p>'}
       <details><summary>Every modeled layer</summary><ol>${L.filter(l => l.bottom - l.top >= 1).map(l => `<li><b>${deep(l.top)} to ${deep(l.bottom)}</b> ${KINDS[l.kind][0]}, ${HARDS(l)}. <span class="s">${fell(l, r.t)}</span></li>`).join('')}</ol></details></div></div>`;
 }

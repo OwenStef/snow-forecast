@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { gaugesFor } from './public/pit/weather.mjs'; import { covered, local, mix, noaa, pillow, totals } from './public/pit/local.mjs';
+import { gaugesFor, map } from './public/pit/weather.mjs'; import { covered, local, mix, noaa, pillow, totals } from './public/pit/local.mjs';
 const DAY = 864e5, FROM = Date.UTC(2026, 9, 1), iso = t => new Date(t).toISOString().slice(0, 10);
 const fell = (days, d) => { const a = days[iso(Date.parse(d) - DAY)], b = days[d]; return a && b ? +(b.fall - a.fall).toFixed(3) : null; };
 async function ask(reply, ...where) { const real = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(String(u)); return { ok: true, json: async () => reply }; }; try { return { got: await local(...where), asked }; } finally { globalThis.fetch = real; } }
@@ -75,4 +75,9 @@ test('only Alaska is corrected to the snow at its nearest station', () => {
   const s = { elev: 500, km: 3, days: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [iso(FROM + i * DAY), { fall: i, water: i / 2, avg: 14 }])) }, by = pillow(raw, s, 0); assert.ok(by < .7);
   assert.deepEqual(gaugesFor({ more: 1.12 }, [s], raw, 61, -149.7, 0).map(x => x.more), [1.12 * by, by]); assert.equal(gaugesFor(null, [s], raw, 39.7, -105.9, 0)[0].more, undefined);
   assert.deepEqual(gaugesFor(null, [], raw, 61, -149.7, 0), []); assert.deepEqual(gaugesFor(null, [s], { ...raw, sn: undefined }, 61, -149.7, 0), [s]);
+});
+test("Austria's map is raised for the snow gauges miss, as when the Alps were scored", async t => {
+  const real = globalThis.fetch; t.after(() => { globalThis.fetch = real; }); const now = Date.UTC(2026, 11, 28), from = Date.UTC(2026, 9, 1), days = Array.from({ length: 88 }, (_, i) => new Date(from + i * 864e5).toISOString());
+  globalThis.fetch = async () => new Response(JSON.stringify({ timestamps: days, features: [{ properties: { parameters: { RR: { data: days.map(() => 5) } } } }] }));
+  const m = await map(47.1, 11.3, 2200, now); assert.equal(m.id, 'spartacus'); assert.equal(m.more, 1.12);
 });

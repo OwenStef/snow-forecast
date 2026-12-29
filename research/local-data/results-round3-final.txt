@@ -1,0 +1,8 @@
+382 of 384
+Alps         n149 depth 22% lean +5 | types page 0.54 new 0.54 (+0.000+-0.000) | weak in 37 pits: page 0.68 new 0.68 fixed 0.70 (60%: 0.38) three 0.95 | per layer 0.67 0.67 0.69 (0.38) 0.93
+Scandinavia  n99 depth 33% lean +23 | types page 0.50 new 0.50 (+0.000+-0.000) | weak in 28 pits: page 0.46 new 0.46 fixed 0.50 (60%: 0.46) three 0.71 | per layer 0.44 0.44 0.47 (0.44) 0.74
+Tatras       n80 depth 19% lean -3 | types page 0.54 new 0.54 (+0.000+-0.000) | weak in 13 pits: page 0.77 new 0.77 fixed 0.62 (60%: 0.23) three 0.92 | per layer 0.73 0.73 0.53 (0.20) 0.93
+Pyrenees     n54 depth 22% lean -5 | types page 0.52 new 0.52 (+0.000+-0.000) | weak in 13 pits: page 0.54 new 0.54 fixed 0.54 (60%: 0.38) three 0.85 | per layer 0.56 0.56 0.39 (0.44) 0.89
+AT           n97 depth 25% lean +5 | types page 0.58 new 0.58 (+0.000+-0.000) | weak in 23 pits: page 0.70 new 0.70 fixed 0.74 (60%: 0.35) three 0.91 | per layer 0.67 0.67 0.70 (0.33) 0.89
+IT           n52 depth 21% lean +12 | types page 0.47 new 0.47 (+0.000+-0.000) | weak in 14 pits: page 0.64 new 0.64 fixed 0.64 (60%: 0.43) three 1.00 | per layer 0.67 0.67 0.67 (0.44) 1.00
+all          n382 depth 24% lean +5 | types page 0.53 new 0.53 (+0.000+-0.000) | weak in 91 pits: page 0.60 new 0.60 fixed 0.60 (60%: 0.38) three 0.86 | per layer 0.59 0.59 0.55 (0.38) 0.87

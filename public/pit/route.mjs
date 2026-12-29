@@ -1,7 +1,7 @@
 // The route page: a line drawn on a map or read from a GPX file, the few points on or above it that path.mjs picks, and the snowpack modeled at each.
 // People can remove, move and add points. route.html#saved/ID opens a saved one. It never colors or ranks a point, because the model can't say which one is safer.
 import { toggle } from './shade.mjs';
-import { stations, hourly, map as daily, gaugesFor, forcing } from './weather.mjs';
+import { stations, hourly, map as daily, gaugesFor, forcing, sky as heat } from './weather.mjs';
 import { daily as days } from './surfaces.mjs';
 import { observe } from './observer.mjs';
 import { beyond } from './far.mjs';
@@ -98,7 +98,7 @@ async function build() {
     let n = 20, done = 0; const say = () => step(`Building the snowpack hour by hour since ${since(mid[0])}. ${done} of ${all} points done. This can take a few minutes on a phone. Keep the page open.`, n); say(); creep = setInterval(() => { n += (20 + 75 * (done + .9) / all - n) * .02; $('bar').value = n; }, 500);
     const next = async () => {
       for (let p; p = queue.shift();) {
-        const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), raw = wetter(dry, p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
+        const point = { lat: p.lat, lon: p.lon, elev: p.z }, map = await daily(p.lat, p.lon, p.z), raw = wetter(dry, p.lat, p.lon, p.z), weather = forcing(raw, gaugesFor(map, near, raw, p.lat, p.lon, tz), p.z, tz, heat(p.lat, p.lon)), flat = p.side === 'flat', got = await run({ point, weather, options: { start: 1 / 3, angle: angle(p), slopes: flat ? [] : [SIDES.indexOf(p.side) * 45] } });
         const P = flat ? { flat: got[0] } : { flat: got[0], [p.side]: got[1] }; for (const [s, x] of Object.entries(P)) observe(x, { ...point, aspect: s === 'flat' ? null : SIDES.indexOf(s) * 45, ...beyond(p.lat, p.lon, raw, p.z) });
         p.report = make(P, { ...point, angle: angle(p), place: place(p.lat, p.lon), stations: near, map, days: days(weather, tz), tz, slope: p.slope, faces: p.side, side: p.side, seen: recall(`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`) }); done++; n = Math.max(n, 20 + 75 * done / all); say();
       }

@@ -1,0 +1,6 @@
+// the sunny sides at full steepness and at three quarters of it (the site uses half): angle is halved inside, so it is doubled here
+import fs from 'fs';import {fork} from 'child_process';const R='/home/user/snow-forecast/public/pit/';
+if(process.send){const Snow=(await import(R+'snowpack.mjs')).default,{run,read}=await import(R+'model.mjs'),{forcing}=await import(R+'forcing.mjs');
+ process.on('message',async j=>{if(!j)process.exit();const [y,z,real]=j;const d=JSON.parse(fs.readFileSync(`wx${y}.json`)),up=Math.exp(.04*(z-2100)/100),g={...d.m,elev:z,days:Object.fromEntries(Object.entries(d.m.days).map(([k,v])=>[k,{fall:v.fall*up}]))},w=forcing(d.raw,[g,...d.st],z,-8),{res}=await run(Snow,{lat:43.944,lon:-115.686,elev:z},w,{start:1/3,angle:real*2,slopes:[135,180,225]});
+ const o={};for(const i in res)o[i]=read(res[i]).map(p=>[p.t,p.h.at(-1)??0]);fs.writeFileSync(`mtilt/${y}_${z}_${real}.json`,JSON.stringify({o}));process.send(1)});process.send(1)}
+else{fs.mkdirSync('mtilt',{recursive:true});const J=[];for(const real of [35])for(const z of [1900,2200])for(const y of [2024,2025])if(!fs.existsSync(`mtilt/${y}_${z}_${real}.json`))J.push([y,z,real]);let k=0;await Promise.all([1,2,3,4].map(()=>new Promise(ok=>{const c=fork(process.argv[1]);c.on('message',()=>c.send(J[k++]??0));c.on('exit',ok)})));console.log('done',J.length)}

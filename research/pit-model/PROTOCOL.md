@@ -107,3 +107,53 @@ Result: results/snowex-fresh-test.txt. The first scoring run read 10 pits only, 
 - Tried on the surveys: Bellaire's new snow density (no change), Kojima's settling (much too dense), half the wind (depth closer, density not), viscosity times 3 (density +2%, depth -5%) and times 8 (too light).
 - On 299 tuning pits: viscosity times 3 took the depth miss from 16.8 to 20.1% with the stretch and 18.2% without, types -0.2, first pick -1.5 (3.3 either way). Half the wind: 17.4%, types -0.2, first pick -1.0. Neither is used.
 - April: 34% of types in 21 SnowEx pits. Naming the model's melted layers as melted gains 28 points there and loses 26 points on 14 spring SnowPilot pits, because the model melts through too early. Not changed. It needs spring pits to learn from.
+
+## Lidar depth correction, checked at real pits (Dec 28)
+The lidar check (multipliers fitted at Mores Creek, Idaho, better at 10 of 10 other place-winters) asked for one more test: does it lower the depth miss at pits? It does not. On 2,046 scored pits, depth after the thin snow stretch, weather stations resampled:
+- Sun side and steepness: typical miss 16.4 to 17.2%, mean log miss +0.003 (-0.000 to +0.006). With only the 1,540 pits whose steepness was written down: 16.7 to 17.2%.
+- Height above the 9 km area around it: 16.4 to 18.6%, clearly worse (+0.017, +0.009 to +0.025). The version fitted with wind, its height term included and its wind terms left out: 21.0%. The wind terms were not tested here, because pit positions are too coarse for them.
+- Idaho alone, 112 pits: 15.3 to 12.9%, but the mean log miss did not change (-0.001, -0.015 to +0.014).
+- The pits lean the same way as the lidar at about a third of the size: sun side -0.05 (-0.11 to +0.01) against -0.19, east +0.05 against +0.15. A likely reason, not tested: people dig where the snow is deep enough, and lidar sees the bare and scoured ground too.
+Not used. Script: scripts/round7/lidar.py.
+
+## Sunny slopes at full or half steepness, again (Dec 28)
+Lidar found the depth at full steepness as close or closer (Idaho 17 against 22%, then 27 against 28%; other mountains 32 against 35%). With today's code, full steepness against half:
+- 368 tuning pits: layer types -0.4 points (0.4 either way), first weak layer +3.2 (2.7), typical depth miss 18.4 against 18.7%.
+- 191 other sunny pits, none shared: layer types -1.2 (1.0), first weak layer -2.1 (3.5), depth 17.8 against 16.8%.
+The gain in weak layers did not repeat and full steepness lost on layer types both times. Half stays.
+
+## Layers that make sense together (Dec 28)
+Asked by a professional's review: no fresh snow under a crust, and facets nearly always above and below one.
+- Cause: the naming step names each layer alone. Raw SNOWPACK has facets beside 90% of its buried crusts, the page 65%, real pits 80%.
+- What the science says: facets near crusts are common, not certain (avalanche.org encyclopedia). Dry snow over a wet layer can facet within hours. One study that followed six crusts found facets at one (ISSW 2012, 084).
+- order.mjs: the names of all layers are chosen together (Viterbi), from the naming step's chances per cm and ln(share) of what lies right under what in 3,152 pits. Those pits leave out the tv, wlock and round 3 sets, and winters after 2020-21. Chosen on 599 tuning pits: weight 1 per cm (.3 to 1 the same, 3 and more worse), 1 extra for facets beside a crust, 2 cm shown at least, new snow no older than 3 days right under a crust and 14 days anywhere.
+- Crust cutoff: one 10% cutoff gave the best layer types (67.0%) but left north pits with half the crusts real ones have (25 against 44% in December and January). Now 7.5% facing north, 9% east, west and flat, 10.5% south: 43 against 44%, 53 against 45%, 67 against 74%. The check by aspect was the forecaster methods thread's idea.
+- Outside the western US facets get no extra weight beside a crust, because real crusts have facets on a side less often there (Norway and Sweden 47%, Canada 51%, against 69% in the west counted the same way), and the cutoff is 10%. Scored that way by the coverage thread on 3,834 learning pits: Alps 57.1 to 57.7, Scandinavia 51.3 to 51.6, Norway regObs 53.9 to 54.2, south of the equator 51.8 to 52.1, Tatras 53.8 to 53.1, Pyrenees 51.5 to 51.3.
+- Checked on 1,056 other pits, 152 sunny ones and 218 SnowEx pits, all scored before: results/layer-order.txt. Layer types up on all of them (+0.5 to +1.3). Crust yes or no in the top meter +1.1 on 1,655 pits, -2.6 on the sunny ones and -3.2 on SnowEx, each within chance.
+- First pick and three picks: unchanged by design, they use the model's own grain sizes. A bonus for old surfaces next to a crust did not help the first pick (+0.8, -0.3 and -1.0, 1.3 to 2.7 either way), so it is not used.
+- The page itself, opened at 12 places with saved weather for a real winter day, 9 sides each: new snow under a crust in 8 of 108 pits before and 0 after, crusts with no facets beside them 50 of 154 and 20 of 107.
+
+## Burial dates and the weather before them (Dec 28)
+Forecasters name a layer by the day it was buried and the weather that made it. The page now does the first and gives the weather as fact.
+- Check: dates that observers wrote in their notes beside a layer, in about 3,400 western pits from the sets already run (the comments stay out of the repo). Notes about storm snow, test results and new snow were left out, 164 dated layers remained. Results: results/burial-dates.txt.
+- 139 of them have a listed weak layer within 10 cm or 10% of the depth. Its burial date is within 2 days for 52%, within a week for 71%, with no lean early or late. A guess of the usual age gets 12 and 45%.
+- A note's date can be the day a crust formed, not the day it was buried, so some of the misses are not misses.
+- Weather words: cold (mean under -5 C) came before 63% of dated facets and hoar, 41% of crusts and 33% of rain crusts. Air above 1 C came before 80% of rain crusts and 53% of all listed layers. The model had rain before only 13% of the rain crusts, so the page never says rain or thaw made a layer. It gives the temperatures and mentions rain when there was some.
+- The 65 dated Mores Creek layers used by the season chart test were not in this check: what we have for them is the day of the report and a depth, not a burial date.
+
+## Two weather errors (Dec 28)
+- Rain at -8 C: when the weather model has a day almost dry, its snow share came out as 0, and snow that gauges measured that day became rain. 1,284 days in 300 pits (4.3 per pit, 1.1% of all water), 57 after the fix. Now the air temperature counts as 0.3 mm of the model's water. Found because a burial date said "with some rain" at 32 F or colder.
+- Sky heat: overcast .976 to .88, from the snowpack physics work (research/snowpack-physics), which found the snow melting 11 days early at SNOTEL stations.
+- On 600 tuning pits (depth miss before the stretch, first pick, lean of the depth): today 19.0%, 66.8%, -6%. Rain fix 18.8, 67.0, -5. Both 18.2, 63.9, +4. Both without the 12% added to PRISM 17.9, 67.3, -2. The 12% had been making up for the heat, so it is gone.
+- Real steepness on sunny slopes, again: layer types -2.4 points (0.9 either way) on 357 pits and depth worse. Half stays.
+- Refits: the naming step learned again on 1,199 pits got 65.0% in cross-validation, and on 646 other pits it was no better than the old weights at the same share of crusts. The stretch learned again changed the miss by 0.1 points. Both stay as they were.
+- Crust cutoff: less false melt means fewer model crusts, so the cutoff goes from 7.5 to 10.5% by side to 5% on every side.
+- Not used to choose: results/weather-errors.txt. Depth from 3.9% too shallow to 1.1% too deep, average log miss .218 to .208, typical miss the same at 16%. Layer types +0.6 (0.5 either way), sunny slopes +2.0 (1.1), hardness a little better, base -2.1 (2.1). First pick unchanged, one of three about +1. On the tuning pits layer types changed by -0.4 (0.5), so the gain in types is small and unsure.
+- These pits have all been scored before. locked-round3.json is still unread.
+- Outside the western US only the rain fix applies. far.mjs was learned with the old sky and needs new runs first. Swiss and Finnish stations agree with .88 (research/local-data).
+
+## Are the nights too cold in the western US? (Dec 28)
+Asked by the local data work, which found ECMWF's nights 3 to 5 C too cold at Swiss stations. forcing.mjs moves only the daily mean to SNOTEL, so cold nights would leave warm days.
+- 54 SNOTEL stations, 4,093 days from November on, in the winters of the tuning pits. Median error of the model at the station's height: low -1.1 C, high -2.8, mean -1.4. Clear days: -2.0, -3.6, -1.8.
+- After the daily mean is moved: low +0.3, high -1.1 (clear days -0.1 and -1.5). So the days do not end up too warm. If anything they are a little cool, and SNOTEL sensors can read warm in the sun, so some of that may be the sensor.
+- No change made. Script: scripts/weather-errors/night.py.

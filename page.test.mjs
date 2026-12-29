@@ -476,7 +476,7 @@ run('the map never calls missing data no snow, or places without radar clear', a
 run('the Snowpack layer links a tapped point to its modeled snowpack, and says what it is', async open => {
   const p = await open('#map/alta'); await services(p); await p.click('[data-layer=pit]'); await p.locator('.mcard', { hasText: 'not a real pit' }).waitFor(); await tapMap(p, .3);
   const a = p.locator('.leaflet-popup-content a[href^="pit/#"]'); await a.waitFor(); assert.match(await a.getAttribute('href'), /^pit\/#4\d\.\d{4},-11\d\.\d{4}$/);
-  const z = await open('#map/zermatt'); await services(z); await z.click('[data-layer=pit]'); await tapMap(z, .3); await z.locator('.leaflet-popup-content', { hasText: 'only in the western US, western Canada, Alaska, Scandinavia' }).waitFor();
+  const z = await open('#map/niseko-united'); await services(z); await z.click('[data-layer=pit]'); await tapMap(z, .3); await z.locator('.leaflet-popup-content', { hasText: 'only in the western US, western Canada, Alaska, Scandinavia' }).waitFor();
 });
 // The Snowpack tab with made-up weather, and made-up profiles in place of the model, which pit.test.mjs runs for real.
 const snowpack = async (open, at = '', o) => {
