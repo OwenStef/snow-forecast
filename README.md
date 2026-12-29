@@ -93,7 +93,15 @@ Weather pages show only weather. Everything else is behind the cog at the top ri
 
 ## How a page unfolds
 
-A ski area's page opens as rows. Each row gives its short answer (`answers()` in `public/index.html`) and opens its section in place. From 900 px wide the rows stay on the left with one section open beside them, and the tabs move to the top. The rows follow the order and hidden sections saved in Customize. To add a section, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. The four sections on the models (`DETAIL`) share one row, "How sure is this forecast?", unless someone moved them up. On a touring spot only the storm, rain line and weather sections are rows: avalanche danger is never folded. A region lists its first six places, plus every favorite, until you ask for the rest.
+A ski area's page shows three things without a tap: the storm with its chart, the next 10 days in one list, and the trail map. The best day is a line in that list. Everything else is a short row that says its answer (`answers()` in `public/index.html`) and opens in place, under "Before you go" (lift holds, chain controls, alerts) or "More detail". `areaBody()` draws all of it. Why it looks like this, with what was tried: [research/page-layout.md](research/page-layout.md).
+
+- **Sections on one topic are drawn together** (`TOPIC`) while they are next to each other in the order saved in Customize: the rain line inside the storm, day and night inside the days, stations with what fell, the Weather Service with local forecasters, and the four sections on the models. A section someone moved away stands on its own.
+- **To add a section**, add it to `PARTS.page`, to `parts` in `resort()`, and give it an answer in `answers()`. Prefer a place inside a topic to one more row.
+- Every section keeps the id `p-KEY`, wherever it is drawn.
+- The trail map loads only when it comes near the screen (`farTrails()`), and its room is kept so that nothing below it jumps.
+- From 900 px wide the storm and the days stand side by side, the rows are cards with one open under them, a region's map stands beside its list, and the tabs move to the top.
+- On a touring spot only the storm, rain line and days are rows, in the order Owen approved: avalanche danger is never folded.
+- A region lists its first six places, plus every favorite, until you ask for the rest. A line under a place appears only when rain is likely there. Chances and changes are on the place's own page.
 
 ## Season passes and Near me on Regions
 
