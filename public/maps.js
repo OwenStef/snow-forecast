@@ -392,7 +392,7 @@
         const say = () => { if (S) card.innerHTML = m.getZoom() < S.NEAR ? '<p><b>Zoom in to a mountain</b> to see which way its slopes face.</p>' : `${named ? `<p>Showing <b>${E(named)}</b>. Drag the map to look elsewhere.</p>` : ''}<div class="mkey aspect">${S.SIDES.map(([k, n, c]) => `<span><i style="background:${c};opacity:.6"></i>${n}</span>`).join("")}</div><p class="ms">Colors show only the way a slope faces, not how steep or safe it is. No color means the map can't tell, not that the ground is gentle. Read the avalanche forecast before you go.</p>`; };
         // Leaflet finishes a zoom it has started even after setView(), so this waits for it.
         const still = () => m._animatingZoom ? new Promise(ok => m.once('zoomend', () => setTimeout(ok))) : 0;
-        Promise.all([import('./pit/shade.mjs'), import('./pit/terrain.mjs')]).then(async x => { await still(); return x; }).then(([s, t]) => { if (off) return; S = s; T = t;
+        Promise.all([import('./pit/shade.mjs?v=2'), import('./pit/terrain.mjs')]).then(async x => { await still(); return x; }).then(([s, t]) => { if (off) return; S = s; T = t;
           // Zoomed out there is nothing to see, so it goes to the nearest place, a starred one first, and back again when another layer is picked.
           if (m.getZoom() < s.NEAR) { const c = m.getCenter(), far = r => Math.hypot(r.lat - c.lat, (r.lon - c.lng) * Math.cos(c.lat * Math.PI / 180)), mine = all.filter(r => own.has(r.id)), to = o.at ?? (mine.length ? mine : all).reduce((a, b) => !a || far(b) < far(a) ? b : a, null); if (to) { from = [c, m.getZoom()]; named = to.name; m.setView([to.lat, to.lon], 13, { animate: false }); } }
           tiles = s.aspects(L, { pane: 'data' }).addTo(m); tiles.on('tileerror', () => cover('Some of the map of the ground did not load.')); say(); }, () => { card.innerHTML = '<p>This layer could not be loaded.</p>'; });
@@ -415,9 +415,9 @@
           card.innerHTML = near.length ? M.key(t.runs) + '<p class="ms">Tap a run or lift. Volunteers draw these, so some are missing or out of date, and it does not show what is open today.</p>' : '<p>None of our ski areas are on this part of the map.</p>';
         };
         const still = () => m._animatingZoom ? new Promise(ok => m.once('zoomend', () => setTimeout(ok))) : 0;
-        import('./trail-map.mjs?v=1').then(async x => { await still(); return x; }).then(async x => {
+        import('./trail-map.mjs?v=2').then(async x => { await still(); return x; }).then(async x => {
           if (off) return; M = x; M.style(); if (m.getZoom() < 11) { const c = m.getCenter(), far = r => Math.hypot(r.lat - c.lat, (r.lon - c.lng) * Math.cos(c.lat * Math.PI / 180)), mine = all.filter(r => own.has(r.id)), to = o.at ?? (mine.length ? mine : all).reduce((a, b) => !a || far(b) < far(a) ? b : a, null); if (to) { from = [c, m.getZoom()]; m.setView([to.lat, to.lon], 13, { animate: false }); } }
-          const { grounds } = await import('./pit/shade.mjs'); if (off) return; ground = grounds(L, { pane: 'data', maxZoom: 18 }, (at, px, n) => M.relief(at, px, n, { dark: dark(), metric: o.metric })).addTo(m); ground.on('tileerror', () => cover('Some of the map of the ground did not load.'));
+          const { grounds } = await import('./pit/shade.mjs?v=2'); if (off) return; ground = grounds(L, { pane: 'data', maxZoom: 18 }, (at, px, n) => M.relief(at, px, n, { dark: dark(), metric: o.metric })).addTo(m); ground.on('tileerror', () => cover('Some of the map of the ground did not load.'));
           t = M.trails(L, m, { ft, dark }); draw();
         }).catch(() => { if (!off) card.innerHTML = '<p>This layer could not be loaded.</p>'; });
         return { moved: draw, stop() { off = true; t?.remove(); ground?.remove(); if (from && m.getZoom() >= 11) m.setView(...from, { animate: false }); } };
