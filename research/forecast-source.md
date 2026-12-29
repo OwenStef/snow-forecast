@@ -1,8 +1,7 @@
 # Moving the forecasts to Open-Meteo's own program
 
-**In progress, December 28, 2026.** Tahoe is on the program. The other regions move after Tahoe's trial ends on
-December 29, 17:49 UTC. Please don't change `OWN` or `SOONER` in `own.mjs` before then without saying so in an issue or
-pull request.
+**Done December 29, 2026.** Every region uses the program (`OWN` in `own.mjs`), and the slower ones refresh more often while
+it answers (`SOONER`).
 
 ## Why
 
@@ -27,7 +26,8 @@ Each comparison asks both services for the same places and compares every hour o
 - Not compared: every other region.
 - Speed on GitHub: all 464 places in 163 seconds, starting with an empty cache and downloading under 1 GB.
 - Live use: all 15 scheduled Tahoe refreshes from December 27, 18:50 UTC to December 29, 15:16 UTC used the program. None fell back.
-- Not tested: a real refresh with every region on the program.
+- Full trial on GitHub, December 29: all 33 regions came from the program with the normal address blocked. Fetching
+  everything, weather alerts and stations included, took 4 minutes.
 
 Traps:
 
@@ -54,15 +54,18 @@ From each model's `static/meta.json` in the Open-Meteo files on December 28. The
 
 So refreshing more often than every 6 hours only helps where NBM and HRRR reach.
 
-## The plan from December 29
+## How often each region refreshes
 
-1. Check that no Tahoe refresh fell back. If one did, or the numbers don't match, stop and find out why.
-2. Finish comparing Alaska.
-3. Put every region in `OWN`, at today's schedule, and check one real refresh.
-4. Set `SOONER`: 3 hours for the East, Midwest, Canada and the backcountry in the lower 48, and 6 hours for Europe, Japan
-   and the Alaska backcountry. Alaska's ski areas stay at 6 hours and the western ski areas at 3.
-5. Skip the 0.6 second wait per place in `fetch.mjs` when the program answered. It is there for the normal address's limit
-   of 600 a minute. Refreshes took 3 to 10 minutes on December 27 and 28.
+| Region | Before | Now |
+|---|---|---|
+| Western ski areas | 3 hours | 3 hours |
+| East, Midwest, Canada | 6 hours | 3 hours |
+| Backcountry in the lower 48 | 12 hours | 3 hours |
+| Europe, Japan, Alaska backcountry | 12 hours | 6 hours |
+| Alaska ski areas | 6 hours | 6 hours |
 
-Watch the National Weather Service: each US place costs about 3 requests there per refresh, so step 4 raises those from
+If the program fails, that refresh uses the normal address at the "before" schedule, which fits the free limit. Before adding
+places, check that this fallback still fits (the sum in `places.mjs`).
+
+Watch the National Weather Service: each US place costs about 3 requests there per refresh, so the faster schedule raises those from
 about 4,500 to 8,000 a day (estimate). Its limit isn't published.

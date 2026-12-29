@@ -3,7 +3,7 @@
 Compares 11 free weather models, the US National Weather Service, SNOTEL snow stations and avalanche.org for 210 US and Canadian ski areas and the town of Truckee. Another 100 ski areas in Japan and Europe use the 9 models that reach them.
 
 - **Run it live:** install Node 20 or newer, then `npm start`. It prints an address for this computer and one for a phone on the same Wi-Fi. Forecasts refresh when they are over 3 hours old.
-- **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`. With no regions named, the western US is always fetched, the rest of North America every 6 hours, and Japan and Europe at 3am and 3pm local time.
+- **Save a snapshot:** `npm run fetch` (or `node fetch.mjs tahoe idaho`) writes `public/data/`. Any web host can serve `public/`. With no regions named, the western US is always fetched, the rest of North America every 6 hours, and Japan, Europe and the backcountry at 3am and 3pm local time. While Open-Meteo's own program answers, those wait only 3 or 6 hours (`SOONER` in `own.mjs`).
 - **Backcountry:** 153 touring spots in the West, Alaska, New England and New York have their own regions (area `Backcountry` in `places.mjs`) and refresh at 3am and 3pm.
 - **Add a ski area:** add one line to `places.mjs`. A touring spot also needs an entry in `spots.mjs`. A test fails if the daily total gets too close to Open-Meteo's free limit.
 - **Behind a proxy:** set `NODE_USE_ENV_PROXY=1`.
@@ -21,7 +21,7 @@ The East, Midwest and British Columbia are graded too, once a day, against the s
 
 No keys or AI calls are used. Open-Meteo is free for non-commercial use, up to about 10,000 calls a day.
 
-The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails, a model is missing or out of date (`REACH`), or its clock is wrong, the refresh asks the normal address instead. `SOONER` can list regions to refresh more often than `every` while the program answers; those extra refreshes never use the normal address, so the daily sum doesn't change. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name. Test results and what comes next are in `research/forecast-source.md`.
+The regions listed in `own.mjs` don't use those calls. For them, each refresh starts Open-Meteo's own program (a pinned version, in `forecast.yml`), which reads the files Open-Meteo publishes free on Amazon. If it fails, a model is missing or out of date (`REACH`), or its clock is wrong, the refresh asks the normal address instead. `SOONER` lists regions to refresh more often than `every` while the program answers; those extra refreshes never use the normal address, so the daily sum doesn't change. The "Test Open-Meteo's own program" workflow, started by hand, compares the two hour by hour for the regions you name. Test results and the schedule are in `research/forecast-source.md`.
 
 ## Avalanche forecasts
 
