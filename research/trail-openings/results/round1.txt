@@ -1,0 +1,64 @@
+aspenhighlands     days   87 storm-window rows  23 open on calm days 0.75 in windows 0.89 biggest 12 0.98 LEFT OUT
+aspenmountain      days   89 storm-window rows  16 open on calm days 0.77 in windows 0.99 biggest 12 0.99 LEFT OUT
+banff              days   83 storm-window rows  39 open on calm days 0.96 in windows 0.83 biggest 12 0.69 
+beavercreek        days   79 storm-window rows  17 open on calm days 0.74 in windows 0.88 biggest 12 0.83 LEFT OUT
+bigsky             days  108 storm-window rows  58 open on calm days 0.65 in windows 0.84 biggest 12 0.80 
+breckenridge       days  107 storm-window rows  11 open on calm days 0.78 in windows 0.99 biggest 12 0.99 LEFT OUT
+copper             days   78 storm-window rows  23 open on calm days 0.59 in windows 0.91 biggest 12 0.90 LEFT OUT
+crestedbutte       days   91 storm-window rows  35 open on calm days 0.68 in windows 0.67 biggest 12 0.57 
+crystal            days  102 storm-window rows  47 open on calm days 0.57 in windows 0.85 biggest 12 0.82 
+cypressmountain    days   72 storm-window rows  11 open on calm days 0.75 in windows 0.85 biggest 12 0.84 LEFT OUT
+deervalley         days   86 storm-window rows  17 open on calm days 0.73 in windows 0.66 biggest 12 0.68 
+heavenly           days   95 storm-window rows  19 open on calm days 0.82 in windows 0.82 biggest 12 0.97 LEFT OUT
+jacksonhole        days  100 storm-window rows  61 open on calm days 0.91 in windows 0.90 biggest 12 0.92 LEFT OUT
+junemountain       days   92 storm-window rows  12 open on calm days 0.87 in windows 1.00 biggest 12 1.00 LEFT OUT
+keystone           days  103 storm-window rows   5 open on calm days 0.67 in windows 0.97 biggest 12 0.97 LEFT OUT
+kirkwood           days   94 storm-window rows  42 open on calm days 0.97 in windows 0.76 biggest 12 0.47 
+lakelouise         days   83 storm-window rows  35 open on calm days 0.98 in windows 0.86 biggest 12 0.83 
+mammoth            days  112 storm-window rows  48 open on calm days 0.93 in windows 0.71 biggest 12 0.53 
+norquay            days   79 storm-window rows   6 open on calm days 0.81 in windows 0.62 biggest 12 0.63 LEFT OUT
+northstar          days   94 storm-window rows  18 open on calm days 0.80 in windows 0.94 biggest 12 0.93 LEFT OUT
+palisades          days   95 storm-window rows  20 open on calm days 0.64 in windows 0.61 biggest 12 0.50 
+parkcity           days   89 storm-window rows  45 open on calm days 0.74 in windows 0.79 biggest 12 0.83 
+snowbird           days   95 storm-window rows  51 open on calm days 0.87 in windows 0.75 biggest 12 0.65 
+solitude           days   69 storm-window rows  17 open on calm days 0.56 in windows 0.46 biggest 12 0.47 LEFT OUT
+steamboat          days   92 storm-window rows  25 open on calm days 0.76 in windows 0.90 biggest 12 0.89 
+stevenspass        days   60 storm-window rows  50 open on calm days 0.72 in windows 0.67 biggest 12 0.53 LEFT OUT
+vail               days  110 storm-window rows  16 open on calm days 0.74 in windows 0.82 biggest 12 0.84 
+whistlerblackcomb  days  111 storm-window rows 132 open on calm days 0.78 in windows 0.95 biggest 12 0.91 LEFT OUT
+
+478 rows, 16 weeks, 13 areas; December 2026 108 rows
+                                   winter  Dec26  vs usual  vs simple
+usual rate                         0.1043 0.0463      0%      11%    dbl:-0.39
+snow only                          0.0979 0.0489     93%      33%    s1:-0.52 s2:-0.09 s3:-0.01 dbl:-0.38
+simple                             0.0971 0.0452     89%       0%    s1:-0.39 s2:-0.10 s3:-0.06 g1:-0.05 gd:-0.28 dbl:-0.40
+simple + today, warm, rain         0.0965 0.0411     84%      54%    s1:-0.33 s2:-0.11 s3:-0.16 g1:-0.05 gd:-0.19 dbl:-0.40 today:-0.16 warm:+0.04 rain:-0.27
+simple + pit                       0.1151 0.0921      4%       0%    s1:-0.48 s2:-0.16 s3:-0.13 g1:-0.01 gd:-0.31 dbl:-0.41 p1:+0.19 p2:+0.00 hs:+0.12
+simple + skied base                0.1100 0.0449     18%       0%    s1:-0.33 s2:-0.04 s3:+0.02 g1:-0.06 gd:-0.27 dbl:-0.39 n1:-0.01 n2:-0.18 n3:-0.10
+simple + skied, stability only     0.0993 0.0460     82%       4%    s1:-0.31 s2:-0.06 s3:-0.02 g1:-0.06 gd:-0.27 dbl:-0.39 n1:-0.13
+simple + skied, depth only         0.0993 0.0468     86%       1%    s1:-0.34 s2:-0.07 s3:-0.03 g1:-0.06 gd:-0.28 dbl:-0.39 n2:-0.10
+skied base + wind                  0.1089 0.0484     21%       2%    n1:-0.31 n2:-0.03 n3:-0.00 g1:-0.18 gd:-0.29 dbl:-0.39
+
+simple
+                   rows  said  open
+a     c                            
+False (0.4, 0.6]    1.0  0.58  1.00
+      (0.6, 0.8]   51.0  0.73  0.86
+      (0.8, 1.0]   56.0  0.87  0.96
+True  (0.0, 0.2]    1.0  0.18  1.00
+      (0.2, 0.4]    8.0  0.33  0.76
+      (0.4, 0.6]   46.0  0.52  0.65
+      (0.6, 0.8]  163.0  0.72  0.77
+      (0.8, 1.0]  260.0  0.87  0.82
+
+simple + skied base
+                   rows  said  open
+a     c                            
+False (0.4, 0.6]    1.0  0.55  1.00
+      (0.6, 0.8]   52.0  0.73  0.85
+      (0.8, 1.0]   55.0  0.87  0.96
+True  (0.0, 0.2]    1.0  0.20  1.00
+      (0.2, 0.4]    9.0  0.31  0.88
+      (0.4, 0.6]   41.0  0.51  0.76
+      (0.6, 0.8]  157.0  0.73  0.78
+      (0.8, 1.0]  270.0  0.88  0.79

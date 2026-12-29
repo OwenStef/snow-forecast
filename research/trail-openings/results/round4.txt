@@ -1,0 +1,51 @@
+
+== palisades: old winters, 33 storms, each week left out
+wind only                miss 0.1410  auc 0.876  better than wind only 0%
+snow and wind            miss 0.1357  auc 0.884  better than wind only 91%
+snow, wind, skied base   miss 0.1363  auc 0.884  better than wind only 87%
+              n  said  seen
+b                          
+(0.0, 0.1]  175  0.06  0.05
+(0.1, 0.2]  154  0.15  0.05
+(0.2, 0.4]  182  0.29  0.26
+(0.4, 0.6]  165  0.50  0.61
+(0.6, 0.8]  185  0.70  0.77
+(0.8, 1.0]  304  0.92  0.91
+winter 2023-24, weights from the two winters before: 385 lift-days, 9 storms
+  wind only              as it was: miss 0.163 auc 0.856   a day ahead: miss 0.168 auc 0.850   (usual rate 0.252)
+  snow and wind          as it was: miss 0.149 auc 0.870   a day ahead: miss 0.157 auc 0.869   (usual rate 0.252)
+since November 2025: 7 storms, 32 days, 39% of steep trails closed
+  wind only                auc as it was 0.749 (0.61 to 0.86), a day ahead 0.734   said 56%
+  snow and wind            auc as it was 0.740 (0.61 to 0.86), a day ahead 0.722   said 53%
+  snow, wind, skied base   auc as it was 0.748 (0.60 to 0.89), a day ahead not run   said 52%
+               n  said  seen
+p                           
+(0.0, 0.1]  11.0  0.06  0.33
+(0.1, 0.2]  12.0  0.14  0.10
+(0.2, 0.4]  34.0  0.28  0.24
+(0.4, 0.6]  25.0  0.48  0.14
+(0.6, 1.0]  61.0  0.84  0.64
+
+== whistlerblackcomb: old winters, 60 storms, each week left out
+wind only                miss 0.1099  auc 0.774  better than wind only 0%
+snow and wind            miss 0.0966  auc 0.808  better than wind only 100%
+snow, wind, skied base   miss 0.0953  auc 0.822  better than wind only 100%
+               n  said  seen
+b                           
+(0.0, 0.1]  1488  0.05  0.04
+(0.1, 0.2]   579  0.14  0.13
+(0.2, 0.4]   338  0.28  0.23
+(0.4, 0.6]   141  0.50  0.52
+(0.6, 0.8]    74  0.70  0.80
+(0.8, 1.0]    28  0.84  0.79
+since November 2025: 15 storms, 83 days, 12% of steep trails closed
+  wind only                auc as it was 0.677 (0.45 to 0.79), a day ahead 0.632   said 10%
+  snow and wind            auc as it was 0.715 (0.52 to 0.79), a day ahead 0.696   said 14%
+  snow, wind, skied base   auc as it was 0.668 (0.47 to 0.75), a day ahead not run   said 14%
+               n  said  seen
+p                           
+(0.0, 0.1]  69.0  0.05  0.05
+(0.1, 0.2]  31.0  0.15  0.18
+(0.2, 0.4]  25.0  0.28  0.11
+(0.4, 0.6]   5.0  0.44  0.53
+(0.6, 1.0]   3.0  0.77  0.83

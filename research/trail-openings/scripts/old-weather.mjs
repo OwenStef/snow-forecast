@@ -1,0 +1,10 @@
+// node old-weather.mjs OUT -- the same weather files as weather.mjs for older winters at Palisades and Whistler.
+import fs from 'fs'; import { AREAS } from './areas.mjs';
+const P = '../../../public/pit/'; const { hourly, stations, map, gaugesFor, sky, forcing } = await import(P + 'weather.mjs');
+const list = JSON.parse(fs.readFileSync(new URL(P + 'stations.json', import.meta.url))), out = process.argv[2], iso = t => new Date(t).toISOString().slice(0, 10);
+const jobs = [['palisades', [2022, 2023, 2024]], ['whistlerblackcomb', [2018, 2019, 2020, 2021]]].flatMap(([id, ys]) => ys.map(y => [AREAS.find(a => a.id === id), y])).filter(([a, y]) => !fs.existsSync(`${out}/${a.id}-${y}.json`));
+await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) try {
+  const [a, y] = j, now = Date.UTC(y, 3, 11), raw = await hourly(a.lat, a.lon, now), near = await stations(list, a.lat, a.lon, now).catch(() => []), m = await map(a.lat, a.lon, a.elev, now).catch(() => null), w = forcing(raw, gaugesFor(m, near, raw, a.lat, a.lon, a.tz), a.elev, a.tz, sky(a.lat, a.lon));
+  const g = (await (await fetch(`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lon}&start_date=${iso(raw.t[0] + 31 * 864e5)}&end_date=${iso(now)}&hourly=wind_gusts_10m&wind_speed_unit=mph&timeformat=unixtime&models=ecmwf_ifs,gfs_seamless,icon_seamless,gem_seamless`)).json()).hourly, G = {}; g.time.forEach((t, i) => { const v = Object.keys(g).filter(x => x !== 'time').map(x => g[x][i]).filter(x => x != null); if (v.length) G[t * 1000] = v.reduce((x, y) => x + y) / v.length; });
+  w.gust = w.t.map(t => G[t] ?? null); fs.writeFileSync(`${out}/${a.id}-${y}.json`, JSON.stringify({ ...a, w })); console.log(a.id, y, m?.id, near.length, 'snow+rain mm', Math.round(w.psum.reduce((x, z) => x + z, 0)), 'gust hours', Object.keys(G).length, 'models', Object.keys(g).filter(k => k !== 'time' && g[k].some(v => v != null)).join());
+} catch (e) { console.log('FAILED', j[0].id, j[1], e.message); } }));
