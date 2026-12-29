@@ -19,7 +19,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 |---|---|---|
 | Layout | Short answers that open in place, desktop layout, settings behind a cog, briefs on how each number is worked out | 1, 5, 14, 28, 31 |
 | Finding places | Nearby towns and old names, season passes, Near me | 2, 8, 15 |
-| Map | Radar, forecast snow, snow depth, warnings, storm odds, satellite, slope aspect, and lifts and runs. Terrain maps of each region and trail maps of each ski area: [ski-maps](ski-maps/README.md) | 10, 17, 25, 55, 61, 83 |
+| Map | Radar, forecast snow, snow depth, warnings, storm odds, satellite, slope aspect, and lifts and runs. Terrain maps of each region and trail maps of each ski area: [ski-maps](ski-maps/README.md) | 10, 17, 25, 55, 61, 82 |
 | Forecast numbers | Better weights for snow, gusts, highs and lows, snow level, snow type in words | 9, 16, 20, 35, 43, 44, 50, 59 |
 | Lift holds | A chance or a warning at 13 ski areas, and two areas' own limits | 24, 30, 32 to 34, 37, 38, 41, 42, 48 |
 | Backcountry | Touring spot links, station snowpack, local forecasters, cat and heli skiing | 4, 11, 19, 27 |
