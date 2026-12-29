@@ -11,8 +11,9 @@ document.addEventListener('click', e => { if (e.target.closest?.('a[href="../acc
 // The nearest place we forecast makes a better first name than two numbers.
 export async function near(lat, lon) {
   try {
-    const G = await (await fetch('../data/regions.json')).json(); let best, far = 12;
-    for (const r of G.flatMap(g => g.resorts)) if (r.lat != null) { const d = Math.hypot((r.lat - lat) * 111.2, (r.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180)); if (d < far) far = d, best = r; }
+    const read = async f => (await fetch(`../data/${f}.json`)).json(), [G, T] = await Promise.all([read('regions'), read('spots').then(d => d.spots, () => ({}))]); let best, far = 12;
+    // Touring spots keep their points in spots.json
+    for (const r of G.flatMap(g => g.resorts.map(r => ({ name: r.name, lat: r.lat ?? T[r.id]?.lat, lon: r.lon ?? T[r.id]?.lon })))) if (r.lat != null) { const d = Math.hypot((r.lat - lat) * 111.2, (r.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180)); if (d < far) far = d, best = r; }
     return best ? `Near ${best.name}` : null;
   } catch { return null; }
 }
