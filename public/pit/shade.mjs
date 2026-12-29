@@ -15,22 +15,25 @@ export function facing(at, m, size = SIZE) {
   }
   return o;
 }
-// Leaflet's layer. Each square is one 512 pixel tile and the edges of the eight around it, which are kept so that they load once.
-export function aspects(L, options) {
-  const kept = new Map();
-  const read = async (z, x, y) => { const d = await picture(z, x, y); if (d) return decode(d); if (z < 1) throw new Error('No map'); return quarter(await load(z - 1, x >> 1, y >> 1), x & 1, y & 1); };
-  const load = (z, x, y) => { const n = 2 ** z, k = [z, x = (x % n + n) % n, y].join('/'); let p = kept.get(k); if (p) kept.delete(k); else { p = read(z, x, y); p.catch(() => kept.delete(k)); } kept.set(k, p); if (kept.size > 48) kept.delete(kept.keys().next().value); return p; };
+// Leaflet's layer over the heights: paint(at, m, SIZE) gives the picture of one 512 pixel tile, and at(x, y) and m are as in facing().
+// With edges, the eight tiles around it load too, for a paint that looks past the edge. All are kept so that they load once.
+const kept = new Map();
+const read = async (z, x, y) => { const d = await picture(z, x, y); if (d) return decode(d); if (z < 1) throw new Error('No map'); return quarter(await load(z - 1, x >> 1, y >> 1), x & 1, y & 1); };
+const load = (z, x, y) => { const n = 2 ** z, k = [z, x = (x % n + n) % n, y].join('/'); let p = kept.get(k); if (p) kept.delete(k); else { p = read(z, x, y); p.catch(() => kept.delete(k)); } kept.set(k, p); if (kept.size > 48) kept.delete(kept.keys().next().value); return p; };
+export function grounds(L, options, paint, edges = false) {
   return new (L.GridLayer.extend({
     createTile({ x, y, z }, done) {
       const c = document.createElement('canvas'); c.width = c.height = SIZE; const Z = z - 1, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** Z))), m = 40075016 * Math.cos(lat) / SIZE / 2 ** Z;
-      Promise.all([-1, 0, 1].flatMap(j => [-1, 0, 1].map(i => load(Z, x + i, y + j).catch(e => { if (i || j) return null; throw e; })))).then(T => {
+      Promise.all([-1, 0, 1].flatMap(j => [-1, 0, 1].map(i => !edges && (i || j) ? null : load(Z, x + i, y + j).catch(e => { if (i || j) return null; throw e; })))).then(T => {
         const at = (a, b) => { const i = a < 0 ? 0 : a < SIZE ? 1 : 2, j = b < 0 ? 0 : b < SIZE ? 1 : 2, t = T[j * 3 + i]; return t ? t[(b - (j - 1) * SIZE) * SIZE + a - (i - 1) * SIZE] : T[4][Math.min(SIZE - 1, Math.max(0, b)) * SIZE + Math.min(SIZE - 1, Math.max(0, a))]; };
-        const o = facing(at, m), g = c.getContext('2d'), p = g.createImageData(SIZE, SIZE); for (let i = 0; i < o.length; i++) if (o[i] < 8) { const q = RGB[o[i]]; p.data[i * 4] = q[0]; p.data[i * 4 + 1] = q[1]; p.data[i * 4 + 2] = q[2]; p.data[i * 4 + 3] = 255; }
-        g.putImageData(p, 0, 0); done(null, c);
+        c.getContext('2d').putImageData(paint(at, m, SIZE), 0, 0); done(null, c);
       }, e => done(e, c)); return c;
     },
-  }))({ tileSize: SIZE, minZoom: NEAR, maxNativeZoom: 14, opacity: .5, ...options });
+  }))({ tileSize: SIZE, minZoom: NEAR, maxNativeZoom: 14, ...options });
 }
+export const aspects = (L, options) => grounds(L, { opacity: .5, ...options }, (at, m) => {
+  const o = facing(at, m), p = new ImageData(SIZE, SIZE); for (let i = 0; i < o.length; i++) if (o[i] < 8) { const q = RGB[o[i]]; p.data[i * 4] = q[0]; p.data[i * 4 + 1] = q[1]; p.data[i * 4 + 2] = q[2]; p.data[i * 4 + 3] = 255; } return p;
+}, true);
 // For the maps where people pick a slope: a button on the map that turns the colors on and off, and what they mean right below it.
 const KEPT = 'storm-aspect';
 export function toggle(L, map) {

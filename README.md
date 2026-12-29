@@ -107,7 +107,7 @@ A ski area's page opens as rows. Each row gives its short answer (`answers()` in
 
 Weather alerts are asked for on every run for all US regions, whatever the age of their forecast, and the page asks the Weather Service again when it opens (`alertsNow()`). `alertsAt` says when they were last checked.
 
-`#map` opens on your starred ski areas, or on your region when there are none, and Whole West zooms out. `#map` is a map with eight layers, and `#map/<place id>` opens it at that place. `public/maps.js`, `map-sources.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls. The one exception is `data/warnings.json`, which each refresh writes (`world-warnings.mjs`), because a web page can't read that service. Each layer picks its source from the middle of the map (`zone()`): the lower 48, Canada and Alaska, Japan, Europe, or the rest of the world:
+`#map` opens on your starred ski areas, or on your region when there are none, and Whole West zooms out. `#map` is a map with nine layers, and `#map/<place id>` opens it at that place, and `#map/<region id>` at that region. `public/maps.js`, `map-sources.js`, `maps.css`, `map-lines.json` (borders and water from Natural Earth, public domain) and Leaflet load only when it is opened. Everything is asked for by the phone itself, so it uses no Open-Meteo calls. The one exception is `data/warnings.json`, which each refresh writes (`world-warnings.mjs`), because a web page can't read that service. Each layer picks its source from the middle of the map (`zone()`): the lower 48, Canada and Alaska, Japan, Europe, or the rest of the world:
 
 - **Radar:** the last 3 hours, then a model for the next 18, all redrawn in the same colors. US and Canada: Environment Canada's North American radar, then NOAA's HRRR from Iowa State (US) or Canada's RDPS (Canada and Alaska). Europe: EUMETNET OPERA, read in pieces straight from its GeoTIFF files (CC BY 4.0). Japan: the weather agency's tiles. Neither can tell rain from snow, so they get a color of their own. Elsewhere no radar is shared in a way this page can use, so only Canada's world model (GDPS) shows, and the map says so. Environment Canada asks heavy users, over 86,400 requests a day, to get in touch. Playing the whole loop once makes about 16.
 - **Forecast:** the totals in `data/regions.json`, which also holds each ski area's `lat` and `lon`.
@@ -117,7 +117,7 @@ Weather alerts are asked for on every run for all US regions, whatever the age o
 - **Satellite:** NASA's daily picture (VIIRS, through GIBS), which covers the world. In the far north it is too dark in winter, and the map says so.
 - **Japan's weather agency:** its terms ask for its website to be credited, with a note that we edited it, and it asks sites not to harvest it by program. So only the reader's browser asks, and only its measurements and its own warnings are shown. Don't put its name or logo in a feature's name.
 - **Aspect:** the way each slope faces, anywhere in the world, from zoom 9. Picked while zoomed out, it goes to the nearest place, a starred one first, and back out when another layer is picked. The Snowpack start map and the route map have the same colors behind a button, `toggle()` in `shade.mjs`, on until someone turns them off (`storm-aspect`). `public/pit/shade.mjs` works it out in the browser from the same Mapterhorn tiles as the snowpack page (`terrain.mjs`), over the same 50 m. A tap gives the aspect and the height. It never shows steepness, and the colors avoid red and green, so that no color reads as safe or dangerous. Flat ground, under 5° on the map, has no color. At pits people had written an aspect for, the typical miss was 18° in the western US and 20° everywhere.
-- **Ski runs:** built, but switched off (`RUNS` in `maps.js`) until OpenSnowMap agrees to its tiles being used here.
+- **Runs:** lifts and runs over our own drawing of the mountain (see Region maps and trail maps). OpenSnowMap's tiles were waiting for permission and are no longer needed.
 
 Slope steepness was tried and left out: worked out from the free elevation tiles, it showed 39% of ground of 30° or more as less than 30°. The finer Mapterhorn heights still showed 54% of pits written as 30° or more as less, so it stays out.
 
@@ -215,6 +215,21 @@ The Snowpack tab is `pit/`, a page of its own with the site's tab bar. It starts
 - **Long slides:** `longer()` counts how much of the line has steep ground facing it within 1.5 km and at least 18° up, the angle autoATES uses for rare avalanches. The page only says how much. On 2 km valley lines at 12 western places that was nearly the whole line, and picking points by it moved them to far slopes, so `choose()` keeps 600 m and 20°.
 - **Requests:** hourly weather and stations are asked once for the whole route, at its middle, and the daily rain and snow map once a point. The reader's browser asks for everything.
 - **What a route must not do:** color, rank or score a point, or say one is safe. Finding no steep ground is not the same as there being none.
+
+## Region maps and trail maps
+
+**Region map.** `public/region-map.js` draws the map on each region's forecast page, with four views: snow, wind, rain line and depth. `drawMap()` in `index.html` gives it the numbers, which are the page's own. The ground is made once and kept in `public/ground/`: light and shade, heights, water, roads, borders and towns. **After adding a ski area or region, run** `python3 research/ski-maps/scripts/ground.py REGION`. A test fails when a ski area is off its map. The rain line paints the ground below the snow level of the nearest ski areas green, for each hour in `data/hours-REGION.json`.
+
+**Trail map.** `public/trail-map.mjs` draws lifts and runs on a ski area's page and in the Runs layer of `#map`. The mountain comes from the same Mapterhorn tiles as the snowpack page, through `grounds()` in `pit/shade.mjs`. It can show runs in the colors of the local signs, new snow by height, the rain line, aspect, and the chance of a hold on each lift (`CHANCE`).
+
+- New snow by height only fills in between our forecasts for the base, middle and summit. It knows nothing about wind, and the page says so.
+- It never shows steepness and never says a run is open or safe.
+- One finger scrolls the page and two move the map, so that a phone does not get stuck on it.
+- The runs are in `public/runs/ID.json`, made from [OpenSkiMap](https://openskimap.org)'s files by `trails.mjs`, whose first lines say how. **Run it each fall and after adding a ski area.** `PARTS` there lists ski areas that OpenSkiMap keeps under other names, and `NO_RUNS` in `index.html` those without a map. Each run has its OpenSkiMap id, name, `ref`, `level`, lowest and highest point in meters, `way` (the side it drops to, 0 = north to 7 = northwest) and its line in steps of 0.00001 degree, latitude first.
+- The data is OpenStreetMap's, under the ODbL. Keep the credit on every map, and `LICENSE.md` in both folders.
+- Lift names there and in `CHANCE` can differ. `match()` pairs them, and a test fails when a lift with a chance is not on its map.
+
+None of this uses Open-Meteo calls.
 
 ## Without signal
 

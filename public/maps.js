@@ -36,18 +36,16 @@
   const EUROPE = ([a, o]) => a > 34 && a < 72 && o > -25 && o < 40, AMERICA = ([a, o]) => a > 14 && a < 85 && o > -180 && o < -50;
   const ALASKA = ([a, o]) => a > 51 && (o < -141 || a < 60 && o < -130 && a > 54.6);
 
-  const RUNS = false;
   const LAYERS = [
     ['radar', 'Radar', 'Snow and rain now, the last 3 hours and the next 18'],
     ['aspect', 'Aspect', 'Which way each slope faces, in color'],
+    ['runs', 'Runs', 'Lifts and runs of every ski area, over the shape of the mountain'],
     ['snow', 'Forecast', 'Forecast snow at every ski area, day by day'],
-    ['depth', 'Snow depth', 'How deep the snow on the ground is now'],
+    ['depth', 'Depth', 'How deep the snow on the ground is now'],
     ['warn', 'Warnings', 'Winter weather warnings from each country\'s weather service'],
-    ['odds', 'Big storms', 'Chance of a big storm in the next 3 days'],
+    ['odds', 'Storms', 'Chance of a big storm in the next 3 days'],
     ['sat', 'Satellite', 'What the ground and clouds looked like from space'],
     ['pit', 'Snowpack', 'A test: tap a point to model its snow layers on each aspect'],
-    // Waits for OpenSnowMap's permission to use its map here. Set RUNS to true to show it.
-    ...RUNS ? [['runs', 'Ski runs', 'Lifts and runs, when you zoom in']] : [],
   ];
 
   const WEST = [[32.5, -124], [49, -104.5]], EAST = [[35, -93], [48, -68]], WIDE = { West: WEST, East: EAST, Japan: [[34.5, 134], [44.5, 145]], Europe: [[42.5, -2], [62, 24]] };
@@ -404,12 +402,25 @@
           return `<span id="${id}">Reading the ground.<br>${at}</span>`; } };
       },
 
-      // --- Lifts and runs from OpenStreetMap
+      // --- Lifts and runs from OpenStreetMap, over the mountain itself. trail-map.mjs draws them on the ski area pages too.
       runs() {
-        cite('Runs and lifts: <a href="https://www.opensnowmap.org/">OpenSnowMap</a>, <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
-        const tiles = L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', { pane: 'data', minZoom: 9, maxNativeZoom: 16 }).addTo(m);
-        const say = () => { card.innerHTML = m.getZoom() < 11 ? '<p>Zoom in on a ski area to see its lifts and runs.</p>' : '<p class="ms">Lifts and runs, drawn by volunteers. It does not show what is open today. Outside North America the background has no names.</p>'; };
-        say(); return { moved: say, stop() { tiles.remove(); } };
+        cite('Runs and lifts: <a href="https://openskimap.org">OpenSkiMap</a>, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Ground: <a href="https://mapterhorn.com/attribution">Mapterhorn</a>');
+        let M, t, ground, off = false, from, turn = 0; const ft = v => o.metric ? `${Math.round(v * .3048 / 10) * 10} m` : `${(Math.round(v / 10) * 10).toLocaleString('en-US')} ft`;
+        const draw = async () => {
+          if (!t) return; const mine = ++turn, b = m.getBounds().pad(.3), c = m.getCenter();
+          if (m.getZoom() < 11) { card.innerHTML = '<p>Zoom in on a ski area to see its lifts and runs.</p>'; return cover(); }
+          const near = all.filter(r => b.contains([r.lat, r.lon])).sort((x, y) => Math.hypot(x.lat - c.lat, x.lon - c.lng) - Math.hypot(y.lat - c.lat, y.lon - c.lng)).slice(0, 8);
+          const got = await Promise.allSettled(near.map(async r => { if (await M.has(r.id)) await t.add(r.id); })); if (off || mine !== turn) return;
+          cover(got.some(x => x.status === 'rejected') ? 'Some runs could not be loaded. Move the map to try again.' : '');
+          card.innerHTML = near.length ? M.key(t.runs) + '<p class="ms">Tap a run or lift. Volunteers draw these, so some are missing or out of date, and it does not show what is open today.</p>' : '<p>None of our ski areas are on this part of the map.</p>';
+        };
+        const still = () => m._animatingZoom ? new Promise(ok => m.once('zoomend', () => setTimeout(ok))) : 0;
+        import('./trail-map.mjs?v=1').then(async x => { await still(); return x; }).then(async x => {
+          if (off) return; M = x; M.style(); if (m.getZoom() < 11) { const c = m.getCenter(), far = r => Math.hypot(r.lat - c.lat, (r.lon - c.lng) * Math.cos(c.lat * Math.PI / 180)), mine = all.filter(r => own.has(r.id)), to = o.at ?? (mine.length ? mine : all).reduce((a, b) => !a || far(b) < far(a) ? b : a, null); if (to) { from = [c, m.getZoom()]; m.setView([to.lat, to.lon], 13, { animate: false }); } }
+          const { grounds } = await import('./pit/shade.mjs'); if (off) return; ground = grounds(L, { pane: 'data', maxZoom: 18 }, (at, px, n) => M.relief(at, px, n, { dark: dark(), metric: o.metric })).addTo(m); ground.on('tileerror', () => cover('Some of the map of the ground did not load.'));
+          t = M.trails(L, m, { ft, dark }); draw();
+        }).catch(() => { if (!off) card.innerHTML = '<p>This layer could not be loaded.</p>'; });
+        return { moved: draw, stop() { off = true; t?.remove(); ground?.remove(); if (from && m.getZoom() >= 11) m.setView(...from, { animate: false }); } };
       },
     };
 
