@@ -1,14 +1,19 @@
-# The ground under the map of each region: public/ground/ID.webp (light and shade), ID-h.webp (height) and ID.json (box, water, roads, towns).
-#   pip install numpy pillow mapbox_vector_tile
+# The ground under the map of each region: public/ground/ID.webp (the land in winter, painted from its shape and its forest), ID-h.webp (height) and ID.json (box, water, roads, towns).
+#   pip install numpy pillow mapbox_vector_tile rasterio
 #   python3 research/ski-maps/scripts/ground.py [REGION ...]
-# Heights: Mapterhorn. Water, roads, borders and towns: OpenStreetMap, through OpenFreeMap's tiles in the OpenMapTiles layout.
+# Heights: Mapterhorn. Water, roads, borders and towns: OpenStreetMap, through OpenFreeMap's tiles in the OpenMapTiles layout. Forest: ESA WorldCover 2021, CC BY 4.0.
+# Where the box of a region is the same as before, only the picture is made again. --all makes everything.
 import io, json, math, os, sys, urllib.request, concurrent.futures as cf
 import numpy as np
 from PIL import Image
-import mapbox_vector_tile as mvt
+import mapbox_vector_tile as mvt, rasterio
+from rasterio.enums import Resampling
+from rasterio.transform import from_origin
+from rasterio.warp import reproject
+from rasterio.windows import from_bounds
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')); OUT = ROOT + '/public/ground/'; os.makedirs(OUT, exist_ok=True)
 BUSY = {'honshu', 'midwest', 'mid-atlantic', 'canada-east'}  # so many big roads that only the motorways are drawn
-LONG = 1700  # pixels on the longer side
+ALL = '--all' in sys.argv; LONG = 1700  # pixels on the longer side
 UA = {'User-Agent': 'snow-map-build'}
 def get(u):
     for k in range(4):
@@ -23,7 +28,7 @@ LAT = lambda y: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y))))
 def view(P, W):  # the same sum as view() in public/region-map.js
     x0, x1, y0, y1 = min(X(p['lon']) for p in P), max(X(p['lon']) for p in P), min(Y(p['lat']) for p in P), max(Y(p['lat']) for p in P)
     least = .3 / 360; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; sx, sy = max(least, x1 - x0) * 1.24, max(least, y1 - y0) * 1.2
-    H = max(min(W, 420), 30 * len(P) if W < 560 else 0, min(640, W * sy / sx)); H = min(640, H); k = min(W / sx, H / sy)
+    H = max(min(W, 420), 26 * len(P) if W < 560 else 0, min(640, W * sy / sx)); H = min(640, H); k = min(W / sx, H / sy)
     return cx - W / 2 / k, cy - H / 2 / k, cx + W / 2 / k, cy + H / 2 / k
 def heights(box, w, h):
     z = min(12, max(3, math.ceil(math.log2(w / (box[2] - box[0]) / 512)))); n = 2 ** z
@@ -40,6 +45,23 @@ def shade(H, m):
     for az, w in ((315, .62), (270, .2), (0, .18)):  # light mostly from the northwest
         a, t = math.radians(az), math.radians(42); out = out + w * np.clip((math.sin(t) + math.cos(t) * (gy * math.cos(a) - gx * math.sin(a))) / np.sqrt(1 + gx ** 2 + gy ** 2), 0, 1)
     return out
+COVER = '/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{}{:02d}{}{:03d}_Map.tif'
+def forest(box, w, h):  # the share of each pixel under trees, 0 to 1
+    x, y, x1, y1 = box; W, S, E, N = x * 360 - 180, LAT(y1), x1 * 360 - 180, LAT(y); G = 40075016.68; to = from_origin((x - .5) * G, (.5 - y) * G, (x1 - x) * G / w, (y1 - y) * G / h); out = np.zeros((h, w), 'f4')
+    def one(t):
+        lo, la = t; a, b, c, d = max(W, lo), max(S, la), min(E, lo + 3), min(N, la + 3); part = np.zeros_like(out)
+        try:
+            with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY=4, GDAL_HTTP_RETRY_DELAY=1), rasterio.open(COVER.format('N' if la >= 0 else 'S', abs(la), 'E' if lo >= 0 else 'W', abs(lo))) as f:
+                win = from_bounds(a, b, c, d, f.transform); n = max(1, math.ceil((c - a) / 360 / (x1 - x) * w * 3)); m = max(1, math.ceil(n * (d - b) / (c - a) * 1.4)); v = f.read(1, window=win, out_shape=(m, n)); from_ = from_origin(a, d, (c - a) / n, (d - b) / m)
+        except rasterio.errors.RasterioIOError: return part  # open sea has no tile
+        reproject((v == 10).astype('f4'), part, src_transform=from_, src_crs='EPSG:4326', dst_transform=to, dst_crs='EPSG:3857', resampling=Resampling.average); return part
+    with cf.ThreadPoolExecutor(8) as ex:
+        for part in ex.map(one, [(lo, la) for lo in range(math.floor(W / 3) * 3, math.ceil(E / 3) * 3, 3) for la in range(math.floor(S / 3) * 3, math.ceil(N / 3) * 3, 3)]): out = np.maximum(out, part)
+    return out
+def winter(s, H, f, lo, hi):  # snow in the sun and in blue shade, dark woods, and bare low ground. It is a picture, not where snow lies today.
+    a, b = np.percentile(s, (2, 98)); l = np.clip((s - a) / (b - a), 0, 1)[..., None]; mix = lambda dark, light: np.array(dark) + (np.array(light) - np.array(dark)) * l
+    t = np.clip((H - lo) / (hi - lo) / .3, 0, 1); bare = ((1 - t * t * (3 - 2 * t)) * .7)[..., None]; c = mix((126, 158, 212), (253, 254, 255)); c += (mix((150, 158, 150), (226, 224, 204)) - c) * bare
+    return np.clip(c + (mix((40, 76, 88), (112, 152, 136)) - c) * (f * (.84 - .3 * np.clip((H - lo) / (hi - lo) / .8, 0, 1)))[..., None], 0, 255).astype('u1')
 def thin(p, tol):
     if len(p) < 3: return p
     (ax, ay), (bx, by) = p[0], p[-1]; dx, dy = bx - ax, by - ay; n = dx * dx + dy * dy; far = 0; at = 0
@@ -87,13 +109,14 @@ def region(g, tiles):
     box = [min(v[0] for v in V), min(v[1] for v in V), max(v[2] for v in V), max(v[3] for v in V)]; sx, sy = box[2] - box[0], box[3] - box[1]
     k = LONG / max(sx, sy); w, h = round(sx * k), round(sy * k); H, z = heights(box, w, h); m = 40075016 / k * math.cos(math.radians(LAT((box[1] + box[3]) / 2)))
     lo, hi = float(max(0, np.percentile(H, .5))), float(H.max()); s = shade(H, m)
-    Image.fromarray((np.clip(s, 0, 1) * 255).astype('u1')).save(OUT + g['id'] + '.webp', quality=45, method=6)
+    Image.fromarray(winter(s, H, forest(box, w, h), lo, hi)).save(OUT + g['id'] + '.webp', quality=52, method=6); old = OUT + g['id'] + '.json'
+    if not ALL and os.path.exists(old) and np.allclose(json.load(open(old))['box'], box, atol=1e-9): return print(g['id'], w, h, 'picture only', os.path.getsize(OUT + g['id'] + '.webp') // 1024, flush=True)
     Image.fromarray((np.clip((H - lo) / (hi - lo), 0, 1) * 255).round().astype('u1')).save(OUT + g['id'] + '-h.webp', quality=80, method=6)
     water, roads, borders, towns, vz = layers(box, w, h, tiles, g['id'] in BUSY); join = lambda L, close=False: ''.join(path(p, close) for _, p in L)
     d = {'box': box, 'w': w, 'h': h, 'low': round(lo), 'high': round(hi), 'water': join(water, True), 'roads': [join([r for r in roads if r[0] == n]) for n in (1, 2, 3)], 'borders': [join([r for r in borders if r[0] == n]) for n in (2, 4)], 'towns': [t[:4] for t in towns][:220]}
     s = json.dumps(d, ensure_ascii=False, separators=(',', ':')); open(OUT + g['id'] + '.json', 'w').write(s)
     print(g['id'], w, h, 'z', z, vz, [round(os.path.getsize(OUT + g['id'] + e) / 1024) for e in ('.webp', '-h.webp', '.json')], len(towns), flush=True)
 if __name__ == '__main__':
-    R = json.loads(get('https://owenstef.github.io/snow-forecast/data/regions.json')); tiles = json.loads(get('https://tiles.openfreemap.org/planet'))['tiles'][0]; want = sys.argv[1:]
+    R = json.loads(get('https://owenstef.github.io/snow-forecast/data/regions.json')); tiles = json.loads(get('https://tiles.openfreemap.org/planet'))['tiles'][0]; want = [a for a in sys.argv[1:] if a != '--all']
     for g in R:
         if not g.get('touring') and (not want or g['id'] in want): region(g, tiles)

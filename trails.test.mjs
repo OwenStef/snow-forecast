@@ -5,6 +5,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { REGIONS } from './places.mjs';
 import { choose, pack, thin } from './trails.mjs';
 import { match, relief, short, sign, unpack } from './public/trail-map.mjs';
+import { camera, flat, front } from './public/scene.mjs';
 import './public/extras.js';
 const file = f => readFile(new URL('public/' + f, import.meta.url)), json = async f => JSON.parse(await file(f)), OURS = REGIONS.filter(g => !g.touring);
 
@@ -16,6 +17,13 @@ test('every ski area has its runs, close to where we forecast, or is on the list
     const f = await json(`runs/${r.id}.json`), P = [...f.runs, ...f.lifts].flatMap(x => x.at.flatMap(unpack)); assert.ok(f.lifts.length && f.runs.length, r.id);
     const far = Math.min(...P.map(([a, o]) => Math.hypot(a - r.lat, (o - r.lon) * Math.cos(r.lat * Math.PI / 180)) * 111)); assert.ok(far < 6, `${r.id} is ${far.toFixed(1)} km from its runs`);
   }
+});
+test('every trail map has its forest, and all its runs are inside', async () => {
+  const boxes = await json('trees/boxes.json'); for (const id of await json('runs/index.json')) { const [x, y, s] = boxes[id] ?? []; assert.ok(s, `${id} has no trees. Run trees.py ${id}`); await file(`trees/${id}.webp`); const f = await json(`runs/${id}.json`); for (const p of [...f.runs, ...f.lifts].flatMap(r => r.at.flatMap(unpack))) { const [a, b] = flat(p); assert.ok(a > x && a < x + s && b > y && b < y + s, id); } }
+});
+test('the picture of a mountain is seen from the side its runs are on', () => {
+  const up = (x, y) => 1500 - Math.abs(y), runs = Array.from({ length: 40 }, (_, i) => [i * 20 - 400, 100 + i * 25, 1400 - i * 25]), a = front(runs, [0, 1], up, 6000); assert.ok(Math.cos(a) < -.8, 'the runs are on the north side, so it looks south');
+  const c = camera({ yaw: a, tip: .6, far: 9000, at: [0, 0, 0], wide: 400, high: 400 }), [x, y] = c.see([0, 0, 0]); assert.ok(Math.abs(x - 200) < 1e-6 && Math.abs(y - 200) < 1e-6); assert.ok(c.see([0, 0, 500])[1] < 200); assert.ok(c.see([-500, 0, 0])[0] > 200, 'west is on the right when looking south');
 });
 test('every region has its ground, and all its ski areas are on it', async () => {
   for (const g of OURS) {
