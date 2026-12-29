@@ -17,7 +17,7 @@ Most folders have the same parts: `PROTOCOL.md` (rules, most of them written bef
 
 | Area | What was built | Pull requests |
 |---|---|---|
-| Layout | Short answers that open in place, desktop layout, settings behind a cog, briefs on how each number is worked out | 1, 5, 14, 28, 31 |
+| Layout | Short answers that open in place, desktop layout, settings behind a cog, briefs on how each number is worked out. [Fewer rows](page-layout.md) on ski area pages | 1, 5, 14, 28, 31 |
 | Finding places | Nearby towns and old names, season passes, Near me | 2, 8, 15 |
 | Map | Radar, forecast snow, snow depth, warnings, storm odds, satellite, slope aspect, and lifts and runs. Terrain maps of each region and trail maps of each ski area: [ski-maps](ski-maps/README.md) | 10, 17, 25, 55, 61, 82 |
 | Forecast numbers | Better weights for snow, gusts, highs and lows, snow level, snow type in words | 9, 16, 20, 35, 43, 44, 50, 59 |

@@ -47,7 +47,7 @@ run('without signal the last forecast opens, with its age, and favorites work', 
   made = new Date(Date.now() - 5 * 36e5).toISOString(); await p.goto(base); await p.h1('Most at'); await p.kept('hours-utah');
   assert.equal(await p.locator('.sig').count(), 0);
   mode = 'down'; await p.goto(base + '#alta'); await p.reload(); await p.h1('Alta'); assert.match(await p.textContent('.sig'), /This forecast is 5 hours old/);
-  await p.locator('[data-row=storm]').waitFor();
+  await p.locator('#p-storm .when').waitFor();
   await p.click('nav a[href="#favorites"]'); await p.locator('.row [data-go=alta]').waitFor(); assert.match(await p.textContent('.sig'), /5 hours old/);
   await p.goto(base + '#vail'); await p.h1('Colorado forecast could not be loaded');
   // Signal comes back
