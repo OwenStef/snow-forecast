@@ -1,0 +1,81 @@
+Steep trails (black and up) open just before the storm, share shut, by day from the morning the storm starts. Every area with records.
+k              0     1     2     3     4     5     6
+b                                                   
+6-12 in     0.04  0.07  0.05  0.04  0.05  0.03  0.05
+12-24 in    0.08  0.11  0.10  0.09  0.06  0.04  0.07
+24-40 in    0.12  0.16  0.16  0.08  0.09  0.08  0.06
+over 40 in  0.06  0.21  0.31  0.32  0.19  0.11  0.15
+{'6-12 in': 98, '12-24 in': 51, '24-40 in': 24, 'over 40 in': 20}
+
+Tahoe storms of 24 in or more:
+  heavenly2026-01-02            35 in  shut by day: 0:3% 1:13% 2:7% 3:0% 4:0%
+  heavenly2026-02-16            64 in  shut by day: 0:3% 1:6% 2:6% 3:6% 4:3% 5:0% 6:0%
+  kirkwood2025-12-31            46 in  shut by day: 0:0% 1:0% 2:18% 3:11% 4:14% 5:14% 6:14%
+  kirkwood2026-02-15            93 in  shut by day: 0:0% 1:39% 2:39% 3:86% 4:77% 5:75% 6:7%
+  kirkwood2026-03-30            42 in  shut by day: 0:13% 1:18% 2:45% 3:44% 4:0% 5:0% 6:0%
+  kirkwood2026-12-26            34 in  shut by day: 0:39% 1:0% 2:0%
+  northstar2026-01-02           36 in  shut by day: 0:0% 1:0% 2:0% 3:0% 4:0%
+  northstar2026-02-15           73 in  shut by day: 0:0% 1:0% 2:0% 3:0% 4:15% 5:30% 6:4%
+  palisades2026-01-02           60 in  shut by day: 0:65% 1:46% 2:22% 3:17% 4:2%
+  palisades2026-02-15           84 in  shut by day: 0:2% 1:17% 2:100% 3:65% 4:98% 5:36% 6:3%
+
+Older winters, lifts and bowls shut (Palisades: held at any time that day, wind included. Whistler: never opened)
+k                                0     1     2     3     4     5     6
+set               b                                                   
+palisades         6-12 in     0.31  0.53  0.17  0.19  0.12  0.31  0.09
+                  12-24 in    0.52  0.64  0.09  0.04  0.00  0.00  0.00
+                  24-40 in    0.66  0.82  0.51  0.34  0.50  0.58  0.36
+                  over 40 in  0.58  0.91  0.78  0.78  0.60  0.71  0.55
+whistlerblackcomb 6-12 in     0.11  0.02  0.00  0.03  0.03  0.00  0.00
+                  12-24 in    0.06  0.20  0.10  0.04  0.03  0.05  0.10
+                  24-40 in    0.20  0.32  0.11  0.21  0.26  0.20  0.41
+                  over 40 in  0.29  0.38  0.79  0.57  0.15  0.22  0.59
+
+Whistler, storms over 24 in, shut by day
+k                          0     1     2     3     4     5     6
+area                                                            
+whis 7th Heaven         0.20  0.27  0.20  0.23  0.17  0.09  0.44
+whis Blackcomb Glacier  0.36  0.50  0.58  0.58  0.27  0.30  0.50
+whis Crystal            0.00  0.12  0.00  0.07  0.07  0.07  0.08
+whis Flute Bowl         0.27  0.50  0.25  0.50  0.45  0.50  0.62
+whis Glacier            0.29  0.29  0.21  0.23  0.17  0.17  0.40
+whis Harmony            0.13  0.33  0.38  0.29  0.23  0.25  0.50
+whis Peak               0.27  0.33  0.33  0.21  0.23  0.25  0.50
+whis Showcase           0.36  0.42  0.50  0.50  0.27  0.20  0.50
+whis Spanky's Ladder    0.27  0.27  0.17  0.17  0.18  0.00  0.38
+whis Symphony           0.18  0.42  0.23  0.42  0.36  0.30  0.62
+
+First openings, winter 2025-26: modeled depth (cm, unskied, 70% of the way up) on the day each trail first opened
+             area   kind  trails middle_day   q25  median   q75
+         kirkwood easier      48 2025-12-30 164.0   179.0 184.0
+         kirkwood  steep      57 2025-12-30 159.0   166.0 171.0
+        palisades easier     103 2025-12-27  98.0   109.0 119.0
+        palisades  steep     170 2025-12-29  98.0    98.0 109.0
+          mammoth easier      24 2025-12-29  99.0   120.0 142.0
+          mammoth  steep      31 2025-12-28  99.0   120.0 199.0
+         snowbird easier      38 2026-01-11 100.0   174.0 174.0
+         snowbird  steep     122 2026-01-11 164.0   174.0 174.0
+          crystal easier      60 2025-12-24 191.0   202.0 210.0
+          crystal  steep      19 2025-12-28 210.0   210.0 215.0
+           bigsky easier      99 2025-12-25 125.0   126.0 137.0
+           bigsky  steep     125 2025-12-27 123.0   126.0 131.0
+         parkcity easier     160 2026-01-14  85.0    89.0  99.0
+         parkcity  steep     127 2026-01-10  87.0    95.0 103.0
+      jacksonhole easier      52 2025-12-20 107.0   142.0 191.0
+      jacksonhole  steep      59 2026-01-05 157.0   198.0 211.0
+             vail easier     125 2026-01-10  55.0    75.0  77.0
+             vail  steep      89 2026-01-24  75.0    88.0 113.0
+     breckenridge easier      61 2026-01-01  42.0    50.0  63.0
+     breckenridge  steep      97 2026-01-31  68.0    71.0  86.0
+         keystone easier      62 2026-01-02  42.0    53.0  64.0
+         keystone  steep      57 2026-01-18  57.0    58.0  80.0
+           copper easier      40 2026-01-11  66.0    66.0  67.0
+           copper  steep      65 2026-01-24  67.0    75.0  86.0
+     crestedbutte easier      72 2025-12-31  58.0    65.0  78.0
+     crestedbutte  steep      73 2026-02-13  86.0   100.0 123.0
+whistlerblackcomb easier     177 2025-12-22 187.0   306.0 320.0
+whistlerblackcomb  steep     117 2025-12-25 220.0   312.0 321.0
+         heavenly easier      75 2025-12-28 116.0   122.0 127.0
+         heavenly  steep      34 2025-12-28 120.0   127.0 137.0
+        northstar easier      66 2025-12-28  72.0    76.0  93.0
+        northstar  steep      30 2025-12-30  72.0    79.0 101.0

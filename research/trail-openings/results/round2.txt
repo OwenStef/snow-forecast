@@ -1,0 +1,58 @@
+left out: aspenmountain (21 storm days, 0.4% closed)
+left out: beavercreek (17 storm days, 0.0% closed)
+left out: breckenridge (23 storm days, 1.9% closed)
+left out: deervalley (21 storm days, 2.5% closed)
+left out: steamboat (41 storm days, 0.7% closed)
+left out: vail (32 storm days, 0.3% closed)
+1213 rows, 16 weeks, 22 areas, 131 storms, 11.0% closed. December 2026: 245 rows, 5.6% closed
+                             winter  Dec26  vs usual vs snow only vs simple   weights (share closed)
+usual rate                   0.0429 0.0194      0%     19%     16%    dbl:+0.31
+snow only                    0.0407 0.0223     81%      0%     11%    s1:+0.45 s2:+0.09 s3:-0.05 s4:+0.01 dbl:+0.33
+simple                       0.0399 0.0215     84%     89%      0%    s1:+0.34 s2:+0.10 s3:-0.02 s4:+0.03 g1:+0.12 gd:+0.21 dbl:+0.33
+simple + pit                 0.0396 0.0233     87%     90%     69%    s1:+0.29 s2:+0.06 s3:-0.04 s4:+0.00 g1:+0.11 gd:+0.18 dbl:+0.32 p1:+0.19 hs:-0.03
+simple + skied base          0.0405 0.0219     75%     56%     14%    s1:+0.31 s2:+0.09 s3:-0.02 s4:+0.10 g1:+0.11 gd:+0.17 dbl:+0.32 n1:+0.33 n2:-0.35 n3:-0.05
+simple + arithmetic          0.0404 0.0222     81%     67%     13%    s1:+0.14 s2:-0.03 s3:-0.09 s4:-0.10 g1:+0.13 gd:+0.17 dbl:+0.32 n1:+0.33 n2:+0.02
+simple + today, warm, rain   0.0395 0.0201     86%     87%     66%    s1:+0.27 s2:+0.13 s3:+0.00 s4:+0.05 g1:+0.09 gd:+0.18 dbl:+0.35 today:+0.13 warm:-0.05 rain:+0.22
+skied base + wind            0.0397 0.0219     83%     79%     60%    n1:+0.52 n2:-0.27 n3:-0.10 g1:+0.19 gd:+0.16 dbl:+0.32
+arithmetic + wind            0.0404 0.0218     82%     63%     23%    n1:+0.36 n2:-0.06 g1:+0.23 gd:+0.20 dbl:+0.32
+skied stability + wind       0.0397 0.0218     85%     85%     65%    n1:+0.34 g1:+0.20 gd:+0.19 dbl:+0.32
+
+snow only
+             rows         said        closed       
+a           Dec26 winter Dec26 winter  Dec26 winter
+c                                                  
+(0.0, 0.05]  37.0  153.0  0.04   0.04   0.04   0.08
+(0.05, 0.1]  93.0  523.0  0.07   0.07   0.02   0.07
+(0.1, 0.2]   84.0  410.0  0.14   0.14   0.08   0.13
+(0.2, 0.4]   30.0  114.0  0.26   0.28   0.19   0.31
+(0.4, 1.0]    1.0   13.0  0.44   0.46   0.00   0.38
+
+simple
+             rows         said        closed       
+a           Dec26 winter Dec26 winter  Dec26 winter
+c                                                  
+(0.0, 0.05]  39.0  182.0  0.04   0.04   0.04   0.08
+(0.05, 0.1]  94.0  498.0  0.07   0.07   0.02   0.07
+(0.1, 0.2]   84.0  395.0  0.14   0.14   0.08   0.12
+(0.2, 0.4]   28.0  120.0  0.25   0.27   0.19   0.30
+(0.4, 1.0]    NaN   18.0   NaN   0.47    NaN   0.49
+
+simple + skied base
+             rows         said        closed       
+a           Dec26 winter Dec26 winter  Dec26 winter
+c                                                  
+(0.0, 0.05]  42.0  186.0  0.04   0.04   0.05   0.08
+(0.05, 0.1]  90.0  512.0  0.07   0.07   0.01   0.07
+(0.1, 0.2]   83.0  386.0  0.14   0.13   0.07   0.12
+(0.2, 0.4]   30.0  110.0  0.24   0.27   0.23   0.33
+(0.4, 1.0]    NaN   19.0   NaN   0.48    NaN   0.37
+
+skied base + wind
+             rows         said        closed       
+a           Dec26 winter Dec26 winter  Dec26 winter
+c                                                  
+(0.0, 0.05]  36.0  166.0  0.04   0.04   0.02   0.07
+(0.05, 0.1]  95.0  502.0  0.07   0.07   0.02   0.07
+(0.1, 0.2]   86.0  417.0  0.14   0.13   0.09   0.12
+(0.2, 0.4]   28.0  115.0  0.24   0.27   0.19   0.34
+(0.4, 1.0]    NaN   13.0   NaN   0.48    NaN   0.38
