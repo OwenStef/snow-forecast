@@ -26,7 +26,7 @@ test('old files, errors and missing models or places fall back, and it is not as
   }
 });
 test('other regions, or no program, ask nothing', async () => {
-  assert.deepEqual((await run({ region: { id: 'utah', tz: 'America/Denver' } })).asked, []); assert.deepEqual((await run({ host: '' })).asked, []);
+  assert.deepEqual((await run({ region: { id: 'nowhere', tz: 'America/Denver' } })).asked, []); assert.deepEqual((await run({ host: '' })).asked, []);
 });
 test('a model that is missing or stops too soon is noticed, and NBM and HRRR may be empty outside the lower 48', () => {
   assert.deepEqual(Object.keys(REACH).sort(), MODELS.map(m => m.id).sort());

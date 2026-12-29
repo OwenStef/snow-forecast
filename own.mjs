@@ -3,11 +3,12 @@
 // exactly (compared on 2026-12-27 with own-program-compare.mjs).
 // Whenever anything looks wrong this gives up for the rest of the refresh, and build() asks the normal address as
 // before. That costs no more than it did before the switch, as long as `every` in places.mjs still fits the limit.
-import { NEAR } from './places.mjs';
+import { NEAR, REGIONS } from './places.mjs';
 import { wall } from './clock.mjs';
 
-// Regions that use the program. Everything else still asks the normal address.
-export const OWN = ['tahoe'];
+// Regions that use the program: all of them since 2026-12-29, after two days with Tahoe alone. To put one back on the
+// normal address, leave it out here.
+export const OWN = REGIONS.map(g => g.id);
 // Hours between refreshes while the program answers, for regions in OWN that should update more often than `every` in
 // places.mjs, such as { hokkaido: 6 }. The extra refreshes never ask the normal address, so a failure costs no more than today.
 export const SOONER = {};
