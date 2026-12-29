@@ -9,9 +9,11 @@ import { wall } from './clock.mjs';
 // Regions that use the program: all of them since 2026-12-29, after two days with Tahoe alone. To put one back on the
 // normal address, leave it out here.
 export const OWN = REGIONS.map(g => g.id);
-// Hours between refreshes while the program answers, for regions in OWN that should update more often than `every` in
-// places.mjs, such as { hokkaido: 6 }. The extra refreshes never ask the normal address, so a failure costs no more than today.
-export const SOONER = {};
+// Hours between refreshes while the program answers, for regions that `every` in places.mjs keeps waiting longer. NBM and
+// HRRR have a new run every hour, so 3 hours helps where they reach: the lower 48 and southern Canada. Elsewhere every model
+// takes 6 hours or more. The extra refreshes never ask the normal address, so a failure costs no more than today.
+export const SOONER = Object.fromEntries(REGIONS.map(g => [g, g.abroad || ['alaska', 'bc-alaska'].includes(g.id) ? 6 : 3])
+  .filter(([g, hours]) => hours < g.every).map(([g, hours]) => [g.id, hours]));
 
 const FILES = 'https://openmeteo.s3.amazonaws.com/data/', HOUR = 3600e3;
 // Two models that publish every 6 hours. If their files stop changing, the free hosting has stopped or is stuck.

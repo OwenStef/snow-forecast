@@ -21,12 +21,12 @@ Each comparison asks both services for the same places and compares every hour o
 | Alberta | 6 | Dec 28 | All 11 models identical |
 | Hokkaido | 10 | Dec 28 | All 9 models used there identical |
 | Spain and Andorra | 7 | Dec 28 | All 9 models used there identical |
-| Alaska | 3 | Dec 28 | ECMWF, ECMWF AI and GFS identical. The rest not compared: the connection to the normal address timed out |
+| Alaska | 3 | Dec 29 | All 9 models with a forecast there identical (NBM and HRRR don't reach Alaska) |
 
 - On December 27, ten models matched at first and ECMWF AI matched when asked again minutes later (see the traps).
 - Not compared: every other region.
 - Speed on GitHub: all 464 places in 163 seconds, starting with an empty cache and downloading under 1 GB.
-- Live use: all 7 scheduled Tahoe refreshes from December 27, 18:50 UTC to December 28, 13:51 UTC used the program. None fell back.
+- Live use: all 15 scheduled Tahoe refreshes from December 27, 18:50 UTC to December 29, 15:16 UTC used the program. None fell back.
 - Not tested: a real refresh with every region on the program.
 
 Traps:

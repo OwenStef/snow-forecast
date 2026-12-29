@@ -1,5 +1,6 @@
 // Writes fresh forecasts to public/data/. A region whose models all fail keeps its old file.
-// Regions outside the western US refresh less often (`every` in places.mjs) to stay inside the free limit.
+// Regions outside the western US refresh less often (`every` in places.mjs) to stay inside the free limit,
+// except while Open-Meteo's own program answers (`SOONER` in own.mjs).
 // Usage: node fetch.mjs [region ...]. Naming regions fetches them whatever their age,
 // and `new` fetches only regions with no forecast yet for one of their ski areas, or without their hourly file. With HISTORY=folder it also saves the station forecasts for grading.
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -39,7 +40,8 @@ for (const g of REGIONS) {
     await writeFile(new URL(`hours-${g.id}.json`, dir), JSON.stringify(hours));
     console.log(`${g.name}: ${g.resorts.length} resorts, ${d.sources.filter(s => s.ok).length} of ${d.sources.length} sources`);
   } catch (e) { if (!extra) failed++; console.error(`${g.name}: ${e.message}`); }
-  await new Promise(r => setTimeout(r, g.resorts.length * 600)); // Open-Meteo's free limit is 600 forecasts a minute
+  // The normal address allows 600 forecasts a minute. Open-Meteo's own program has no limit.
+  if (!common.program.works()) await new Promise(r => setTimeout(r, g.resorts.length * 600));
 }
 // Alerts cannot wait for a region's next forecast, so every US region's are asked for on each run. It costs none of Open-Meteo's limit.
 // When that fails the last ones stay, with the time they were checked.
